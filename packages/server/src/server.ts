@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { getVersion } from '../../../scripts/version.mjs';
 import { MatchManager, type ServerMessage } from './match.js';
+import { dispatch } from '@wizwar/host';
 import type { MatchStore } from './store.js';
 import { geoFromHeaders, uxEventsFromOtlp, type AnalyticsStore } from './analytics.js';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
@@ -12,7 +13,7 @@ import { checkClientMessage, CLIENT_MESSAGE_TYPES, clientProtocolOk, english, m,
 
 /** An error reply: English `message` plus `msg` for the player's language. */
 const errorMsg = (x: Msg) => ({ t: 'error' as const, message: english(x), msg: x });
-import { cleanName, originAllowed, SECURITY_HEADERS, TokenBucket, validateAction, ValidationError, WindowCounter } from './security.js';
+import { cleanName, originAllowed, SECURITY_HEADERS, TokenBucket, ValidationError, WindowCounter } from './security.js';
 import {
   ATTR_CLIENT_ADDRESS,
   ATTR_ERROR_TYPE,
@@ -885,43 +886,10 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
                 securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.guestId]: guestId, [ATTR.limit]: 'match_creates' });
                 return reply(errorMsg(m('server.creating-matches-too-fast')));
               }
-              manager.create(guestId!, typeof msg.settings === 'object' && msg.settings ? msg.settings : {}, ip);
-              return;
-            case 'join':
-              manager.join(guestId!, String(msg.matchId));
-              return;
-            case 'leave':
-              manager.leave(guestId!);
-              return;
-            case 'configure':
-              manager.configure(guestId!, String(msg.matchId), typeof msg.patch === 'object' && msg.patch ? msg.patch : {});
-              return;
-            case 'draft':
-              manager.draft(guestId!, String(msg.matchId), String(msg.school));
-              return;
-            case 'start':
-              manager.start(guestId!, String(msg.matchId));
-              return;
-            case 'action':
-              manager.action(guestId!, String(msg.matchId), validateAction(msg.action) as any);
-              return;
-            case 'rename':
-              manager.rename(guestId!, cleanName(msg.name) ?? '');
-              return;
-            case 'look':
-              manager.setLook(guestId!, msg.look);
-              return;
-            case 'lang':
-              manager.setLang(guestId!, msg.lang);
-              return;
-            case 'ready':
-              manager.tableReady(guestId!, String(msg.matchId));
-              return;
-            case 'caughtUp':
-              manager.caughtUp(guestId!, String(msg.matchId));
+              dispatch(manager, guestId, msg, ip);
               return;
             default:
-              reply(errorMsg(m('server.unknown-message', { t: String(msg.t) })));
+              if (!dispatch(manager, guestId, msg)) reply(errorMsg(m('server.unknown-message', { t: String(msg.t) })));
           }
         } catch (e: any) {
           if (e instanceof ValidationError)

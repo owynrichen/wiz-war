@@ -12,27 +12,7 @@ export function guestHash(id: string): string {
   return createHash('sha256').update(SALT).update(id).digest('hex').slice(0, 16);
 }
 
-export const EVT = {
-  connectionOpen: 'wizwar.connection.open',
-  connectionAuthenticated: 'wizwar.connection.authenticated',
-  connectionReconnect: 'wizwar.connection.reconnect',
-  connectionClosed: 'wizwar.connection.closed',
-  matchCreated: 'wizwar.match.created',
-  matchStarted: 'wizwar.match.started',
-  playerJoined: 'wizwar.match.player_joined',
-  playerLeft: 'wizwar.match.player_left',
-  playerDisconnected: 'wizwar.match.player_disconnected',
-  playerReconnected: 'wizwar.match.player_reconnected',
-  timedOut: 'wizwar.match.timed_out',
-  aiTakeover: 'wizwar.match.ai_takeover',
-  matchEnded: 'wizwar.match.ended',
-  matchAbandoned: 'wizwar.match.abandoned',
-  matchRestored: 'wizwar.match.restored',
-  restoreFailed: 'wizwar.match.restore_failed',
-  replayDownloaded: 'wizwar.match.replay_downloaded',
-  matchError: 'wizwar.match.error',
-  problemReport: 'wizwar.problem_report.received',
-} as const;
+export { EVT } from '@wizwar/host';
 
 export function event(name: string, attributes: Attributes = {}, severity: Severity = 'INFO') {
   log(severity, name, attributes, name);

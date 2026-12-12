@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-12
 
-**Status: design, not built** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
+**Status: approved 2026-12-12; phase 1 (the shared `MatchHost`) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
 How Wiz-War plays with no network: one match host shared by the server and the browser, a service worker and offline
 packs, and the offline modes (vs AI, pass-and-play) on desktop, phones and tablets.
 
@@ -28,11 +28,14 @@ flowchart LR
   WS --> WSS
 ```
 
-`MatchHost` (a planned new workspace, `@wizwar/host`) holds everything about running a match that isn't Node-specific: lobby, seats
-and settings, engine calls, timers, AI seats and take-over, catch-up and replay building. Its dependencies are
-injected: `send`, a `Clock` (`now`, `schedule`, `cancel`), an `AiRunner`, a `HostStore` (`saveMatch`, `load`), an
-optional `HostObserver` (spans, metrics, events) and a `PackSource`. The server keeps guests and auth, the socket,
-rate and AI-seat caps, analytics and telemetry (`packages/server/src/match.ts`, `packages/server/src/server.ts`).
+`MatchHost` (`packages/host/src/matchHost.ts`, workspace `@wizwar/host`) holds everything about running a match
+that isn't Node-specific: lobby, seats and settings, engine calls, timers, AI seats and take-over, catch-up and replay
+building, and guests with their tokens (the in-browser host signs in one local guest per seat). Its environment is
+injected through `HostOptions`: `send`, the clock (`now`, `schedule`, `cancel`), an `aiPool`, a `store` (the
+`MatchStore` record format), `packs` and an `observer` (`HostObserver`: spans, events, logs, metrics; `noopObserver`
+by default). `dispatch` routes a client message to the host. The server's `MatchManager`
+(`packages/server/src/match.ts`) is the host with the OpenTelemetry observer; `server.ts` keeps the socket, the auth
+message, rate limits, AI-seat caps' addresses and analytics.
 
 ## Protocol over a MessageChannel
 

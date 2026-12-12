@@ -1,32 +1,22 @@
 # Spec: Offline play (installable app, in-browser match host, vs AI and pass-and-play)
 
-**Bead**: `wiz-war-fzgo.1` (epic `wiz-war-fzgo`) · **Status**: draft for Owyn's approval (2026-12-12) ·
+**Bead**: `wiz-war-fzgo.1` (epic `wiz-war-fzgo`) · **Status**: approved (2026-12-12), in progress ·
 **Plan**: [plan.md](plan.md) · **Tasks**: [tasks.md](tasks.md) · **Architecture**:
 [docs/architecture/offline.md](../../docs/architecture/offline.md)
 
-## Open questions (for Owyn)
+## Decisions (Owyn, 2026-12-12)
 
-1. **MVP scope.** The MVP is "vs AI, offline, on desktop and phone, as an installable PWA" (phases 1-4 and 6, about 23 days). Pass-and-play
-   is phase 5. Ship pass-and-play in the MVP instead of after it?
-2. **Service worker tooling.** The plan uses **Workbox (`workbox-build` `injectManifest`) with our own SW source**:
-   precache manifest from the Vite build, hand-written routing and pack logic. The alternative is a fully hand-written
-   SW (no dependency, ~300 lines). OK with Workbox as a build-time dependency (~5 KB gz in the SW, nothing in the app
-   bundle)?
-3. **Default pack.** "Download for offline play" preselects **Core** (app shell, base cards, base models, boards,
-   sfx, ~35 MB) and leaves **Voices** (~12 MB), **Music** (~4 MB) and each expansion unchecked. Or preselect
-   everything (~60 MB) on desktop?
-4. **Offline saves.** An offline game is saved after every action to IndexedDB so it survives the app being killed.
-   Keep one autosave per mode (vs AI, pass-and-play) or a list of named saves (cap 10)?
-5. **Offline AI styles.** All three styles offline, with Competitive given a 1.5 s budget on phones (it is slower in a
-   worker on an iPhone). Or Casual and Tactical only on phones?
-6. **Uploading offline games.** Should finished offline games (replays) be offered for upload to the server's replay
-   store and analytics when back online (opt-in, per game), or stay local-only?
-7. **Custom card packs offline.** Packs already opened online are cached and playable offline. Should the Workshop's
-   own drafts (already in IndexedDB) be playable vs AI offline too? (Assumed yes, they already run in the sandbox.)
-8. **Capacitor.** Do you want the private Capacitor build (TestFlight / sideloaded APK for friends) planned now as
-   phase 8, or parked until the PWA has shipped and iOS eviction has been measured?
-9. **Local Wi-Fi multiplayer.** Parked as "later" with two options (WebRTC with a QR handshake vs native mDNS). Is
-   WebRTC-in-the-PWA acceptable as the direction, given it still needs a STUN-less same-LAN path?
+The spec was approved with these answers to its open questions:
+
+1. **MVP scope**: pass-and-play is in the MVP (phases 1-7).
+2. **Service worker tooling**: Workbox, at build time (`injectManifest`, our own SW source).
+3. **Default packs**: Core is preselected on phones, everything on desktop; players can always pick any packs.
+4. **Offline saves**: one autosave per mode (vs AI, pass-and-play), to start.
+5. **AI styles**: all three on phones, Competitive capped at a 1.5 s budget.
+6. **Uploading offline games**: opt-in upload of finished offline games when back online.
+7. **Workshop drafts**: playable against the AI offline.
+8. **Capacitor**: wait and measure iOS eviction first.
+9. **Local Wi-Fi multiplayer**: WebRTC with a QR handshake is the direction.
 
 ## Summary
 
