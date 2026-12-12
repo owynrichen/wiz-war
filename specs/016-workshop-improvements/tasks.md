@@ -1,0 +1,42 @@
+# Tasks: Card Workshop improvements
+
+**Spec**: [spec.md](spec.md) · **Plan**: [plan.md](plan.md) · **Bead**: `wiz-war-1ve4`. Each phase becomes a child
+bead of `wiz-war-1ve4` once Owyn approves the spec; task ids stay in sync with the beads.
+
+## Phase 0: the stalled AI (`wiz-war-6hqg`)
+
+- [x] **WS-0.1** The AI takes its turn in "Try it" (the effect cleared its own timeout); refused or missing AI moves
+  fall back to the last legal action; worker load errors and a 20 s silence stop the sandbox visibly. Unit test with
+  a cloned, a block and an expansion card; e2e cast, AI turn, cast again for 3 cycles (2D, 3D, phone). (PR #181)
+
+## Phase 1: "Try it" as a test bench
+
+- [ ] **WS-1.1** Result panel: diff before and after a cast (damage, healing, statuses, objects, edges, cards, energy,
+  counters), localized lines, Chronicle highlight, live region, phone bottom sheet. (M, 2 d)
+- [ ] **WS-1.2** Reset and Cast again controls. (S, 0.5 d)
+- [ ] **WS-1.3** Set-ups: adjacent, in line of sight, far, behind a wall; choose the target; give energy and speed.
+  (M, 1 d)
+- [ ] **WS-1.4** Quick AI (400 ms budget, 150 ms pacing) and "Skip their turn". (S, 0.5 d)
+- [ ] **WS-1.5** One error surface with "Copy details"; e2e forces a worker failure. (S, 0.5 d)
+
+## Phase 2: the `fx` data
+
+- [ ] **WS-2.1** `packages/engine/src/custom/fx.ts` closed lists; `CustomCard.fx`; validation and issue texts. (S, 1 d)
+- [ ] **WS-2.2** Interpreter 5 (`needsV5`), old-server refusal test, old-client fallback test. (S, 0.5 d)
+- [ ] **WS-2.3** `spellCues` and `soundsFor` read `def.fx`, then the clone's base, then defaults; unit tests. (S, 1 d)
+
+## Phase 3: pickers and preview
+
+- [ ] **WS-3.1** "In play" section (lazy `FxPicker`): effect, colour palette, cast and impact sounds with play. (M, 2 d)
+- [ ] **WS-3.2** "Play effect" preview on the card preview (2D and 3D), reduced motion still. (M, 1.5 d)
+- [ ] **WS-3.3** Phone layout, axe, RTL, `soak:i18n`. (S, 0.5 d)
+
+## Phase 4: board markers
+
+- [ ] **WS-4.1** Marker choice for created objects and hexes (2D `Board.tsx`, 3D). (M, 1.5 d)
+- [ ] **WS-4.2** Global effect marker and wash colour (question 4). (S, 1 d)
+
+## Phase 5: verification
+
+- [ ] **WS-5.1** e2e: a pack with every choice, played by two players and in a replay; old-client fallback. (M, 1 d)
+- [ ] **WS-5.2** Budgets (`wiz-war-czh.30`), `card-creator.md` and `audio.md` updated, Library check. (S, 0.5 d)
