@@ -1,6 +1,6 @@
 // Card Workshop (specs/012-card-creator phase 1): from the main menu, clone Fireball, change its name and damage, see
 // the preview and the "Write it for me" text follow, reload and find the draft, try it in the sandbox and cast it,
-// back to the editor; axe finds nothing; RTL mirrors. VIEWPORT=390x844 runs the phone layout (tabs).
+// back to the editor; axe finds nothing; RTL mirrors. VIEW=3d runs it on the 3D table. VIEWPORT=390x844 runs the phone layout (tabs).
 // SHOTS=dir saves screenshots. Usage: BASE=http://localhost:3000 node e2e/workshop.mjs
 import AxeBuilder from '@axe-core/playwright';
 import { chromium } from 'playwright';
@@ -40,7 +40,7 @@ const axe = async () => {
   if (r.violations.length) throw new Error(r.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0]?.target} ${v.nodes[0]?.failureSummary?.split('\n')[1] ?? ''}`).join(', '));
 };
 
-await page.goto(`${base}/?view=2d`);
+await page.goto(`${base}/?view=${process.env.VIEW ?? '2d'}`);
 await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 20000 });
 await check('open from the menu', async () => {
   await page.getByRole('button', { name: 'Card Workshop' }).click();
@@ -98,6 +98,65 @@ await check('sandbox: the card in hand', async () => {
   await page.locator('img[alt="Firebolt"]').first().waitFor({ state: 'attached', timeout: 30000 });
   await page.waitForTimeout(500);
   await shot('sandbox');
+});
+// the practice opponent takes its turn and hands it back, so the card can be cast again (wiz-war-6hqg)
+await check('sandbox: cast, the AI plays, cast again (3 cycles)', async () => {
+  const end = page.getByRole('button', { name: 'End Move & Cast' });
+  const turn = async () =>
+    Number(
+      (
+        await page
+          .getByText(/^Turn \d+/)
+          .first()
+          .textContent({ timeout: 5000 })
+      )?.match(/\d+/)?.[0],
+    );
+  // our turn again: answer the opponent's spells on the way (Pass, or confirm whatever a prompt asks)
+  const ourTurn = async () => {
+    const until = Date.now() + 120000;
+    while (!(await end.isVisible())) {
+      if (Date.now() > until) throw new Error('our turn never came back');
+      const prompt = page.locator('.prompt');
+      if (await prompt.isVisible()) {
+        const pass = prompt.getByRole('button', { name: /^Pass/ });
+        if (await pass.isVisible()) await pass.click({ timeout: 2000 }).catch(() => {});
+        else {
+          await prompt
+            .locator('.options > *, .card')
+            .first()
+            .click({ timeout: 2000 })
+            .catch(() => {});
+          await prompt
+            .getByRole('button', { name: /^(Confirm|Discard)/ })
+            .first()
+            .click({ timeout: 2000 })
+            .catch(() => {});
+        }
+      }
+      await page.waitForTimeout(250);
+    }
+  };
+  for (let c = 1; c <= 3; c++) {
+    await ourTurn();
+    const before = await turn();
+    await page.keyboard.press('Escape'); // a card zoomed by the last tap (phones)
+    // the fanned phone hand overlaps its cards: press the button itself
+    await page
+      .locator('.hand .card.usable', { hasText: 'Firebolt' })
+      .first()
+      .evaluate((b) => b.click());
+    await page.locator('.card-inspect .card-target').click();
+    await page.locator('.options details').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
+    await page.locator('.options details .menu-item').first().click();
+    await end.click();
+    // draw the card's next copy from the top of the deck
+    const draw = page.getByRole('button', { name: /^Draw \d/ }).first();
+    await draw.waitFor({ timeout: 10000 });
+    await draw.evaluate((b) => b.click()); // the 3D table keeps its buttons moving
+    await ourTurn();
+    if ((await turn()) <= before) throw new Error(`cycle ${c}: the turn did not come back (turn ${before})`);
+  }
+  if (await page.getByRole('heading', { name: 'The practice match stopped' }).count()) throw new Error('sandbox broke');
   await backFromSandbox();
 });
 await check('blocks: a new card from blank', async () => {

@@ -3,8 +3,10 @@ import { ALL_CARDS, applyActionMut, CARD_DEFS, cloneCard, listActions, newGame }
 import { chooseAction } from '../../ai/src/index.js';
 import { deleteDraft, listDrafts, saveDraft } from '../src/workshop/drafts';
 import { generatedText, shownText, showCard } from '../src/workshop/customCards';
-import { HUMAN, sandboxConfig } from '../src/workshop/sandboxGame';
+import { AI, HUMAN, sandboxConfig } from '../src/workshop/sandboxGame';
 import { issueText } from '../src/workshop/Workshop';
+import '@wizwar/engine/src/expansions/malefic.js';
+import type { CustomCard, GameState } from '@wizwar/engine';
 import { cardName, cardRulesText, t } from '../src/i18n';
 
 const fireball = () => {
@@ -101,4 +103,63 @@ describe('Card Workshop', () => {
     const pid = s.pending[0]?.playerId ?? s.players[s.turn.active].id;
     expect(chooseAction(s, pid, { style: 'tactical', seed: 1 })).not.toBeNull();
   });
+
+  // wiz-war-6hqg: the practice opponent plays its turns and hands them back, for every kind of card
+  const blocks = (id: string, name: string, behavior: CustomCard['behavior'], type: CustomCard['type'] = 'attack'): CustomCard => ({
+    ...fireball(),
+    id,
+    name,
+    type,
+    types: [type],
+    behavior,
+  });
+  const cards: [string, () => CustomCard][] = [
+    ['a cloned card', fireball],
+    [
+      'a block card',
+      () =>
+        blocks('u-testbl0ck1', 'Zap', {
+          kind: 'blocks',
+          cast: {
+            target: { kind: 'wizard', range: 'los' },
+            steps: [
+              { do: 'damage', amount: 2 },
+              { do: 'stun', amount: 1 },
+            ],
+          },
+        } as CustomCard['behavior']),
+    ],
+    [
+      'an expansion card',
+      () =>
+        blocks(
+          'u-testh3x001',
+          'Pack Hex',
+          { kind: 'blocks', cast: { target: { kind: 'square', range: 'los' }, steps: [{ do: 'createHex', hex: 'hex-of-pain' }] } } as CustomCard['behavior'],
+          'neutral',
+        ),
+    ],
+  ];
+  for (const [what, make] of cards)
+    it(`the turn comes back from the AI three times with ${what}`, () => {
+      const c = make();
+      const s: GameState = newGame(sandboxConfig(c, { me: 'You', ai: 'AI' }, 'cycles'));
+      let backs = 0;
+      for (let step = 0; step < 400 && backs < 3 && !s.winner; step++) {
+        const pid = s.pending[0]?.playerId ?? s.players[s.turn.active].id;
+        const legal = listActions(s, pid);
+        let a = pid === AI ? chooseAction(s, AI, { style: 'tactical', seed: step, budgetMs: 100 }) : null;
+        if (pid === HUMAN)
+          a = (
+            legal.find((x) => x.action.type === 'cast' && s.cards[x.action.cardId].defId === c.id) ??
+            legal.find((x) => x.action.type === 'endMoveCast') ??
+            legal.find((x) => x.action.type === 'draw') ??
+            legal[legal.length - 1]
+          ).action;
+        const wasAi = s.players[s.turn.active].id === AI;
+        applyActionMut(s, { playerId: pid, action: a ?? legal[legal.length - 1].action });
+        if (wasAi && s.players[s.turn.active].id === HUMAN) backs++;
+      }
+      expect(s.winner ? 3 : backs).toBe(3);
+    });
 });
