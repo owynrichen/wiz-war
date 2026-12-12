@@ -1,6 +1,6 @@
 # 3D rendering pipeline
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-12
 
 How the client draws the board in 3D, and how the 2D board gets the same models. The code is in `packages/client/src`.
 For how pieces should look, see [../3d-style-guide.md](../3d-style-guide.md). Effects are covered in
@@ -229,6 +229,18 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   millisecond time had set the clock in milliseconds, so animations ran far too fast (`wiz-war-klv`,
   `test/framePacing.test.ts`). r3f stops its clock for `frameloop="never"`, so the ticker starts it (`wiz-war-1a8`:
   without that every `dt` was 0 and model fade-ins, walks and effects froze).
+- **Resizing the window** (wiz-war-fzqp): a resize rebuilds the canvas's drawing buffer, the Look's and shadow
+  targets and the layout, so frames run long for a moment on any device. Counting them used to raise the stall check
+  (8 frames of 250 ms+), which offered the 2D board and "Report a problem" mid-resize, and the frame-rate watch then
+  dropped quality, a full shader recompile that froze the board for seconds. Now: the Canvas resizes 150 ms after the
+  last resize event (`resize.debounce`), not on every event of a drag; `diagnostics.ts` `noteResize`/`resizing` leave
+  frames, freezes and slow reports out until 1.5 s after the last resize (`FrameStats` skips its telemetry too);
+  `useResizing` unmounts the frame-rate watch for the same window (it restarts with fresh samples) and wakes the
+  board when it ends; `Game.tsx`'s action-bar observer queues one frame at a time and only writes changed CSS
+  variables. A frame that throws is caught in `FramePacer` (reported to the diagnostics ring, the loop goes on), so the
+  board recovers on the next frame. The slow offer is a toast and the dialog opens only from its button; neither
+  stops the render loop. `e2e/resize.mjs` (CI `3d-game`) resizes 20 times mid-match and checks the board draws, a move
+  works and no slow report fires while resizing.
 - **ShadowCache**: `shadowMap.autoUpdate` is off. Every 45 ms (not every frame: the walk itself cost main-thread time
   on each high-tier frame) it hashes the world matrices of the visible shadow casters at two precisions, and the
   shadow map is redrawn only when they change (coarse after 3 frames and 45 ms, fine after 6 frames and 95 ms: time

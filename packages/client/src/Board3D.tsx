@@ -50,7 +50,7 @@ import { cardFaceUrl } from './cardRender';
 import { cardName, objectName, t } from './i18n';
 import { useSetting } from './settings';
 import { useWizardLod } from './WizardLod';
-import { FramePacer, UPDATE_MS, wake } from './FramePacer';
+import { FramePacer, UPDATE_MS, useResizing, wake } from './FramePacer';
 import { pointInSector, SpinDriver, SpinVeil, Spun } from './SectorSpin3D';
 import { columnInSector, currentSpin, edgeInSector, inSector, noteSpins, spinning, useSpin, type Spin } from './sectorSpin';
 import { fadeNearCamera, firstPerson, onReplayFx, useCamera } from './Camera3D';
@@ -1705,6 +1705,8 @@ export default function Board3D(props: Props) {
 }
 
 const TIPS = 5;
+/** How long the window must stop changing size before the canvas is resized (ms). */
+const RESIZE_DEBOUNCE_MS = 150;
 
 /** The painted veil over the board while it sets up (wiz-war-5d9): the pieces arriving, then the table being prepared
  * (shaders and textures), with a tip. Progress: the pieces are the first 60%, the preparing the rest. */
@@ -1916,6 +1918,9 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
   }, [low]);
   const veiled = !!props.settingUp || !prepared;
   const [pacedIdle, setPacedIdle] = useState(false);
+  // resizing the window rebuilds the canvas and its buffers: those frames run long on any device, so the frame-rate
+  // watch stops meanwhile (it restarts with fresh samples), else it dropped quality mid-resize (wiz-war-fzqp)
+  const resizingNow = useResizing();
   // a game update (a move, a spell, an effect starting) draws at the full frame rate while it plays out
   // (the view object is rebuilt with the same content as the clock ticks: its sequence number says when it changed)
   useEffect(() => wake(UPDATE_MS, 'update'), [view.seq, spin, veiled, props.cues?.cues.length, props.moveSquares.size, highlights.size]);
@@ -1934,6 +1939,9 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
           camera={{ position: cam.initial.pos, fov: 45 }}
           dpr={dpr}
           frameloop="never"
+          // the drawing buffer (and the Look's and shadow targets) follow the size once a resize pauses, not on every
+          // event of a window being dragged (wiz-war-fzqp)
+          resize={{ debounce: { scroll: 50, resize: RESIZE_DEBOUNCE_MS } }}
           gl={alpha ? { alpha: true, premultipliedAlpha: true } : undefined}
           onCreated={({ gl, invalidate }) => {
             const made = performance.now();
@@ -1965,7 +1973,7 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
           <StartupPrep ready={ready && dressed} painted={paint !== 'off'} onReady={() => setPrepared(true)} onProgress={setPrep} />
           <FramePacer fps={fpsCap === 'unlimited' ? 0 : Number(fpsCap)} onIdle={setPacedIdle} />
           {/* a capped frame rate (or the quiet board's idle rate) would read as a sagging one */}
-          {!pinned && watchFps && fpsCap === 'unlimited' && !pacedIdle && <PerformanceMonitor onDecline={() => sag('decline')} onFallback={() => sag('fallback')} />}
+          {!pinned && watchFps && fpsCap === 'unlimited' && !pacedIdle && !resizingNow && <PerformanceMonitor onDecline={() => sag('decline')} onFallback={() => sag('fallback')} />}
           <FrameStats tier={low || sagged ? 'low' : 'high'} />
           <CameraShake />
           <FxFlash />

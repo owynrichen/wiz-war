@@ -1,6 +1,6 @@
 // The one-time 2D suggestion (wiz-war-egf): which devices count as weak, and that it shows once and never over a choice.
 import { afterEach, describe, expect, it } from 'vitest';
-import { noteFrame, noteSlow, onSlow, type SlowKind } from '../src/diagnostics';
+import { noteFrame, noteResize, noteSlow, onSlow, RESIZE_QUIET_MS, resizing, type SlowKind } from '../src/diagnostics';
 import { OFFER_EVERY_MS, shouldOffer2D } from '../src/SlowOffer';
 import { HINT_KEY, lowPerfReasons, markHintShown, shouldSuggest2D, type HintState } from '../src/viewHint';
 
@@ -85,6 +85,17 @@ describe('the 2D offer after a slow board (wiz-war-iyf)', () => {
     expect(seen).toEqual(['slow_frames']);
     noteSlow('frozen');
     expect(seen).toEqual(['slow_frames', 'frozen']);
+    off();
+  });
+  it('frames while the window is resized never count as slow (wiz-war-fzqp)', () => {
+    const seen: SlowKind[] = [];
+    const off = onSlow((k) => seen.push(k));
+    const t0 = 9_100_000_000;
+    noteResize(t0);
+    expect(resizing(t0 + RESIZE_QUIET_MS - 1)).toBe(true);
+    for (let i = 0; i < 40; i++) noteFrame(400, t0 + i * 30);
+    expect(seen).toEqual([]);
+    expect(resizing(t0 + RESIZE_QUIET_MS)).toBe(false);
     off();
   });
 });

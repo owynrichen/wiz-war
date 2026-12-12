@@ -262,13 +262,19 @@ export function Game({
     // and the turn prompt's bottom edge, which the board sits under on short phones (wiz-war-6rm)
     const stage = el.parentElement;
     const prompt = stage?.querySelector<HTMLElement>('.game-prompt');
-    // set next frame: setting it in the callback re-lays out the board and loops the observer
-    barObs.current = new ResizeObserver(() =>
-      requestAnimationFrame(() => {
-        stage?.style.setProperty('--action-bar-h', el.offsetHeight + 'px');
-        if (stage && prompt) stage.style.setProperty('--prompt-bottom', Math.round(prompt.getBoundingClientRect().bottom - stage.getBoundingClientRect().top) + 'px');
-      }),
-    );
+    // set next frame: setting it in the callback re-lays out the board and loops the observer. One pending frame at
+    // a time, and only a changed value is written: a window being resized fires this on every event, and each write
+    // re-laid out the board (and resized the 3D canvas) again (wiz-war-fzqp)
+    let queued = 0;
+    const set = (name: string, v: string) => stage && stage.style.getPropertyValue(name) !== v && stage.style.setProperty(name, v);
+    barObs.current = new ResizeObserver(() => {
+      if (queued) return;
+      queued = requestAnimationFrame(() => {
+        queued = 0;
+        set('--action-bar-h', el.offsetHeight + 'px');
+        if (stage && prompt) set('--prompt-bottom', Math.round(prompt.getBoundingClientRect().bottom - stage.getBoundingClientRect().top) + 'px');
+      });
+    });
     barObs.current.observe(el);
     if (prompt) barObs.current.observe(prompt);
   }, []);
