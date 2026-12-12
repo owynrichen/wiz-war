@@ -60,7 +60,8 @@ try {
   ];
   const before = await frames();
   const N = Number(process.env.RESIZES ?? 20);
-  const resizeAt = await page.evaluate(() => Date.now());
+  // from the first resize event the page sees: a slow test machine may report slowness of its own just before
+  await page.evaluate(() => addEventListener('resize', () => (window.__resizeAt ??= Date.now())));
   for (let i = 0; i < N; i++) {
     const [w, h] = sizes[i % sizes.length];
     await page.setViewportSize({ width: w + (i % 3) * 17, height: h - (i % 4) * 11 });
@@ -113,7 +114,8 @@ try {
   const loaf = await page.evaluate(() => window.__loaf);
   if (process.env.LOAF) console.log(`long frames: ${JSON.stringify(loaf.filter((l) => l.ms > 150))}`);
   // under automation the slow-board check records instead of offering (diagnostics.ts): nothing while resizing
-  const during = (await page.evaluate(() => window.__wizwarSlowSeen ?? [])).filter((s) => s.t >= resizeAt && s.t <= resizeEnd + 1000);
+  const { seen, resizeAt } = await page.evaluate(() => ({ seen: window.__wizwarSlowSeen ?? [], resizeAt: window.__resizeAt }));
+  const during = seen.filter((s) => s.t >= resizeAt && s.t <= resizeEnd + 1000);
   if (during.length) fail(`the slow-board check fired while resizing: ${JSON.stringify(during)}`);
   if (await page.locator('.ui-toast').filter({ hasText: 'running slowly' }).count()) fail('a "board seems slow" offer appeared from resizing');
   if (await page.locator('.view-hint').count()) fail('the 2D dialog opened from resizing');
