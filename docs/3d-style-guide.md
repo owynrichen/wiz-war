@@ -223,7 +223,8 @@ wizards and forms use the same chibi proportions, big hats and soft shapes (see
   | Treasure, trap models      | 512 KB    | 3k        | 1 × 1024² shade + 1 × 1024² normal (treasure: one baked atlas for all chest styles) |
   | Dropped items              | 256 KB    | 1k        | 1 × 256²      |
   | Everything else            | 512 KB    | 2k        | 1 × 512²      |
-  | All models together        | 8 MB      |           |               |
+  | Creatures (Bestial Forces) | 512 KB    | 4–6k      | 1 × 1024² set |
+  | All models together        | 12 MB     |           |               |
 
 - **Animations:** see the next section. Wizard and form models are rejected
   if a required clip is missing.
