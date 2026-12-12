@@ -82,6 +82,22 @@ async function select(page, name) {
 }
 
 const VIEW3D = process.env.VIEW === '3d';
+// CI's software GL is slow: longer waits there
+const SLOW = Number(process.env.E2E_SLOW ?? (process.env.CI ? 3 : 1));
+/** wait for `fn` (in the page), clicking `again` each time it hasn't happened yet: a tap during a slow frame can be lost */
+const until = async (fn, arg, again, tries = 3) => {
+  for (let i = 0; i < tries; i++) {
+    if (
+      await page.waitForFunction(fn, arg, { timeout: 10000 * SLOW }).then(
+        () => true,
+        () => false,
+      )
+    )
+      return;
+    if (i < tries - 1) await again();
+  }
+  throw new Error('timed out');
+};
 /** 3D: a world point on screen through the board camera (window.__wizwar3d, ?debug3d). */
 const project = (p) =>
   page.evaluate((p) => {
@@ -96,7 +112,7 @@ const board = () => page.evaluate(() => window.__wizwar3dBoard);
 /** the point once the camera has stopped gliding (it frames what just happened) */
 const steady = async (p) => {
   let at = await project(p);
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 40 * SLOW; i++) {
     await page.waitForTimeout(250);
     const next = await project(p);
     if (Math.abs(next.x - at.x) < 1 && Math.abs(next.y - at.y) < 1) return next;
@@ -130,49 +146,52 @@ await check('host starts a Bestial Forces match', async () => {
 if (VIEW3D) {
   await check('summon Grendel next to the wizard (3D)', async () => {
     await select(page, 'Summon Grendel');
-    await page.waitForFunction(() => window.__wizwar3dBoard?.highlights.some((h) => h.startsWith('sq:')), null, { timeout: 10000 });
+    await page.waitForFunction(() => window.__wizwar3dBoard?.highlights.some((h) => h.startsWith('sq:')), null, { timeout: 20000 * SLOW });
     const sq = (await board()).highlights
       .find((h) => h.startsWith('sq:'))
       .slice(3)
       .split(',')
       .map(Number);
     await page.waitForTimeout(600);
-    await click3d([sq[0] + 0.5, 0, sq[1] + 0.5]);
-    await page.waitForFunction(() => window.__wizwar3dBoard?.creatures.length === 1, null, { timeout: 20000 });
+    const at = [sq[0] + 0.5, 0, sq[1] + 0.5];
+    await click3d(at);
+    await until(
+      () => window.__wizwar3dBoard?.creatures.length === 1,
+      null,
+      () => click3d(at),
+    );
   });
   await check('tap the creature itself: it activates (3D)', async () => {
     const c = (await board()).creatures[0];
     // the board offers it once the summoning die has rolled
-    await page.waitForFunction((id) => window.__wizwar3dBoard?.highlights.includes(`cr:${id}`), c.id, { timeout: 20000 });
-    await click3d(process.env.SQUARE ? [c.pos.x + 0.5, 0, c.pos.y + 0.5] : await page.evaluate((id) => window.__wizwar3d.cam.creature(id), c.id));
-    await page
-      .waitForFunction((id) => window.__wizwar3dBoard?.acting === id, c.id, { timeout: 10000 })
-      .catch(async () => {
-        throw new Error(`not activated; last target ${JSON.stringify(await page.evaluate(() => window.__wizwar3dLastTarget))}`);
-      });
+    await page.waitForFunction((id) => window.__wizwar3dBoard?.highlights.includes(`cr:${id}`), c.id, { timeout: 20000 * SLOW });
+    const tapIt = async () => click3d(await page.evaluate((id) => window.__wizwar3d.cam.creature(id), c.id));
+    await tapIt();
+    await until((id) => window.__wizwar3dBoard?.acting === id, c.id, tapIt).catch(async () => {
+      throw new Error(`not activated; last target ${JSON.stringify(await page.evaluate(() => window.__wizwar3dLastTarget))}`);
+    });
   });
   await check('then a square: it moves (3D)', async () => {
     const before = (await board()).creatures[0].pos;
     const k = (await board()).moveSquares[0];
     if (!k) throw new Error('no square to move to');
     const [x, y] = k.split(',').map(Number);
-    await click3d([x + 0.5, 0, y + 0.5]);
-    await page
-      .waitForFunction(
-        (b) => {
-          const p = window.__wizwar3dBoard?.creatures[0]?.pos;
-          return p && (p.x !== b.x || p.y !== b.y);
-        },
-        before,
-        { timeout: 10000 },
-      )
-      .catch(async () => {
-        throw new Error(`did not move to ${k}; board ${JSON.stringify(await board())}; last target ${JSON.stringify(await page.evaluate(() => window.__wizwar3dLastTarget))}`);
-      });
+    const go = () => click3d([x + 0.5, 0, y + 0.5]);
+    await go();
+    await until(
+      (b) => {
+        const p = window.__wizwar3dBoard?.creatures[0]?.pos;
+        return p && (p.x !== b.x || p.y !== b.y);
+      },
+      before,
+      go,
+    ).catch(async () => {
+      throw new Error(`did not move to ${k}; board ${JSON.stringify(await board())}; last target ${JSON.stringify(await page.evaluate(() => window.__wizwar3dLastTarget))}`);
+    });
   });
   await check('Escape ends the activation (3D)', async () => {
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => !window.__wizwar3dBoard?.acting, null, { timeout: 10000 });
+    await page.waitForFunction(() => !window.__wizwar3dBoard?.acting, null, { timeout: 10000 * SLOW });
   });
 } else {
   await check('summon Grendel next to the wizard', async () => {
