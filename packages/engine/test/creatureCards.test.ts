@@ -68,7 +68,7 @@ describe('single-target cards on creatures', () => {
   it('Prismatic Bolt, Waterbolt, Globe of Pain, Spectral Grasp and Screaming Skull damage a creature', () => {
     for (const [defId, extra, lost] of [
       ['chaos-prismatic-bolt', {}, 3],
-      ['elemental-waterbolt', { params: { damage: 1 } }, 1],
+      ['elemental-waterbolt', { params: { damage: 1, dir: 'E' } }, 1],
       ['thaumaturgy-globe-of-pain', {}, 1],
       ['necromancy-spectral-grasp', {}, 1],
       ['necromancy-screaming-skull', {}, 2],

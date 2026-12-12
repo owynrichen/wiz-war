@@ -9,7 +9,7 @@ import creatureMessages from '../../../data/locales/engine/en.creatures.json';
 import { card, ENGINE_MESSAGES, m, type Msg, type Text } from './msg.js';
 import type { CardImpl, CastCtx, Variant } from './registry.js';
 import { rollDie } from './rng.js';
-import { canSee, createEffect, doorUnlockedFor, effectKey, endEffect, killWizard, MOVE_BLOCKING_OBJECTS, objectsAt } from './rules.js';
+import { canSee, createEffect, damageWizard, doorUnlockedFor, effectKey, endEffect, killWizard, MOVE_BLOCKING_OBJECTS, objectsAt } from './rules.js';
 import { hexAt } from './hexes.js';
 import { FORM_MODS } from './modifiers.js';
 import { cardDef, log, newId, player } from './state.js';
@@ -208,6 +208,8 @@ export function creatureStep(s: GameState, c: Creature, dir: Dir): Pos | null {
   }
   if (objectsAt(s, st.to).some((o) => MOVE_BLOCKING_OBJECTS.has(o.kind))) return null;
   if (creaturesAt(s, st.to).some((x) => x.id !== c.id)) return null;
+  // a Big Man (a wizard in Big Man Form) fills his square
+  if (s.players.some((w) => w.alive && samePos(w.pos, st.to) && s.effects.some((e) => e.id === w.transformation && effectKey(e) === 'big-man-form'))) return null;
   if (s.effects.some((e) => e.target.kind === 'creature' && e.target.creatureId === c.id && e.data?.rooted)) return null;
   return st.to;
 }
@@ -516,6 +518,7 @@ Object.assign(CREATURE_RULES, {
     return c ? damageCreature(s, c, amount, info) : 0;
   },
   squareFree: (s: GameState, pos: Pos) => !creaturesAt(s, pos).length,
+  bigAt: (s: GameState, pos: Pos) => creaturesAt(s, pos).some((c) => creatureForm(s, c) === 'big-man-form'),
   planOptions: (s: GameState) => {
     const a = s.turn.activation;
     const c = a && creatureById(s, a.creatureId);
@@ -589,6 +592,11 @@ export function creatureEnter(s: GameState, c: Creature) {
     } else if (o.kind === 'boneyard') hurt(rollDie(s, { roller: c.controller, purpose: 'boneyard' }), false);
   }
   if (!alive()) return;
+  // a slime oozing in: 1 physical to every wizard and creature there, not an attack
+  if (slime) {
+    for (const w of s.players) if (w.alive && samePos(w.pos, here)) damageWizard(s, w.id, 1, { magical: false, sourceId: c.controller, isAttack: false });
+    for (const x of creaturesAt(s, here)) if (x.id !== c.id) damageCreature(s, x, 1, { magical: false, sourceId: c.controller });
+  }
   // a wizard in Bone Armor in the square
   for (const w of s.players) if (w.alive && samePos(w.pos, here) && s.effects.some((e) => effectKey(e) === 'bone-armor' && e.target.kind === 'wizard' && e.target.playerId === w.id)) hurt(1, false);
   const hex = s.config.expansions ? hexAt(s, here) : undefined;

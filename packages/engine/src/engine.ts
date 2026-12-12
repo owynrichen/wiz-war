@@ -6,7 +6,22 @@ import { boardSquares, samePos, isAdjacentSquare } from './board.js';
 import { implFor, implKey, Variant } from './registry.js';
 import { rollDie, shuffle } from './rng.js';
 import { beguiledFrom } from './hexes.js';
-import { AFTER_FRAME, AFTER_HIT, AFTER_MOVE, BEFORE_HIT, CARRY_BLOCKED, CAST_ORIGINS, CREATURE_RULES, ENERGY_OF, KEEP_TOKENS, PUNCH, ROOTED, TURN_START } from './hooks.js';
+import {
+  AFTER_FRAME,
+  AFTER_HIT,
+  AFTER_MOVE,
+  BEFORE_HIT,
+  CARRY_BLOCKED,
+  CAST_ORIGINS,
+  CREATURE_RULES,
+  ENERGY_OF,
+  FRAME_PUSHED,
+  KEEP_TOKENS,
+  PUNCH,
+  ROOTED,
+  TOKEN_REMOVED,
+  TURN_START,
+} from './hooks.js';
 import {
   baseSpeed,
   canSee,
@@ -335,6 +350,7 @@ export function pushFrame(s: GameState, f: Frame) {
   const impl = f.defId ? implFor(f.defId) : undefined;
   f.queue = impl?.mundane ? [] : respondentsFor(s, f);
   s.stack.push(f);
+  if (s.config.expansions) for (const h of FRAME_PUSHED) h(s, f);
 }
 
 function resolveFrame(s: GameState, f: Frame) {
@@ -531,6 +547,7 @@ export function startTurn(s: GameState) {
     if (e.casterId !== p.id || e.tokens === null || !s.effects.includes(e)) continue;
     if (s.config.expansions && KEEP_TOKENS.some((h) => h(s, p))) continue;
     e.tokens -= 1;
+    if (s.config.expansions) for (const h of TOKEN_REMOVED) h(s, e);
     if (e.tokens <= 0) endEffect(s, e.id, 'expired');
   }
   if (p.stun > 0) {

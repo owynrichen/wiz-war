@@ -2,7 +2,7 @@ import { DELTA, edgeBlocksLos, edgeKeyOf, edgeSquares, getEdge, hasLos, isAdjace
 import { losLimit, withinSight } from './globals.js';
 import { hasStatus, statusEffects } from './statuses.js';
 import { formMods, itemStat } from './modifiers.js';
-import { CREATURE_RULES, SECTOR_ENTER, DAMAGE_IMMUNE, DAMAGE_TAKEN, DYING, HAND_LIMIT, MAINTAINED_FREE, OBJECT_GONE, STEP_THROUGH } from './hooks.js';
+import { CREATURE_RULES, SPEED, SECTOR_ENTER, DAMAGE_IMMUNE, DAMAGE_TAKEN, DYING, HAND_LIMIT, MAINTAINED_FREE, OBJECT_GONE, STEP_THROUGH } from './hooks.js';
 import { card, english, m, objectMsg } from './msg.js';
 import { implKey, implFor } from './registry.js';
 import { rollDie } from './rng.js';
@@ -53,7 +53,9 @@ export function form(s: GameState, p: PlayerState): string | null {
 export function baseSpeed(s: GameState, p: PlayerState): number {
   // Curse of Ice (Malefic Curses): base speed 2 while it lasts
   if (s.config.expansions && effectsOn(s, p.id, 'curse-of-ice').length) return 2;
-  return (formMods(s, p).speed ?? BASE_SPEED) + itemStat(s, p, 'speed');
+  const extra = s.config.expansions ? SPEED.reduce((n, h) => n + h(s, p), 0) : 0;
+  const v = (formMods(s, p).speed ?? BASE_SPEED) + itemStat(s, p, 'speed') + extra;
+  return s.config.expansions ? Math.max(0, v) : v;
 }
 
 export function handLimit(s: GameState, p: PlayerState): number {
@@ -126,7 +128,7 @@ function isBigMan(s: GameState, p: PlayerState) {
 
 export function squareBlocksLos(s: GameState, pos: Pos): boolean {
   if (objectsAt(s, pos).some((o) => LOS_BLOCKING_OBJECTS.has(o.kind))) return true;
-  return wizardsAt(s, pos).some((p) => isBigMan(s, p));
+  return wizardsAt(s, pos).some((p) => isBigMan(s, p)) || (!!s.creatures?.length && !!CREATURE_RULES.bigAt?.(s, pos));
 }
 
 export interface SeeOptions {
@@ -228,6 +230,7 @@ export function checkStep(s: GameState, p: PlayerState, dir: Dir, opts: { ignore
     }
   }
   if (objectsAt(s, st.to).some((o) => MOVE_BLOCKING_OBJECTS.has(o.kind))) return { ok: false, reason: 'blocked' };
+  if (s.creatures?.length && CREATURE_RULES.bigAt?.(s, st.to)) return { ok: false, reason: 'big man' };
   const others = wizardsAt(s, st.to).filter((w) => w.id !== p.id);
   if (others.some((w) => isBigMan(s, w)) && !mist) return { ok: false, reason: 'big man' };
   if (isBigMan(s, p) && others.length) {

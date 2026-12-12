@@ -107,12 +107,9 @@ export default defineConfig({
           // the expansion schools' code and cards load on demand (wiz-war-pjh.5: packages/client/src/expansions.ts)
           if (/data\/art\/manifest\.json\?library/.test(id)) return 'art-library';
           if (/data\/art\/manifest\.json\?game/.test(id)) return 'art-index';
-          if (
-            /packages\/engine\/src\/(expansions\/(bestial|index)\.ts$|creatures\.ts$|creatureCards\.ts$|cards\/(mythology|totem|draconic)\.ts$)|data\/cards\/expansions\/(mythology|totem|draconic)\.json|data\/locales\/engine\/en\.creatures\.json/.test(
-              id,
-            )
-          )
-            return 'engine-bestial';
+          // Bestial Forces: the creature system, then its three schools' cards (both load for a Bestial match)
+          if (/packages\/engine\/src\/(cards\/(mythology|totem|draconic)|expansions\/bestial)\.ts$|data\/cards\/expansions\/(mythology|totem|draconic)\.json/.test(id)) return 'engine-bestial-schools';
+          if (/packages\/engine\/src\/(expansions\/index\.ts$|creatures\.ts$|creatureCards\.ts$)|data\/locales\/engine\/en\.creatures\.json/.test(id)) return 'engine-bestial';
           if (/packages\/engine\/src\/(expansions\/|cards\/(hexcraft|chaos|necromancy)\.ts$)|data\/cards\/expansions\//.test(id)) return 'engine-malefic';
           if (/packages\/engine\/src\/(msg|data|look|art|protocol|locale|cardSchema)\.ts$|data\/(cards|boards|art|locales\/engine)\//.test(id)) return 'engine-core';
           if (/packages\/engine\/src\//.test(id)) return 'engine';

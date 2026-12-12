@@ -88,9 +88,27 @@ extend('prismatic-bolt', {
   },
 });
 
+/** The way straight away from a square (knockback, pushes). */
+const away = (from: { x: number; y: number }, to: { x: number; y: number }): Dir => {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  return Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'E' : 'W') : dy > 0 ? 'S' : 'N';
+};
+
 extend('waterbolt', {
-  variants: (ctx) => inReach(ctx, 'los').map((c) => cv(ctx.s, tgt(c), { damage: ctx.energy })),
-  creature: (s, f, c) => void hitCreature(s, f, c.id, f.energy, { element: 'water' }),
+  // damage, knockback, or some of each (as for a wizard), the knockback straight away from the caster
+  variants: (ctx) =>
+    inReach(ctx, 'los').flatMap((c) =>
+      Array.from({ length: ctx.energy + 1 }, (_, k) => ({
+        target: tgt(c),
+        label: m('creature.water', { creature: creatureName(c), n: k, kb: ctx.energy - k }),
+        params: { damage: k, dir: away(ctx.origin, c.pos) },
+      })),
+    ),
+  creature: (s, f, c) => {
+    if (f.params.damage > 0) hitCreature(s, f, c.id, f.params.damage, { element: 'water' });
+    for (let i = 0; i < f.energy - (f.params.damage ?? 0) && creatureById(s, c.id); i++) if (!forceCreatureStep(s, c, f.params.dir ?? away(f.origin, c.pos), { noDoors: true })) break;
+  },
 });
 
 extend('heave-ho', {
@@ -125,7 +143,12 @@ extend('spectral-grasp', {
 
 extend('screaming-skull', {
   variants: (ctx) => inReach(ctx, 'sector').map((c) => cv(ctx.s, tgt(c))),
-  creature: (s, f, c) => void hitCreature(s, f, c.id, 2),
+  // 2 damage, then a die of squares straight away from the caster
+  creature: (s, f, c) => {
+    hitCreature(s, f, c.id, 2);
+    const n = rollDie(s, { roller: f.casterId, purpose: 'screaming-skull' });
+    for (let i = 0; i < n && creatureById(s, c.id); i++) if (!forceCreatureStep(s, c, away(f.origin, c.pos))) break;
+  },
 });
 
 extend('terrify', {

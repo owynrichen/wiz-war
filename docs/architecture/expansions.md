@@ -28,7 +28,14 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   `TURN_START` (Serpent) and `AFTER_HIT` (Wolf); `totemsInPlay` and `maintainedTotems` feed Spiritual Infusion
   (`ENERGY_OF.totem`), Primal Scream, Feral Strike (`f.mods.uncancelable`), Wrath of the Ancestors and the Totem Spirit.
   Spirits draw as their stand-in until their models are approved.
-- **Planned**: Draconic; the Bestial Forces rules section is a stub.
+- **Built (wiz-war-pjh.1.11)**: Draconic (`packages/engine/src/cards/draconic.ts`): the Drake (guards the treasure in its
+  square through `CARRY_BLOCKED`; summoned as a counter on a pick-up in your home sector), the creature attack spells
+  (Fearsome Bite through `SPEED` and `ROOTED`, Flame Breath, Raking Talons, Tail Slap, Winged Strike; cast through a
+  creature they come from its square and move it), Dragon Scales, Regeneration (`TOKEN_REMOVED`), Treasure Lust
+  (`FRAME_PUSHED` asks the target before anyone responds), Magic Resistance (the attacker is asked). Creature edge cases
+  (wiz-war-pjh.1.22): Big Man Form on a creature fills its square (`CREATURE_RULES.bigAt`), creatures can't enter a Big
+  Man's square, slimes hurt what they ooze into, Waterbolt and Screaming Skull push creatures.
+- **Planned**: the Bestial Forces Library, rules and tutorial (wiz-war-pjh.1.12); the rules section is a stub.
 
 ## Data and loading
 
@@ -70,7 +77,8 @@ flowchart LR
   `packages/engine/src/expansions/index.ts`, which imports one module per expansion: `expansions/malefic.ts` (hex
   effects, Hexcraft, Chaos, Necromancy) and `expansions/bestial.ts` (creatures, `creatureCards.ts`, Mythology, Totem,
   Draconic). The client's Vite config aliases `@wizwar/engine` to `core.ts` and puts each in its own chunk,
-  `engine-malefic` and `engine-bestial` (20 KB budget each, `tools/check-bundle.mjs`; wiz-war-pjh.1.10). Creature rules
+  `engine-malefic`, and Bestial Forces in two loaded together, `engine-bestial` (the creature system) and
+  `engine-bestial-schools` (Mythology, Totem, Draconic), 20 KB budget each (`tools/check-bundle.mjs`). Creature rules
   for Malefic Curses cards wait for those cards with `extendImpl` (`registry.ts`), so either chunk may load first.
 - `packages/client/src/expansions.ts` `ensureExpansions(ids)` loads the given expansions' chunks once (no ids: all, for
   the Library, rules and card checks). `App.tsx` waits for it before showing a match

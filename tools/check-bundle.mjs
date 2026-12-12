@@ -31,7 +31,9 @@ const budgets = [
   // the expansion schools' rules and cards, loaded only for matches, replays, sandboxes and the Library that need them
   // one chunk per expansion, each loaded only when needed (wiz-war-pjh.1.10)
   { name: 'Malefic Curses code (engine-malefic-*.js, on demand)', match: /^engine-malefic-.*\.js$/, max: 20 * KB },
-  { name: 'Bestial Forces code (engine-bestial-*.js, on demand)', match: /^engine-bestial-.*\.js$/, max: 20 * KB },
+  // Bestial Forces in two chunks loaded together: the creature system, and Mythology, Totem and Draconic's cards
+  { name: 'Bestial Forces creatures (engine-bestial-*.js, on demand)', match: /^engine-bestial-(?!schools).*\.js$/, max: 20 * KB },
+  { name: 'Bestial Forces schools (engine-bestial-schools-*.js, on demand)', match: /^engine-bestial-schools-.*\.js$/, max: 20 * KB },
   // 75 KB: no art manifest (wiz-war-czh.29)
   { name: 'sandbox AI worker (sandbox.worker-*.js, lazy)', match: /^sandbox\.worker-.*\.js$/, max: 75 * KB },
   // the art manifest's views (wiz-war-czh.29, packages/client/src/artManifestView.ts): the game's asset index (loaded
