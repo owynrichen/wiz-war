@@ -39,7 +39,8 @@ The e2e shards (`tools/ci-plan.mjs` `SHARDS`; `tools/docs-drift.mjs` checks this
 | `2d-phone` | PR | chromium | `tutorialPhone`, `tutorialPhoneRtl`, `tutorialPhoneWide`, `tutorialPhoneWideRtl`, `tutorialPhoneShort`, `dialogs`, `playPhone`, `playPhoneShort`, `menuTourPhone`, `layout`, `workshopPhone`, `packsPhone`, `expansionsPhone`, `creaturesPhone`, `dicePhone`, `spellbookPhone`, `tutorialExpansionsPhone` | the action buttons never under the hand, every dialog inside the screen |
 | `2d-cues` | PR | chromium | `cardActions`, `dirCues`, `motion` |  |
 | `visual` | PR | chromium | `visual` | the visual regression check, see [Visual regression](#visual-regression) |
-| `3d-game` | PR | chromium | `play3d`, `rotateSector`, `turnClock`, `soloWait`, `catchUp`, `dice3d`, `creatures3d`, `creatures3dPhone` |  |
+| `3d-game` | PR | chromium | `play3d`, `rotateSector`, `turnClock`, `soloWait`, `catchUp`, `dice3d` |  |
+| `3d-creatures` | PR | chromium | `creatures3d`, `creatures3dPhone` |  |
 | `webkit-phone` | PR | webkit | `tutorialPhone`, `playPhone`, `playPhoneShort`, `report`, `audio`, `frameTiming` | WebKit as an iPhone, see [WebKit and iOS](#webkit-and-ios) |
 | `webkit-phone-ui` | PR | webkit | `menuTourPhone`, `dialogs`, `layout`, `tutorialExpansionsPhone` | WebKit as an iPhone |
 | `3d-camera-follow` | main | chromium | `cameraFollow` | follow smoothness, draw calls, pan, per-player views; `camera.mjs` `PART=follow,framing,replay` split one 9 to 18 minute job |
