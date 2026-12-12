@@ -1,6 +1,6 @@
 # Technical architecture
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-12
 
 The architecture docs (beads `wiz-war-etf`). Each doc is written from the code; file paths are given so you can
 check them.
@@ -32,6 +32,7 @@ check them.
 | [card-creator.md](card-creator.md) | Card Workshop (phases 0-3 built): custom card schema, building-block interpreter, pack store and share codes, host option, replays, limits | 2026-12-12 |
 | [dice.md](dice.md) | Dice rolls: the one roll helper and its `die` event, and how clients show every roll | 2026-12-12 |
 | [expansions.md](expansions.md) | Malefic Curses and Bestial Forces: expansion data and loading, the match option, protocols 2 and 4, hexes, teleportation, flash energy, creatures | 2026-12-12 |
+| [offline.md](offline.md) | Offline play (design): the shared MatchHost, the in-browser host and transport, service worker and packs, IndexedDB, vs AI and pass-and-play, mobile | 2026-12-12 |
 | [deploy-selfhosted.md](deploy-selfhosted.md) | Self-hosted deploy plan: k3s + Argo CD vs Proxmox LXC, the recommended k3s design, implementation beads | 2026-12-08 |
 
 ## Keeping these docs current
