@@ -71,6 +71,8 @@ export const CREATURE_RULES: {
   squareFree?: (s: GameState, pos: Pos) => boolean;
   /** the frame is a creature's (its attack, or a spell cast through it) and the creature has Strength */
   strong?: (s: GameState, f: Frame) => boolean;
+  /** the acting creature's moves and printed attacks, without labels or casts (the AI's quick plan) */
+  planOptions?: (s: GameState) => { moves: { action: Action; to: Pos }[]; attacks: Action[] };
   /** a wizard entered a square (Minotaur) */
   entered?: (s: GameState, p: PlayerState) => void;
 } = {};

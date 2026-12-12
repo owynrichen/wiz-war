@@ -516,6 +516,23 @@ Object.assign(CREATURE_RULES, {
     return c ? damageCreature(s, c, amount, info) : 0;
   },
   squareFree: (s: GameState, pos: Pos) => !creaturesAt(s, pos).length,
+  planOptions: (s: GameState) => {
+    const a = s.turn.activation;
+    const c = a && creatureById(s, a.creatureId);
+    if (!a || !c) return { moves: [], attacks: [] };
+    const moves: { action: Action; to: Pos }[] = [];
+    if (canMove(s, c)) {
+      if (a.movement >= 1)
+        for (const d of DIRS) {
+          const to = creatureStep(s, c, d);
+          if (to) moves.push({ action: { type: 'creatureMove', creatureId: c.id, dir: d }, to });
+        }
+      if (!a.moved) for (const to of CREATURES[c.kind]?.moveTargets?.(s, c) ?? []) moves.push({ action: { type: 'creatureMove', creatureId: c.id, to }, to });
+    }
+    const attacks: Action[] = [];
+    if (canCreatureAttack(s, c)) attacksOf(s, c).forEach((atk, i) => atk.targets(s, c).forEach((t) => attacks.push({ type: 'creatureAttack', creatureId: c.id, attack: i, target: t })));
+    return { moves, attacks };
+  },
   strong: (s: GameState, f: Frame) => {
     const c = creatureById(s, (f.params.creatureId ?? f.params.via) as string);
     return !!c && !!creatureEffect(s, c, 'strength');

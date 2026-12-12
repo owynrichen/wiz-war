@@ -71,11 +71,15 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
   }, [source]);
 
   // a match with expansions replays once their code is in (wiz-war-pjh.5)
-  const needExp = !!rec?.config.expansions?.length || packUsesExpansions(rec?.config.customCards?.pack).length > 0;
-  const [expReady, setExpReady] = useState(() => expansionsLoaded());
+  const expIds = useMemo(() => [...new Set([...(rec?.config.expansions ?? []), ...packUsesExpansions(rec?.config.customCards?.pack)])], [rec]);
+  const needExp = expIds.length > 0;
+  // ready when this record's expansions are in (decided per record: it arrives after the first render)
+  const expKey = expIds.join(',');
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const expReady = loadedFor === expKey || expansionsLoaded(expIds);
   useEffect(() => {
-    if (needExp && !expReady) void ensureExpansions().then(() => setExpReady(true));
-  }, [needExp, expReady]);
+    if (needExp && !expReady) void ensureExpansions(expIds).then(() => setLoadedFor(expKey));
+  }, [needExp, expReady, expKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const player = useMemo(() => (rec && (!needExp || expReady) ? new ReplayPlayer(rec) : null), [rec, needExp, expReady]);
   const state = useMemo(() => (player ? player.stateAt(step) : null), [player, step]);
 

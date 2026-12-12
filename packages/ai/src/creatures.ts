@@ -2,7 +2,7 @@
 // played as one compound action: the search simulates `activateCreature` followed by a greedy plan (attack the
 // weakest foe in reach, else step toward the nearest one, then end), so creatures add one candidate each, not a
 // branch per step. Nothing here runs in matches without creatures.
-import { applyActionMut, listActions, type Action, type Creature, type GameState, type PlayerId, type Pos } from '@wizwar/engine';
+import { applyActionMut, CREATURE_RULES, type Action, type GameState, type PlayerId, type Pos } from '@wizwar/engine';
 
 const manhattan = (a: Pos, b: Pos) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 
@@ -24,17 +24,19 @@ function hostile(s: GameState, meId: PlayerId, t: { kind: string; playerId?: str
   return false;
 }
 
-/** The next step of the acting creature's greedy plan. */
+/** The next step of the acting creature's greedy plan. Cheap: the creature's own options (CREATURE_RULES.planOptions),
+ * not the full legal-action list; creature attack spells and the Genie's cast come from the search instead. */
 export function creaturePlanStep(s: GameState, meId: PlayerId): Action {
   const a = s.turn.activation!;
   const c = s.creatures?.find((x) => x.id === a.creatureId);
-  const acts = listActions(s, meId);
   const end: Action = { type: 'endActivation' };
   if (!c) return end;
-  const attacks = acts
-    .filter((x) => (x.kind === 'creatureAttack' || x.kind === 'creatureCast') && hostile(s, meId, (x.action as { target?: any }).target))
-    .sort((x, y) => targetLife(s, (x.action as any).target) - targetLife(s, (y.action as any).target));
-  if (attacks.length) return attacks[0].action;
+  const opts = CREATURE_RULES.planOptions?.(s) ?? { moves: [], attacks: [] };
+  const attacks = opts.attacks.filter((x) => hostile(s, meId, (x as { target?: any }).target)).sort((x, y) => targetLife(s, (x as any).target) - targetLife(s, (y as any).target));
+  if (attacks.length) return attacks[0];
+  // the Genie's wish (no target): draw a card
+  const wish = opts.attacks.find((x) => (x as { target?: { kind: string } }).target?.kind === 'none');
+  if (wish) return wish;
   const goals = foes(s, meId);
   if (!goals.length) return end;
   const dist = (p: Pos) => Math.min(...goals.map((g) => manhattan(g, p)));
@@ -42,21 +44,14 @@ export function creaturePlanStep(s: GameState, meId: PlayerId): Action {
   if (here <= 1) return end;
   let best: Action | null = null;
   let bestD = here;
-  for (const x of acts) {
-    if (x.action.type !== 'creatureMove') continue;
-    const to = x.action.to ?? step(c, x.action.dir!);
-    const d = dist(to);
+  for (const mv of opts.moves) {
+    const d = dist(mv.to);
     if (d < bestD) {
       bestD = d;
-      best = x.action;
+      best = mv.action;
     }
   }
   return best ?? end;
-}
-
-function step(c: Creature, dir: string): Pos {
-  const d = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] }[dir] ?? [0, 0];
-  return { x: c.pos.x + d[0], y: c.pos.y + d[1] };
 }
 
 /** Play out an activation started by `activateCreature` on a scratch state (the caller resolves responses). */

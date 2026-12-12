@@ -91,8 +91,18 @@ export function implKey(defId: string): string {
   return k;
 }
 
+/** Changes to a card's behaviour from another expansion (creatures on Malefic Curses cards): applied when the card is
+ * registered, or at once if it already is, so either expansion's code may load first. */
+const PENDING: Record<string, ((impl: CardImpl) => CardImpl)[]> = {};
+
 export function register(key: string, impl: CardImpl) {
   IMPLS[key] = impl;
+  for (const f of PENDING[key] ?? []) IMPLS[key] = f(IMPLS[key]);
+}
+
+export function extendImpl(key: string, f: (impl: CardImpl) => CardImpl) {
+  (PENDING[key] ??= []).push(f);
+  if (IMPLS[key]) IMPLS[key] = f(IMPLS[key]);
 }
 
 export function implFor(defId: string): CardImpl | undefined {

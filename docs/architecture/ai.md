@@ -73,8 +73,10 @@ flowchart TD
 
 `packages/ai/src/creatures.ts`. A creature's activation is one compound action: `simulate` follows
 `activateCreature` with a greedy plan (attack the weakest foe in reach, else step toward the nearest one, then end),
-so each creature adds one candidate, not a branch per step (`prune` always keeps them, kind `creature`). In a real
-activation `chooseAction` plays the same plan step by step (`creaturePlanStep`). `evaluate` adds `creatureValue`
+so each creature adds one candidate, not a branch per step (`prune` always keeps them, kind `creature`), and only at
+the first ply (`extend` leaves activations out). The plan reads the creature's own options (`CREATURE_RULES.planOptions`),
+not the full legal-action list. In a real activation `chooseAction` plays the same plan step by step
+(`creaturePlanStep`), simulating creature attack spells cast through the creature against it. `evaluate` adds `creatureValue`
 (life and closeness to foes, mine minus the enemies') only when creatures exist. Casual activates its creatures
 without search. Test: `packages/ai/test/ai-creatures.test.ts`.
 

@@ -19,7 +19,7 @@ export function loadMatchCards(matchId: string): Promise<boolean> {
   if (!p) {
     p = matchCards(matchId).then(async (cfg) => {
       // a pack whose cards use an expansion's mechanics brings that code in first (wiz-war-pjh.5)
-      if (cfg && packUsesExpansions(cfg.pack).length) await ensureExpansions();
+      if (cfg && packUsesExpansions(cfg.pack).length) await ensureExpansions(packUsesExpansions(cfg.pack));
       installPackCards(cfg);
       return !!cfg;
     });

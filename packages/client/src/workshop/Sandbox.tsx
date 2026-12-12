@@ -45,11 +45,12 @@ function aiMover() {
 
 /** A card that uses an expansion's mechanics (createHex) brings that code in before the practice match starts (wiz-war-pjh.5). */
 export default function Sandbox({ card, onBack }: { card: CustomCard; onBack: () => void }) {
-  const needExp = packUsesExpansions({ cards: [card] }).length > 0;
-  const [ready, setReady] = useState(() => !needExp || expansionsLoaded());
+  const expIds = packUsesExpansions({ cards: [card] });
+  const needExp = expIds.length > 0;
+  const [ready, setReady] = useState(() => !needExp || expansionsLoaded(expIds));
   useEffect(() => {
-    if (!ready) void ensureExpansions().then(() => setReady(true));
-  }, [ready]);
+    if (!ready) void ensureExpansions(expIds).then(() => setReady(true));
+  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
   return ready ? <SandboxGame card={card} onBack={onBack} /> : <p className="muted">{t('workshop.sandbox.opening')}</p>;
 }
 
