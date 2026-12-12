@@ -5,7 +5,7 @@ import { isAdjacentSquare, posKey } from '../board.js';
 import { readyExpansionSchool } from '../data.js';
 import { drawCards, hitWizard, registerChoice } from '../engine.js';
 import { canHexAt, MISTS, discardRandom, teleportWizard } from '../hexes.js';
-import { AFTER_FRAME, AFTER_HIT, BEFORE_HIT, PUNCH, SEES } from '../hooks.js';
+import { addHook, AFTER_FRAME, AFTER_HIT, BEFORE_HIT, PUNCH, SEES } from '../hooks.js';
 import { both, card, m, type Msg } from '../msg.js';
 import { register, type CastCtx, type Variant } from '../registry.js';
 import { rollDie, shuffle } from '../rng.js';
@@ -50,7 +50,7 @@ function clawEffect(s: GameState, f: Frame, p: PlayerState, t: PlayerState, n: n
   }
 }
 
-PUNCH.push((s, f, p, t) => {
+addHook(PUNCH, 'Chaos', (s, f, p, t) => {
   if (!effectsOn(s, p.id, 'chaos-claws').length) return false;
   const n = rollDie(s, { roller: p.id, purpose: 'chaos-claws' });
   log(s, 'roll', m('chaos.clawsRoll', { name: p.name, n }), p.id, { value: n });
@@ -103,9 +103,9 @@ register('dematerialize', {
   },
 });
 
-BEFORE_HIT.push((s, f, pid, amount) => (f.mods.demat?.includes(pid) ? Math.floor(amount / 2) : amount));
+addHook(BEFORE_HIT, 'Chaos', (s, f, pid, amount) => (f.mods.demat?.includes(pid) ? Math.floor(amount / 2) : amount));
 
-AFTER_FRAME.push((s, f) => {
+addHook(AFTER_FRAME, 'Chaos', (s, f) => {
   for (const pid of (f.mods.demat ?? []) as PlayerId[]) {
     const p = player(s, pid);
     if (p.alive) teleportWizard(s, p, randomDir(s), 1);
@@ -160,7 +160,7 @@ register('nevermind', {
   },
 });
 
-AFTER_HIT.push((s, f, pid) => {
+addHook(AFTER_HIT, 'Chaos', (s, f, pid) => {
   if (!f.isAttack || pid === f.casterId || !effectsOn(s, f.casterId, 'nevermind').length) return;
   const done: PlayerId[] = f.mods.nevermind ?? [];
   if (done.includes(pid)) return;
@@ -260,7 +260,7 @@ register('second-sight', {
   },
 });
 
-SEES.push((s, casterId, _from, to) => {
+addHook(SEES, 'Chaos', (s, casterId, _from, to) => {
   if (!effectsOn(s, casterId, 'second-sight').length || !wizardsAt(s, to).length) return false;
   return sectorOf(s, player(s, casterId).pos) === sectorOf(s, to);
 });
@@ -282,7 +282,7 @@ register('yank', {
   },
 });
 
-AFTER_FRAME.push((s, f) => {
+addHook(AFTER_FRAME, 'Chaos', (s, f) => {
   for (const y of (f.mods.yank ?? []) as { pid: PlayerId; treasure: boolean; item: string | null }[]) {
     if (!(f.mods.dealt?.[y.pid] > 0)) continue;
     const me = player(s, y.pid);

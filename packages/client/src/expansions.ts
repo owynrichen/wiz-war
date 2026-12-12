@@ -1,30 +1,47 @@
-// Each expansion's rules code loads on demand (wiz-war-pjh.5): only for a match, replay or sandbox that uses that
-// expansion, and for the Library and rules (all of them). The client bundles the engine core (vite alias); this adds the
-// rest, one chunk per expansion (engine-malefic, engine-bestial).
-// subpath import: the first screen must not pull in the rules engine (vite.config.ts manualChunks)
-import { EXPANSIONS, EXPANSION_IDS, PLAYABLE_EXPANSION_SCHOOLS, READY_EXPANSION_SCHOOLS } from '@wizwar/engine/src/data.js';
+// Each expansion school's rules code loads on demand (wiz-war-pjh.5): only for a match, replay or sandbox that uses
+// that school, and for the Library and rules (all of them). The client bundles the engine core (vite alias); this adds
+// the rest, one chunk per school (engine-hexcraft, engine-mythology, ...), each bringing its expansion's shared code
+// (engine-malefic: the hexes; engine-bestial: the creature system).
+// subpath import: the first screen must not pull in the rules engine or the card data (vite.config.ts manualChunks)
+import { EXPANSIONS, EXPANSION_IDS, PLAYABLE_EXPANSION_SCHOOLS, READY_EXPANSION_SCHOOLS } from '@wizwar/engine/src/schools.js';
 import type { ExpansionId } from '@wizwar/engine/src/types.js';
 import { registerMessages } from './i18n';
 
-const LOADERS: Record<ExpansionId, () => Promise<unknown>> = {
-  'malefic-curses': () => import('@wizwar/engine/src/expansions/malefic.js'),
-  'bestial-forces': () => import('@wizwar/engine/src/expansions/bestial.js').then((x) => registerMessages(x.EXPANSION_MESSAGES)),
+type Loaded = { SCHOOL: string; EXPANSION_MESSAGES?: Record<string, string> };
+const SCHOOL_LOADERS: Record<string, () => Promise<Loaded>> = {
+  Hexcraft: () => import('@wizwar/engine/src/expansions/schools/hexcraft.js'),
+  Chaos: () => import('@wizwar/engine/src/expansions/schools/chaos.js'),
+  Necromancy: () => import('@wizwar/engine/src/expansions/schools/necromancy.js'),
+  Mythology: () => import('@wizwar/engine/src/expansions/schools/mythology.js'),
+  Totem: () => import('@wizwar/engine/src/expansions/schools/totem.js'),
+  Draconic: () => import('@wizwar/engine/src/expansions/schools/draconic.js'),
 };
-const loading = new Map<ExpansionId, Promise<unknown>>();
+const loading = new Map<string, Promise<unknown>>();
 
-const ready = (id: ExpansionId) =>
-  (EXPANSIONS[id] ?? []).filter((x) => PLAYABLE_EXPANSION_SCHOOLS.includes(x)).every((x) => READY_EXPANSION_SCHOOLS.has(x)) && (id !== 'bestial-forces' || loading.has(id));
+/** The built schools of these expansions. */
+export const schoolsOf = (ids: readonly ExpansionId[]) => ids.flatMap((id) => (EXPANSIONS[id] ?? []).filter((x) => PLAYABLE_EXPANSION_SCHOOLS.includes(x)));
+const expansionSchools = (schools: readonly string[]) => schools.filter((x) => x in SCHOOL_LOADERS);
 
-/** Whether these expansions' code is in (default: every expansion). */
-export const expansionsLoaded = (ids: readonly ExpansionId[] = EXPANSION_IDS) => ids.every(ready);
+/** Whether these schools' code is in (base schools always are). */
+export const schoolsLoaded = (schools: readonly string[]) => expansionSchools(schools).every((x) => READY_EXPANSION_SCHOOLS.has(x) && loading.has(x));
 
-/** Load these expansions' code once (default: every expansion); resolves when their cards and rules are registered. */
-export function ensureExpansions(ids: readonly ExpansionId[] = EXPANSION_IDS): Promise<void> {
+/** Load these schools' code once (base schools need none); resolves when their cards and rules are registered. The
+ * engine runs their hooks in a fixed order whichever arrives first (addHook, readyExpansionSchool). */
+export function ensureSchools(schools: readonly string[]): Promise<void> {
   return Promise.all(
-    ids.map((id) => {
-      let p = loading.get(id);
-      if (!p) loading.set(id, (p = LOADERS[id]()));
+    expansionSchools(schools).map((x) => {
+      let p = loading.get(x);
+      if (!p) loading.set(x, (p = SCHOOL_LOADERS[x]().then((m) => m.EXPANSION_MESSAGES && registerMessages(m.EXPANSION_MESSAGES))));
       return p;
     }),
   ).then(() => undefined);
 }
+
+/** Whether these expansions' code is in, every school of them (default: every expansion). */
+export const expansionsLoaded = (ids: readonly ExpansionId[] = EXPANSION_IDS) => schoolsLoaded(schoolsOf(ids));
+
+/** Load every school of these expansions (default: every expansion: the Library, rules and card checks). */
+export const ensureExpansions = (ids: readonly ExpansionId[] = EXPANSION_IDS) => ensureSchools(schoolsOf(ids));
+
+/** The schools a player-made card's expansion steps need (createHex: Hexcraft's hexes and their names). */
+export const packSchools = (ids: readonly ExpansionId[]): string[] => (ids.includes('malefic-curses') ? ['Hexcraft'] : []);

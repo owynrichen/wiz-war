@@ -15,10 +15,17 @@ const linked = (re) => [...html.matchAll(re)].map((x) => x[1].replace(/^\/static
 const firstJs = new Set(linked(/<(?:script[^>]*src|link[^>]*rel="modulepreload"[^>]*href)="([^"]+\.js)"/g));
 const firstCss = new Set(linked(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+\.css)"/g));
 const budgets = [
-  // 140 KB: the expansion schools load on demand (wiz-war-pjh.5); the core keeps their hooks, the teleport rule and
-  // the block steps (about 3.5 KB). The art manifest's menu part only (wiz-war-czh.29), and English card text made
-  // from the card data, not en.json
-  { name: '2D app (entry + preloaded chunks)', match: (f) => firstJs.has(f), max: 140 * KB },
+  // 125 KB (was 140): the expansion schools load on demand (wiz-war-pjh.5); the core keeps their hooks, the teleport
+  // rule and the block steps (about 3.5 KB). The art manifest's menu part only (wiz-war-czh.29), and the cards' data
+  // and the engine's messages load after the first screen (engine-text, wiz-war-pjh.5)
+  { name: '2D app (entry + preloaded chunks)', match: (f) => firstJs.has(f), max: 125 * KB },
+  // the engine's part of the first screen: school names, looks, the art manifest's menu part, the protocol and the
+  // server's messages
+  { name: 'engine on the first screen (engine-core-*.js)', match: /^engine-core-.*\.js$/, max: 7 * KB },
+  // the cards' data and the engine's messages: fetched while the menu is idle, needed by every screen with cards
+  { name: 'cards and engine text (engine-text-*.js, after the first screen)', match: /^engine-text-.*\.js$/, max: 24 * KB },
+  // the rules engine and the base schools' behaviour (by card kind, not school: one chunk), loaded with the game
+  { name: 'rules engine (engine-rules-*.js, with the game)', match: /^engine-rules-.*\.js$/, max: 66 * KB },
   { name: '3D board (Board3D-*.js)', match: /^Board3D-.*\.js$/, max: 300 * KB },
   { name: 'glTF loader (Gltf-*.js, loaded only when a model exists)', match: /^Gltf-.*\.js$/, max: 40 * KB },
   // the tutorial (wiz-war-3e3.4.2.4): its own chunk with its text, loaded only when a tutorial starts
@@ -28,12 +35,16 @@ const budgets = [
   // demand (wiz-war-pjh.5), the core's share of them and the v3/v4 block steps stay
   { name: 'Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)', match: /^(Workshop|Sandbox)-.*\.js$/, max: 12 * KB },
   { name: 'block editor (BlockEditor-*.js, lazy: cards built from blocks)', match: /^BlockEditor-.*\.js$/, max: 6 * KB },
-  // the expansion schools' rules and cards, loaded only for matches, replays, sandboxes and the Library that need them
-  // one chunk per expansion, each loaded only when needed (wiz-war-pjh.1.10)
-  { name: 'Malefic Curses code (engine-malefic-*.js, on demand)', match: /^engine-malefic-.*\.js$/, max: 20 * KB },
-  // Bestial Forces in two chunks loaded together: the creature system, and Mythology, Totem and Draconic's cards
-  { name: 'Bestial Forces creatures (engine-bestial-*.js, on demand)', match: /^engine-bestial-(?!schools).*\.js$/, max: 20 * KB },
-  { name: 'Bestial Forces schools (engine-bestial-schools-*.js, on demand)', match: /^engine-bestial-schools-.*\.js$/, max: 20 * KB },
+  // the expansion schools' rules and cards: one chunk per school, loaded only for the matches, replays, sandboxes and
+  // packs that use it (and the Library and rules: all of them), each with its expansion's shared code (wiz-war-pjh.5)
+  { name: 'Malefic Curses shared code (engine-malefic-*.js, the hexes)', match: /^engine-malefic-.*\.js$/, max: 2 * KB },
+  { name: 'Hexcraft (engine-hexcraft-*.js, on demand)', match: /^engine-hexcraft-.*\.js$/, max: 5 * KB },
+  { name: 'Chaos (engine-chaos-*.js, on demand)', match: /^engine-chaos-.*\.js$/, max: 6 * KB },
+  { name: 'Necromancy (engine-necromancy-*.js, on demand)', match: /^engine-necromancy-.*\.js$/, max: 5 * KB },
+  { name: 'Bestial Forces creature system (engine-bestial-*.js, with any of its schools)', match: /^engine-bestial-.*\.js$/, max: 12 * KB },
+  { name: 'Mythology (engine-mythology-*.js, on demand)', match: /^engine-mythology-.*\.js$/, max: 10 * KB },
+  { name: 'Totem (engine-totem-*.js, on demand)', match: /^engine-totem-.*\.js$/, max: 5 * KB },
+  { name: 'Draconic (engine-draconic-*.js, on demand)', match: /^engine-draconic-.*\.js$/, max: 8 * KB },
   // 75 KB: no art manifest (wiz-war-czh.29)
   { name: 'sandbox AI worker (sandbox.worker-*.js, lazy)', match: /^sandbox\.worker-.*\.js$/, max: 75 * KB },
   // the art manifest's views (wiz-war-czh.29, packages/client/src/artManifestView.ts): the game's asset index (loaded

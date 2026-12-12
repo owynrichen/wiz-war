@@ -92,3 +92,17 @@ export const CREATURE_RULES: {
   /** a wizard entered a square (Minotaur) */
   entered?: (s: GameState, p: PlayerState) => void;
 } = {};
+
+/** The order the expansion code's hooks run in: the order Node loads it (expansions/index.ts), whichever order the
+ * client loads the schools in (wiz-war-pjh.5), so a client and the server always run a match's hooks alike. */
+const HOOK_ORDER = ['Hexcraft', 'Chaos', 'Necromancy', 'creatures', 'Mythology', 'Totem', 'Draconic'];
+const HOOK_RANK = new WeakMap<object, number>();
+/** Add an expansion school's hook to a list, in the schools' fixed order. */
+export function addHook<T extends object>(list: T[], school: (typeof HOOK_ORDER)[number], fn: T): void {
+  const rank = HOOK_ORDER.indexOf(school);
+  if (rank < 0) throw new Error(`unknown hook owner ${school}`);
+  HOOK_RANK.set(fn, rank);
+  let at = list.length;
+  while (at > 0 && (HOOK_RANK.get(list[at - 1]) ?? -1) > rank) at--;
+  list.splice(at, 0, fn);
+}

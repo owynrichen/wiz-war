@@ -7,7 +7,7 @@ import { creatureById, creatureDrops, creatureEnter, creatureName, creatureReach
 import { enterSquare } from './engine.js';
 import { globeDistance, lightningPath } from './cards/attacks.js';
 import { rollDie } from './rng.js';
-import { CREATURE_RULES, SEES } from './hooks.js';
+import { addHook, CREATURE_RULES, SEES } from './hooks.js';
 import { card, m } from './msg.js';
 import { extendImpl, type CastCtx, type Variant } from './registry.js';
 import { canSee, createEffect, effectKey, endEffect } from './rules.js';
@@ -245,7 +245,7 @@ extend('gravity', {
 });
 
 // Second Sight: also every creature in your sector
-SEES.push((s, casterId, _from, to) => {
+addHook(SEES, 'creatures', (s, casterId, _from, to) => {
   if (!creaturesAt(s, to).length || !s.effects.some((e) => effectKey(e) === 'second-sight' && e.target.kind === 'wizard' && e.target.playerId === casterId)) return false;
   return s.board.squares[posKey(player(s, casterId).pos)]?.sector === s.board.squares[posKey(to)]?.sector;
 });

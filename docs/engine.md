@@ -99,7 +99,12 @@ in `rules.ts`, such as `baseSpeed`, `handLimit`, and `damageWizard`.
   `readyExpansionSchool(school, cards)` once every card is built: only then are its cards in `EXPANSION_CARDS` and
   `CARD_DEFS` (and in the client bundles), and a match draws them only when its
   `MatchConfig.expansions` lists the expansion (`selectableSchools`, `chooseSchools`). Absent `expansions` is the
-  base game, unchanged (specs/013-malefic-curses).
+  base game, unchanged (specs/013-malefic-curses). Expansion cards join `EXPANSION_CARDS` in the fixed
+  `PLAYABLE_EXPANSION_SCHOOLS` order and their hooks run in that order too (`addHook`, `hooks.ts`), whichever order a
+  client loads the schools in; `matchSchools(config)` gives a match's schools from its seed without building it, so the
+  client loads exactly those first (wiz-war-pjh.7, [expansions.md](architecture/expansions.md#loading-on-demand-wiz-war-pjh5-pjh7)).
+  School and expansion names alone live in `schools.ts` and the message formatter in `msgFormat.ts`, so the client's
+  first screen needs no card data.
 - `data/cards/schools/black-cantrip.json`: Black Cantrip, a duplicate of White Cantrip used only by the Custom
   Spellbook rule (`MatchConfig.spellbooks`: two groups drawing from `GameState.groupDecks`, specs/015). Hexes, teleportation and the other expansion rules:
   `docs/architecture/expansions.md`.

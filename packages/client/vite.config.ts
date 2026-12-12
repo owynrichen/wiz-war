@@ -100,19 +100,25 @@ export default defineConfig({
     assetsInlineLimit: (file) => (file.startsWith(ASSETS_DIR + sep) ? false : undefined),
     rollupOptions: {
       output: {
-        // the lobby needs only the engine's messages, card data, looks, art manifest and protocol (engine-core, preloaded);
-        // the rules engine itself loads with the game. Left alone, Rollup pulls the whole engine (its modules import
-        // each other in cycles) into the entry chunk.
+        // the lobby needs only the engine's school names, looks, art manifest, protocol and server messages (engine-core,
+        // preloaded); the cards' data and the engine's messages (engine-text) and the rules engine itself load with the
+        // game. Left alone, Rollup pulls the whole engine (its modules import each other in cycles) into the entry chunk.
         manualChunks(id) {
-          // the expansion schools' code and cards load on demand (wiz-war-pjh.5: packages/client/src/expansions.ts)
           if (/data\/art\/manifest\.json\?library/.test(id)) return 'art-library';
           if (/data\/art\/manifest\.json\?game/.test(id)) return 'art-index';
-          // Bestial Forces: the creature system, then its three schools' cards (both load for a Bestial match)
-          if (/packages\/engine\/src\/(cards\/(mythology|totem|draconic)|expansions\/bestial)\.ts$|data\/cards\/expansions\/(mythology|totem|draconic)\.json/.test(id)) return 'engine-bestial-schools';
-          if (/packages\/engine\/src\/(expansions\/index\.ts$|creatures\.ts$|creatureCards\.ts$)|data\/locales\/engine\/en\.creatures\.json/.test(id)) return 'engine-bestial';
-          if (/packages\/engine\/src\/(expansions\/|cards\/(hexcraft|chaos|necromancy)\.ts$)|data\/cards\/expansions\//.test(id)) return 'engine-malefic';
-          if (/packages\/engine\/src\/(msg|data|look|art|protocol|locale|cardSchema)\.ts$|data\/(cards|boards|art|locales\/engine)\//.test(id)) return 'engine-core';
-          if (/packages\/engine\/src\//.test(id)) return 'engine';
+          // each expansion school's code and cards load on demand, one chunk per school, with its expansion's shared
+          // code in one more: the hexes (engine-malefic), the creature system (engine-bestial) (wiz-war-pjh.5:
+          // packages/client/src/expansions.ts)
+          const school =
+            /packages\/engine\/src\/(?:cards|expansions\/schools)\/(hexcraft|chaos|necromancy|mythology|totem|draconic)\.ts$|data\/cards\/expansions\/(hexcraft|chaos|necromancy|mythology|totem|draconic)\.json/.exec(
+              id,
+            );
+          if (school) return `engine-${school[1] ?? school[2]}`;
+          if (/packages\/engine\/src\/(creatures|creatureCards|expansions\/(bestial|bestialCore))\.ts$|data\/locales\/engine\/en\.creatures\.json/.test(id)) return 'engine-bestial';
+          if (/packages\/engine\/src\/expansions\//.test(id)) return 'engine-malefic';
+          if (/packages\/engine\/src\/(msgFormat|schools|look|art|protocol|locale|cardSchema)\.ts$|data\/art\/|data\/locales\/engine\/en\.server\.json/.test(id)) return 'engine-core';
+          if (/packages\/engine\/src\/(msg|data)\.ts$|data\/(cards|boards|locales\/engine)\//.test(id)) return 'engine-text';
+          if (/packages\/engine\/src\//.test(id)) return 'engine-rules';
         },
       },
     },

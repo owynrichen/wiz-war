@@ -57,19 +57,32 @@ export function chooseSchools(s: { rng: number }, requested?: string[], expansio
   return ['White Cantrip', ...shuffle(s, [...pool]).slice(0, 3)];
 }
 
-export function createGame(config: MatchConfig): GameState {
-  const n = config.players.length;
-  if (n < 2 || n > 4) throw new Error('Wiz-War supports 2-4 players');
+/** The colours and sector rotations a match's seed gives, before anything else uses the RNG. */
+function seatRolls(config: MatchConfig) {
   const rngHolder = { rng: hashSeed(config.seed) };
-
   const sc = config.scenario?.players ?? {};
   const shuffled = shuffle(rngHolder, [...COLORS]).filter((c) => !config.players.some((p) => sc[p.id]?.color === c));
   const colors: string[] = config.players.map((p) => sc[p.id]?.color ?? shuffled.shift()!);
-  const origins = layoutOrigins(n);
-  const placements: SectorPlacement[] = config.players.map((p, i) => {
+  const rotations = config.players.map((p) => {
     const rotation = randomInt(rngHolder, 4);
-    return { sectorId: `${colors[i]}-${config.side}`, ownerId: p.id, origin: origins[i], rotation: sc[p.id]?.rotation ?? rotation };
+    return sc[p.id]?.rotation ?? rotation;
   });
+  return { rngHolder, colors, rotations };
+}
+
+/** The schools a match will use (a pack replacing one may drop one of them), without building it: the client loads
+ * their code before replaying or rebuilding a match (wiz-war-pjh.5). */
+export function matchSchools(config: MatchConfig): string[] {
+  if (config.spellbooks) return [...new Set(config.spellbooks.groups.flatMap((g) => [g.cantrip, ...g.schools]))];
+  return chooseSchools(seatRolls(config).rngHolder, config.schools, config.expansions);
+}
+
+export function createGame(config: MatchConfig): GameState {
+  const n = config.players.length;
+  if (n < 2 || n > 4) throw new Error('Wiz-War supports 2-4 players');
+  const { rngHolder, colors, rotations } = seatRolls(config);
+  const origins = layoutOrigins(n);
+  const placements: SectorPlacement[] = config.players.map((p, i) => ({ sectorId: `${colors[i]}-${config.side}`, ownerId: p.id, origin: origins[i], rotation: rotations[i] }));
   const { board, treasureStarts } = buildBoard(placements, SECTORS);
 
   const s: GameState = {

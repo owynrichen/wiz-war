@@ -6,29 +6,35 @@ import { useViewMode } from './viewMode';
 import { deviceSignals, HINT_KEY, lowPerfReasons, markHintShown, shouldSuggest2D, VIEW_KEY } from './viewHint';
 import { Lobby } from './Lobby';
 import type { ReplaySource } from './Replay';
-import { ensureExpansions, expansionsLoaded } from './expansions';
+import { ensureExpansions, ensureSchools, expansionsLoaded, schoolsLoaded, schoolsOf } from './expansions';
 import type { ExpansionId } from '@wizwar/engine/src/types.js';
-import { t } from './i18n';
+import { ensureEngineText, t } from './i18n';
 import { SettingsButton } from './SettingsButton';
 import { Button, Dialog, Screen, screenTransition, Toast, ToastRegion } from './ui';
 import { MUSIC, useScreenMusic } from './music';
 import { count, deviceContext, uxEvent } from './telemetry';
 import { onHang, onSlow, openReport, watchHangs, where, type HangKind, type SlowKind } from './diagnostics';
 
-// only the lobby is on the first screen: the game, waiting room and replay viewer load when they are needed
-const Game = lazy(() => import('./Game').then((m) => ({ default: m.Game })));
-const WaitingRoom = lazy(() => import('./WaitingRoom').then((m) => ({ default: m.WaitingRoom })));
-const ReplayViewer = lazy(() => import('./Replay').then((m) => ({ default: m.ReplayViewer })));
+// only the lobby is on the first screen: the game, waiting room and replay viewer load when they are needed, with the
+// cards' text and the engine's messages (ensureEngineText: wiz-war-pjh.5; fetched while the menu is idle)
+const withText = <T,>(p: Promise<T>) => Promise.all([p, ensureEngineText()]).then(([m]) => m);
+const loadGame = () => withText(import('./Game'));
+const Game = lazy(() => loadGame().then((m) => ({ default: m.Game })));
+const WaitingRoom = lazy(() => withText(import('./WaitingRoom')).then((m) => ({ default: m.WaitingRoom })));
+const ReplayViewer = lazy(() => withText(import('./Replay')).then((m) => ({ default: m.ReplayViewer })));
 // the Library lists the expansion cards too: their code loads with it (wiz-war-pjh.5)
-const Library = lazy(() => Promise.all([import('./Library'), ensureExpansions()]).then(([m]) => m));
+const Library = lazy(() => withText(Promise.all([import('./Library'), ensureExpansions()]).then(([m]) => m)));
 // the rules' Malefic Curses figures draw expansion cards (wiz-war-pjh.3)
-const Rules = lazy(() => Promise.all([import('./Rules'), ensureExpansions()]).then(([m]) => m));
+const Rules = lazy(() => withText(Promise.all([import('./Rules'), ensureExpansions()]).then(([m]) => m)));
 const Credits = lazy(() => import('./Credits'));
-const Workshop = lazy(() => import('./workshop/Workshop'));
-const TutorialGame = lazy(() => import('./TutorialGame'));
+const Workshop = lazy(() => withText(import('./workshop/Workshop')));
+const TutorialGame = lazy(() => withText(import('./TutorialGame')));
 const ViewHintDialog = lazy(() => import('./ViewHintDialog'));
 const SlowOffer = lazy(() => import('./SlowOffer'));
-const ReportsAdmin = lazy(() => import('./report/ReportsAdmin'));
+const ReportsAdmin = lazy(() => withText(import('./report/ReportsAdmin')));
+/** Once the first screen has loaded and the menu is idle: the cards' text, so no screen waits for it. */
+const idle = (f: () => void) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 500));
+const afterLoad = (f: () => void) => (document.readyState === 'complete' ? idle(f) : addEventListener('load', () => idle(f), { once: true }));
 const inLibrary = () => location.pathname.startsWith('/library');
 const inRules = () => location.pathname.startsWith('/rules');
 /** /credits: About & Credits (wiz-war-d05); the settings menu opens it with a pushState and a popstate */
@@ -127,18 +133,26 @@ export function App() {
     if (!customMatch || cardsFor === customMatch) return;
     void import('./packs/matchCards').then((x) => x.loadMatchCards(customMatch)).then(() => setCardsFor(customMatch));
   }, [customMatch, cardsFor]);
+  useEffect(() => void afterLoad(() => void ensureEngineText()), []);
+  // in the waiting room: the game screen and the rules engine, so the table opens at once (wiz-war-pjh.5)
+  useEffect(() => {
+    if (st.match) void loadGame();
+  }, [st.match?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // fetch the match's models from the waiting room on, most needed first (wiz-war-8ew.38)
   useEffect(() => {
     if (st.match) void import('./matchModels').then((m) => m.prefetchMatchModels(st.view ?? null, st.seat ?? null));
   }, [st.match?.id, st.view]); // eslint-disable-line react-hooks/exhaustive-deps
-  // a match with expansions shows once their code is in (wiz-war-pjh.5); until then the menu stays up
+  // a match with expansion schools shows once those schools' code is in (wiz-war-pjh.5); until then the menu stays up.
+  // The waiting room already fetches the chosen schools (or every school of the match's expansions when they're
+  // random), so the table usually opens at once.
   const matchExp = st.match?.settings.expansions ?? [];
+  const matchSchoolList = st.view?.schools ?? (matchExp.length ? (st.match?.settings.schools ?? schoolsOf(matchExp)) : []);
   const needExp = matchExp.length > 0;
-  const expKey = matchExp.join(',');
-  const [expReadyFor, setExpReadyFor] = useState<string | null>(() => (expansionsLoaded(matchExp) ? expKey : null));
-  const expReady = expReadyFor === expKey || expansionsLoaded(matchExp);
+  const expKey = matchSchoolList.join(',');
+  const [expReadyFor, setExpReadyFor] = useState<string | null>(() => (schoolsLoaded(matchSchoolList) ? expKey : null));
+  const expReady = expReadyFor === expKey || schoolsLoaded(matchSchoolList);
   useEffect(() => {
-    if (needExp && !expReady) void ensureExpansions(matchExp).then(() => setExpReadyFor(expKey));
+    if (needExp && !expReady) void ensureSchools(matchSchoolList).then(() => setExpReadyFor(expKey));
   }, [needExp, expReady, expKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // an expansion lesson (wiz-war-pjh.3) waits for the expansion code the same way
   const tutExp: ExpansionId[] = tutorial === 'malefic-curses' || tutorial === 'bestial-forces' ? [tutorial] : [];

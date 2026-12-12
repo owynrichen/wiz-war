@@ -184,3 +184,47 @@ expansion mechanics and download that code only when needed?
 
 Bestial Forces schools go into `expansions/` the same way; summons for player-made cards would be another
 `EXPANSION_STEPS` entry.
+
+## Per-school loading and the first screen (wiz-war-pjh.7, Owyn 2026-12-12, "option B")
+
+**Question.** Load card code per school, on demand, for the expansions; and does it make sense for every download,
+the base schools and the engine included?
+
+**Where the bytes were** (gzipped, `tools/check-bundle.mjs`, before): first screen 134.0 KB = entry 107.3 + `engine-core`
+26.6. `engine-core` held **no card behaviour**: it was the base schools' card data (about 14 KB, for the English card
+text in `i18n.ts`), the engine's message catalogue (about 8 KB), looks, the art manifest's menu part, the protocol and
+the server messages. The rules engine and the base cards' behaviour were already off the first screen (`engine`, 57.4
+KB, loaded with the game). Expansions: `engine-malefic` 9.1, `engine-bestial` 9.3 + `engine-bestial-schools` 14.6.
+
+| Option | Finding | Choice |
+|---|---|---|
+| Expansion schools, one chunk each | Each school's code and data are separate modules; the shared parts are small (the hexes 0.5 KB, the creature system 9.3 KB). A match uses 1-3 of an expansion's schools | **Done**: `expansions/schools/<school>.ts`, one chunk each (`engine-hexcraft`, ... `engine-draconic`), each importing its expansion's shared chunk (`engine-malefic`, `engine-bestial`) |
+| Base schools, one chunk each | The base cards' behaviour is organised by card kind (attacks, counters, neutral, items, movement), not school, and every base match uses White Cantrip plus 3 of 6 schools; the AI, Library, rules and Workshop need all of them. A split would save at most about 8 KB per match, never on the first screen, at the cost of reorganising every base card | **Not done** |
+| Card data and engine messages off the first screen | The menu and lobby show no card text and only the server's messages (`net.ts` errors) | **Done**: `engine-text` (21.5 KB), loaded by `ensureEngineText()` (`i18n.ts`, `engineText.ts`) with the game, waiting room, replay, Library, rules, Workshop, tutorial and reports screens; fetched while the menu is idle after the page's load event |
+| The rules engine | Already off the first screen | Renamed `engine-rules`; the waiting room prefetches it with the game screen |
+
+**Measured** (local gzip server, Chromium network emulation, median of 5):
+
+| | slow 4G (1.6 Mbps, 150 ms) | fast 4G (9 Mbps, 60 ms) |
+|---|---|---|
+| first-screen JS, before / after | 1325 / 1100 ms | 349 / 257 ms |
+| entering a match: Game + rules engine, before | 620 ms | 155 ms |
+| entering a match after, card text prefetched (usual) / cold | 528 / 643 ms | 136 / 173 ms |
+| card text alone (fetched while idle) | 274 ms | 93 ms |
+| Malefic Curses match, before / one school / all three | 210 / 181 / 234 ms | 80 / 74 / 84 ms |
+| Bestial Forces match, before / one school / all three | 286 / 234-257 / 311 ms | 95 / 86-89 / 98 ms |
+
+So 20.6 KB leave the first screen (225 ms on slow 4G); entering a match costs nothing more when the idle prefetch has
+run, and at most about 115 ms more (slow 4G) when the player enters a match within the first seconds. The waiting room
+loads the match's chosen schools (all its expansions' schools when they are random), so the table opens at once.
+
+**Risks and how they are handled.**
+
+| Risk | Handling |
+|---|---|
+| Determinism: a client with a subset of schools | `createGame` still refuses a match whose schools aren't loaded; schools not in a match never act (their hooks look for their own cards, objects or creatures), proven by replaying every Malefic and Bestial fixture with only its own schools loaded (`packages/client/test/schoolLoading.test.ts`) |
+| Load order | Expansion cards join the deck, and hooks run, in the fixed `PLAYABLE_EXPANSION_SCHOOLS` order whatever order the chunks arrive in (`readyExpansionSchool`, `addHook` in `hooks.ts`); the same test loads the schools in reverse and compares |
+| Which schools a replay needs | `matchSchools(config)` (`state.ts`) gives a match's schools from its seed without building it; `Replay.tsx` and the sandbox worker load exactly those |
+| AI worker, sandbox | The worker loads the match's schools (`matchSchools`), a pack's expansion steps load Hexcraft (`packSchools`) |
+| Protocol | Unchanged: the server and Node stay eager (`expansions/index.ts` imports every school in the fixed order) |
+| Tests | Node tests are unchanged; client unit tests get the card text from `test/clientEngineText.ts`; `engineTextLazy.test.ts` checks the first screen has only the server messages |
