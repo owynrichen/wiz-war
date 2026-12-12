@@ -7232,6 +7232,262 @@
       "rev": "4e5ca714fe"
     },
     {
+      "id": "voice-en-guide-tutorial.bf.welcome.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.welcome.say-1ab05a961f.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "d2e59ee448"
+    },
+    {
+      "id": "voice-en-guide-tutorial.bf.summon.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.summon.say-e8a210a521.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "7f9a28c76c"
+    },
+    {
+      "id": "voice-en-guide-tutorial.bf.summon.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.summon.missed-0f522bcf32.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "b2d122c890"
+    },
+    {
+      "id": "voice-en-guide-tutorial.bf.activate.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.activate.say-d6b7fd1186.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "aa8da727d5"
+    },
+    {
+      "id": "voice-en-guide-tutorial.bf.activate.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.activate.missed-740968d3cd.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "302a52fa47"
+    },
+    {
+      "id": "voice-en-guide-tutorial.bf.move.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.move.say-35893202a8.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "759b49d352"
+    },
+    {
+      "id": "voice-en-guide-tutorial.bf.move.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.move.missed-6d05c85fbd.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "a658c8873d"
+    },
+    {
+      "id": "voice-en-guide-tutorial.bf.attack.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.attack.say-493d92a365.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "e9991e5aa8"
+    },
+    {
+      "id": "voice-en-guide-tutorial.bf.attack.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.attack.missed-facdb8d19c.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "f5dc6e919e"
+    },
+    {
+      "id": "voice-en-guide-tutorial.bf.done.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.done.say-2533bd1c39.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "39bb62bee9"
+    },
+    {
+      "id": "voice-en-guide-tutorial.bf.done.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.done.missed-44bf585caa.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "7b94fb4f7d"
+    },
+    {
+      "id": "voice-en-guide-tutorial.bf.relic.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.relic.say-e1847343a8.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "b1c13981c6"
+    },
+    {
+      "id": "voice-en-guide-tutorial.bf.relic.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.relic.missed-1c5d6b4551.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "8243bd8f74"
+    },
+    {
+      "id": "voice-en-guide-tutorial.bf.spirit.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.spirit.say-97358aa309.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "351d5e42a8"
+    },
+    {
+      "id": "voice-en-guide-tutorial.bf.spirit.missed",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.spirit.missed-3b4c2764ba.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "4a86f6d2e7"
+    },
+    {
+      "id": "voice-en-guide-tutorial.bf.next.say",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/voice/en/guide/tutorial.bf.next.say-e7516de22e.webm",
+      "source": "original",
+      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "949e43f29e"
+    },
+    {
       "id": "voice-en-guide-moon-tutorial.basic.welcome.say",
       "kind": "audio",
       "image": null,
@@ -8141,174 +8397,20 @@
       "rev": "e14e0e760d"
     },
     {
-      "id": "voice-en-guide-tutorial.bf.welcome.say",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.welcome.say-1ab05a961f.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
-      "id": "voice-en-guide-tutorial.bf.summon.say",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.summon.say-e8a210a521.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
-      "id": "voice-en-guide-tutorial.bf.summon.missed",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.summon.missed-0f522bcf32.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
-      "id": "voice-en-guide-tutorial.bf.activate.say",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.activate.say-d6b7fd1186.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
-      "id": "voice-en-guide-tutorial.bf.activate.missed",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.activate.missed-740968d3cd.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
-      "id": "voice-en-guide-tutorial.bf.move.say",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.move.say-35893202a8.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
-      "id": "voice-en-guide-tutorial.bf.move.missed",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.move.missed-6d05c85fbd.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
-      "id": "voice-en-guide-tutorial.bf.attack.say",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.attack.say-493d92a365.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
-      "id": "voice-en-guide-tutorial.bf.attack.missed",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.attack.missed-facdb8d19c.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
-      "id": "voice-en-guide-tutorial.bf.done.say",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.done.say-2533bd1c39.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
-      "id": "voice-en-guide-tutorial.bf.done.missed",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.done.missed-44bf585caa.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
-      "id": "voice-en-guide-tutorial.bf.relic.say",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.relic.say-e1847343a8.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
-      "id": "voice-en-guide-tutorial.bf.relic.missed",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.relic.missed-1c5d6b4551.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
-      "id": "voice-en-guide-tutorial.bf.spirit.say",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.spirit.say-97358aa309.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
-      "id": "voice-en-guide-tutorial.bf.spirit.missed",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.spirit.missed-3b4c2764ba.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
-      "id": "voice-en-guide-tutorial.bf.next.say",
-      "kind": "audio",
-      "image": null,
-      "audio": "assets/audio/voice/en/guide/tutorial.bf.next.say-e7516de22e.webm",
-      "source": "original",
-      "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Peter Yearsley's LibriVox reading of The Story of Alchemy and the Beginnings of Chemistry (M. M. Pattison Muir, 1902), chapter 02 - A sketch of alchemical theory, 142.73-153.5 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/storyofalchemy_0906)",
-      "status": "in-review",
-      "approval": null
-    },
-    {
       "id": "voice-en-guide-moon-tutorial.bf.welcome.say",
       "kind": "audio",
       "image": null,
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.welcome.say-1ab05a961f.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "df42bc9ee5"
     },
     {
       "id": "voice-en-guide-moon-tutorial.bf.summon.say",
@@ -8317,8 +8419,14 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.summon.say-e8a210a521.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "51e6e174f2"
     },
     {
       "id": "voice-en-guide-moon-tutorial.bf.summon.missed",
@@ -8327,8 +8435,14 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.summon.missed-0f522bcf32.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "a94fad3d93"
     },
     {
       "id": "voice-en-guide-moon-tutorial.bf.activate.say",
@@ -8337,8 +8451,14 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.activate.say-d6b7fd1186.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "7ab44f0513"
     },
     {
       "id": "voice-en-guide-moon-tutorial.bf.activate.missed",
@@ -8347,8 +8467,14 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.activate.missed-740968d3cd.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "eb79493e77"
     },
     {
       "id": "voice-en-guide-moon-tutorial.bf.move.say",
@@ -8357,8 +8483,14 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.move.say-35893202a8.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "fe79267ca7"
     },
     {
       "id": "voice-en-guide-moon-tutorial.bf.move.missed",
@@ -8367,8 +8499,14 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.move.missed-6d05c85fbd.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "ef389bbddb"
     },
     {
       "id": "voice-en-guide-moon-tutorial.bf.attack.say",
@@ -8377,8 +8515,14 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.attack.say-493d92a365.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "dd498b63b0"
     },
     {
       "id": "voice-en-guide-moon-tutorial.bf.attack.missed",
@@ -8387,8 +8531,14 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.attack.missed-facdb8d19c.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "776436063d"
     },
     {
       "id": "voice-en-guide-moon-tutorial.bf.done.say",
@@ -8397,8 +8547,14 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.done.say-2533bd1c39.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "d794d4b51a"
     },
     {
       "id": "voice-en-guide-moon-tutorial.bf.done.missed",
@@ -8407,8 +8563,14 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.done.missed-44bf585caa.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "9c244ded5f"
     },
     {
       "id": "voice-en-guide-moon-tutorial.bf.relic.say",
@@ -8417,8 +8579,14 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.relic.say-e1847343a8.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "2a698b5d64"
     },
     {
       "id": "voice-en-guide-moon-tutorial.bf.relic.missed",
@@ -8427,8 +8595,14 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.relic.missed-1c5d6b4551.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "b7708b0275"
     },
     {
       "id": "voice-en-guide-moon-tutorial.bf.spirit.say",
@@ -8437,8 +8611,14 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.spirit.say-97358aa309.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "74d2013238"
     },
     {
       "id": "voice-en-guide-moon-tutorial.bf.spirit.missed",
@@ -8447,8 +8627,14 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.spirit.missed-3b4c2764ba.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "8e44c24cfd"
     },
     {
       "id": "voice-en-guide-moon-tutorial.bf.next.say",
@@ -8457,8 +8643,14 @@
       "audio": "assets/audio/voice/en/guide-moon/tutorial.bf.next.say-e7516de22e.webm",
       "source": "original",
       "licence": "Voice generated with Chatterbox (Resemble AI, MIT) cloning Ruth Golding's LibriVox reading of The Magic World (E. Nesbit, 1912), chapter 01 - I - The Cat-hood of Maurice, 88.27-97.12 s (Public domain (http://creativecommons.org/licenses/publicdomain/), LibriVox recording; https://archive.org/details/magic_world_rg_librivox)",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/audio-voice.md",
+        "notes": "Bestial Forces tutorial voice lines for both tutors, imported with voice-gen import --set tutorial-bestial; wiz-war-pjh.1.12."
+      },
+      "rev": "2ad2d8c949"
     }
   ]
 }
