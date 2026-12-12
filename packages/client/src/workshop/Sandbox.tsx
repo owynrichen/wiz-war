@@ -6,7 +6,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { Api, St } from '../App';
 import { Game } from '../Game';
 import { msgText, t } from '../i18n';
-import { Button, Panel, Toast, ToastRegion } from '../ui';
+import { Button, Loading, Panel, Toast, ToastRegion } from '../ui';
 import { useViewMode } from '../viewMode';
 import { AI, DEFAULT_SETUP, HUMAN, sandboxConfig, type SandboxSetup } from './sandboxGame';
 import { snapshot, type Snapshot } from './snapshot';
@@ -245,7 +245,7 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
     </>
   );
   const setupDialog = setupOpen && (
-    <Suspense fallback={null}>
+    <Suspense fallback={<Loading variant="overlay" />}>
       <SandboxSetupDialog
         value={setup}
         onClose={() => setSetupOpen(false)}
@@ -280,7 +280,13 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
         {tools}
       </div>
       {cast && (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div className="sandbox-result">
+              <Loading variant="inline" />
+            </div>
+          }
+        >
           <SandboxResult key={cast.at.seq} at={cast.at} now={s} version={version} onClose={() => setCast(null)} />
         </Suspense>
       )}
