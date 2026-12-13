@@ -19,6 +19,7 @@ extraction). We quote nothing beyond card names and short rule references.
 5. **Classic Grimoire pack, in our own words:** yes (§3.2).
 6. **Treasures start on the Lair:** yes, as an option that is off by default. The **reattack after a fully countered
    attack** option and the **"9th edition feel" preset** are also approved.
+7. **Unknown card text** (follow-up, 2026-12-13): assume the 5th edition text, changed by the BGG difference list. The Grimoire was re-assessed on that basis (§3.2, §3.3).
 
 ## 1. Sources
 
@@ -27,7 +28,7 @@ extraction). We quote nothing beyond card names and short rule references.
 | 9th edition rulesheet (`9th_edition/rules/WizWarRules.pdf` on the share, rules version 9.1) | read; extracted to `pdf_text/` on the share |
 | 8th edition base rules v1.12, FAQ v1.1, Malefic Curses and Bestial Forces rules (`reference/rules/pdf_text/` on the share) | read |
 | Our card data (`data/cards/schools`, `data/cards/expansions`), [engine.md](../../docs/engine.md), [013](../013-malefic-curses/spec.md), [014](../014-bestial-forces/spec.md), [015](../015-black-cantrip-custom-spellbook/plan.md) | read |
-| 5th edition card reference (wizwar.com through the Wayback Machine) | read; it is the reference for "classic" cards and their names |
+| 5th edition card reference (wizwar.com through the Wayback Machine) | read; saved to `wiz-war-art/reference/5th_edition/` on the share (not committed); it is the basis for the **assumed** 9th edition text (§3.2) |
 | BGG 9th edition card list and 5th-to-9th difference list (saved by Owyn as HTML in `9th_edition/bgg_pages/` on the share; our text extraction is in `9th_edition/cards_text/` there) | read; card names, copy counts, types and dual numbers, plus the renames and the six new effects |
 | Public reviews of the 9th edition (component list, deck character) | used only for facts: 119 cards, no schools, text-only cards |
 
@@ -79,7 +80,7 @@ The 9th edition deck has 119 cards, all in one deck. Its card types are Number (
 Counter/Neutral, Neutral and Item. Many spells also count as a **2** or **3** number, as our energy values do. The
 list below names every 9th edition card. The "5e origin" column comes from the community difference list. The "Class"
 column says how the 9th edition card relates to the classic version. **Text unknown** means the sources give only a
-name or a rename, with no effect. Our 8th edition card is the match by name or by effect in `data/cards`.
+name or a rename, with no effect. Section 3.2 replaces each "text unknown" with an **assumed** effect (the 5th edition card plus the listed changes), and its verdicts supersede the Note column here. Our 8th edition card is the match by name or by effect in `data/cards`.
 
 Classes: **C** = clarity, **B** = balance, **N** = new content, **D** = different design, **R** = rename only.
 
@@ -172,30 +173,70 @@ of a 5th edition card, or a spell that can now also be played as a 2 or 3, which
 already does. Where 9th and 8th disagree on values (Big Rock, Granite Cube, Brainstone, Astral Projection, Wizardblade),
 we keep the 8th edition, because changing those would change existing play and replays.
 
-### 3.2 Classic Grimoire: the final list
+### 3.2 Assumed 9th edition text: re-assessing every 9th-only card
 
-This is a new optional expansion (`classic-grimoire`) of 12 cards, all of which the 9th edition has and our 8th
-edition lacks. Every card is designed and worded **by us**, in 8th edition style (energy values, our targeting
-terms, cracks). We copy no 9th or 5th edition text.
+Owyn's ruling (2026-12-13): where we don't know a 9th edition card's text, **assume** it is the 5th edition card's
+text and values, changed only by the BGG difference list. The 5th edition card reference has been saved on the share
+(`wiz-war-art/reference/5th_edition/`: `cards.html` and `cards.txt`). The summaries below are **assumed** 9th edition
+effects, given in our own short words. They are not card text.
 
-| # | Card | Our design intent | Engine |
-|---|---|---|---|
-| 1 | Swap Sectors | a neutral that exchanges two sectors without rotating them; their portals stay put; walls on the moved borders follow the Rotate Sector rule | bespoke (shares code with `rotateSector`) |
-| 2 | Trade Lairs | a neutral that swaps your home base with an enemy's, along with the treasures lying on them | bespoke (homes and scoring) |
-| 3 | Abolish Portals | a neutral that switches off one portal colour, so that edge works as a plain wrap | global-rule table + board flag |
-| 4 | Renew Portals | a neutral that switches every portal colour back on | global-rule table |
-| 5 | Shrink | a neutral or counter: shrink yourself to dodge an attack, or shrink a foe as an attack (no punching, carrying only small items) | status table + counter block |
-| 6 | Wall of Water | a neutral or counter: a water wall on an edge that can block an incoming LOS attack and collapses with damage | wall object + counter block (like Wall of Fire) |
-| 7 | Illusion Wall | a neutral: a fake wall that blocks LOS but not movement, and is revealed when someone walks through it | object kind + bespoke reveal |
-| 8 | Throwing Star | an item: thrown at a target in LOS for physical damage, landing in the target's square where anyone can pick it up | item + a throw block (shared with Large Rock) |
-| 9 | Dagger | an item: a bigger punch against wizards or creatures (not objects), or throw it like Throwing Star | item + punch modifier |
-| 10 | Remove Lock | a neutral: a door you touch is unlocked for good (Seal Door can't be applied while it's open) | door state |
-| 11 | Teleport Foe | an LOS attack: teleport a foe a short distance in a chosen direction, never into a filled square | blocks (Malefic Curses teleport helper) |
-| 12 | Ugly | a neutral on yourself: foes in your sector must step away at the start of their turn; it doesn't work while you're invisible | status table + an AFTER_MOVE hook |
+Verdicts: **Add** (in the Grimoire), **Drop**. Overlap means a similar 8th edition card already exists. Clash means
+it fights our energy, maintained-spell or turn systems. Engine says whether the card fits existing blocks, the
+modifier, status and global-rule tables, the global-effect block, or needs bespoke code.
 
-We dropped these because they overlap an 8th edition card or clash with our energy system: Blunt, Deflect,
-Reflection, Split Damage, Double, Extend, Reuse Spell, Speed, Power Run, Drag, Wall of Shadow, Go Away, Power Drain,
-Spelljam, Sudden Death, Telepathy, Thought Erasure, Heal, Buddy, Shadowstone, Shieldstone and Soulstone.
+| Card | Assumed 9th edition effect (our summary) | Overlap or clash | Engine | Verdict |
+|---|---|---|---|---|
+| Swap Sectors | exchange two sectors without rotating them; portals stay | none | bespoke (shares `rotateSector` edge handling) | **Add** |
+| Trade Lairs | swap your home base with an enemy's; you need LOS to one of the two; the objects on them move, the wizards don't; any number of treasures | none | bespoke (homes and scoring) | **Add** |
+| Abolish Portals | switch off one colour of portal (you need LOS to one); that edge becomes a plain wrap | none | global-rule table + a board flag | **Add** |
+| Renew Portals | switch portals back on (only after an abolish) | none | global-rule table | **Add** (paired) |
+| Shrink | on yourself for a duration: attacks on you have a 50 % chance to miss, and your base move drops to 2 | none exact (Invisible differs) | status table + an evade roll (we already have evade counters) | **Add** |
+| Wall of Water | made and collapses at once: every wizard within 2 squares is washed 2 squares back, with 1 physical damage per square they can't move; also a counter to fire attacks | none (Flood is board-wide and lasting) | area target + the push block (`moveTarget`) + a fire-only counter | **Add** (re-designed: the first pass wrongly treated it as a standing wall) |
+| Wall of Shadow | a lasting edge wall that blocks LOS but not movement; only fire clears it; it can also be raised as a counter to an LOS attack | none (Fog is board-wide, Dust Cloud a square) | a new edge kind using the wall data (blocks LOS, not passage) + a counter block | **Add** (it was left out in the first pass; it's cheap and distinct) |
+| Illusion Wall | a fake wall; each foe rolls once to see through it, and for those who don't it acts as a real wall | none | bespoke **per-player belief state**, which means hidden information in the UI, replays and AI | **Drop** (cost far outweighs the fun) |
+| Throwing Star | a thrown item, 3 physical damage, which anyone can pick up afterwards | Large Rock (Cantrip) does the same | blocks | **Drop** (overlap) |
+| Dagger | an item: your punch does 4 to foes (not terrain), or throw it for 4; anyone can pick it up | Mightstone is only partly similar | item + punch modifier + a throw block | **Add** |
+| Remove Lock | permanently unlock a door you're next to; it still blocks LOS | Pick Lock is temporary; Seal Door is the opposite | door state | **Add** |
+| Jam Lock | — | Seal Door (Thaumaturgy) | — | already in 8th |
+| Teleport Foe | an LOS attack that moves a foe to any square except Granite Cube or Thornbush | Hex of Teleportation is random | blocks (the teleport helper) | **Add**, with our own range limit (energy-based) for balance |
+| Ugly | instant: every foe in your LOS retreats along the shortest path until out of LOS; doesn't work while you're invisible | none | bespoke (path search out of LOS) | **Add** |
+| Reflection (5e Full Reflection) | a counter: the attack hits its caster instead | Backlash only cancels and deals damage equal to the energy | bespoke (retarget an attack in the counter chain) | **Add** (a classic, and distinct) |
+| Split Damage (5e Reflection) | point and duration effects halved, shared by both | Pain Link | — | **Drop** (overlap) |
+| Blunt | a counter halving damage (in the 9th edition the fraction is lost) | Shield | blocks | **Drop** (overlap) |
+| Deflect (5e Absorb) | a counter: −3 damage, magic only | Shield | blocks | **Drop** (overlap) |
+| Heal (5e Reverse) | a counter: a damaging spell heals you instead (capped at 20) | none | counter block + a heal effect | **Add** |
+| Double (5e Amplify) | doubles the number played with a spell | clash: doubling energy breaks our energy curve; Add exists | modifier table | **Drop** (clash) |
+| Extend | doubles a spell's duration, even after casting | clash with maintained spells and energy tokens | modifier table | **Drop** (clash) |
+| Reuse Spell | get a spell back after using it | clash: it breaks the card economy | bespoke | **Drop** (clash) |
+| Speed | an extra turn (not on the first turn) | clash with the turn order | bespoke | **Drop** (clash and balance) |
+| Power Run | trade life for extra movement, 1 for 1 | Mad Dash doubles movement, which is different | blocks (pay life, add movement) | **Add** (cheap, and a real choice) |
+| Drag | pull a movable thing in LOS (a wizard, creature or dropped item) towards you in a straight line until it's blocked | Yank! steals instead | blocks (`moveTarget` toward the caster) | **Add** |
+| Go Away | push a foe straight away by the number played (in the 9th edition there's no lost turn) | Heave-Ho; Wall of Water also pushes | blocks | **Drop** (overlap) |
+| Power Drain | drain life equal to the number played | Drain Life (Necromancy) | — | **Drop** (overlap) |
+| Spelljam (5e No Spell) | the foe can't cast for a duration | none exact | status table | **Drop** (a lockout that feels bad) |
+| Sudden Death | 10 magic damage | none | blocks | **Drop** (too swingy against 15 life) |
+| Telepathy (5e Telepath) | look at one hand once | Second Sight and Mind Meld | — | **Drop** (overlap) |
+| Thought Erasure (5e Card Erasure) | name a card; the foe discards it if they hold it | none | bespoke (naming UI, AI guessing) | **Drop** (UI cost) |
+| Buddy | an attack: the target can't attack you until you attack | none | status table | **Drop** (hard for the AI, and empty with two players) |
+| Shadowstone | an item: physical damage you deal heals you by the same amount | Drain Life is magic, which is different | item + modifier table (a stone, so fire shatters it) | **Add** |
+| Shieldstone | an item: discard an energy card as a counter that reduces damage by its value | Shield | — | **Drop** (overlap) |
+| Soulstone | an item: spells can't take your last 3 life | Delay Death | — | **Drop** (overlap) |
+
+### 3.3 Classic Grimoire: the revised list (16 cards)
+
+All 16 cards will be designed and worded by us, in 8th edition style: energy values, our targeting terms and
+cracks. We copy no 5th or 9th edition text.
+
+| Group (bead) | Cards |
+|---|---|
+| Board (`420k.8`) | Swap Sectors, Trade Lairs, Abolish Portals, Renew Portals |
+| Walls, doors and statuses (`420k.9`) | Wall of Water, Wall of Shadow, Remove Lock, Shrink, Ugly |
+| Items and attacks (`420k.10`) | Dagger, Teleport Foe, Drag, Shadowstone |
+| Counters and self (`420k.14`) | Reflection, Heal, Power Run |
+
+**What changed from the first list.** We **added** Wall of Shadow, Reflection, Heal, Power Run, Drag and Shadowstone,
+and **dropped** Illusion Wall (per-player hidden state) and Throwing Star (overlaps Large Rock). Wall of Water was
+**re-designed** as an instant wave.
 
 ## 4. Recommendations (final)
 
@@ -212,7 +253,7 @@ change either. Only the R-17a fix bumps `RULES_VERSION`.
 | R-19 | **Preset** "9th edition feel": Heavy Items, Permanent Creations, `refillHand`, `treasuresOnLair`, `reattackAfterCounter` | lobby only | — | 1 day |
 | R-17a | **Fix**: an active player who dies in the action cannot win | `checkWin`; `RULES_VERSION` 1→2; restore fixtures | none | 0.5-1 day |
 | R-07a, R-11 | **No change** (already matches, or 8th is deterministic) | — | — | — |
-| R-21 | **Cards**: the Classic Grimoire (§3.2) | blocks, tables, bespoke as listed | scoring hooks per card | about 3 weeks |
+| R-21 | **Cards**: the Classic Grimoire, 16 cards (§3.3) | blocks, tables, bespoke as listed in §3.2 | scoring hooks per card | about 4.5 weeks |
 | R-15 | **Parked**: six players (`wiz-war-x8pb`) | — | — | — |
 | R-01, R-05, R-06, R-13, R-20, a full 9th edition ruleset | **Skip** | — | — | — |
 
