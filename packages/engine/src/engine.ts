@@ -442,6 +442,9 @@ export function advance(s: GameState) {
       }
       if (s.turn.flags.endMoveCast) {
         s.turn.phase = 'discardDraw';
+        // a creature's activation ends with its wizard's move-and-cast phase (a pickup through it, say, can end the
+        // phase): left open, every draw and discard is refused and the turn can never finish (wiz-war-czh.32)
+        if (s.turn.activation) delete s.turn.activation;
         log(s, 'phase', m('log.toDiscardDraw', { name: act.name }), act.id);
       }
       return;
