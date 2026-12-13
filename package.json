@@ -33,6 +33,7 @@
     "test:changed": "vitest run --changed",
     "e2e:all": "node tools/e2e-all.mjs",
     "ci:timings": "node tools/ci-timings.mjs",
+    "ci:balance": "node tools/ci-balance.mjs",
     "ci:reruns": "node tools/ci-reruns.mjs",
     "art:comfy": "node tools/comfy.mjs",
     "locale:extract": "tsx tools/locale-extract.ts",

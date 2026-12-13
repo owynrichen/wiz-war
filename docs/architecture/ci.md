@@ -36,19 +36,24 @@ The e2e shards (`tools/ci-plan.mjs` `SHARDS`; `tools/docs-drift.mjs` checks this
 | `2d-game` | PR | chromium | `play`, `view`, `viewHint`, `boardDebug`, `look`, `settings` |  |
 | `2d-a11y` | PR | chromium | `a11y`, `library`, `credits`, `audio`, `loading`, `menuTour`, `workshop`, `packs`, `expansions`, `houseRules`, `spellbook`, `creatures`, `dice`, `diceMulti` |  |
 | `2d-tutorial` | PR | chromium | `tutorial`, `tutorialExpansions`, `telemetry`, `report`, `packModeration`, `playOffline`, `offline`, `hotseat`, `offlineDrafts` | playOffline: a game vs AI against the in-browser host; offline: airplane mode with the service worker; hotseat: pass-and-play; offlineDrafts: Workshop drafts in an offline match ([offline.md](offline.md)) |
-| `2d-phone` | PR | chromium | `tutorialPhone`, `tutorialPhoneRtl`, `tutorialPhoneWide`, `tutorialPhoneWideRtl`, `tutorialPhoneShort`, `dialogs`, `playPhone`, `playPhoneShort`, `menuTourPhone`, `layout`, `packsPhone`, `expansionsPhone`, `creaturesPhone`, `dicePhone`, `spellbookPhone`, `tutorialExpansionsPhone` | the action buttons never under the hand, every dialog inside the screen |
+| `2d-phone` | PR | chromium | `tutorialPhone`, `dialogs`, `menuTourPhone`, `packsPhone`, `tutorialExpansionsPhone` | the action buttons never under the hand, every dialog inside the screen; the phone suites are three shards of about 8 minutes (one was 24, [Timings](#timings)) |
+| `2d-phone-rtl` | PR | chromium | `tutorialPhoneRtl`, `tutorialPhoneWideRtl`, `layout` |  |
+| `2d-phone-sizes` | PR | chromium | `tutorialPhoneWide`, `tutorialPhoneShort`, `playPhone`, `playPhoneShort`, `creaturesPhone`, `dicePhone`, `spellbookPhone`, `expansionsPhone` |  |
 | `2d-cues` | PR | chromium | `cardActions`, `dirCues`, `motion`, `workshopPhone` |  |
 | `visual` | PR | chromium | `visual` | the visual regression check, see [Visual regression](#visual-regression) |
 | `3d-game` | PR | chromium | `play3d`, `rotateSector`, `turnClock`, `soloWait`, `catchUp`, `dice3d`, `resize` |  |
 | `3d-creatures` | PR | chromium | `creatures3d`, `creatures3dPhone`, `workshop3d` |  |
-| `webkit-phone` | PR | webkit | `tutorialPhone`, `playPhone`, `playPhoneShort`, `report`, `audio`, `frameTiming` | WebKit as an iPhone, see [WebKit and iOS](#webkit-and-ios) |
-| `webkit-phone-ui` | PR | webkit | `menuTourPhone`, `dialogs`, `layout`, `tutorialExpansionsPhone`, `playOfflineShort`, `offline`, `hotseat` | WebKit as an iPhone |
+| `webkit-phone` | PR | webkit | `tutorialPhone`, `playPhone`, `playPhoneShort`, `frameTiming` | WebKit as an iPhone, see [WebKit and iOS](#webkit-and-ios) |
+| `webkit-phone-ui` | PR | webkit | `dialogs`, `playOfflineShort`, `offline`, `hotseat` | WebKit as an iPhone |
+| `webkit-phone-layout` | PR | webkit | `layout`, `menuTourPhone`, `tutorialExpansionsPhone`, `report`, `audio` | WebKit as an iPhone |
 | `3d-camera-follow` | main | chromium | `cameraFollow` | follow smoothness, draw calls, pan, per-player views; `camera.mjs` `PART=follow,framing,replay` split one 9 to 18 minute job |
 | `3d-camera-framing` | main | chromium | `cameraFraming` | Top and Angled at four sizes |
 | `3d-camera-replay` | main | chromium | `cameraReplay` | replays, Skip, first person |
 | `3d-perf` | main | chromium | `perf3d` | perf3d `BUDGET=1` |
 | `2d-tutorial-sync` | main | chromium | `tutorialOffScript`, `tutorialFocus` | tutorialOffScript: every lesson off script, about a minute; tutorialFocus: the lessons followed by their highlights in 2D |
-| `3d-tutorial-focus` | main | chromium | `tutorialFocus3d`, `tutorialMc3d`, `tutorialMc3dPhone` | the same in 3D, the camera letting go on a drag and cutting under reduced motion; the Malefic Curses lesson in 3D, every target it asks for lit and tappable |
+| `3d-tutorial-focus` | main | chromium | `tutorialFocus3d` | the 2D focus checks in 3D, the camera letting go on a drag and cutting under reduced motion |
+| `3d-tutorial-mc` | main | chromium | `tutorialMc3d` | the Malefic Curses lesson in 3D, every target it asks for lit and tappable |
+| `3d-tutorial-mc-phone` | main | chromium | `tutorialMc3dPhone` | the same at phone size |
 | `counter-prompt` | slow | chromium | `counterPrompt` | about 10 minutes |
 | `i18n-soak` | slow | chromium | `pseudo`, `tutorialPseudo`, `tutorialPseudoRtl` |  |
 
@@ -265,12 +270,50 @@ Wall time from the push to the last job, from `npm run ci:timings` (`tools/ci-ti
 | Pull request | same as main (no PR lane) | 5 m 35 s to 6 m (runs 47395339707, 47405660724, 47409690769: longest shard `2d-a11y`, 3 to 5 minutes) |
 | Nightly, manual or `full-e2e` | — | about 12 minutes (run 47405659317: `counter-prompt` 10 m 40 s) |
 
+### Review of 2026-12-13 (wiz-war-217u)
+
+Measured over the last 50 pull request runs and 50 pushes to main (`gh run list` / `gh run view --json jobs`), time
+from the run's creation to a green `ci-ok`, in minutes:
+
+| | p50 | p90 | Longest shard (p50 / p90) | Last e2e shard started after (p50 / p90) |
+|---|---|---|---|---|
+| Pull request, before | 30.2 | 44.3 | `2d-phone` 23.8 / 27.7 (then `webkit-phone-ui` 15.1 / 18.2) | 6.7 / 28.7 |
+| Push to main, before | 29.0 | 38.4 | `2d-phone` 24.4 / 28.1 (then `3d-tutorial-focus` 13.7 / 21.8) | 7.3 / 33.9 |
+| Expected after (suite medians, `tools/ci-balance.mjs`) | about 15 | queue bound | `webkit-phone-ui` about 11, everything else 10 or under | unchanged |
+
+What the numbers said, and what was done:
+
+- **The critical path was one shard.** `2d-phone` ran its 16 suites in 24 minutes, close to its 30-minute timeout,
+  while every other PR shard took 3 to 15. It is now three shards of about 8 minutes (`2d-phone`, `2d-phone-rtl`,
+  `2d-phone-sizes`); the WebKit pair (15 and 8 minutes) is three shards of 8 to 10; the main lane's
+  `3d-tutorial-focus` (14 to 22 minutes) is three single-suite shards. Every suite still runs in the same lane and
+  browser, so each lane is as strong as before.
+- **Shard balance from the timing data**: `npm run ci:balance` (`tools/ci-balance.mjs [runs]`) reads each suite's `✓ suite (123s)` line
+  from the last successful main runs' e2e logs and prints each shard's expected minutes and a longest-first packing of
+  every lane and browser into the same number of shards. Run it when a shard passes about 12 minutes and move suites
+  by its suggestion (shard names are free to change: only `ci-ok` is required).
+- **Setup is already cheap**: `npm ci` from the npm cache, the Playwright browser cache (install p50 under 5 s, p90
+  about 35 s when the cached browser needs apt) and the shared `client-dist` artifact (no shard builds) add about a
+  minute per shard. A prebuilt container image with the browsers would save under a minute and was not worth the
+  upkeep.
+- **Queue wait is the rest.** The free plan runs 20 jobs at once across the repository; with several agents pushing,
+  the last shard of a run often waits 20 to 30 minutes for a runner (p90 above), and that, not run time, is the p90.
+  More shards cost about a minute of setup each, so the split stays at shards of 8 to 10 minutes instead of many tiny
+  ones; superseded PR runs are already cancelled.
+- **Re-runs**: 6 of the 50 PR runs (none on main) were second attempts, each re-running the whole failed shard; with
+  the shards a third the length, a re-run costs about 8 minutes instead of 24. Flaky suites still go to quarantine
+  (see [Quarantine](#quarantine)).
+- **Not done**: path-based suite selection on PRs (the client is one bundle, so almost every change can reach every
+  suite, and a wrong guess is a red main); skipping docker and Trivy on PRs (2 minutes, in parallel, never on the
+  critical path); larger runners (paid; the queue, not CPU, is the p90); more Playwright workers per shard (the 3D
+  suites are timing-sensitive on 2 software-WebGL CPUs, and the phone suites now finish in 8 minutes anyway).
+
 ## WebKit and iOS
 
 G1 in [change-safety.md](change-safety.md): iPhone-only bugs (`wiz-war-klv` animation speed, `wiz-war-dom` audio)
 shipped after green Chromium-only CI.
 
-- **`webkit-phone` and `webkit-phone-ui` shards (every PR and push, about 10 minutes each)**: Playwright WebKit on the ubuntu runners, `BROWSER=webkit`. The
+- **`webkit-phone`, `webkit-phone-ui` and `webkit-phone-layout` shards (every PR and push, about 8 to 10 minutes each)**: Playwright WebKit on the ubuntu runners, `BROWSER=webkit`. The
   scripts open their browser through `packages/client/e2e/browser.mjs`: in WebKit a phone-sized context (under 900 px,
   unless the suite asks for `hasTouch: false`) is an iPhone: DPR 3, touch, `isMobile` (Linux only: Playwright's macOS
   WebKit can't emulate it) and Safari's user agent. `E2E_PHONE=440x796` (an iPhone 17 Pro Max with Safari's toolbars)
