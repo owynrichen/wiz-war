@@ -159,5 +159,20 @@
     "seq": 141,
     "final": "6d8ad602f92703093601cb302c2ff469",
     "marks": ["473b13f8898c82e7454abe76363eb29f", "ee360824b84d2fe80e7372225e7fd265"]
+  },
+  "scripted-rotate-expansions-90": {
+    "seq": 16,
+    "final": "0588d64dd18cb988de77601980ce8749",
+    "marks": []
+  },
+  "scripted-rotate-expansions-180": {
+    "seq": 16,
+    "final": "d5a34cb7f156298a4e95adbe2d089479",
+    "marks": []
+  },
+  "scripted-rotate-expansions-270": {
+    "seq": 16,
+    "final": "d58050d3f76efb874ddc16e4c628e9b9",
+    "marks": []
   }
 }

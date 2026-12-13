@@ -4,7 +4,7 @@
 // when its summon card leaves play. This module is expansion code: it plugs into the core through CREATURE_RULES.
 import { DELTA, getEdge, isAdjacentSquare, onBoard, posKey, samePos, step } from './board.js';
 import { castVariants, hitWizard, newFrame, pushFrame, RuleError } from './engine.js';
-import { CREATURE_RULES } from './hooks.js';
+import { addHook, CREATURE_RULES, SQUARES_MOVED } from './hooks.js';
 import creatureMessages from '../../../data/locales/engine/en.creatures.json';
 import { card, ENGINE_MESSAGES, m, type Msg, type Text } from './msg.js';
 import type { CardImpl, CastCtx, Variant } from './registry.js';
@@ -490,6 +490,11 @@ function castVia(s: GameState, pid: PlayerId, creatureId: string, cardId: string
 export const ENTERED: ((s: GameState, p: PlayerState) => void)[] = [];
 /** Other casts a creature allows. */
 export const VIA_EXTRA: ((s: GameState, c: Creature, cardId: string) => boolean)[] = [];
+
+// Creatures move with their squares when a sector moves (wiz-war-g57v); their facing is drawn, not kept.
+addHook(SQUARES_MOVED, 'creatures', (s, mv) => {
+  for (const c of s.creatures ?? []) if (mv.moves(c.pos)) c.pos = mv.to(c.pos);
+});
 
 Object.assign(CREATURE_RULES, {
   act,

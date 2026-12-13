@@ -578,7 +578,7 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
           <g
             key={c.id}
             data-creature={c.id}
-            className={`creature ${hl ? 'hl' : ''}`}
+            {...turn(!!sp && inSector(sp, c.pos), `creature ${hl ? 'hl' : ''}`)}
             role="button"
             tabIndex={hl ? 0 : -1}
             aria-label={label}
@@ -652,7 +652,7 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
           const cx = p.x * CELL + CELL / 2;
           const cy = p.y * CELL + CELL / 2;
           return (
-            <g key={e.id} className={`hex-marker hex-${e.data.hex}`} data-hex={e.data.hex} pointerEvents="none">
+            <g key={e.id} {...turn(!!sp && inSector(sp, p), `hex-marker hex-${e.data.hex}`)} data-hex={e.data.hex} pointerEvents="none">
               <title>{cardName(e.defId)}</title>
               <ModelImage
                 id={String(e.data.hex)}
@@ -671,11 +671,11 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
           );
         })}
       <CardMarkers2D markers={cardMarkers(view, (school) => SCHOOL_FX[school])} cell={CELL} width={W} height={H} />
-      <Mist2D view={view} cell={CELL} />
+      <Mist2D view={view} cell={CELL} turn={(p) => turn(!!sp && inSector(sp, p), 'mist-square')} />
       {/* Prismatic Mist's model from above on each of its squares (the rounded squares are its stand-in) */}
       {mists(view).flatMap((e) =>
         (e.data.squares as Pos[]).map((p) => (
-          <g key={`${e.id}-${p.x},${p.y}`} pointerEvents="none">
+          <g key={`${e.id}-${p.x},${p.y}`} pointerEvents="none" {...turn(!!sp && inSector(sp, p))}>
             <ModelImage id="prismatic-mist" spec={{ extent: 1 }} cx={p.x * CELL + CELL / 2} cy={p.y * CELL + CELL / 2} w={CELL} fallback={null} />
           </g>
         )),

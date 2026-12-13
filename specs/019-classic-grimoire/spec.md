@@ -114,9 +114,12 @@ messages go in a new `data/locales/engine/en.grimoire.json` under `grimoire.*`. 
   targeting a square stays bound to the moved square's *contents*: frames still on the stack keep their target, and
   a frame whose square changed sector fizzles.
 - **Engine**: bespoke `swapSectors(s, a, b)` in `cards/grimoire.ts`, which shares the edge and content code with
-  `rotateSector` (`cards/neutral.ts`, which should become a common `moveSectorContents` helper). While building it,
-  check that `rotateSector` also moves creatures and hexes (it moves players, objects, treasures and homes today). If
-  it doesn't, that's a base bug with its own bead.
+  `rotateSector` (`cards/neutral.ts`, which should become a common `moveSectorContents` helper). The expansion pieces
+  move through the `SQUARES_MOVED` hook (`hooks.ts`, wiz-war-g57v): build a `SquareMove` (`moves(p)`: is the square
+  carried, `to(p)`: where it lands, `dir(d)`: how a facing turns; for a swap, `moves` covers both sectors and `to`
+  maps each into the other with `dir` the identity) and call each hook after moving the base pieces. Creatures
+  (`creatures.ts`) and hexes and Prismatic Mist (`expansions/hexDefs.ts`) already answer it, so the card needs no
+  expansion code of its own.
 - **AI**: a variant per sector pair, scored by simulation (`bestBySim`). `goalDistance` sees the new distances.
 - **Art and sound**: illustration. In 3D the two sector boards lift, slide and drop. The sound is a stone grind (reuse
   the Rotate Sector sound, pitched down).
@@ -136,7 +139,9 @@ messages go in a new `data/locales/engine/en.grimoire.json` under `grimoire.*`. 
   Treasures* nothing changes, because the treasures stay with their owners' homes. A Drake guarding a treasure in a
   home square stays put, and the treasure leaves its guard. Treasure Lust and Magic Resistance don't apply (it isn't an
   attack).
-- **Engine**: bespoke (`board.homes`, door owners, square contents). It reuses `checkWin`.
+- **Engine**: bespoke (`board.homes`, door owners, square contents). It reuses `checkWin`. Hexes on the two squares
+  move through `SQUARES_MOVED` with a `SquareMove` whose `moves` is the two home squares (wiz-war-g57v); creatures
+  stay, so that call must skip the creature hook (pass a `kinds` filter, or move hexes directly with the same map).
 - **AI**: one variant per enemy. Scored by simulation. Weighted up when an enemy carrying a stolen treasure is close to
   their home (their target moves away) or when the caster is far from home with a treasure.
 - **Art and sound**: illustration. In 3D a portal-like swirl on both home squares. The sound is a low whoosh.

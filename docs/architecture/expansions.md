@@ -200,7 +200,7 @@ stateDiagram-v2
 
 | Random energy | `energyValueOf`, `committedEnergy` (`engine.ts`) | `energyKind: 'random'` and `randomEnergy` cards list as bonus + 2 and roll one die (logged) when spent on a cast, use, counter or boost |
 | Prismatic Mist | `mistAt`, `MISTS` (`hexes.ts`) | One effect over several squares (`data.mist`, `data.squares`), triggered like a hex; drawn by `MistMarkers.tsx` |
-| Hooks | `packages/engine/src/hooks.ts` | `AFTER_FRAME` (Dematerialize's teleport, Yank!), `BEFORE_HIT` (Dematerialize halves), `AFTER_HIT` (Nevermind; `f.mods.dealt` records damage per wizard), `PUNCH` (Chaos Claws), `SEES` (Second Sight), `DAMAGE_TAKEN` and `ENTER` (Bone Armor, Boneyard), `OBJECT_GONE` (Boneyard shatters), `STEP_THROUGH` (Cloak of Shadows, in `checkStep`), `CAST_ORIGINS` (Skull Servant: `castFrom` variants in `castVariants`), each called from `engine.ts`, `rules.ts`, `targeting.ts` or `hexes.ts` |
+| Hooks | `packages/engine/src/hooks.ts` | `AFTER_FRAME` (Dematerialize's teleport, Yank!), `BEFORE_HIT` (Dematerialize halves), `AFTER_HIT` (Nevermind; `f.mods.dealt` records damage per wizard), `PUNCH` (Chaos Claws), `SEES` (Second Sight), `DAMAGE_TAKEN` and `ENTER` (Bone Armor, Boneyard), `OBJECT_GONE` (Boneyard shatters), `STEP_THROUGH` (Cloak of Shadows, in `checkStep`), `CAST_ORIGINS` (Skull Servant: `castFrom` variants in `castVariants`), `SQUARES_MOVED` (Rotate Sector carries creatures, hexes and Prismatic Mist on the turned sector, wiz-war-g57v; called from `cards/neutral.ts` with a `SquareMove` that Swap Sectors and Trade Lairs, specs/019, reuse), each called from `engine.ts`, `rules.ts`, `targeting.ts` or `hexes.ts` |
 
 Every expansion check is behind `s.config.expansions`, so base matches never take these paths.
 

@@ -1,15 +1,15 @@
 {
-  "rulesVersion": 1,
+  "rulesVersion": 3,
   "midgame": {
-    "actions": 29,
-    "digest": "2067184394dba726aa59ae35aec93d4d076ca868938990d121e12d8b8c1c8f4a"
+    "actions": 33,
+    "digest": "ed35889a0202af608b49bab34ea1c95a9e3208f6a6fe17e99c521503fe9afeab"
   },
   "spellbook": {
     "actions": 120,
-    "digest": "7d16a44db1774c116ae8e93cd0042d9f34b803290d8549f7eff40d5cf6c522b8"
+    "digest": "fd70ee735eb8a77b7cc1468e73c72c2a0fec60feebcff9a09bd97745fda606ce"
   },
   "teleport": {
-    "actions": 300,
-    "digest": "986e6c041cd40dd2cf84b5796e0f14759b97442c5dd5ae8db6c39a31ef63284b"
+    "actions": 285,
+    "digest": "61b88f1278da2380239ed15324927b7fccfa7e74b16a9b0bbfe5ea4213ed56dd"
   }
 }

@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { applyActionMut, newGame, withoutDieEvents, type GameState, type MatchConfig } from '../src/index.js';
+import { applyActionMut, newGame, withoutDieEvents, type GameState, type MatchConfig, type Target } from '../src/index.js';
 import { chooseAction, type AIStyle } from '../../ai/src/index.js';
 
 const FILE = join(__dirname, 'golden', 'states.json');
@@ -91,6 +91,48 @@ function play(seed: number, players: number, style: AIStyle, max: number, extra?
   return { seq: withoutDieEvents(s).seq, final: hash(s), marks };
 }
 
+/** Scripted expansion scenes (wiz-war-g57v): a creature, a hex, Prismatic Mist, a Boneyard and a Skull Servant on a
+ * sector that Rotate Sector then turns by each amount. The AI rarely rotates a sector, so this pins it directly. */
+function rotateScene(rot: number) {
+  const s = newGame({
+    seed: 'golden-rotate',
+    side: 'A',
+    players: [
+      { id: 's0', name: 'G0' },
+      { id: 's1', name: 'G1' },
+    ],
+    expansions: ['malefic-curses', 'bestial-forces'],
+  });
+  s.turn.active = 0;
+  for (const p of s.players) {
+    s.discard.push(...p.hand);
+    p.hand = [];
+    s.turnsTaken[p.id] = 2;
+  }
+  Object.assign(s.turn, { phase: 'moveCast', movement: 3, baseSpeed: 3, attacks: 0, flags: {} });
+  s.pending = [];
+  for (const e of Object.values(s.board.edges)) if (!e.outer) e.kind = 'open';
+  s.players[1].pos = { x: 12, y: 12 };
+  let n = 0;
+  const cast = (defId: string, target: Target, params?: Record<string, unknown>, dice: number[] = []) => {
+    const id = `g${++n}`;
+    s.cards[id] = { id, defId };
+    s.players[0].hand.push(id);
+    s.dice = dice;
+    s.turn.movement = 3;
+    applyActionMut(s, { playerId: 's0', action: { type: 'cast', cardId: id, target, ...(params ? { params } : {}) } });
+    while (s.pending[0]?.kind === 'respond') applyActionMut(s, { playerId: s.pending[0].playerId, action: { type: 'respond', cardId: null } });
+  };
+  const sq = (x: number, y: number): Target => ({ kind: 'square', pos: { x, y } });
+  cast('hexcraft-hex-of-pain', sq(0, 1));
+  cast('chaos-prismatic-mist', sq(4, 0));
+  cast('necromancy-boneyard', sq(3, 2));
+  cast('necromancy-skull-servant', sq(2, 4));
+  cast('totem-summon-totem-spirit', sq(1, 2), undefined, [3]);
+  cast('cantrip-rotate-sector', { kind: 'sector', index: 0 }, { rot });
+  return { seq: withoutDieEvents(s).seq, final: hash(s), marks: [] as string[] };
+}
+
 describe('golden seeded AI games', () => {
   const update = !!process.env.GOLDEN_UPDATE;
   const expected = update ? {} : (JSON.parse(readFileSync(FILE, 'utf8')) as Record<string, ReturnType<typeof play>>);
@@ -104,6 +146,14 @@ describe('golden seeded AI games', () => {
         [`9e-${name}-${seed}-${players}p-${style}`, seed, players, style, max, undefined, options] as [string, number, number, AIStyle, number, undefined, MatchConfig['options']],
     ),
   ];
+  for (const rot of [1, 2, 3]) {
+    const key = `scripted-rotate-expansions-${rot * 90}`;
+    it(key, () => {
+      got[key] = rotateScene(rot);
+      if (update) writeFileSync(FILE, JSON.stringify({ ...JSON.parse(readFileSync(FILE, 'utf8').trim() || '{}'), [key]: got[key] }, null, 1) + '\n');
+      else expect(got[key]).toEqual(expected[key]);
+    });
+  }
   for (const [key, seed, players, style, max, extra, options] of all) {
     it(
       key,

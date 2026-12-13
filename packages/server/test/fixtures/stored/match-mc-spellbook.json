@@ -1,9 +1,9 @@
 {
   "version": 2,
   "appVersion": "fixture-app",
-  "rulesVersion": 1,
-  "id": "17b993",
-  "hostId": "g-47f02048",
+  "rulesVersion": 3,
+  "id": "349ca5",
+  "hostId": "g-dcb96b38",
   "status": "playing",
   "settings": {
     "name": "Wiz-War",
@@ -51,16 +51,16 @@
   "seats": [
     {
       "kind": "human",
-      "guestId": "g-47f02048",
+      "guestId": "g-dcb96b38",
       "name": "Fixture",
       "connected": true,
       "aiTakeover": false,
       "look": {
         "body": "male",
-        "hat": "floppy",
-        "robe": "long",
-        "prop": "flame",
-        "chest": "runic"
+        "hat": "pointed",
+        "robe": "belted",
+        "prop": "lantern",
+        "chest": "banded"
       }
     },
     {
@@ -69,8 +69,8 @@
       "name": "Mordrax"
     }
   ],
-  "createdAt": 1796956799714,
-  "updatedAt": 1796956800462,
+  "createdAt": 1797192524330,
+  "updatedAt": 1797192524977,
   "seed": "mc-fixture-draft",
   "actions": [
     {
@@ -264,20 +264,20 @@
     {
       "playerId": "s1",
       "action": {
-        "type": "useItem",
-        "cardId": "c17",
-        "target": {
-          "kind": "edge",
-          "key": "v:7,4"
-        },
-        "energyCardIds": []
+        "type": "boost",
+        "cardId": "c78"
       }
     },
     {
       "playerId": "s1",
       "action": {
-        "type": "boost",
-        "cardId": "c78"
+        "type": "useItem",
+        "cardId": "c17",
+        "target": {
+          "kind": "edge",
+          "key": "h:6,3"
+        },
+        "energyCardIds": []
       }
     },
     {
@@ -383,25 +383,11 @@
     {
       "playerId": "s1",
       "action": {
-        "type": "cast",
-        "cardId": "c152",
+        "type": "punch",
         "target": {
           "kind": "wizard",
           "playerId": "s0"
-        },
-        "energyCardIds": []
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "useItem",
-        "cardId": "c27",
-        "target": {
-          "kind": "effect",
-          "effectId": "e173"
-        },
-        "energyCardIds": []
+        }
       }
     },
     {
@@ -447,9 +433,52 @@
         "target": {
           "kind": "square",
           "pos": {
-            "x": 5,
-            "y": 1
+            "x": 6,
+            "y": 4
           }
+        },
+        "energyCardIds": ["c53"]
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "respond",
+        "cardId": null
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "boost",
+        "cardId": "c21"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c119",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s1"
+        },
+        "params": {
+          "item": "c27"
         },
         "energyCardIds": []
       }
@@ -464,20 +493,53 @@
     {
       "playerId": "s0",
       "action": {
-        "type": "cast",
-        "cardId": "c53",
-        "target": {
-          "kind": "wizard",
-          "playerId": "s1"
-        },
-        "energyCardIds": ["c21"]
+        "type": "choose",
+        "optionIds": ["stop"]
       }
     },
     {
       "playerId": "s0",
       "action": {
-        "type": "boost",
-        "cardId": "c119"
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "pickUp",
+        "objectId": "o182"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c152",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s0"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 2
       }
     },
     {
@@ -485,6 +547,28 @@
       "action": {
         "type": "move",
         "dir": "N"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c48",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s1"
+        },
+        "params": {
+          "path": ["N", "W", "S"]
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "E"
       }
     },
     {
@@ -505,6 +589,18 @@
       "action": {
         "type": "draw",
         "count": 2
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c145",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s1"
+        },
+        "energyCardIds": []
       }
     },
     {
@@ -537,95 +633,64 @@
       "playerId": "s1",
       "action": {
         "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 1
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
         "dir": "N"
       }
     },
     {
       "playerId": "s1",
       "action": {
-        "type": "endMoveCast"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "draw",
-        "count": 2
-      }
-    },
-    {
-      "playerId": "s0",
-      "action": {
-        "type": "cast",
-        "cardId": "c3",
-        "target": {
-          "kind": "edge",
-          "key": "v:7,2"
-        },
-        "energyCardIds": []
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "respond",
-        "cardId": null
-      }
-    },
-    {
-      "playerId": "s0",
-      "action": {
-        "type": "move",
-        "dir": "E"
-      }
-    },
-    {
-      "playerId": "s0",
-      "action": {
-        "type": "move",
-        "dir": "E"
-      }
-    },
-    {
-      "playerId": "s0",
-      "action": {
-        "type": "move",
-        "dir": "E"
-      }
-    },
-    {
-      "playerId": "s0",
-      "action": {
-        "type": "drop",
-        "treasure": true
-      }
-    },
-    {
-      "playerId": "s0",
-      "action": {
-        "type": "cast",
-        "cardId": "c48",
+        "type": "punch",
         "target": {
           "kind": "wizard",
-          "playerId": "s1"
-        },
-        "params": {
-          "path": ["S", "E"]
-        },
-        "energyCardIds": []
-      }
-    },
-    {
-      "playerId": "s0",
-      "action": {
-        "type": "endMoveCast"
-      }
-    },
-    {
-      "playerId": "s0",
-      "action": {
-        "type": "draw",
-        "count": 2
+          "playerId": "s0"
+        }
       }
     },
     {
@@ -638,7 +703,7 @@
           "index": 0
         },
         "params": {
-          "rot": 1
+          "rot": 2
         },
         "energyCardIds": []
       }
@@ -646,117 +711,20 @@
     {
       "playerId": "s1",
       "action": {
-        "type": "cast",
-        "cardId": "c145",
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "useItem",
+        "cardId": "c27",
         "target": {
-          "kind": "wizard",
-          "playerId": "s1"
+          "kind": "effect",
+          "effectId": "e180"
         },
         "energyCardIds": []
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "move",
-        "dir": "N"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "move",
-        "dir": "N"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "move",
-        "dir": "E"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "pickUp",
-        "treasureId": "t-s0-1"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "draw",
-        "count": 2
-      }
-    },
-    {
-      "playerId": "s0",
-      "action": {
-        "type": "move",
-        "dir": "N"
-      }
-    },
-    {
-      "playerId": "s0",
-      "action": {
-        "type": "endMoveCast"
-      }
-    },
-    {
-      "playerId": "s0",
-      "action": {
-        "type": "draw",
-        "count": 2
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "boost",
-        "cardId": "c92"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "move",
-        "dir": "W"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "move",
-        "dir": "W"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "move",
-        "dir": "S"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "move",
-        "dir": "W"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "move",
-        "dir": "E"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "move",
-        "dir": "W"
       }
     },
     {
@@ -781,7 +749,7 @@
           "kind": "square",
           "pos": {
             "x": 0,
-            "y": 1
+            "y": 3
           }
         },
         "energyCardIds": []
@@ -797,16 +765,20 @@
     {
       "playerId": "s0",
       "action": {
-        "type": "holdDoor",
-        "key": "h:2,1",
-        "hold": true
+        "type": "cast",
+        "cardId": "c99",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s1"
+        },
+        "energyCardIds": []
       }
     },
     {
-      "playerId": "s0",
+      "playerId": "s1",
       "action": {
-        "type": "move",
-        "dir": "S"
+        "type": "respond",
+        "cardId": null
       }
     },
     {
@@ -826,6 +798,39 @@
     {
       "playerId": "s0",
       "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "drop",
+        "treasure": true
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c3",
+        "target": {
+          "kind": "edge",
+          "key": "v:4,2"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "respond",
+        "cardId": null
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
         "type": "endMoveCast"
       }
     },
@@ -834,6 +839,16 @@
       "action": {
         "type": "draw",
         "count": 2
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c92",
+        "target": {
+          "kind": "none"
+        }
       }
     },
     {
@@ -850,27 +865,21 @@
       "playerId": "s1",
       "action": {
         "type": "move",
-        "dir": "N"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "move",
-        "dir": "N"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "move",
         "dir": "W"
       }
     },
     {
       "playerId": "s1",
       "action": {
-        "type": "endMoveCast"
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "pickUp",
+        "treasureId": "t-s0-0"
       }
     },
     {
@@ -883,23 +892,6 @@
     {
       "playerId": "s0",
       "action": {
-        "type": "boost",
-        "cardId": "c46"
-      }
-    },
-    {
-      "playerId": "s0",
-      "action": {
-        "type": "cast",
-        "cardId": "c8",
-        "target": {
-          "kind": "none"
-        }
-      }
-    },
-    {
-      "playerId": "s0",
-      "action": {
         "type": "move",
         "dir": "E"
       }
@@ -914,58 +906,98 @@
       "playerId": "s0",
       "action": {
         "type": "draw",
-        "count": 1
+        "count": 2
       }
     },
     {
       "playerId": "s1",
       "action": {
-        "type": "move",
-        "dir": "W"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "move",
-        "dir": "W"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "drop",
-        "treasure": true
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "move",
-        "dir": "E"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "cast",
-        "cardId": "c14",
+        "type": "useItem",
+        "cardId": "c92",
         "target": {
-          "kind": "wizard",
-          "playerId": "s0"
+          "kind": "edge",
+          "key": "h:3,1"
         },
-        "energyCardIds": [],
-        "modifiers": [
-          {
-            "cardId": "c85"
-          }
-        ]
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "pickUp",
+        "objectId": "o199"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "useItem",
+        "cardId": "c34",
+        "target": {
+          "kind": "edge",
+          "key": "v:5,3"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "S"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "draw",
+        "count": 1
       }
     },
     {
       "playerId": "s0",
       "action": {
+        "type": "cast",
+        "cardId": "c5",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s1"
+        },
+        "params": {
+          "treasure": true
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
         "type": "respond",
+        "cardId": "c160",
+        "target": {
+          "kind": "spell",
+          "frameId": "f201"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
         "cardId": "c49",
         "target": {
           "kind": "wizard",
@@ -982,35 +1014,13 @@
       }
     },
     {
-      "playerId": "s1",
-      "action": {
-        "type": "endMoveCast"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "draw",
-        "count": 1
-      }
-    },
-    {
       "playerId": "s0",
       "action": {
-        "type": "move",
-        "dir": "S"
-      }
-    },
-    {
-      "playerId": "s0",
-      "action": {
-        "type": "useItem",
+        "type": "cast",
         "cardId": "c8",
         "target": {
-          "kind": "wizard",
-          "playerId": "s1"
-        },
-        "energyCardIds": []
+          "kind": "none"
+        }
       }
     },
     {
@@ -1024,7 +1034,14 @@
       "playerId": "s0",
       "action": {
         "type": "move",
-        "dir": "E"
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "move",
+        "dir": "N"
       }
     },
     {
@@ -1037,14 +1054,26 @@
       "playerId": "s0",
       "action": {
         "type": "draw",
-        "count": 2
+        "count": 1
       }
     },
     {
       "playerId": "s1",
       "action": {
-        "type": "boost",
-        "cardId": "c22"
+        "type": "cast",
+        "cardId": "c14",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s0"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "E"
       }
     }
   ]

@@ -111,6 +111,9 @@ in `rules.ts`, such as `baseSpeed`, `handLimit`, and `damageWizard`.
   `PLAYABLE_EXPANSION_SCHOOLS` order and their hooks run in that order too (`addHook`, `hooks.ts`), whichever order a
   client loads the schools in; `matchSchools(config)` gives a match's schools from its seed without building it, so the
   client loads exactly those first (wiz-war-pjh.7, [expansions.md](architecture/expansions.md#loading-on-demand-wiz-war-pjh5-pjh7)).
+  Board moves reach expansion pieces the same way: `rotateSector` moves wizards, objects, treasures and homes, then
+  calls the `SQUARES_MOVED` hooks with a `SquareMove` (which squares move, where to, how facings turn), and creatures,
+  hexes and Prismatic Mist follow (wiz-war-g57v; Swap Sectors and Trade Lairs in specs/019 reuse it).
   School and expansion names alone live in `schools.ts` and the message formatter in `msgFormat.ts`, so the client's
   first screen needs no card data.
 - `data/cards/schools/black-cantrip.json`: Black Cantrip, a duplicate of White Cantrip used only by the Custom

@@ -1,11 +1,11 @@
 {
   "format": "wizwar-replay",
   "version": 1,
-  "id": "46bf94",
+  "id": "f84574",
   "name": "Wiz-War",
   "serverVersion": "fixture-app",
-  "rulesVersion": 1,
-  "createdAt": 1796956799466,
+  "rulesVersion": 3,
+  "createdAt": 1797192524129,
   "config": {
     "seed": "mc-fixture-2",
     "side": "A",
@@ -18,33 +18,33 @@
         "id": "s0",
         "name": "Fixture",
         "look": {
-          "body": "male",
-          "hat": "floppy",
-          "robe": "long",
-          "prop": "staff",
-          "chest": "gilded"
+          "body": "female",
+          "hat": "mushroom",
+          "robe": "belted",
+          "prop": "book",
+          "chest": "runic"
         }
       },
       {
         "id": "s1",
         "name": "Mordrax",
         "look": {
-          "body": "female",
-          "hat": "pointed",
-          "robe": "long",
-          "prop": "staff",
-          "chest": "strongbox"
+          "body": "male",
+          "hat": "mushroom",
+          "robe": "cloak",
+          "prop": "flame",
+          "chest": "runic"
         }
       },
       {
         "id": "s2",
         "name": "Zephyria",
         "look": {
-          "body": "male",
+          "body": "female",
           "hat": "pointed",
-          "robe": "cloak",
-          "prop": "staff",
-          "chest": "hoard"
+          "robe": "long",
+          "prop": "flame",
+          "chest": "strongbox"
         }
       }
     ]
@@ -155,13 +155,6 @@
       "playerId": "s1",
       "action": {
         "type": "move",
-        "dir": "E"
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "move",
         "dir": "N"
       }
     },
@@ -169,7 +162,14 @@
       "playerId": "s1",
       "action": {
         "type": "move",
-        "dir": "E"
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "move",
+        "dir": "S"
       }
     },
     {
@@ -189,7 +189,7 @@
       "playerId": "s2",
       "action": {
         "type": "boost",
-        "cardId": "c41"
+        "cardId": "c78"
       }
     },
     {
@@ -200,11 +200,18 @@
         "target": {
           "kind": "square",
           "pos": {
-            "x": 2,
-            "y": 6
+            "x": 3,
+            "y": 7
           }
         },
         "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s2",
+      "action": {
+        "type": "move",
+        "dir": "N"
       }
     },
     {
@@ -216,53 +223,92 @@
     },
     {
       "playerId": "s2",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s2",
+      "action": {
+        "type": "move",
+        "dir": "W"
+      }
+    },
+    {
+      "playerId": "s2",
+      "action": {
+        "type": "move",
+        "dir": "N"
+      }
+    },
+    {
+      "playerId": "s2",
+      "action": {
+        "type": "move",
+        "dir": "E"
+      }
+    },
+    {
+      "playerId": "s2",
+      "action": {
+        "type": "endMoveCast"
+      }
+    },
+    {
+      "playerId": "s2",
+      "action": {
+        "type": "draw",
+        "count": 2
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c25",
+        "target": {
+          "kind": "square",
+          "pos": {
+            "x": 0,
+            "y": 3
+          }
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
+      "action": {
+        "type": "cast",
+        "cardId": "c32",
+        "target": {
+          "kind": "wizard",
+          "playerId": "s2"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s2",
+      "action": {
+        "type": "respond",
+        "cardId": "c41",
+        "target": {
+          "kind": "spell",
+          "frameId": "f95"
+        },
+        "energyCardIds": []
+      }
+    },
+    {
+      "playerId": "s0",
       "action": {
         "type": "move",
         "dir": "S"
       }
     },
     {
-      "playerId": "s2",
-      "action": {
-        "type": "move",
-        "dir": "E"
-      }
-    },
-    {
-      "playerId": "s2",
-      "action": {
-        "type": "move",
-        "dir": "N"
-      }
-    },
-    {
-      "playerId": "s2",
-      "action": {
-        "type": "move",
-        "dir": "E"
-      }
-    },
-    {
-      "playerId": "s2",
-      "action": {
-        "type": "endMoveCast"
-      }
-    },
-    {
-      "playerId": "s2",
-      "action": {
-        "type": "draw",
-        "count": 2
-      }
-    },
-    {
-      "playerId": "s0",
-      "action": {
-        "type": "move",
-        "dir": "N"
-      }
-    },
-    {
       "playerId": "s0",
       "action": {
         "type": "endMoveCast"
@@ -273,21 +319,6 @@
       "action": {
         "type": "draw",
         "count": 2
-      }
-    },
-    {
-      "playerId": "s1",
-      "action": {
-        "type": "cast",
-        "cardId": "c50",
-        "target": {
-          "kind": "square",
-          "pos": {
-            "x": 7,
-            "y": 0
-          }
-        },
-        "energyCardIds": []
       }
     },
     {
@@ -298,7 +329,22 @@
         "target": {
           "kind": "square",
           "pos": {
-            "x": 6,
+            "x": 8,
+            "y": 0
+          }
+        },
+        "energyCardIds": ["c84"]
+      }
+    },
+    {
+      "playerId": "s1",
+      "action": {
+        "type": "cast",
+        "cardId": "c50",
+        "target": {
+          "kind": "square",
+          "pos": {
+            "x": 9,
             "y": 4
           }
         },

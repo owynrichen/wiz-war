@@ -128,11 +128,13 @@ turned back to the old one and ease it round (lift, quarter or half turn about t
 
 - **3D** (`SectorSpin3D.tsx`): `SpinDriver` advances the spin on the scene clock, so replay slow motion and the
   animation speed setting apply, and an instant replay that includes the turn plays it again. The sector's tile,
-  doors, created walls, homes, objects, treasures and wizards each sit in a `Spun` group posed about the centre. The
+  doors, created walls, homes, objects, treasures, wizards, creatures, hexes and Prismatic Mist squares
+  (`MistMarkers3D.tsx`) each sit in a `Spun` group posed about the centre. The
   sector's inner printed walls and columns move into their own instanced mesh inside a `Spun` group while it turns.
   Only transforms change: no lights, no new materials, so nothing recompiles. Wizards snap to their new square,
   without walking or footsteps, and keep their facing relative to the sector. The camera doesn't move.
-- **2D** (`Board.tsx`): the same pieces get a CSS turn (`.sector-spin` in `play.css`, timed from the same numbers)
+- **2D** (`Board.tsx`, `Mist2D` in `MistMarkers.tsx`): the same pieces, creatures, hexes and mist squares included
+  (wiz-war-g57v), get a CSS turn (`.sector-spin` in `play.css`, timed from the same numbers)
   about the sector's centre.
 - **Reduced motion**: a quick crossfade (`FADE_SECS`). In 3D a dark veil over the sector clears, using the square
   highlights' material. In 2D the pieces fade in.
