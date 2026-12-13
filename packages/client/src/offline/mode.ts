@@ -11,3 +11,6 @@ export function switchMode(offline: boolean) {
   const s = q.toString().replace(/=(&|$)/g, '$1');
   location.assign(`/${s ? `?${s}` : ''}`);
 }
+
+/** The card-pack code offline matches use for "my Workshop drafts" (decision 7; never a published pack's code). */
+export const DRAFTS_CODE = 'WW-DRFT-0000';

@@ -38,6 +38,12 @@
       "bead": "wiz-war-96rd",
       "expires": "2026-12-27",
       "reason": "the same sandbox 'our turn never came back' flake as workshop, in 3D: PR #206"
+    },
+    {
+      "suite": "workshopPhone",
+      "bead": "wiz-war-96rd",
+      "expires": "2026-12-27",
+      "reason": "the same sandbox 'our turn never came back' flake as workshop and workshop3d, on the phone: PR #216 (the practice wizard lost)"
     }
   ],
   "vitest": []

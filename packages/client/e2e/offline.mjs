@@ -15,7 +15,9 @@ let offline = false;
 page.on('pageerror', (e) => !(offline && expected.test(e.message)) && errors.push(e.message));
 // with the network off, failed requests to the server (version checks, telemetry, the socket) are expected
 const expected = /Failed to load resource|ERR_INTERNET_DISCONNECTED|WebSocket|NetworkError|Load failed|network connection was lost|internal error|served by service worker is an error|Cannot load/i;
-page.on('console', (m) => m.type() === 'error' && !(offline && expected.test(m.text())) && errors.push(m.text()));
+// the telemetry relay's own hiccups (WebKit's keepalive quota, a cancelled beacon) aren't what this test checks
+const telemetry = /api\/telemetry\/|keepalive requests/i;
+page.on('console', (m) => m.type() === 'error' && !(offline && expected.test(m.text())) && !telemetry.test(m.text()) && errors.push(m.text()));
 const result = { shell: false, pack: false, offlineReload: false, game: false, resumed: false, art: false };
 const dialog = page.locator('dialog.ui-dialog[open]');
 

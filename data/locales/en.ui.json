@@ -741,9 +741,11 @@
   "offline.chip": "Playing offline",
   "offline.noNetwork": "No connection: play offline",
   "offline.unavailable.invite": "Offline, only the players on this device and the AI can take seats.",
-  "offline.unavailable.packs": "Custom card packs need a connection: play online to use one.",
+  "offline.unavailable.packs": "Published card packs need a connection. Offline, you can add your Card Workshop drafts once you have some.",
   "offline.share.button": "Share this result",
   "offline.share.help": "Adds this game, without any names, to the game's statistics the next time you're online.",
   "offline.share.done": "Result shared",
-  "offline.share.failed": "Couldn't share this result"
+  "offline.share.failed": "Couldn't share this result",
+  "offline.drafts.use": "Add my Card Workshop drafts to the deck ({n, plural, one {# draft} other {# drafts}})",
+  "offline.drafts.inDeck": "({n, plural, one {# card} other {# cards}} ready to play)"
 }

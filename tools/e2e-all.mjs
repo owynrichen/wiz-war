@@ -29,6 +29,8 @@ const SUITES = {
   offline: {},
   // pass-and-play: two players on one device, the hand-off screen between them
   hotseat: {},
+  // Workshop drafts in an offline match's deck (decision 7)
+  offlineDrafts: { script: 'offline-drafts' },
   play3d: { script: 'play', env: { VIEW: '3d', TURNS: '3', VIEWPORT: '1024x700' } },
   // the audit waits for our turn: on a slow runner the AIs could win first (wiz-war-8sg)
   a11y: { server: { E2E_SCENARIO: NO_WIN } },
