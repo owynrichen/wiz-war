@@ -1,53 +1,41 @@
-# Plan: 9th edition review
+# Plan: 9th edition options
 
-**Spec**: [spec.md](spec.md) · **Bead**: `wiz-war-j9cc`
+**Spec**: [spec.md](spec.md) · **Review bead**: `wiz-war-j9cc` (closed) · **Epic**: `wiz-war-420k` "9th edition
+options"
 
-Nothing gets built until Owyn has answered the open questions in the spec. No implementation beads exist yet. The
-beads listed below are proposals, to be filed under an epic once the phases are agreed.
+Owyn's decisions are in the spec's Decisions section. Six players is parked as `wiz-war-x8pb`.
 
-## Phase 0: finish the review (docs only)
+## Beads
 
-- Owyn saves the two BGG threads to `wiz-war-art/reference/9th_edition/cards/`. We then redo spec §3 against the full
-  card list and the 5th-to-9th difference list (our own words, card names only).
-- Check R-07a (a random-move bump into terrain), R-11 (walls on a rotated edge) and R-17a (a double kill with two
-  players left) against the engine, and record the findings in a rulings note.
-- Proposed bead: *9e review: card pass with the BGG lists, plus the three engine checks* (P3, about 1 day).
+| Bead | Work | Estimate | Depends on |
+|---|---|---|---|
+| `wiz-war-420k.1` | Fix: a double kill with two players left; the active player cannot win. `RULES_VERSION` 1→2, fixtures (R-17a) | 1 h | — |
+| `wiz-war-420k.2` | Option `refillHand`: a 7-card start and a refill to 7 | 2 days | — |
+| `wiz-war-420k.3` | Option `treasuresOnLair` | 1 day | — |
+| `wiz-war-420k.4` | Option `reattackAfterCounter` | 1.5 days | — |
+| `wiz-war-420k.5` | Lobby preset "9th edition feel" | 1 day | .2, .3, .4 |
+| `wiz-war-420k.6` | Classic Grimoire: design spec (`019-…`) and card mapping | 2 days | — |
+| `wiz-war-420k.7` | Classic Grimoire: expansion plumbing and data | 1 day | .6 |
+| `wiz-war-420k.8` | Board cards: Swap Sectors, Trade Lairs, Abolish Portals, Renew Portals | 5 days | .6, .7 |
+| `wiz-war-420k.9` | Walls, doors and statuses: Wall of Water, Illusion Wall, Remove Lock, Shrink, Ugly | 5 days | .6, .7 |
+| `wiz-war-420k.10` | Thrown items and Teleport Foe: Throwing Star, Dagger, Teleport Foe | 3 days | .6, .7 |
+| `wiz-war-420k.11` | Art: card illustrations and the new 3D objects | 4 days | .6 |
+| `wiz-war-420k.12` | AI scoring hooks and a soak | 2 days | .8, .9, .10 |
+| `wiz-war-420k.13` | Library, rules reference and localization | 1.5 days | .8, .9, .10 |
 
-## Phase 1: clarifications (only if the engine is silent or wrong)
+The total is about 1 week for the options, the preset and the fix, plus about 3.5 weeks for the Grimoire.
 
-- R-07a, R-11, R-17a as rulings and tests. Bump `RULES_VERSION` and refresh the restore fixtures and golden digests
-  only if a stored log replays differently ([change-safety.md](../../docs/architecture/change-safety.md), G6).
-- Proposed bead: *Rules clarifications from the 9e review* (P3, 1-2 days).
+## Rules for every bead
 
-## Phase 2: "9th edition feel" match options
-
-New `OptionalRules` fields, all off by default, so `RULES_VERSION`, replays and golden fixtures stay as they are:
-
-| Field | Rule | Estimate |
-|---|---|---|
-| `refillHand` | refill to 7 at the end of the turn, and deal 7 at the start | 2 days |
-| `treasuresOnLair` | both treasures start on the home base | 1 day |
-| `reattackAfterCounter` | another attack allowed after a fully countered one | 1-2 days |
-| lobby preset | switches on Heavy Items, Permanent Creations and the three options above | 1 day |
-
-Each option needs: engine tests, one replay fixture, AI tuning and a soak run (`ai.md`), Library and rules-reference
-text (`en.ui.json` and `en.library.json`, localized), and an update to the optional-rules section of
-[engine.md](../../docs/engine.md) and [settings.md](../../docs/architecture/settings.md) if settings change.
-Proposed beads: one per option, plus the preset (P3, about 1 week in total).
-
-## Phase 3 (optional): Classic Grimoire cards
-
-A new `expansions` entry with about 10 cards of our own design: Swap Sectors, Shrink, Wall of Water, Illusion Wall,
-Wall of Shadow, Throwing Star, Dagger, Remove Lock, Jam Lock and Granite Cube. Use a spec-kit spec of its own (`019-…`), as
-[013](../013-malefic-curses/plan.md) did: a mapping table (blocks, tables, bespoke), art through the wizwar-* skills,
-Library text, and the AI hooks. Update [expansions.md](../../docs/architecture/expansions.md). About 2-3 weeks.
-
-## Phase 4 (optional, later): six players
-
-A sixth sector (data and art for both sides), 5- and 6-player layouts and portal sets, lobby, seating, camera and HUD,
-and a check of AI performance at 6 players. A spec of its own. About 2-3 weeks.
+- Options default to off and are stored in `OptionalRules`, so replays and golden fixtures don't change. Each option
+  adds a replay fixture.
+- Only `.1` bumps `RULES_VERSION` ([change-safety.md](../../docs/architecture/change-safety.md), G6).
+- Player-visible text is localized. Update [engine.md](../../docs/engine.md),
+  [settings.md](../../docs/architecture/settings.md) and [expansions.md](../../docs/architecture/expansions.md) as
+  each bead touches them.
+- Grimoire wording is our own. No 5th or 9th edition card text goes into the repo. The BGG pages and their extraction
+  stay on the art share.
 
 ## Not planned
 
-- A full "9th edition rules" ruleset (number cards, d6 durations, one deck with no schools): see spec R-01, R-05 and R-20.
-- The 9th edition terrain hit points, in place of our cracks (R-13).
+- A full "9th edition rules" ruleset; the edge-wall die roll on Rotate Sector; terrain hit points (spec §4).
