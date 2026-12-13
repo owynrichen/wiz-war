@@ -1,6 +1,7 @@
 // Wizard appearance (spec 002): choose a look in the lobby, start a match with a second player, and check
 // that both players' clients (and chest styles, wiz-war-8ew.5.2) receive both looks in the game state and that the 3D view renders without errors.
 // Usage: BASE=http://localhost:3000 node e2e/look.mjs
+import { viewTracker } from './stateViews.mjs';
 import { chromium } from 'playwright';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
@@ -12,14 +13,16 @@ async function player(name) {
   const page = await context.newPage();
   const states = [];
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
-  page.on('websocket', (ws) =>
+  page.on('websocket', (ws) => {
+    const viewOf = viewTracker();
     ws.on('framereceived', (f) => {
       try {
         const msg = JSON.parse(f.payload);
-        if (msg.t === 'state') states.push(msg.view);
+        const view = viewOf(msg);
+        if (view) states.push(view);
       } catch {}
-    }),
-  );
+    });
+  });
   await page.goto(`${base}/?view=2d`);
   // the main menu's sections: My wizard (name, appearance), Play (create), Join a game
   await page.getByRole('button', { name: 'My wizard' }).click();

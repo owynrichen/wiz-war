@@ -1,6 +1,6 @@
 # Components
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 C4 level 3: the parts of each package and the contracts between them.
 
@@ -291,4 +291,18 @@ other socket tests.
   renamed or removed field or message, a changed meaning. Add `client-v<N>.json` and keep the old fixture.
 - **Raise `MIN_CLIENT_PROTOCOL`** only when the server stops accepting older clients' messages; those clients get
   the reload dialog. Delete fixtures below the new minimum in the same change.
+
+### State patches (protocol 5, wiz-war-i3m6)
+
+- The host (`packages/host/src/matchHost.ts` `stateMsg`, shared by the server and the in-browser host) keeps a
+  snapshot of the last view and legal actions it sent each guest. A protocol 5 client gets one full `state` (with
+  `rev`), then `{ base, rev, patch }` with the changes since view `base` (`engine/src/viewPatch.ts`: set, delete,
+  array append and cut; the log goes as appended entries), and `actionsPatch` when a patch to the last action list is
+  smaller than the list. Protocol 5 actions drop the English `label` when they carry a `msg`.
+- The client (`resolveState` in `client/src/net.ts`) applies patches copy-on-write; a patch that doesn't fit its base
+  (a new tab, a dropped message) sends `resync` and the host answers with the full view. `auth` (`greet`) resets the
+  base, so a reconnect starts from a full view. Clients before protocol 5 keep getting full views (no minimum raised).
+- Measured (`packages/host/test/statePatch.test.ts`, a 3-seat scripted game): `state` p50 27 KB → 0.4 KB, p95
+  36-37 KB → 4.3-8 KB (the rest is the legal-action list); long AI games (`tools/state-size.ts`, 4 players) p95
+  146 KB → 1 KB for the view part.
 

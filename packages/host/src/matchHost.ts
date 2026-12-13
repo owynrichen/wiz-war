@@ -31,6 +31,9 @@ import {
   RULES_VERSION,
   PROTOCOL_VERSION,
   MIN_CLIENT_PROTOCOL,
+  PATCH_PROTOCOL,
+  diffView,
+  type ViewPatch,
   CARD_DEFS,
   installCustomCards,
   powerWarning,
@@ -200,7 +203,12 @@ export type ServerMessage =
     }
   | { t: 'lobby'; matches: MatchSummary[] }
   | { t: 'match'; match: MatchSummary; seat: string | null }
-  | { t: 'state'; matchId: string; view: GameView; actions: LegalAction[]; seat: string | null; timer: { playerId: string; kind: 'turn' | 'response'; remainingMs: number } | null; loading?: boolean }
+  | ({ t: 'state'; matchId: string; seat: string | null; timer: { playerId: string; kind: 'turn' | 'response'; remainingMs: number } | null; loading?: boolean } & (
+      | { view: GameView; actions: LegalAction[]; rev?: number }
+      /** protocol 5 (wiz-war-i3m6): what changed since the view numbered `base` this client was sent (this one is
+       * `rev`), and the legal actions, or a patch to the last list */
+      | ({ base: number; rev: number; patch: ViewPatch } & ({ actions: LegalAction[] } | { actionsPatch: ViewPatch }))
+    ))
   | { t: 'catchup'; matchId: string; from: number; views: GameView[]; missed: number }
   | { t: 'error'; message: string; msg?: Msg }
   /** the client's protocol is too old for this server: it must reload (wiz-war-czh.16) */
@@ -369,6 +377,9 @@ export function protocolFor(s: Pick<MatchSettings, 'expansions' | 'spellbook'>):
 
 export class MatchHost {
   matches = new Map<string, Match>();
+  /** the last view each guest was sent (protocol 5 patches, wiz-war-i3m6): a snapshot, since a view shares objects
+   * with the live state; the log's entries are immutable copies, so they're shared */
+  private sentViews = new Map<string, { matchId: string; rev: number; view: GameView; actions: LegalAction[] }>();
   guests = new Map<string, Guest>();
   private byToken = new Map<string, Guest>();
   private timers = new Map<string, unknown>();
@@ -706,6 +717,8 @@ export class MatchHost {
 
   /** Send welcome/lobby to a (re)connected guest and resume any match. */
   greet(g: Guest) {
+    // a new connection has no view yet: its next state is a full one
+    this.sentViews.delete(g.id);
     this.welcome(g);
     this.sendLobby(g.id);
     if (g.matchId) {
@@ -1553,14 +1566,43 @@ export class MatchHost {
         // a player still loading keeps seeing what they last saw: their catch-up replays the rest from there
         const behind = m.behind?.get(t.guestId);
         if (behind && !m.ready?.has(t.guestId)) {
-          this.opts.send(t.guestId, { t: 'state', matchId: m.id, view: viewFor(behind.state, t.seat), actions: [], seat: t.seat, timer: null, loading: true });
+          this.opts.send(t.guestId, this.stateMsg(t.guestId, m.id, viewFor(behind.state, t.seat), { actions: [], seat: t.seat, timer: null, loading: true }));
           continue;
         }
         const actions = t.seat ? listActions(m.state, t.seat) : [];
         const timer = m.timer ? { playerId: m.timer.playerId, kind: m.timer.kind, remainingMs: Math.max(0, m.timer.deadline - this.now()) } : null;
-        this.opts.send(t.guestId, { t: 'state', matchId: m.id, view: viewFor(m.state, t.seat), actions, seat: t.seat, timer, ...(m.loading ? { loading: true } : {}) });
+        this.opts.send(t.guestId, this.stateMsg(t.guestId, m.id, viewFor(m.state, t.seat), { actions, seat: t.seat, timer, ...(m.loading ? { loading: true } : {}) }));
       }
     }
+  }
+
+  /** A `state` message: the full view, or (protocol 5 clients that have this match's last view) a patch to it. */
+  private stateMsg(
+    guestId: string,
+    matchId: string,
+    view: GameView,
+    rest: { actions: LegalAction[]; seat: string | null; timer: { playerId: string; kind: 'turn' | 'response'; remainingMs: number } | null; loading?: boolean },
+  ): ServerMessage {
+    if ((this.guests.get(guestId)?.protocol ?? 1) < PATCH_PROTOCOL) return { t: 'state', matchId, view, ...rest };
+    // an action's English label is only a fallback for its message: protocol 5 clients show the message
+    rest = { ...rest, actions: rest.actions.map((a) => (a.msg ? (({ label: _l, ...x }) => x)(a) : a) as LegalAction) };
+    const prev = this.sentViews.get(guestId);
+    const rev = (prev?.rev ?? 0) + 1;
+    const { log, ...live } = view;
+    this.sentViews.set(guestId, { matchId, rev, view: { ...structuredClone(live), log: [...log] } as GameView, actions: rest.actions });
+    if (!prev || prev.matchId !== matchId) return { t: 'state', matchId, view, ...rest, rev };
+    // the legal actions too, when a patch to the last list is smaller (mid-turn, most of them carry over)
+    const { actions, ...others } = rest;
+    const ap = diffView(prev.actions, actions);
+    const actionsPart = !ap ? { actionsPatch: [] } : JSON.stringify(ap).length < JSON.stringify(actions).length ? { actionsPatch: ap } : { actions };
+    return { t: 'state', matchId, ...others, ...actionsPart, base: prev.rev, rev, patch: diffView(prev.view, view) ?? [] };
+  }
+
+  /** The client couldn't apply a patch (wiz-war-i3m6): its next state is the full view, sent now. */
+  resync(guestId: string, matchId: string) {
+    this.sentViews.delete(guestId);
+    const m = this.matches.get(matchId);
+    if (m && this.guests.get(guestId)?.matchId === matchId) this.broadcast(m);
   }
 
   private mustGuest(id: string): Guest {

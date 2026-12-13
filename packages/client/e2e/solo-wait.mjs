@@ -2,6 +2,7 @@
 // first, the computer's first move only arrives after this client reports its table ready (the veil has dropped).
 // Needs a server started with E2E_SCENARIO where s1 (a computer player) moves first (tools/e2e-all.mjs does this).
 // Usage: BASE=http://localhost:3200 [DELAY_MS=8000] node e2e/solo-wait.mjs
+import { viewTracker } from './stateViews.mjs';
 import { chromium } from 'playwright';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
@@ -21,9 +22,11 @@ await page.route(/\.glb(\?|$)/, async (route) => {
 const states = [];
 let readyAt = 0;
 page.on('websocket', (ws) => {
+  const viewOf = viewTracker();
   ws.on('framereceived', (f) => {
     const m = JSON.parse(String(f.payload));
-    if (m.t === 'state') states.push({ at: Date.now(), log: m.view.log.length });
+    const view = viewOf(m);
+    if (view) states.push({ at: Date.now(), log: view.log.length });
   });
   ws.on('framesent', (f) => {
     if (!readyAt && JSON.parse(String(f.payload)).t === 'ready') readyAt = Date.now();
