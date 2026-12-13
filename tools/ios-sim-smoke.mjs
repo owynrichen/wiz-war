@@ -2,6 +2,10 @@
 // Needs macOS with Xcode, a booted iPhone simulator, `sudo safaridriver --enable` and `safaridriver -p 4444` running,
 // and webdriverio (the workflow installs it with --no-save). Usage:
 //   BASE=https://wizwar-staging.owynrichen.com DEVICE='iPhone 17 Pro Max' OS=26.0 OUT=shots node tools/ios-sim-smoke.mjs
+// OFFLINE=1 (specs/017-offline-play): first installs the service worker (?sw), then runs OFFLINE_ON (a shell command
+// that cuts the simulator off from BASE, e.g. tools/ios-sim-net.sh on <host>) and plays the smoke against the
+// in-browser host (?offline) with the network off; OFFLINE_OFF restores it at the end.
+import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { remote } from 'webdriverio';
 
@@ -100,8 +104,36 @@ const tap = async (re, done = async () => true) => {
   throw new Error(`tapping ${re} had no effect`);
 };
 
+const OFFLINE = !!process.env.OFFLINE;
+if (OFFLINE) {
+  await step('sw-install', async () => {
+    await browser.url(`${base}/?sw&audio=off&view=2d`);
+    const controlled = () => browser.execute(() => !!navigator.serviceWorker?.controller);
+    await browser.waitUntil(() => browser.execute(() => !!navigator.serviceWorker), { timeout: 30_000, timeoutMsg: 'no service worker support' });
+    // installed (the shell precached), then it controls the page from the next load
+    await browser.waitUntil(() => browser.execute(() => navigator.serviceWorker.getRegistration().then((r) => !!r?.active)), { timeout: 120_000, timeoutMsg: 'service worker never activated' });
+    await browser.refresh();
+    await browser.waitUntil(controlled, { timeout: 30_000, timeoutMsg: 'page not controlled' });
+    return 'shell cached';
+  });
+  await step('network-off', async () => {
+    if (!process.env.OFFLINE_ON) throw new Error('OFFLINE_ON is not set');
+    execSync(process.env.OFFLINE_ON, { stdio: 'inherit' });
+    const reach = await browser.execute(
+      (u) =>
+        fetch(`${u}/api/health`, { cache: 'no-store' }).then(
+          () => 'reachable',
+          () => 'unreachable',
+        ),
+      base,
+    );
+    if (reach !== 'unreachable') throw new Error(`the server is still ${reach}`);
+    return reach;
+  });
+}
+
 await step('load', async () => {
-  await browser.url(`${base}/?audio=on&view=${process.env.VIEW ?? '3d'}`);
+  await browser.url(`${base}/?audio=on&view=${process.env.VIEW ?? (OFFLINE ? '2d' : '3d')}${OFFLINE ? '&offline' : ''}`);
   await browser.waitUntil(() => browser.execute(() => document.readyState === 'complete' && !!document.querySelector('button')), { timeout: 60_000 });
   // two players: our turn comes sooner
   await (await browser.$('select')).isExisting();
@@ -164,12 +196,13 @@ await step('end-move', async () => {
 });
 
 await browser.deleteSession().catch(() => {});
-const summary = { base, sessionMs, totalMs: Date.now() - t0, results };
+if (OFFLINE && process.env.OFFLINE_OFF) execSync(process.env.OFFLINE_OFF, { stdio: 'inherit' });
+const summary = { base, offline: OFFLINE, sessionMs, totalMs: Date.now() - t0, results };
 writeFileSync(`${out}/result.json`, JSON.stringify(summary, null, 2));
 if (process.env.GITHUB_STEP_SUMMARY)
   writeFileSync(
     process.env.GITHUB_STEP_SUMMARY,
-    `### iOS Simulator smoke\n\n${base}, session ${sessionMs} ms\n\n| step | result | ms | note |\n|---|---|---|---|\n${results.map((r) => `| ${r.name} | ${r.ok === 'warn' ? 'warn' : r.ok ? 'pass' : '**fail**'} | ${r.ms} | ${(r.note ?? '').replace(/\|/g, '/').slice(0, 160)} |`).join('\n')}\n`,
+    `### iOS Simulator smoke${OFFLINE ? ' (offline)' : ''}\n\n${base}, session ${sessionMs} ms\n\n| step | result | ms | note |\n|---|---|---|---|\n${results.map((r) => `| ${r.name} | ${r.ok === 'warn' ? 'warn' : r.ok ? 'pass' : '**fail**'} | ${r.ms} | ${(r.note ?? '').replace(/\|/g, '/').slice(0, 160)} |`).join('\n')}\n`,
     { flag: 'a' },
   );
 process.exit(results.every((r) => r.ok) ? 0 : 1); // 'warn' is truthy
