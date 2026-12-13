@@ -110,12 +110,15 @@ export function FramePacer({ fps, onIdle }: { fps: number; onIdle?: (idle: boole
       fps,
       clock,
       () => {
+        // stamped when the clock is read, at the frame's start: a frame that takes seconds to draw (shaders compiled
+        // on first use under software GL) shows its time in the next frame's step, not this one's (wiz-war-dt57)
+        const readAt = performance.now();
         advance(undefined as unknown as number);
         // the clock is zeroed when restarted: pace.scene carries on from where it was
         if (clock.elapsedTime < at) offset += at;
         at = clock.elapsedTime;
         pace.scene = offset + at;
-        pace.sceneAt = performance.now();
+        pace.sceneAt = readAt;
       },
       (idle) => onIdle?.(idle),
     );

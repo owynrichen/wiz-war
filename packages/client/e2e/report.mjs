@@ -70,7 +70,10 @@ try {
   // the filing flow in the chosen engine (WebKit on the webkit-phone shard, wiz-war-05j)
   browser = await launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  page.on('pageerror', (e) => errors.push(`page error: ${e.message}`));
+  // a failed chunk names no file in WebKit: the requests that failed are reported with it
+  const failed = [];
+  page.on('requestfailed', (r) => failed.push(`${r.url().replace(base, '')} ${r.failure()?.errorText ?? ''}`));
+  page.on('pageerror', (e) => errors.push(`page error: ${e.message}${/Importing a module/.test(e.message) ? ` (failed requests: ${failed.join(', ') || 'none'})` : ''}`));
   if (process.env.REPORT_E2E_DUMP) page.on('console', (m) => m.type() === 'warning' && console.log('warn:', m.text().slice(0, 200)));
   // the page capture must not fall back to the board alone (wiz-war-05j, wiz-war-fhja)
   page.on('console', (m) => m.type() === 'warning' && /report: page capture failed/.test(m.text()) && errors.push(`page: ${m.text()}`));
@@ -272,10 +275,13 @@ try {
   console.log(`composition check in ${wk.browserType().name()}`);
   try {
     const ios = await wk.newPage({ viewport: { width: 440, height: 796 }, hasTouch: true, isMobile: false });
-    ios.on('pageerror', (e) => errors.push(`webkit page error: ${e.message}`));
+    // a chunk still loading when the page is left fails its import in WebKit: not an error of the page's
+    let leaving = false;
+    ios.on('pageerror', (e) => !(leaving && /Importing a module script failed/.test(e.message)) && errors.push(`webkit page error: ${e.message}`));
     // from the menu: Settings > Privacy > Report a problem
     const openForm = async () => {
-      await ios.goto(`${base}/`);
+      leaving = true;
+      await ios.goto(`${base}/`).finally(() => (leaving = false));
       await ios.locator('.menu-buttons .settings-link').click();
       await ios.getByRole('tab', { name: 'Privacy' }).click();
       await ios.locator('.report-link').click();
@@ -331,7 +337,28 @@ try {
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(el, 'Hello');
       el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: 'Hello' }));
     });
-    await dlg.getByLabel('I agree to send this report').check();
+    // a lost tap on the box (wiz-war-qvys, about 1 run in 15 in Linux WebKit) reports the events the page saw
+    await ios.evaluate(() => {
+      window.__ev = [];
+      for (const ty of ['pointerdown', 'pointerup', 'click', 'change', 'touchstart', 'touchend'])
+        addEventListener(
+          ty,
+          (e) =>
+            window.__ev.push(
+              `${ty} ${e.target?.tagName}.${e.target?.className} checked=${document.querySelector('.report-consent input, input[type=checkbox]:last-of-type')?.checked} t=${Math.round(performance.now())}`,
+            ),
+          true,
+        );
+      window.__mounts = document.querySelectorAll('[role=dialog]').length;
+    });
+    await dlg
+      .getByLabel('I agree to send this report')
+      .check()
+      .catch(async (e) => {
+        throw new Error(
+          `${e.message.split('\n')[0]} DIAG ${JSON.stringify(await ios.evaluate(() => [window.__ev, window.__mounts, document.querySelectorAll('[role=dialog]').length, document.activeElement?.outerHTML.slice(0, 80)]))}`,
+        );
+      });
     if ((await what.inputValue()) !== 'Hello') errors.push(`composition: after compositionend the field reads ${await what.inputValue()}`);
   } finally {
     await wk.close();

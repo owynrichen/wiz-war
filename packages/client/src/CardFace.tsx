@@ -60,9 +60,11 @@ export function CardFace({
       live = false;
     };
   }, [defId, width, visible, version]);
+  // the face takes no taps of its own, its card does: the placeholder swapped for the picture under a finger took the
+  // press with it and the tap was lost (wiz-war-qvys)
   return src ? (
-    <img src={src} alt={decorative ? '' : cardName(defId)} width={width} className={className} draggable={false} />
+    <img src={src} alt={decorative ? '' : cardName(defId)} width={width} className={className} draggable={false} style={{ pointerEvents: 'none' }} />
   ) : (
-    <div ref={box} className={`card-face-loading ${className ?? ''}`} style={{ width, aspectRatio: '670 / 1052' }} />
+    <div ref={box} className={`card-face-loading ${className ?? ''}`} style={{ width, aspectRatio: '670 / 1052', pointerEvents: 'none' }} />
   );
 }
