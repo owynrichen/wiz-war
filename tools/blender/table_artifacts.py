@@ -131,15 +131,17 @@ def scrolls(col):
     R, L = 0.38, 2.4
     roll = lying(-0.2, 0.9, R, 8)
     p.lathe([(R, -L), (R * 1.03, 0.0), (R, L)], 12, parch, roll, wob=0.02)
+    # the rolled ends (wiz-war-so3w): a thin closed disc of older paper standing just proud of the roll's own end cap,
+    # never coplanar with it (the old zero-thickness disc sat on the cap and z-fought)
     for s in (-1, 1):
-        p.lathe([(0.0, 0.0), (R * 0.95, 0.0), (0.0, 0.0001)], 12, edge, roll @ at(0, 0, s * L) @ rot(90 - 90 * s, "X"))
+        p.lathe([(0.0, 0.006), (R * 0.95, 0.006), (R * 0.95, 0.014), (0.0, 0.014)], 12, edge, roll @ at(0, 0, s * L) @ rot(90 - 90 * s, "X"))
     p.lathe([(R + 0.03, -0.16), (R + 0.03, 0.16)], 12, ribbon, roll, caps=False)
     p.lathe([(0.0, 0.0), (0.22, 0.0), (0.24, 0.07), (0.0, 0.09)], 10, ribbon, at(-0.2 + 0.02, 0.9 - R - 0.02, R) @ rot(90, "X") @ rot(0, "Z"))
     # the second: a rolled end and a sheet unrolled flat toward the viewer, with lines of writing
     roll2 = lying(0.0, -0.4, 0.3, -6)
     p.lathe([(0.3, -2.3), (0.31, 0.0), (0.3, 2.3)], 12, parch, roll2, wob=0.02)
     for s in (-1, 1):
-        p.lathe([(0.0, 0.0), (0.28, 0.0), (0.0, 0.0001)], 12, edge, roll2 @ at(0, 0, s * 2.3) @ rot(90 - 90 * s, "X"))
+        p.lathe([(0.0, 0.006), (0.28, 0.006), (0.28, 0.014), (0.0, 0.014)], 12, edge, roll2 @ at(0, 0, s * 2.3) @ rot(90 - 90 * s, "X"))
     M = at(0.0, -0.4, 0) @ rot(-6, "Z")
     p.slab(-2.3, 2.3, -2.6, -0.1, 0.0, 0.03, parch, 0.0, M)
     for k in range(5):
