@@ -163,6 +163,11 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   or with two fingers, it is a drag (orbit, pan or first-person look) and the click that follows is dropped
   (`Board3D.tsx` checks `gesture.dragged`). Sequence: [sequences.md](sequences.md#first-person-click-versus-drag).
   Tested by `e2e/clicks.mjs`.
+- **Creature death ghosts** (`creatureGhosts.ts`, wiz-war-fgsk): the engine drops a creature on `creatureDeath`, so
+  the client keeps a ghost (last square, kind, controller) for the `death` clip (`clipSeconds('death')`, or a 400 ms
+  fade under reduced motion), in 3D (`CreatureGhost3D`, no pick handlers) and 2D (`.creature-ghost`, no pointer
+  events). Ghosts expire, are capped at 8 and clear when the log goes backwards (replay seek, reconnect). Tested by
+  `packages/client/test/creatureGhosts.test.ts`.
 - **Instant replay** (`keyMoments.ts`): key battle events (hits, deaths, big spells) give a `KeyMoment`. With
   `graphics.autoReplay` on, or on request, the camera glides to a `cinematicPose` from caster to target, scales the
   scene clock by `REPLAY_SLOW` (0.35) through `timeScale` (every clip and effect reads the patched `clock.getDelta`),

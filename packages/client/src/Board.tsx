@@ -21,6 +21,7 @@ import { columnInSector, edgeInSector, endSpin, inSector, noteSpins, spinCentre,
 import type { ReactNode } from 'react';
 import { cardName, msgText, objectName, t, t as tr } from './i18n';
 import { creatureLabel } from './creatureLabel';
+import { useCreatureGhosts } from './creatureGhosts';
 import './play.css';
 import { getSetting } from './settings';
 import { teamColour } from './teamColours';
@@ -172,6 +173,7 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
     for (let x = 0; x <= board.width; x++) for (let y = 0; y <= board.height; y++) if (isColumn(board, x, y)) out.push([x, y]);
     return out;
   }, [board]);
+  const ghosts = useCreatureGhosts(view);
   const colorOf = (pid: string) => view.players.find((p) => p.id === pid)?.color ?? 'gray';
   const formOf = (pid: string) => {
     const p = view.players.find((x) => x.id === pid);
@@ -565,6 +567,16 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
         }),
       )}
 
+      {/* creatures that just died (creatureGhosts.ts): a fading, non-interactive copy of the token */}
+      {ghosts.map((g) => {
+        const cx = g.pos.x * CELL + CELL / 2 + CELL * 0.22;
+        const cy = g.pos.y * CELL + CELL / 2 + CELL * 0.22;
+        return (
+          <g key={`ghost-${g.id}`} data-creature-ghost={g.id} className="creature-ghost" aria-hidden="true" pointerEvents="none" style={{ animationDuration: `${g.ms}ms` }}>
+            <rect x={cx - 14} y={cy - 14} width={28} height={28} rx={6} transform={`rotate(45 ${cx} ${cy})`} fill={colorHex(colorOf(g.controller))} className="creature-body" strokeWidth={2.5} />
+          </g>
+        );
+      })}
       {/* creatures (Bestial Forces): a stand-in token until the creature's model is approved, then its top-down render */}
       {(view.creatures ?? []).map((c) => {
         const cx = c.pos.x * CELL + CELL / 2 + CELL * 0.22;
