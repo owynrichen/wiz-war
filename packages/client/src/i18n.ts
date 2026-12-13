@@ -198,7 +198,15 @@ export const engineTextLoaded = () => engineTextIn;
 /** Load the cards' text and the engine's messages once: every screen that shows cards or engine text waits for it
  * (App.tsx), and the menu fetches it while idle so entering a match doesn't. */
 export function ensureEngineText(): Promise<void> {
-  return (engineTextLoading ??= import('./engineText').then(() => undefined));
+  // a load that failed (a dropped connection, the page left mid-load) is tried again by the next caller, not kept
+  // as a rejection every later screen would inherit (wiz-war-ino2)
+  return (engineTextLoading ??= import('./engineText').then(
+    () => undefined,
+    (e) => {
+      engineTextLoading = null;
+      throw e;
+    },
+  ));
 }
 
 /** The expansion cards' English text comes with their code, not with en.json (wiz-war-pjh.5): added once loaded. */

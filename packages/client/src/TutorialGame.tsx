@@ -19,7 +19,7 @@ import {
   type TutorialStep,
   type WizardLook,
 } from '@wizwar/engine';
-import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Api, St } from './App';
 import { Game } from './Game';
 import { guideClip, pointClip, type GuideClip } from './guide';
@@ -623,11 +623,12 @@ export function GuideOverlay({
   // measured where the guide is now (after a move or a fold; phones place it by CSS): over a lit click, it lets it through
   // checked a few times a second (it may still be gliding, or grow when its buttons wrap); once over, it stays out of
   // the way until the click or the step changes (moved off on a phone, it would no longer hit and so would come back)
+  const checkOver = useRef<() => void>(() => {});
   useEffect(() => {
     setOver(false);
     const buttons = () => [...(guideRef.current?.querySelectorAll<HTMLElement>('.guide-actions .ui-btn') ?? [])];
     const hits = (g: DOMRect) => clicks.some((b) => b.x < g.right && b.x + b.w > g.left && b.y < g.bottom && b.y + b.h > g.top);
-    if (canNext) return;
+    if (canNext) return void (checkOver.current = () => {});
     const check = () => {
       const g = guideRef.current?.getBoundingClientRect();
       if (g && hits(g)) setOver(true);
@@ -635,13 +636,18 @@ export function GuideOverlay({
       // right over the wizard you must click (wiz-war-6yyo)
       for (const b of buttons()) b.toggleAttribute('data-through', hits(b.getBoundingClientRect()));
     };
+    checkOver.current = check;
     check();
     const id = setInterval(check, 250);
     return () => {
+      checkOver.current = () => {};
       clearInterval(id);
       for (const b of buttons()) b.removeAttribute('data-through');
     };
   }, [clicks, canNext, foldKey]);
+  // and at once whenever the guide moves or changes size, before it is drawn there: a guide that jumped onto the lit
+  // click took the tap meant for it until the next check (its Why? button opened the rules mid-lesson, wiz-war-8230)
+  useLayoutEffect(() => checkOver.current(), [place, folded, shut, size, anchor, held]);
   // where to point: the first highlight, on the viewer's left or right of the guide
   const [guideAt, setGuideAt] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => {

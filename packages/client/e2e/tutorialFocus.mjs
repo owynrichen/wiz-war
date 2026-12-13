@@ -444,8 +444,20 @@ async function contextRestore() {
   await page.locator('.board3d-fallback').waitFor({ timeout: 10000 });
   await page.waitForTimeout(500);
   await page.evaluate(() => window.__lose.restoreContext());
-  await page.locator('.board3d-fallback').waitFor({ state: 'detached', timeout: 10000 });
-  await page.waitForFunction(() => !window.__wizwar3d.gl.getContext().isContextLost(), null, { timeout: 10000 });
+  // software GL (CI) re-uploads the board's textures and recompiles its shaders on restore: seconds per frame there
+  await page
+    .locator('.board3d-fallback')
+    .waitFor({ state: 'detached', timeout: 10000 * SLOW })
+    .catch(async (e) => {
+      // which fallback: still the lost context, or a 3D failure while it was lost (wiz-war-2wvv)
+      throw new Error(
+        `${e.message.split('\n')[0]}: ${await page
+          .locator('.board3d-fallback .notice')
+          .textContent()
+          .catch(() => '?')}`,
+      );
+    });
+  await page.waitForFunction(() => !window.__wizwar3d.gl.getContext().isContextLost(), null, { timeout: 10000 * SLOW });
   // the board draws again: its frames render without a GL error
   await page.waitForTimeout(1500);
   if (!(await page.locator('.board3d canvas').isVisible())) throw new Error('the 3D board did not come back after the context was restored');

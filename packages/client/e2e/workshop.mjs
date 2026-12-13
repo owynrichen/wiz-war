@@ -133,18 +133,43 @@ const turn = async () =>
         .textContent({ timeout: 5000 })
     )?.match(/\d+/)?.[0],
   );
-// our turn again: answer the opponent's spells on the way (Pass, or confirm whatever a prompt asks)
-const ourTurn = async () => {
+// the match is over (a wizard died): the turn line ends in 'Game over'
+const over = async () =>
+  /Game over/.test(
+    (await page
+      .getByText(/^Turn \d+/)
+      .first()
+      .textContent({ timeout: 2000 })
+      .catch(() => '')) ?? '',
+  );
+// our turn again: answer the opponent's spells on the way (Pass, or confirm whatever a prompt asks). Returns false
+// when the match ended instead (`orOver`; three Firebolts and the AI's own spells can kill either wizard)
+const D3 = process.env.VIEW === '3d';
+const ourTurn = async ({ orOver = false } = {}) => {
   const started = Date.now();
-  const until = started + 120000;
+  let pressed = 'nothing';
+  // the 3D table on software GL blocks the page for seconds per frame under load (a DOM click on a prompt's button
+  // timed out at 2 s, wiz-war-96rd): each answer there takes several seconds, so the 3D run waits longer and per press
+  const until = started + (D3 ? 300000 : 120000);
   while (!(await end.isVisible())) {
+    if (orOver && (await over())) return false;
     if (Date.now() > until) {
       const line = await page
         .getByText(/^Turn \d+/)
         .first()
         .textContent({ timeout: 2000 })
         .catch(() => '?');
-      throw new Error(`our turn never came back (${line}; prompt ${await page.locator('.prompt').isVisible()})`);
+      const asked = await page
+        .locator('.prompt')
+        .first()
+        .innerText({ timeout: 2000 })
+        .catch(() => null);
+      const said = await page
+        .locator('.ui-toast, [role=alert]')
+        .first()
+        .textContent({ timeout: 500 })
+        .catch(() => null);
+      throw new Error(`our turn never came back (${line}; prompt ${asked === null ? 'none' : JSON.stringify(asked.slice(0, 300))}; last pressed ${pressed}; error ${said})`);
     }
     // the software-rendered 3D table in CI draws every one of the opponent's moves slowly: after 45 s of its real
     // turn, skip the rest (the 2D and phone runs watch whole turns)
@@ -155,22 +180,35 @@ const ourTurn = async () => {
     const prompt = page.locator('.prompt');
     if (await prompt.isVisible()) {
       const pass = prompt.getByRole('button', { name: /^Pass/ });
-      if (await pass.isVisible()) await pass.click({ timeout: 2000 }).catch(() => {});
+      // a real click, else the button's own (the 3D table redraws under a slow frame and the button never holds still)
+      const press = async (l) => {
+        const what = await l.textContent({ timeout: 1000 }).catch(() => null);
+        pressed = `${what?.slice(0, 40)}: ${await l
+          .click({ timeout: 2000 })
+          .then(() => 'clicked')
+          .catch(() =>
+            l
+              .evaluate((b) => b.click(), null, { timeout: D3 ? 15000 : 2000 })
+              .then(
+                () => 'DOM click',
+                (e) => e.message.split('\n')[0],
+              ),
+          )}`;
+      };
+      if (await pass.isVisible()) await press(pass);
       else {
-        await prompt
-          .locator('.options > *, .card')
-          .first()
-          .click({ timeout: 2000 })
-          .catch(() => {});
-        await prompt
+        await press(prompt.locator('.options > *, .card').first());
+        // a pick-several prompt confirms (not an option that happens to start with Discard, like Brain Burn's)
+        const confirm = prompt
+          .locator('.row.end')
           .getByRole('button', { name: /^(Confirm|Discard)/ })
-          .first()
-          .click({ timeout: 2000 })
-          .catch(() => {});
+          .first();
+        if (await confirm.isVisible().catch(() => false)) await press(confirm);
       }
     }
     await page.waitForTimeout(250);
   }
+  return true;
 };
 /** Casts the Firebolt in hand, at `at` when it's one of the targets (else the first), and ends the turn. */
 const castFirebolt = async (at, { must = true } = {}) => {
@@ -180,15 +218,30 @@ const castFirebolt = async (at, { must = true } = {}) => {
   if (!must && !(await card.count())) return false;
   // the fanned phone hand overlaps its cards: press the button itself
   await card.evaluate((b) => b.click());
-  await page.locator('.card-inspect .card-target').click();
+  const step = (what) => (e) => {
+    throw new Error(`${what}: ${e.message.replace(/\s*\n\s*/g, ' | ').slice(0, 1500)}`);
+  };
+  // the button itself: a real click on the busy 3D table can hang after it lands (waiting for navigations)
+  await page
+    .locator('.card-inspect .card-target')
+    .evaluate((b) => b.click())
+    .catch(step('the target button'));
+  // the target list renders after the tap: open its groups only once they are there, or the items stay hidden
+  await page.locator('.options details').first().waitFor({ timeout: 10000 }).catch(step('the target list'));
   await page.locator('.options details').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
   const items = page.locator('.options details .menu-item');
   const wanted = at ? items.filter({ hasText: at }) : items;
-  await ((await wanted.count()) ? wanted : items).first().click();
+  await ((await wanted.count()) ? wanted : items).first().click().catch(step('a target'));
   return true;
 };
 const endTurn = async () => {
-  await end.click();
+  // the opponent may answer the cast first: End Move & Cast is back once that's settled
+  await ourTurn();
+  // on the 3D table a real click can land and then hang (Chromium stops answering presses there under load, see
+  // creatures.mjs): press the button itself
+  await (D3 ? end.evaluate((b) => b.click()) : end.click()).catch((e) => {
+    throw new Error(`End Move & Cast: ${e.message.replace(/\s*\n\s*/g, ' | ').slice(0, 1500)}`);
+  });
   // draw the card's next copy from the top of the deck
   const draw = page.getByRole('button', { name: /^Draw \d/ }).first();
   await draw.waitFor({ timeout: 10000 });
@@ -218,8 +271,11 @@ await check('sandbox: cast, the AI plays, cast again (3 cycles)', async () => {
     await ourTurn();
     const before = await turn();
     await castFirebolt(undefined, { must: c === 1 });
+    // the Firebolt (or an answer to it) can end the match too
+    if (!(await ourTurn({ orOver: true }))) break;
     await endTurn();
-    await ourTurn();
+    // a wizard died: the AI did hand the turn back until then (the next step starts a fresh set-up)
+    if (!(await ourTurn({ orOver: true }))) break;
     if ((await turn()) <= before) throw new Error(`cycle ${c}: the turn did not come back (turn ${before})`);
   }
   if (await page.getByRole('heading', { name: 'The practice match stopped' }).count()) throw new Error('sandbox broke');
@@ -346,7 +402,20 @@ await check('v2: try the global effect', async () => {
   await act.evaluate((b) => b.click());
   // the 2D board draws it in the page; the 3D table in its canvas (the result panel shows the cast happened)
   if (process.env.VIEW === '3d') await page.locator('.sandbox-result').waitFor({ timeout: 20000 });
-  else await page.locator('.card-marker-global').first().waitFor({ state: 'attached', timeout: 20000 });
+  // the practice opponent may answer it: pass on any prompt that asks us (wiz-war-1ve4.7: the marker waited for
+  // our answer), then the marker shows unless the answer canceled the spell
+  else {
+    await ourTurn();
+    const marker = page.locator('.card-marker-global').first();
+    if (
+      !(await marker.waitFor({ state: 'attached', timeout: 20000 }).then(
+        () => true,
+        () => false,
+      )) &&
+      !(await page.getByText(/Swiftstone is canceled/).count())
+    )
+      throw new Error('no global marker, and the spell was not canceled');
+  }
   await shot('v2-sandbox');
   await backFromSandbox();
 });

@@ -107,6 +107,12 @@ await check('summon Grendel (a die roll)', async () => {
   const target = a.locator('.card-inspect .card-target');
   if (await target.isVisible().catch(() => false)) await target.click().catch(() => target.dispatchEvent('click'));
   if (view === '3d') {
+    // the target list renders after the tap: opened before it is there, its items stay hidden and the forced click
+    // below lands on nothing (wiz-war-mn0m)
+    await a
+      .locator('.side .options details')
+      .first()
+      .waitFor({ timeout: 10000 * SLOW });
     await a
       .locator('.side .options details')
       .evaluateAll((ds) => ds.forEach((d) => (d.open = true)))

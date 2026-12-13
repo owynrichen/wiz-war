@@ -154,14 +154,15 @@ export function App() {
     }
     void import('./packs/matchCards').then((x) => x.loadMatchCards(customMatch)).then(() => setCardsFor(customMatch));
   }, [customMatch, cardsFor, offlinePack]);
-  useEffect(() => void afterLoad(() => void ensureEngineText()), []);
+  // the idle head start only: a failure (the page left mid-load) is not an error, the screen that needs it loads it
+  useEffect(() => void afterLoad(() => void ensureEngineText().catch(() => {})), []);
   // in the waiting room: the game screen and the rules engine, so the table opens at once (wiz-war-pjh.5)
   useEffect(() => {
-    if (st.match) void loadGame();
+    if (st.match) void loadGame().catch(() => {}); // a head start: the game screen loads it again if this failed
   }, [st.match?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // fetch the match's models from the waiting room on, most needed first (wiz-war-8ew.38)
   useEffect(() => {
-    if (st.match) void import('./matchModels').then((m) => m.prefetchMatchModels(st.view ?? null, st.seat ?? null));
+    if (st.match) void import('./matchModels').then((m) => m.prefetchMatchModels(st.view ?? null, st.seat ?? null)).catch(() => {});
   }, [st.match?.id, st.view]); // eslint-disable-line react-hooks/exhaustive-deps
   // a match with expansion schools shows once those schools' code is in (wiz-war-pjh.5); until then the menu stays up.
   // The waiting room already fetches the chosen schools (or every school of the match's expansions when they're

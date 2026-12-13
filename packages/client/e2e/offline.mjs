@@ -14,7 +14,8 @@ let offline = false;
 // with the network off, art and sound not downloaded fail to load (WebKit reports some as page errors)
 page.on('pageerror', (e) => !(offline && expected.test(e.message)) && errors.push(e.message));
 // with the network off, failed requests to the server (version checks, telemetry, the socket) are expected
-const expected = /Failed to load resource|ERR_INTERNET_DISCONNECTED|WebSocket|NetworkError|Load failed|network connection was lost|internal error|served by service worker is an error|Cannot load/i;
+const expected =
+  /Failed to load resource|ERR_INTERNET_DISCONNECTED|WebSocket|NetworkError|Load failed|network connection was lost|internal error|served by service worker is an error|Cannot load|due to access control checks/i;
 // the telemetry relay's own hiccups (WebKit's keepalive quota, a cancelled beacon) aren't what this test checks
 const telemetry = /api\/telemetry\/|keepalive requests/i;
 page.on('console', (m) => m.type() === 'error' && !(offline && expected.test(m.text())) && !telemetry.test(m.text()) && errors.push(m.text()));
@@ -43,8 +44,9 @@ try {
   await page.keyboard.press('Escape');
 
   // airplane mode: the page reloads from the cache, and offline play runs in the browser
-  await context.setOffline(true);
+  // the flag first: a request already in flight fails the moment the network goes (seen in CI)
   offline = true;
+  await context.setOffline(true);
   await page.goto(`${base}/?view=2d&offline`);
   await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 30000 });
   result.offlineReload = true;

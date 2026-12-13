@@ -31,12 +31,24 @@
   inline-size: 100%;
   box-sizing: border-box;
 }
-.report-shot img {
+.report-shot:not(.report-attached) img,
+.report-shot-wait {
   display: block;
-  max-inline-size: 100%;
-  max-block-size: 30vh;
+  box-sizing: border-box;
+  /* the window's shape, at most the form's width and 30vh tall: the same box while it's taken and once it's there */
+  inline-size: min(100%, calc(30vh * var(--shot-aspect, 1.6)));
+  aspect-ratio: var(--shot-aspect, 1.6);
+  margin: 0;
   object-fit: contain;
   border: 1px solid currentColor;
+}
+.report-form .report-shot-wait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ui-space-2);
+  text-align: center;
+  border-style: dashed;
 }
 .report-attached {
   display: flex;

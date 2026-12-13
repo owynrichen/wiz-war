@@ -324,13 +324,32 @@ async function cast(page, def, target, { energy } = {}) {
     const loc = page.locator(target).first();
     await loc.waitFor({ state: 'attached', timeout: 10000 });
     await guideClear(page, target);
+    // the board pans and zooms to frame the target as aiming starts: tap it once it holds still, or the tap lands
+    // where it was (wiz-war-8230: a tap on the screen's background, then the lesson waited forever)
+    let was = null;
+    for (let i = 0; i < 20; i++) {
+      const b = await loc.boundingBox();
+      if (b && was && Math.abs(b.x - was.x) < 1 && Math.abs(b.y - was.y) < 1 && Math.abs(b.width - was.width) < 1) break;
+      was = b;
+      await page.waitForTimeout(150);
+    }
     for (let i = 0; ; i++) {
       const r = await loc.boundingBox();
       const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
       const free = await page.evaluate(([x, y, sel]) => !!document.elementFromPoint(x, y)?.closest(sel), [x, y, target]);
       if (free) {
         await page.mouse.click(x, y);
-        break;
+        // still aiming after a slow frame: the tap went to what was under it a moment before (the board moving, the
+        // screen behind it): aim again
+        const aimed = await page
+          .locator('.target-chip')
+          .waitFor({ state: 'detached', timeout: 3000 * SLOW })
+          .then(
+            () => true,
+            () => false,
+          );
+        if (aimed || i >= 2) break;
+        continue;
       }
       if (i > 40 && shots) await page.screenshot({ path: `${shots}/${tag}covered.png` });
       if (i > 40) throw new Error(`${target} stays covered by ${await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, [x, y])}`);

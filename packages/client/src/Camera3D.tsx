@@ -453,6 +453,7 @@ function CameraRig({
   onReplayDone: () => void;
   onTestReplay: (m: KeyMoment) => void;
 }) {
+  const get3 = useThree((s) => s.get);
   const { camera, controls, gl, scene, size, clock } = useThree() as unknown as {
     camera: THREE.PerspectiveCamera;
     controls: (THREE.EventDispatcher<{ start: object }> & { target: THREE.Vector3; update: () => void; maxDistance: number }) | null;
@@ -577,8 +578,8 @@ function CameraRig({
         return c ? [c.pos.x + 0.72, 0.25, c.pos.y + 0.72] : null;
       },
     };
-    (window as unknown as { __wizwar3d: unknown }).__wizwar3d = { camera, controls, gl, cam, ...(q.has('perf') ? { scene, lights, setSetting } : {}) };
-  }, [camera, controls, gl, scene, bounds, slots]);
+    (window as unknown as { __wizwar3d: unknown }).__wizwar3d = { camera, controls, gl, cam, r3f: get3, gesture, ...(q.has('perf') ? { scene, lights, setSetting } : {}) };
+  }, [camera, controls, gl, scene, bounds, slots, get3]);
 
   // a grab with the mouse or a finger hands the camera to the player until they pick a view again
   useEffect(() => {
