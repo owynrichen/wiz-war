@@ -1,6 +1,7 @@
 {
   "_doc": "Core engine text (specs/005-localization): log lines (log.*), rule errors (error.*), choice prompts (prompt.*) and options (option.*). ICU-style; {name}/{other} are player names, {card} a rendered card name, {spell} a rendered spell/frame label.",
   "log.cancel": "{spell} is canceled.",
+  "log.reattack": "{name} may attack again: the attack was fully countered.",
   "log.fizzle": "{spell} fizzles.",
   "log.wallOfEarthCollapses": "The Wall of Earth collapses.",
   "log.toDiscardDraw": "{name} moves to Discard and Draw.",

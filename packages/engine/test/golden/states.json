@@ -149,5 +149,15 @@
     "seq": 205,
     "final": "92af22183f26e6c10b0898b327daef94",
     "marks": ["1d0ec07f5d042227b6d0dfd51318830a", "66d5d7b86bceb59fa92650da75df1515", "7fd66d5ed8b23c7ebb076a7e358ac51f"]
+  },
+  "9e-reattack-44-2p-casual": {
+    "seq": 192,
+    "final": "202391d6e69ad681c7f3da32de6970b4",
+    "marks": ["30d5b474cfdd564a2c5e667665f8f031", "9d8d504d5a8dcfb4bd0b41055a75cffd", "988a78ef65bfc2171b9baef82da7ac47"]
+  },
+  "9e-reattack-45-3p-tactical": {
+    "seq": 141,
+    "final": "6d8ad602f92703093601cb302c2ff469",
+    "marks": ["473b13f8898c82e7454abe76363eb29f", "ee360824b84d2fe80e7372225e7fd265"]
   }
 }

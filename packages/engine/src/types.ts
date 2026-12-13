@@ -318,6 +318,9 @@ export interface OptionalRules {
   refillHand?: boolean;
   /** 9th edition (R-08, specs/018): both of a wizard's treasures start on their home base (the Lair) */
   treasuresOnLair?: boolean;
+  /** 9th edition (R-12a, specs/018): an attack the active wizard made that is fully countered (canceled) gives the
+   * attack back, so they may attack again that turn */
+  reattackAfterCounter?: boolean;
   /** house rule (wiz-war-pjh.4): Teleport follows the Malefic Curses teleport rule, a straight line that wraps, bumping
    * past a Stone Block for 1 damage */
   teleportRule?: boolean;

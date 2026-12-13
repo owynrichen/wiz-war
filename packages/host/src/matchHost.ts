@@ -1658,7 +1658,7 @@ export function sanitizeSettings(p: Partial<MatchSettings>): Partial<MatchSettin
     out.schools = valid.length === 3 || (valid.length === SELECTABLE_SCHOOLS.length && valid.every((x) => SELECTABLE_SCHOOLS.includes(x as never))) ? valid : null;
   }
   if (p.optionalRules !== undefined && typeof p.optionalRules === 'object' && p.optionalRules !== null) {
-    const keys = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'permanentCreations', 'treasureHunters', 'teleportRule', 'refillHand', 'treasuresOnLair'] as const;
+    const keys = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'permanentCreations', 'treasureHunters', 'teleportRule', 'refillHand', 'treasuresOnLair', 'reattackAfterCounter'] as const;
     out.optionalRules = Object.fromEntries(keys.filter((k) => (p.optionalRules as any)[k] === true).map((k) => [k, true]));
     const mc = (p.optionalRules as any).minotaurCharge;
     if (mc === 'always' || mc === 'never') out.optionalRules.minotaurCharge = mc;

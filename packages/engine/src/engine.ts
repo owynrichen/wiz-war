@@ -358,6 +358,19 @@ function resolveFrame(s: GameState, f: Frame) {
   const caster = player(s, f.casterId);
   if (f.canceled) {
     log(s, 'cancel', m('log.cancel', { spell: frameLabel(s, f) }), f.casterId);
+    if (
+      s.options?.reattackAfterCounter &&
+      f.isAttack &&
+      f.kind !== 'creature' &&
+      !f.params.via &&
+      caster.alive &&
+      activePlayer(s).id === caster.id &&
+      s.turn.phase === 'moveCast' &&
+      s.turn.attacks > 0
+    ) {
+      s.turn.attacks -= 1;
+      log(s, 'reattack', m('log.reattack', { name: caster.name }), caster.id);
+    }
   } else if (!caster.alive && f.kind !== 'pickup') {
     log(s, 'fizzle', m('log.fizzle', { spell: frameLabel(s, f) }), f.casterId);
   } else {

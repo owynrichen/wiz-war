@@ -251,10 +251,10 @@ describe('optional rules settings', () => {
     const match = m.create(a.id, {
       maxPlayers: 2,
       aiFill: 'casual',
-      optionalRules: { heavyItems: true, treasureHunters: true, refillHand: true, treasuresOnLair: true, bogus: true, deadlyTreasures: 'yes' } as any,
+      optionalRules: { heavyItems: true, treasureHunters: true, refillHand: true, treasuresOnLair: true, reattackAfterCounter: true, bogus: true, deadlyTreasures: 'yes' } as any,
       schools: ['Alchemy', 'Conjuring', 'Elemental', 'Mentalism', 'Mutation', 'Thaumaturgy'],
     });
-    expect(match.settings.optionalRules).toEqual({ heavyItems: true, treasureHunters: true, refillHand: true, treasuresOnLair: true });
+    expect(match.settings.optionalRules).toEqual({ heavyItems: true, treasureHunters: true, refillHand: true, treasuresOnLair: true, reattackAfterCounter: true });
     expect(match.settings.schools).toHaveLength(6);
     expect(m.create(a.id, { schools: ['Alchemy', 'Nope', 'Elemental'] }).settings.schools).toBeNull();
     const m2 = m.create(a.id, { maxPlayers: 2, aiFill: 'casual', optionalRules: { heavyItems: true }, schools: ['Alchemy', 'Conjuring', 'Elemental', 'Mentalism', 'Mutation', 'Thaumaturgy'] });
