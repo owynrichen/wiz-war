@@ -1,6 +1,6 @@
 # Expansions
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 How the Malefic Curses and Bestial Forces expansions plug into the engine, server and client. Specs:
 [013-malefic-curses](../../specs/013-malefic-curses/spec.md), [014-bestial-forces](../../specs/014-bestial-forces/spec.md),
@@ -35,6 +35,8 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   (`FRAME_PUSHED` asks the target before anyone responds), Magic Resistance (the attacker is asked). Creature edge cases
   (wiz-war-pjh.1.22): Big Man Form on a creature fills its square (`CREATURE_RULES.bigAt`), creatures can't enter a Big
   Man's square, slimes hurt what they ooze into, Waterbolt and Screaming Skull push creatures.
+- **Designed (wiz-war-420k.6)**: the Classic Grimoire, a third expansion entry (`classic-grimoire`) with one 16-card
+  school, Grimoire ([019-classic-grimoire](../../specs/019-classic-grimoire/spec.md)); it will add protocol 6.
 - **Planned**: the Bestial Forces Library, rules and tutorial (wiz-war-pjh.1.12); the rules section is a stub.
 
 ## Data and loading
