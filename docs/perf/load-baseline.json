@@ -1,0 +1,51 @@
+{
+  "recorded": "2026-12-13T05:18:26.362Z",
+  "regressPercent": 25,
+  "result": {
+    "url": "https://wizwar-staging.owynrichen.com",
+    "version": "0.1.0-732.762618f",
+    "players": 12,
+    "pairs": 2,
+    "seats": 3,
+    "mix": [
+      "base",
+      "malefic-curses",
+      "bestial-forces"
+    ],
+    "minutes": 15,
+    "peakConnections": 16,
+    "matchesStarted": 102,
+    "matchesFinished": 88,
+    "actions": 4517,
+    "errors": 0,
+    "errorRate": 0,
+    "restarts": 0,
+    "metricsUnreachable": 0,
+    "stopped": null,
+    "rttMs": {
+      "p50": 138,
+      "p95": 178,
+      "max": 1317
+    },
+    "waitForOthersMs": {
+      "p50": 8134,
+      "p95": 13363
+    },
+    "server": {
+      "actionP50Ms": 1.8,
+      "actionP95Ms": 4.6,
+      "aiDecisionP50Ms": 8.4,
+      "aiDecisionP95Ms": 66.7,
+      "messageP95Ms": 6.9,
+      "eventLoopP99MaxMs": 33.8,
+      "eventLoopMaxMs": 107,
+      "rssStartMb": 198,
+      "rssMaxMb": 231,
+      "rssEndMb": 208,
+      "heapMaxMb": 48,
+      "cpuAvgCores": 0.21,
+      "cpuMaxCores": 0.32,
+      "aiQueuedMax": 0
+    }
+  }
+}
