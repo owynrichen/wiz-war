@@ -296,6 +296,10 @@ shipped after green Chromium-only CI.
   failures aren't real if the screen locks mid-run. `launch()` in `packages/client/e2e/browser.mjs` throws the same
   for a script run on its own. `E2E_IGNORE_DISPLAY=1` skips the check. For long runs, `caffeinate -u -d -i` and
   turn off "Require password after screen saver".
+- **`load-test` (staging load and soak test, wiz-war-czh.18)**: `.github/workflows/load-test.yml`, by hand only
+  (`gh workflow run load-test.yml`, optional `tag`, `minutes`, `players`, `pvp`); promote runs the same
+  `npm run load-test:staging` step itself before a risky promote. See
+  [deploy-selfhosted.md](deploy-selfhosted.md#load-testing).
 - **`ios-sim` (Mobile Safari in the iOS Simulator, wiz-war-czh.23)**: `.github/workflows/ios-sim.yml`, its own
   workflow (so `ci-ok` never waits for a macOS runner), with a 30-minute timeout. It runs nightly (09:41 UTC) when
   the repo variable `IOS_SIM_SMOKE` is `true`, by hand (`gh workflow run ios-sim.yml`, optional `base`), and from

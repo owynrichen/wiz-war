@@ -558,6 +558,34 @@ per-address AI match cap would refuse more anyway, since every player shares one
 against production need Owyn's go-ahead first, off-peak, with the plan below; the players appear in the lobby while
 they run and in the analytics afterwards (named `LoadTest n`).
 
+**Staging load and soak test** (wiz-war-czh.18, [change-safety.md](change-safety.md) G18):
+`npm run load-test:staging [-- --tag <image tag>] [--minutes 15] [--players 12] [--pvp 2] [--summary <file>]`
+plays against `https://wizwar-staging.owynrichen.com` (it refuses the production host). Players ramp up one every
+5 s, keep playing back-to-back matches for `--minutes`, then ramp down in reverse order. The AI-match players cycle
+the base game, Malefic Curses and Bestial Forces (3 seats each); the `--pvp` pairs play human-vs-human matches,
+one creating and the other joining by id. Every match is flagged `smoke`, like the post-deploy smoke test's: never
+stored, listed in the lobby or recorded in analytics, and purged with its guests when it ends. Limits enforced by
+the script: at most 24 players, 4 pairs and 25 minutes.
+
+Besides the client-side round trip, AI wait and errors, it scrapes staging's `/metrics` every 15 s (the
+`STAGING_METRICS_TOKEN` bearer, the same series Prometheus keeps) for the server action, message and AI decision
+p50/p95 (the histogram increase over the run), the worst event-loop p99, RSS and heap, CPU (`process.cpu.time`,
+AI worker threads included) and restarts (a falling `process.uptime`). It fails on an early stop, more than 1%
+errors, any restart, or a metric more than `--regress` percent (default 25) worse than
+the stored baseline in `docs/perf/` (`load-baseline.json`) beyond a small absolute noise floor; `--write-baseline <file>` records a new
+baseline. Exit 3 means staging isn't running `--tag`.
+
+Staging's ConfigMap raises the per-address abuse limits (`NEW_GUESTS_PER_MINUTE`, `CONNECTIONS_PER_IP`,
+`MATCH_CREATES_PER_MINUTE` 60, `AI_MATCHES_PER_IP` 30), since every simulated player comes from one address;
+production keeps the code defaults.
+
+It runs two ways: by hand (above, or Actions → load-test, `.github/workflows/load-test.yml`), and from promote
+(`load_test`: `auto`, the default, runs it when `tools/load-risk.mjs` finds commits since the live release touching
+the server, the match host, the protocol, the engine, the AI, the dependencies or the image/deploy base; `true`
+always; `false` never). Promote's run checks staging serves the promoted tag (if not, a warning and no test), writes
+its table into the readiness summary and refuses the bump on a failure. Baselines and results:
+[../perf/](../perf/README.md).
+
 **Local capacity (2026-12-06, MacBook, one AI worker):** see the results table in
 [Load test results](#load-test-results-2026-12-06).
 

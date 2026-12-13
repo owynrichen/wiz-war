@@ -46,6 +46,20 @@ patches:
       - op: add
         path: /data/GRAFANA_LOGS_UID
         value: loki
+      # the staging load test (tools/load-test.ts --staging) plays every seat from one address: staging only, prod
+      # keeps the defaults (server.ts DEFAULT_LIMITS)
+      - op: add
+        path: /data/NEW_GUESTS_PER_MINUTE
+        value: '60'
+      - op: add
+        path: /data/CONNECTIONS_PER_IP
+        value: '60'
+      - op: add
+        path: /data/MATCH_CREATES_PER_MINUTE
+        value: '60'
+      - op: add
+        path: /data/AI_MATCHES_PER_IP
+        value: '30'
     target:
       kind: ConfigMap
       name: wizwar-env

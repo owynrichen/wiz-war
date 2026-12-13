@@ -32,6 +32,12 @@ on:
         required: false
         type: number
         default: 30
+      load_test:
+        description: 'Staging load test before the bump (tools/load-test.ts, ~20 min): auto runs it when the change is risky (server, match host, protocol, engine, AI, dependencies)'
+        required: false
+        type: choice
+        options: [auto, 'true', 'false']
+        default: auto
       ios_smoke:
         description: 'Also run the iOS Simulator Mobile Safari smoke against staging (ios-sim.yml; informational, never blocks)'
         required: false
@@ -50,6 +56,10 @@ on:
         required: false
         type: number
         default: 30
+      load_test:
+        required: false
+        type: string
+        default: auto
 
 concurrency:
   group: promote
@@ -231,6 +241,45 @@ jobs:
               fi
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # change-safety.md G18: a load and soak test against staging on risky promotes, compared with the stored
+      # baseline (docs/perf/load-baseline.json); a regression refuses the promote (rerun with load_test=false to skip)
+      - name: Load test decision
+        id: risk
+        env:
+          SHA: ${{ steps.tag.outputs.sha }}
+          MODE: ${{ inputs.load_test || 'auto' }}
+        run: |
+          live="$(sed -n 's/^ *newTag: *//p' deploy/k8s/overlays/prod/kustomization.yaml | head -1)"
+          live_sha="$(git rev-parse --verify -q "${live##*.}^{commit}" || true)"
+          node tools/load-risk.mjs "$live_sha" "$SHA" | tee -a "$GITHUB_OUTPUT"
+          reasons="$(node tools/load-risk.mjs "$live_sha" "$SHA" | sed -n 's/^reasons=//p')"
+          run=false
+          if [ "$MODE" = true ]; then run=true; elif [ "$MODE" = auto ] && [ -n "$reasons" ]; then run=true; fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          if [ "$run" = true ]; then echo "- load test: running (${MODE}; risky: ${reasons:-no})" >> "$GITHUB_STEP_SUMMARY"
+          else echo "- load test: skipped (${MODE}; risky: ${reasons:-no})" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - uses: actions/setup-node@v7
+        if: steps.risk.outputs.run == 'true'
+        with:
+          node-version: '26'
+          cache: npm
+
+      - name: Load test (staging)
+        if: steps.risk.outputs.run == 'true'
+        timeout-minutes: 35
+        env:
+          TAG: ${{ steps.tag.outputs.value }}
+          STAGING_METRICS_TOKEN: ${{ secrets.STAGING_METRICS_TOKEN }}
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          npm run -s load-test:staging -- --tag "$TAG" --summary "$GITHUB_STEP_SUMMARY" > load-test.json
+          code=$?
+          set -e
+          if [ "$code" = 3 ]; then echo "::warning::staging isn't on $TAG: load test not run"; exit 0; fi
+          [ "$code" = 0 ] || { echo "::error::the staging load test failed or regressed (see the summary); rerun with load_test=false to skip"; exit 1; }
 
       # The staging gate (deploy-selfhosted.md#staging): staging's PostSync hook ran the smoke test and a 1-turn AI
       # match on this image and posted `staging/e2e` on its commit. Anything but success refuses, unless overridden.
