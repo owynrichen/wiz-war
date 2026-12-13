@@ -272,10 +272,13 @@ try {
   console.log(`composition check in ${wk.browserType().name()}`);
   try {
     const ios = await wk.newPage({ viewport: { width: 440, height: 796 }, hasTouch: true, isMobile: false });
-    ios.on('pageerror', (e) => errors.push(`webkit page error: ${e.message}`));
+    // a chunk still loading when the page is left fails its import in WebKit: not an error of the page's
+    let leaving = false;
+    ios.on('pageerror', (e) => !(leaving && /Importing a module script failed/.test(e.message)) && errors.push(`webkit page error: ${e.message}`));
     // from the menu: Settings > Privacy > Report a problem
     const openForm = async () => {
-      await ios.goto(`${base}/`);
+      leaving = true;
+      await ios.goto(`${base}/`).finally(() => (leaving = false));
       await ios.locator('.menu-buttons .settings-link').click();
       await ios.getByRole('tab', { name: 'Privacy' }).click();
       await ios.locator('.report-link').click();
