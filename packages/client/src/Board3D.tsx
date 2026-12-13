@@ -34,6 +34,7 @@ import { SpellView, type SpellFx } from './SpellFx';
 import { Auras } from './AuraFx';
 import { SCHOOL_FX, spellCues, type Anchor } from './spellFxData';
 import { casterColor, doorAway, formOf, ITEM_GLOW, ITEM_GLOW_AT, objectModelId, treasureModel, treasureSpots, wizardModel, type TreasureSpot } from './pieceModels';
+import { useCreatureGhosts, type CreatureGhost as CreatureGhostData } from './creatureGhosts';
 import { clipForEvent, clipSeconds, type Clip, WALK_SPEED } from './animation';
 import { Appear, Chest, Drop, Lift, StandInAnimator, TrapReveal, TrapStandIn, useLeaving, Vanish } from './Pieces3D';
 import { TRAP_FACE } from './modelPrep';
@@ -858,14 +859,52 @@ function Creature3D({ view, id, highlighted, onTarget, action }: { view: GameVie
   );
 }
 
+/** A creature that just died (creatureGhosts.ts): plays its death clip in place, then sinks away. No pick handlers, so it can't be targeted. */
+function CreatureGhost3D({ view, ghost }: { view: GameView; ghost: CreatureGhostData }) {
+  const owner = view.players.find((p) => p.id === ghost.controller);
+  const color = colorHex(owner?.color ?? 'gray');
+  const ref = useRef<THREE.Group>(null);
+  const clip: Clip = reducedMotion ? 'idle' : 'death';
+  useFrame(() => {
+    const g = ref.current;
+    if (!g) return;
+    const t = Math.min(1, (performance.now() - ghost.started) / ghost.ms);
+    const fade = reducedMotion ? t : Math.max(0, t - 0.75) / 0.25;
+    g.scale.setScalar(0.8 * (1 - fade));
+    g.position.y = -0.3 * fade;
+  });
+  return (
+    <Spun inside={(s) => inSector(s, ghost.pos)}>
+      <group position={[ghost.pos.x + 0.72, 0, ghost.pos.y + 0.72]} userData={{ creatureGhost: ghost.id }}>
+        <group ref={ref} scale={0.8}>
+          <Model
+            id={`creature-${ghost.kind}`}
+            clip={clip}
+            tint={color}
+            fallback={
+              <StandInAnimator clip={clip} started={ghost.started}>
+                <CreatureStandIn color={color} />
+              </StandInAnimator>
+            }
+          />
+        </group>
+      </group>
+    </Spun>
+  );
+}
+
 /** Summoned creatures (Bestial Forces), in the corner of their square so they don't hide a wizard standing there. */
 function Creatures({ view, highlights, onTarget }: Pick<Props, 'view' | 'highlights' | 'onTarget'>) {
   const actions = useCreatureActions(view);
-  if (!view.creatures?.length) return null;
+  const ghosts = useCreatureGhosts(view);
+  if (!view.creatures?.length && !ghosts.length) return null;
   return (
     <group>
-      {view.creatures.map((c) => (
+      {(view.creatures ?? []).map((c) => (
         <Creature3D key={c.id} view={view} id={c.id} highlighted={highlights.has(`cr:${c.id}`)} onTarget={onTarget} action={actions[c.id]} />
+      ))}
+      {ghosts.map((g) => (
+        <CreatureGhost3D key={`ghost-${g.id}`} view={view} ghost={g} />
       ))}
     </group>
   );

@@ -1468,3 +1468,17 @@ span.card {
   stroke: var(--mist-edge);
   stroke-width: 1.5;
 }
+
+/* a creature that just died (wiz-war-fgsk): fades out over its death clip, or quickly under reduced motion */
+.creature-ghost {
+  pointer-events: none;
+  animation: creature-ghost-fade linear forwards;
+}
+@keyframes creature-ghost-fade {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}
