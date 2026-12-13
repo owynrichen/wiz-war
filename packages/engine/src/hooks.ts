@@ -57,6 +57,17 @@ export const DYING: ((s: GameState, p: PlayerState, killerId: PlayerId | null) =
 /** May the wizard take this treasure or relic (one relic or one treasure, BF-R17)? */
 export const CARRY_BLOCKED: ((s: GameState, p: PlayerState, what: 'treasure' | 'relic') => boolean)[] = [];
 
+/** How a sector move (Rotate Sector; later Swap Sectors and Trade Lairs, specs/019) carries squares: which squares
+ * move, where each lands and how a facing turns with it. */
+export interface SquareMove {
+  moves: (p: Pos) => boolean;
+  to: (p: Pos) => Pos;
+  dir: (d: import('./types.js').Dir) => import('./types.js').Dir;
+}
+/** Squares moved with their sector, after the base pieces (wizards, objects, treasures, homes) moved: expansion pieces
+ * on them move too (creatures, hexes, Prismatic Mist). wiz-war-g57v */
+export const SQUARES_MOVED: ((s: GameState, mv: SquareMove) => void)[] = [];
+
 /** Creatures (Bestial Forces, specs/014-bestial-forces/creatures-design.md): their rules live in the expansion code
  * (creatures.ts) and plug in here. Callers check `s.creatures` or `s.config.expansions` first. */
 export const CREATURE_RULES: {

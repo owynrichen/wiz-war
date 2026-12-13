@@ -1,4 +1,5 @@
 import { num } from '../custom/params.js';
+import { SQUARES_MOVED, type SquareMove } from '../hooks.js';
 import { DELTA, edgeKeyOf, isAdjacentSquare, manhattan, onBoard, posKey, samePos, sectorToBoard, SECTOR_SIZE, step } from '../board.js';
 import { adjustSpeed, drawCards, registerChoice, resolvePunch, takeTreasure, treasureGlued, objectGlued } from '../engine.js';
 import { implKey, register, type CastCtx, type Variant } from '../registry.js';
@@ -747,6 +748,10 @@ export function rotateSector(s: GameState, index: number, rot: number) {
   for (const ob of s.objects) if (inSector(ob.pos, o)) ob.pos = rotatePos(ob.pos, o, rot);
   for (const t of s.treasures) if (t.pos && inSector(t.pos, o)) t.pos = rotatePos(t.pos, o, rot);
   for (const [pid, h] of Object.entries(s.board.homes)) if (inSector(h, o)) s.board.homes[pid] = rotatePos(h, o, rot);
+  if (SQUARES_MOVED.length) {
+    const mv: SquareMove = { moves: (p) => inSector(p, o), to: (p) => rotatePos(p, o, rot), dir: rd };
+    for (const h of SQUARES_MOVED) h(s, mv);
+  }
   pl.rotation = (pl.rotation + rot) % 4;
 }
 

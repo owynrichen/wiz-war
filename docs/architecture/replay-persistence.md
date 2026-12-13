@@ -70,6 +70,9 @@ classDiagram
   2 (R-17a, the double-kill winner) changes only the winner of a game that ends with everyone left dying in one
   action, so a version-1 match or replay that ended that way shows the new winner; every other version-1 log replays
   identically, which the version-1 restore fixtures (kept, not regenerated) prove.
+  `RULES_VERSION` 3 (wiz-war-g57v) makes Rotate Sector carry creatures, hexes and Prismatic Mist on the turned
+  sector. Only expansion matches that rotated such a sector replay differently (base matches and every golden
+  digest are unchanged); the Malefic Curses fixtures were regenerated because `replay-mc-teleport.json` did.
 - `MatchManager.configFor(id, settings, seats, seed)` in `packages/host/src/matchHost.ts` turns a stored match into
   the engine's `MatchConfig`. Start, restore and replay all use it, so they all build the same game.
   (`E2E_SCENARIO`, for tests only, overrides the seed and scenario.)
