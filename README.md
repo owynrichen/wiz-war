@@ -214,7 +214,7 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
   `/tutorial/basic` start one directly.
 - **Optional rules:** the host can turn on the rulebook's optional rules in the
   waiting room: Uncluttered Minds, Deadly Treasures, Heavy Items, Permanent
-  Creations, Treasure Hunters, Refill to 7 (a 7-card start and a refill to 7), Treasures on the Lair, Attack again after a counter, Giant Book of Spells (all schools), and
+  Creations, Treasure Hunters, Refill to 7 (a 7-card start and a refill to 7), Treasures on the Lair, Attack again after a counter, a "9th edition feel" preset that turns on the 9th edition's rules at once, Giant Book of Spells (all schools), and
   Extended Play (3–4 VP).
 - **Cards:** every card is drawn by the game from its data in your language: painted
   illustration, school seal, range and type icons, traits and the energy value it's worth.

@@ -118,6 +118,8 @@
   "rule.treasuresOnLair.help": "both of your treasures start on your home base (9th edition)",
   "rule.reattackAfterCounter": "Attack again after a counter",
   "rule.reattackAfterCounter.help": "when your attack is fully countered, you may make another attack that turn (9th edition)",
+  "rule.ninthEdition": "9th edition feel",
+  "rule.ninthEdition.help": "turns on Heavy Items, Permanent Creations, Refill to 7, Treasures on the Lair and Attack again after a counter",
   "rule.minotaurCharge": "Minotaur charges",
   "rule.minotaurCharge.help": "When a wizard comes into a Minotaur's sight, it charges always, after asking its controller, or never",
   "rule.minotaurCharge.always": "Always",
