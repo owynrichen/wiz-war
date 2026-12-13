@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 56">
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="56" viewBox="0 0 96 56">
   <!-- Top-bar chip (option A, wiz-war-x5yz): an aged parchment tab stitched onto dark tooled leather, with a gilt curl
        on each top corner. Drawn as a 9-slice: border-image-slice 22 (the corners and their curls stay unscaled). -->
   <defs>

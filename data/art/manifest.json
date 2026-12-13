@@ -6081,7 +6081,7 @@
         "checklist": "docs/architecture/ui-design-system.md",
         "notes": "Top-bar chips and panel buttons, option A of review/ui/chips (wiz-war-x5yz)."
       },
-      "rev": "f837ffc762"
+      "rev": "e84dbd00dc"
     },
     {
       "id": "ctl-menu-tab",
@@ -6095,7 +6095,7 @@
         "checklist": "docs/architecture/ui-design-system.md",
         "notes": "Top-bar chips and panel buttons, option A of review/ui/chips (wiz-war-x5yz)."
       },
-      "rev": "a2584c2f39"
+      "rev": "88cf2355bc"
     },
     {
       "id": "ctl-menu-tab-rtl",
@@ -6109,7 +6109,7 @@
         "checklist": "docs/architecture/ui-design-system.md",
         "notes": "Top-bar chips and panel buttons, option A of review/ui/chips (wiz-war-x5yz)."
       },
-      "rev": "6bd665f246"
+      "rev": "9275513864"
     },
     {
       "id": "share-image",

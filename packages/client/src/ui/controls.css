@@ -110,18 +110,6 @@
     padding-inline-end: var(--ui-space-3);
     background-image: var(--ui-ctl-well);
   }
-  :root .stage .hud.hud .ui-edgetab::before,
-  :root .stage .hud.hud .ui-floating-body :is(button.chip, button.menu-item) {
-    border: 2px solid ButtonText;
-    border-image: none;
-    background: ButtonFace;
-    color: ButtonText;
-    filter: none;
-  }
-  :root .stage .hud.hud .ui-floating[data-open] .ui-edgetab::before,
-  :root .stage .hud.hud .ui-floating-body :is(button.chip, button.menu-item):is(.on, [aria-pressed='true']) {
-    border-color: Highlight;
-  }
   :where(select):not(.ui-native)::picker-icon {
     content: '';
     inline-size: 18px;
