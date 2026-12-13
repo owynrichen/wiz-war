@@ -171,6 +171,8 @@ describe('cross-version restore', () => {
       'ok.json': { ...v2, id: 'ok', updatedAt: now },
     });
     const m = restore(new FileStore(d));
+    // 'ok' was saved under an older RULES_VERSION: older rules restore on the current engine, only newer ones wait
+    expect(v2.rulesVersion).toBeLessThan(RULES_VERSION);
     expect(m.restoreOutcome).toEqual({ restored: 1, failed: 1, quarantined: 2 });
     expect(existsSync(join(d, 'matches', 'quarantine', 'newer-store.json'))).toBe(true);
     expect(existsSync(join(d, 'matches', 'quarantine', 'newer-rules.json'))).toBe(true);

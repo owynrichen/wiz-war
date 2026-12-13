@@ -1,6 +1,6 @@
 # Self-hosted deployment: k3s (Argo CD) or Proxmox LXC
 
-Last reviewed: 2026-12-08
+Last reviewed: 2026-12-13
 
 The plan and decision record for running Wiz-War at home (bead `wiz-war-s4v.10`). Nothing here is deployed yet; the
 implementation beads are listed at the end. Today's deploy is the single-VM Docker Compose stack in
@@ -429,7 +429,7 @@ Alertmanager. So our alerting is folded into it, and our own Prometheus has no a
   and one `PrometheusRule` `wizwar`. The game's NetworkPolicy admits the cluster Prometheus pod on 3000.
   Nothing in `default`, `cert-manager`, `argocd` or `longhorn-system` is modified.
 - **Alerts** (all labelled `service: wizwar`, each with a `runbook_url` into
-  [../runbooks/alerts.md](../runbooks/alerts.md)): `WizwarDown`, `WizwarNotReady`, `WizwarServerErrors`,
+  [../runbooks/alerts.md](../runbooks/alerts.md)): `WizwarDown`, `WizwarNotReady`, `WizwarServerErrors`, `WizwarMatchFaults`,
   `WizwarHttp5xxRate`, `WizwarEventLoopLag`/`Stall`, `WizwarAiDecisionSlow`, `WizwarAiPoolSaturated`
   (from the new `wizwar.ai.pool.*` gauges), `WizwarDisconnectSpike`, `WizwarPvcFilling`, `WizwarPodRestarts`,
   `CertificateExpiringSoon` (`certmanager_certificate_expiration_timestamp_seconds - time() < 14*86400`),
@@ -557,6 +557,36 @@ per-address AI match cap would refuse more anyway, since every player shares one
 10 s; at most 10 minutes; it stops early when more than 5% of actions fail or the p95 round trip passes 3 s. Runs
 against production need Owyn's go-ahead first, off-peak, with the plan below; the players appear in the lobby while
 they run and in the analytics afterwards (named `LoadTest n`).
+
+**Staging load and soak test** (wiz-war-czh.18, [change-safety.md](change-safety.md) G18):
+`npm run load-test:staging [-- --tag <image tag>] [--minutes 15] [--players 12] [--pvp 2] [--summary <file>]`
+plays against `https://wizwar-staging.owynrichen.com` (it refuses the production host). Players ramp up one every
+5 s, keep playing back-to-back matches for `--minutes`, then ramp down in reverse order. The AI-match players cycle
+the base game, Malefic Curses and Bestial Forces (3 seats each); the `--pvp` pairs play human-vs-human matches,
+one creating and the other joining by id. Every match is flagged `smoke`, like the post-deploy smoke test's: never
+stored, listed in the lobby or recorded in analytics, and purged with its guests when it ends. Limits enforced by
+the script: at most 24 players, 4 pairs and 25 minutes.
+
+Besides the client-side round trip, AI wait and errors, it scrapes staging's `/metrics` every 15 s (the
+`STAGING_METRICS_TOKEN` bearer, the same series Prometheus keeps) for the server action, message and AI decision
+p50/p95 (the histogram increase over the run), the event-loop p99 (median and worst of the 15 s windows), RSS and heap, CPU (`process.cpu.time`,
+AI worker threads included) and restarts (a falling `process.uptime`). It fails on an early stop, more than 1%
+errors, any restart, or a metric more than `--regress` percent (default 25) worse than
+`docs/perf/load-baseline.json` beyond a small absolute noise floor; `--write-baseline <file>` records a new
+baseline. Event-loop lag has absolute limits instead, since a percentage of a few tens of milliseconds flaps
+(wiz-war-0kc5): the median window p99 fails only when it is over 50 ms and the regression, or over 100 ms; the worst
+window p99 (one GC or scheduling spike) is reported and fails only over 250 ms. Exit 3 means staging isn't running `--tag`.
+
+Staging's ConfigMap raises the per-address abuse limits (`NEW_GUESTS_PER_MINUTE`, `CONNECTIONS_PER_IP`,
+`MATCH_CREATES_PER_MINUTE` 60, `AI_MATCHES_PER_IP` 30), since every simulated player comes from one address;
+production keeps the code defaults.
+
+It runs two ways: by hand (above, or Actions → load-test, `.github/workflows/load-test.yml`), and from promote
+(`load_test`: `auto`, the default, runs it when `tools/load-risk.mjs` finds commits since the live release touching
+the server, the match host, the protocol, the engine, the AI, the dependencies or the image/deploy base; `true`
+always; `false` never). Promote's run checks staging serves the promoted tag (if not, a warning and no test), writes
+its table into the readiness summary and refuses the bump on a failure. Baselines and results:
+[../perf/](../perf/README.md).
 
 **Local capacity (2026-12-06, MacBook, one AI worker):** see the results table in
 [Load test results](#load-test-results-2026-12-06).
@@ -699,7 +729,8 @@ flowchart LR
   in the deployed game image and the same 1-turn match in the Playwright image (pinned to the repo's version; a test
   checks) against `http://wizwar:3000`, and posts **`staging/e2e-cluster`** when its `GITHUB_STATUS_TOKEN` (a
   fine-grained token: this repo, *Commit statuses: read and write* only; a placeholder today, so it posts nothing) is
-  set. Promote reads `staging/e2e-cluster` only when `staging/e2e` is missing.
+  set. Promote reads `staging/e2e-cluster` only when `staging/e2e` is missing. `staging-gate.mjs` fetches `play.mjs` and
+  every helper it imports by relative path (including `tools/`) at the image's commit, mirrored at their repo paths.
 - **Hostnames:** `https://wizwar-staging.owynrichen.com`, public through the Cloudflare tunnel like prod (cloudflared
   forwards plain HTTP to Traefik's `web` entrypoint with this Host; Ingress `wizwar`, mirroring prod's), and
   `https://wizwar-staging.pdx.internal.owynrichen.com` on the LAN / WARP (Ingress `wizwar-lan`, TLS from the

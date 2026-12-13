@@ -350,7 +350,8 @@ def scroll(col):
     p.lathe([(R, -L), (R * 1.02, 0.0), (R, L)], 14, parch, roll, wob=0.02)
     p.lathe([(0.0, -0.005), (R + 0.006, 0.0), (R + 0.006, 0.022), (0.0, 0.026)], 14, ribbon, roll @ at(0, 0, -0.011))
     for s in (-1, 1):
-        p.lathe([(0.0, 0.0), (0.02, 0.0), (0.03, 0.02), (0.02, 0.045), (0.0, 0.05)], 10, wood, roll @ at(0, 0, s * L) @ rot(90 - 90 * s, "X"))
+        # the knob starts just inside the roll (wiz-war-so3w): its base disc on the roll's end cap z-fought
+        p.lathe([(0.0, -0.004), (0.02, -0.004), (0.03, 0.02), (0.02, 0.045), (0.0, 0.05)], 10, wood, roll @ at(0, 0, s * L) @ rot(90 - 90 * s, "X"))
     # a corner of the sheet unrolled a little onto the table
     p.hull([Vector(v) for v in ((-0.3, -0.02, 0.0), (0.14, -0.08, 0.0), (0.16, -0.16, 0.0), (-0.28, -0.1, 0.0), (-0.3, -0.02, 0.004), (0.14, -0.08, 0.004), (0.16, -0.16, 0.004), (-0.28, -0.1, 0.004))], parch)
     # inkpot: a squat bottle with a collar

@@ -17,6 +17,9 @@
   --ui-ctl-mask-chevron: url('/assets/ui/controls/chevron-emerald.svg');
   --ui-ctl-mask-minus: url('/assets/ui/controls/minus.svg');
   --ui-ctl-chevron: url('/assets/ui/controls/chevron-emerald.svg');
+  --ui-ctl-chip-tab: url('/assets/ui/controls/chip-tab.svg');
+  --ui-ctl-menu-tab: url('/assets/ui/controls/menu-tab.svg');
+  --ui-ctl-menu-tab-rtl: url('/assets/ui/controls/menu-tab-rtl.svg');
 }
 
 /* ------------------------------------------------------------------ text inputs, textareas, number steppers, selects */
@@ -406,50 +409,104 @@
 }
 
 /* --------------------------------------------------------------------------------------------- the chips */
-/* the in-game top bar's chips (Wizards, Camera, Chronicle, Menu): emerald gem pills with a gold rim, the open one
-   a lit parchment pill; gameStage.css places them */
-.stage .hud .ui-edgetab {
-  min-block-size: max(var(--ui-ctl-h), calc(var(--bar-row) - 8px));
-}
-.stage .hud .ui-edgetab::before,
-.stage .hud .ui-floating[data-closing] .ui-edgetab::before {
-  border: 2px solid var(--ui-gold);
-  background: var(--ui-ctl-gem);
-  box-shadow:
-    inset 0 1px 0 var(--ui-gold-light),
-    0 2px 4px var(--ui-shadow-colour);
-}
-.stage .hud .ui-edgetab {
-  color: var(--ui-on-gem);
-  text-shadow: var(--ui-gem-text-shadow-off);
-}
-.stage .hud .ui-edgetab:hover::before {
-  border-color: var(--ui-gold-light);
-  box-shadow:
-    inset 0 1px 0 var(--ui-gold-light),
-    0 0 10px var(--ui-selected-glow);
-}
-.stage .hud .ui-edgetab:active::before {
-  scale: 0.96;
-}
-.stage .hud .ui-floating[data-open] .ui-edgetab {
+/* the in-game top bar's chips (Wizards, Camera, Chronicle, Menu) and the buttons in their panels (Owyn's option A,
+   2026-12-12, wiz-war-x5yz): parchment tabs on tooled leather with gilt corner curls, and leather bookmark tabs with
+   a gilt edge. Painted 9-slice SVGs in assets/ui/controls/ behind real (translated) text; gameStage.css places them (`:root` outranks its plain chip rules, whichever file loads first) */
+:root .stage .hud .ui-edgetab {
+  min-block-size: max(var(--ui-touch), calc(var(--bar-row) - 8px));
   color: var(--ui-ink-heading);
   text-shadow: none;
 }
-.stage .hud .ui-floating[data-open] .ui-edgetab::before {
-  border-color: var(--ui-emerald);
-  background: linear-gradient(to bottom, var(--ui-parchment), var(--ui-parchment-2));
-  box-shadow:
-    inset 0 -2px 0 var(--ui-emerald),
-    0 0 0 1px var(--ui-gold-light);
+:root .stage .hud .ui-edgetab::before,
+:root .stage .hud .ui-floating[data-open] .ui-edgetab::before,
+:root .stage .hud .ui-floating[data-closing] .ui-edgetab::before {
+  border: 11px solid transparent;
+  border-image: var(--ui-ctl-chip-tab) 22 fill / 11px stretch;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+:root .stage .hud .ui-edgetab:hover::before {
+  filter: brightness(1.06) drop-shadow(0 0 4px var(--ui-gold-light));
+}
+:root .stage .hud .ui-edgetab:active::before {
+  translate: 0 1px;
+  filter: brightness(0.94);
+}
+/* the open one: lit, with a gold underline like a marked page */
+:root .stage .hud .ui-floating[data-open] .ui-edgetab::before {
+  filter: brightness(1.1) drop-shadow(0 0 6px var(--ui-gold-light));
+}
+:root .stage .hud .ui-floating[data-open] .ui-edgetab-label {
+  text-decoration: underline 2px var(--ui-gold);
+  text-underline-offset: 4px;
+}
+:root .stage .hud .ui-edgetab:disabled {
+  opacity: 0.55;
+  filter: grayscale(0.7);
+  cursor: default;
+}
+/* the buttons in those panels: leather bookmark tabs, gilt edge at the inline start (mirrored right to left) */
+:root .stage .hud .ui-floating-body :is(button.chip, button.menu-item) {
+  min-block-size: var(--ui-touch);
+  padding-block: 0;
+  padding-inline: var(--ui-space-4) var(--ui-space-5);
+  border: 12px solid transparent;
+  border-block-width: 10px;
+  border-image: var(--ui-ctl-menu-tab) 16 20 fill / 10px 12px stretch;
+  border-radius: 0;
+  background: none;
+  color: var(--ui-on-gem);
+  text-shadow: 0 1px 0 var(--ui-shadow-colour);
+}
+[dir='rtl'] .stage .hud.hud .ui-floating-body :is(button.chip, button.menu-item) {
+  border-image-source: var(--ui-ctl-menu-tab-rtl);
+}
+:root .stage .hud .ui-floating-body :is(button.chip, button.menu-item):hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+:root .stage .hud .ui-floating-body :is(button.chip, button.menu-item):active:not(:disabled) {
+  translate: 0 1px;
+  filter: brightness(0.92);
+}
+:root .stage .hud .ui-floating-body :is(button.chip, button.menu-item):is(.on, [aria-pressed='true']) {
+  filter: brightness(1.15) drop-shadow(0 0 4px var(--ui-gold-light));
+  text-decoration: underline 2px var(--ui-gold-light);
+  text-underline-offset: 3px;
+}
+:root .stage .hud .ui-floating-body :is(button.chip, button.menu-item):disabled {
+  opacity: 0.55;
+  filter: grayscale(0.8);
+}
+:root .stage .hud .ui-floating-body :is(button.chip, button.menu-item):focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .stage .hud .ui-edgetab::before,
+  :root .stage .hud .ui-floating-body button {
+    translate: none !important;
+  }
 }
 
 /* ------------------------------------------------------------------------ high contrast, forced colours */
 :root[data-contrast='high'] {
   --ui-ctl-rim: var(--ui-ink);
 }
-:root[data-contrast='high'] .stage .hud .ui-edgetab::before {
-  border-color: var(--ui-ink);
+:root[data-contrast='high'] .stage .hud.hud .ui-edgetab::before {
+  border: 2px solid var(--ui-ink);
+  border-image: none;
+  background: var(--ui-parchment);
+  filter: none;
+}
+:root[data-contrast='high'] .stage .hud.hud .ui-floating-body :is(button.chip, button.menu-item) {
+  border: 2px solid var(--ui-ink);
+  border-image: none;
+  background: var(--ui-parchment);
+  color: var(--ui-ink);
+  text-shadow: none;
+  filter: none;
 }
 @media (forced-colors: active) {
   :where(input[type='checkbox'], input[type='radio']):not(.ui-native) {
@@ -463,6 +520,18 @@
   }
   :where(input[type='checkbox'], input[type='radio']):not(.ui-native):disabled::before {
     background: GrayText;
+  }
+  :root .stage .hud.hud .ui-edgetab::before,
+  :root .stage .hud.hud .ui-floating-body :is(button.chip, button.menu-item) {
+    border: 2px solid ButtonText;
+    border-image: none;
+    background: ButtonFace;
+    color: ButtonText;
+    filter: none;
+  }
+  :root .stage .hud.hud .ui-floating[data-open] .ui-edgetab::before,
+  :root .stage .hud.hud .ui-floating-body :is(button.chip, button.menu-item):is(.on, [aria-pressed='true']) {
+    border-color: Highlight;
   }
   :where(select):not(.ui-native)::picker-icon {
     background: ButtonText;

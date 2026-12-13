@@ -61,7 +61,7 @@ function ReportDialog({ crash, shot: shooting, ctx, onClose }: { crash: boolean;
   const [withShot, setWithShot] = useState(false);
   const [consent, setConsent] = useState(false);
   const [publish, setPublish] = useState<'summary' | 'full'>('summary');
-  const [state, setState] = useState<'edit' | 'sending' | 'sent' | 'failed' | 'limited'>('edit');
+  const [state, setState] = useState<'edit' | 'sending' | 'sent' | 'queued' | 'failed' | 'limited'>('edit');
   const [id, setId] = useState<string | null>(null);
   const ids = { what: useId(), cat: useId(), contact: useId(), attach: useId(), attachNote: useId() };
   const preview = useMemo(() => JSON.stringify({ category, description, ...(contact ? { contact } : {}), publish, ...ctx }, null, 2), [category, description, contact, publish, ctx]);
@@ -81,17 +81,17 @@ function ReportDialog({ crash, shot: shooting, ctx, onClose }: { crash: boolean;
       ctx,
     );
     setId(r.id ?? null);
-    setState(r.ok ? 'sent' : r.status === 429 ? 'limited' : 'failed');
+    setState(r.queued ? 'queued' : r.ok ? 'sent' : r.status === 429 ? 'limited' : 'failed');
   };
   const canSend = consent && description.trim().length > 0 && state === 'edit';
   return (
     <Dialog
       open
       onClose={onClose}
-      backdropClose={state === 'sent' || (!description.trim() && !contact.trim() && !attached.length)}
+      backdropClose={state === 'sent' || state === 'queued' || (!description.trim() && !contact.trim() && !attached.length)}
       title={t('report.title')}
       actions={
-        state === 'sent' ? (
+        state === 'sent' || state === 'queued' ? (
           <button onClick={onClose}>{t('common.close')}</button>
         ) : (
           <>
@@ -104,9 +104,9 @@ function ReportDialog({ crash, shot: shooting, ctx, onClose }: { crash: boolean;
       }
     >
       <div className="report-form">
-        {state === 'sent' ? (
+        {state === 'sent' || state === 'queued' ? (
           <p role="status" className="report-sent">
-            {t('report.sent', { id: id ?? '' })}
+            {state === 'queued' ? t('report.queued') : t('report.sent', { id: id ?? '' })}
           </p>
         ) : (
           <>

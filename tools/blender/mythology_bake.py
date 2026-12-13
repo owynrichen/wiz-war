@@ -8,6 +8,7 @@
 # Settings: PIECES (collection names, default all eight), SIZE_CREATURE (1024), SIZE_RELIC (256).
 import math
 
+import bmesh
 import bpy
 
 g = globals()
@@ -27,7 +28,10 @@ def detail_for(name):
     """The painted detail for a material, by what it is (kind, size, bump strength, shade contrast)."""
     n = name.lower()
     rules = [
-        (("hair", "fur"), ("folds", 95, 0.8, 0.32)),  # strands
+        # coarse hair with natural variation like the approved Werewolf's (forms_bake.py), not even stripes
+        # (Owyn 2026-12-12): strands bent by a strong noise warp, shallow
+        (("fur",), ("wave", ("X", 24, 11), 0.4, 0.17)),
+        (("hair",), ("wave", ("X", 30, 9), 0.45, 0.2)),
         (("beard",), ("folds", 110, 0.8, 0.3)),
         (("skin", "muzzle"), ("noise", (22, 22, 22), 0.35, 0.18)),  # mottled, a little warty
         (("hide", "leather", "sack", "patch"), ("noise", (60, 60, 60), 0.45, 0.2)),
@@ -130,6 +134,83 @@ def export(col, model_id):
     return path
 
 
+def eye_relief(col):
+    """Eye of Horus (Owyn 2026-12-12): the relief as baked maps on a simple medallion. The detailed parts are the
+    high-poly source; a plain disc, rim and chain (a few hundred triangles) gets their colour and normals baked onto
+    it (selected to active), then the detailed parts are dropped."""
+    hi = [o for o in col.objects if o.type == "MESH"]
+    gold, lapis = bpy.data.materials["re-gold"], bpy.data.materials["re-lapis"]
+    x, y = OFFSET[col.name]
+    me = bpy.data.meshes.new("eye-low")
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=28, radius1=0.11, radius2=0.105, depth=0.024)
+    bmesh.ops.translate(bm, vec=(0, 0, 0.012), verts=bm.verts)
+    bm.to_mesh(me)
+    bm.free()
+    low = bpy.data.objects.new("medallion", me)
+    low.location = (x, y, 0)
+    col.objects.link(low)
+    img_c = bpy.data.images.new("relic-eye-of-horus-colour", 512, 512)
+    img_n = bpy.data.images.new("relic-eye-of-horus-normal", 512, 512)
+    img_n.colorspace_settings.name = "Non-Color"
+    m = bpy.data.materials.new("re-eye-medallion")
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Metallic"].default_value, b.inputs["Roughness"].default_value = 0.6, 0.4
+    tc = nt.nodes.new("ShaderNodeTexImage")
+    tc.image = img_c
+    tn = nt.nodes.new("ShaderNodeTexImage")
+    tn.image = img_n
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nt.links.new(tn.outputs["Color"], nm.inputs["Color"])
+    me.materials.append(m)
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    low.select_set(True)
+    bpy.context.view_layer.objects.active = low
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.01)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    sc = bpy.context.scene
+    engine = sc.render.engine
+    sc.render.engine = "CYCLES"
+    sc.cycles.samples = 16
+    for o in hi:
+        o.select_set(True)
+    low.select_set(True)
+    bpy.context.view_layer.objects.active = low
+    bk = sc.render.bake
+    bk.use_selected_to_active, bk.cage_extrusion, bk.max_ray_distance, bk.margin = True, 0.02, 0.05, 4
+    nt.nodes.active = tc
+    bk.use_pass_direct = bk.use_pass_indirect = False
+    bk.use_pass_color = True
+    bpy.ops.object.bake(type="DIFFUSE")
+    nt.nodes.active = tn
+    bpy.ops.object.bake(type="NORMAL")
+    sc.render.engine = engine
+    nt.links.new(tc.outputs["Color"], b.inputs["Base Color"])
+    nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
+    for img in (img_c, img_n):
+        img.filepath_raw = f"{SHARE}/source/{img.name}.png"
+        img.file_format = "PNG"
+        img.save()
+        img.pack()
+    for o in hi:
+        bpy.data.objects.remove(o)
+    # the chain: three small links on the low mesh's material colour
+    for i in range(3):
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.012, minor_radius=0.003, major_segments=10, minor_segments=4,
+                                         location=(x, y + 0.12 + i * 0.022, 0.008), rotation=(0 if i % 2 else math.radians(90), 0, math.radians(90) if i % 2 else 0))
+        lk = bpy.context.view_layer.objects.active
+        for c in lk.users_collection:
+            c.objects.unlink(lk)
+        col.objects.link(lk)
+        lk.data.materials.append(gold)
+    return low
+
+
 result = {}
 for name in PIECES:
     col = bpy.data.collections[name]
@@ -140,6 +221,11 @@ for name in PIECES:
         o.select_set(True)
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.convert(target="MESH")
+    if name == "relic-eye-of-horus":
+        eye_relief(col)
+        model_id = MODEL_ID[name]
+        result[name] = {"export": export(col, model_id), "tris": sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in col.objects if o.type == "MESH")}
+        continue
     own_materials(col)
     mats = {m.name: m for o in col.objects if o.type == "MESH" for m in o.data.materials if m}
     for m in mats.values():

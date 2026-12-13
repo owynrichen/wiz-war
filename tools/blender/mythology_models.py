@@ -18,7 +18,7 @@ SHARE = globals().get("SHARE", "Y:/wiz-war-art")
 _SRC = open(f"{SHARE}/scripts/mythology_blockout.py").read()
 exec(_SRC[: _SRC.index("def grendel(x):")], globals())  # srgb, mat, Kit, eyes
 exec(_SRC[_SRC.index("def wizard_ref(x):") : _SRC.index("def tris(col):")], globals())
-OUT = f"{SHARE}/review/art/mythology/stage1b"
+OUT = f"{SHARE}/review/art/mythology/{globals().get("MODELS_STAGE", "stage1b")}"
 os.makedirs(OUT, exist_ok=True)
 RNG = random.Random(11)
 V = Vector
@@ -28,13 +28,17 @@ def unit(v):
     return V(v).normalized()
 
 
-def hand(k, name, m, wrist, down, across, r=0.035, fingers=4, flen=1.0, curl=0.35, thumb=True, claw=None, claw_len=0.03):
-    """A chunky cartoon hand: a palm and `fingers` fingers along `down`, spread along `across`, curled in by `curl`,
-    and a thumb towards the front; claw tips (separate meshes) if `claw` is given."""
+def hand(k, name, m, wrist, down, across, r=0.035, fingers=4, flen=1.0, curl=0.35, thumb=True, claw=None, claw_len=0.03, palm_dir=None, thumb_dir=None):
+    """A chunky cartoon hand: a palm and `fingers` fingers along `down`, spread along `across`, curled in by `curl`
+    towards the palm side (`palm_dir`, default the front), and a thumb on that side (or along `thumb_dir`); claw tips
+    (separate meshes) if `claw` is given."""
     wrist, down, across = V(wrist), unit(down), unit(across)
-    front = down.cross(across).normalized()
-    if front.y > 0:
-        front = -front
+    if palm_dir is not None:
+        front = unit(palm_dir)
+    else:
+        front = down.cross(across).normalized()
+        if front.y > 0:
+            front = -front
     palm = wrist + down * r * 0.9
     k.ball(name, m, tuple(palm), r, scale=(1, 1, 1))
     tips = []
@@ -50,7 +54,7 @@ def hand(k, name, m, wrist, down, across, r=0.035, fingers=4, flen=1.0, curl=0.3
     if thumb:
         tb = palm + front * r * 0.6 - across * 0.0 + down * r * 0.1
         side = across if (wrist.x > 0) == (across.x > 0) else -across
-        tt = tb + (front * 0.7 + down * 0.5 - side * 0.3).normalized() * r * 1.1
+        tt = tb + (unit(thumb_dir) if thumb_dir is not None else (front * 0.7 + down * 0.5 - side * 0.3).normalized()) * r * 1.1
         k.limb(name, m, tuple(tb), tuple(tt), r * 0.36, r * 0.3, segs=8)
         tips.append((tt, (front + down).normalized(), r * 0.3))
     if claw:
@@ -203,10 +207,19 @@ def grendel(x):
     for s in (-1, 1):
         k.cone("tusk", tooth, (s * 0.045, -0.275, 0.585), 0.013, 0.0, 0.05, rot=(-10, s * 15, 0))
     # shaggy mane down the back and shoulders: long clumps, merged and given stretched fur noise
-    for i in range(14):
-        a = -1.2 + i * 0.18
-        at = V((math.sin(a) * 0.24, 0.17 + math.cos(a) * 0.06, 0.7 - abs(a) * 0.1))
-        k.limb("hair", hair, tuple(at), tuple(at + V((math.sin(a) * 0.06, 0.12, -0.24 + abs(a) * 0.06))), 0.055, 0.014, segs=8)
+    # uneven clumps (Owyn 2026-12-12: "too uniform"): irregular spacing, length, thickness and curl, some split
+    # into tattered tips, so no two read as copies
+    a = -1.25
+    while a < 1.3:
+        a += RNG.uniform(0.12, 0.26)
+        ln = RNG.uniform(0.7, 1.4)
+        r0 = RNG.uniform(0.038, 0.068)
+        at = V((math.sin(a) * 0.24, 0.17 + math.cos(a) * 0.06, 0.7 - abs(a) * 0.1 + RNG.uniform(-0.03, 0.03)))
+        mid = at + V((math.sin(a) * 0.035 + RNG.uniform(-0.02, 0.02), 0.07 * ln, (-0.12 + abs(a) * 0.03) * ln))
+        k.limb("hair", hair, tuple(at), tuple(mid), r0, r0 * 0.6, segs=8)
+        for t in range(RNG.choice((1, 1, 2, 3))):
+            tip = mid + V((RNG.uniform(-0.04, 0.04) + math.sin(a) * 0.02, RNG.uniform(0.02, 0.06), RNG.uniform(-0.14, -0.07) * ln))
+            k.limb("hair", hair, tuple(mid), tuple(tip), r0 * RNG.uniform(0.35, 0.55), 0.008, segs=6)
     k.ball("hair", hair, (0, -0.07, 0.69), 0.09, scale=(1.3, 1.2, 0.55))
     merge(k, objects_with(k, {"gr-hair"}), "hair", voxel=0.006, smooth=2, noise=(0.012, 0.012), target=900, stretch=(0.3, 0.3, 3.0), texture="STUCCI")
     # a team-coloured rope belt and a folded hide loincloth
@@ -240,7 +253,9 @@ def genie(x):
         k.limb("body", skin, (s * 0.23, -0.0, 0.6), (s * 0.21, -0.08, 0.47), 0.058, 0.05)
         k.ball("body", skin, (s * 0.21, -0.08, 0.47), 0.05)
         k.limb("body", skin, (s * 0.21, -0.09, 0.47), (-s * 0.1, -0.15, 0.52), 0.05, 0.045)  # forearm across
-        hand(k, "body", skin, (-s * 0.1, -0.15, 0.52), (-s, 0.1, 0.5), (0, 0, 1), r=0.035, fingers=4, curl=0.5)
+        # folded arms (Owyn 2026-12-12: the hands were backwards): the fingers carry on from the forearm and wrap
+        # round the other arm, palms towards the chest, thumbs up
+        hand(k, "body", skin, (-s * 0.1, -0.15, 0.52), (-s, -0.1, 0.1), (0, 0.2, 1), r=0.035, fingers=4, curl=0.7, palm_dir=(0, 1, 0), thumb_dir=(-s * 0.3, 0.2, 1))
     merge(k, objects_with(k, {"ge-skin"}), "body", voxel=0.0045, noise=(0.04, 0.003), target=3200)
     eyes(k, 0.78, -0.11, 0.04, 0.02)
     for s in (-1, 1):
@@ -465,8 +480,9 @@ def relics(x):
             k.limb("item", leather, (s * 0.06 - 0.032, -0.06 + j * 0.04, 0.018), (s * 0.06 + 0.032, -0.03 + j * 0.04, 0.03), 0.005)
             k.limb("item", leather, (s * 0.06 + 0.032, -0.06 + j * 0.04, 0.018), (s * 0.06 - 0.032, -0.03 + j * 0.04, 0.03), 0.005)
         k.torus("item", leather, (s * 0.06, 0.075, 0.03), 0.028, 0.005, rot=(90, 0, 90))
-        for f in range(4):
-            k.ball("wing", wing, (s * (0.1 + f * 0.006), 0.07 + f * 0.012, 0.045 + f * 0.016), 0.03 - f * 0.003, scale=(0.22, 1.3, 0.45), rot=(35 + f * 10, 0, s * 12))
+        for f in range(RNG.choice((4, 5))):  # uneven feathers: size, spread, angle and length vary
+            k.ball("wing", wing, (s * (0.1 + f * 0.006 + RNG.uniform(-0.004, 0.004)), 0.07 + f * RNG.uniform(0.009, 0.015), 0.045 + f * RNG.uniform(0.012, 0.02)),
+                   (0.03 - f * 0.003) * RNG.uniform(0.8, 1.2), scale=(0.22, RNG.uniform(1.0, 1.6), 0.45), rot=(35 + f * RNG.uniform(7, 14), RNG.uniform(-8, 8), s * RNG.uniform(6, 18)))
     out.append(k)
     # Ilmarinen's Astrolabe: a brass mater with hour ticks, a night-blue plate with star pointers on a pierced rete,
     # an alidade, and a throne and ring to hang it by

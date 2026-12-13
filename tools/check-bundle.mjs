@@ -33,10 +33,13 @@ const budgets = [
   // the Card Workshop (specs/012-card-creator): its chunk with its text and the sandbox screen; the sandbox's AI worker
   // bundles its own engine and AI (loaded only when a card is tried); 85 KB: the expansion schools load on
   // demand (wiz-war-pjh.5), the core's share of them and the v3/v4 block steps stay
-  // 13.5 KB (specs/016-workshop-improvements WS-1, wiz-war-czh.30): the sandbox's tools (Reset, Cast again, Skip,
-  // set-ups); the result panel, the set-up dialog and their text are lazy chunks of their own (next line)
-  { name: 'Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)', match: /^(Workshop|Sandbox)-.*\.js$/, max: 13.5 * KB },
+  // 14 KB (specs/016-workshop-improvements, wiz-war-czh.30): the sandbox's tools (Reset, Cast again, Skip, set-ups)
+  // and the hooks for the look in play; the result panel, the set-up dialog, the pickers and their text are lazy
+  // chunks of their own (the lines after)
+  { name: 'Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)', match: /^(Workshop|Sandbox)-.*\.js$/, max: 14 * KB },
   { name: 'sandbox result panel and set-ups (SandboxResult-*.js + SandboxSetup-*.js, lazy)', match: /^Sandbox(Result|Setup)-.*\.js$/, max: 4 * KB },
+  // the look in play and the art picker (specs/016-workshop-improvements WS-3), with their text
+  { name: 'look-in-play picker (FxPicker-*.js, lazy)', match: /^FxPicker-.*\.js$/, max: 6 * KB },
   { name: 'block editor (BlockEditor-*.js, lazy: cards built from blocks)', match: /^BlockEditor-.*\.js$/, max: 6 * KB },
   // the expansion schools' rules and cards: one chunk per school, loaded only for the matches, replays, sandboxes and
   // packs that use it (and the Library and rules: all of them), each with its expansion's shared code (wiz-war-pjh.5)
@@ -50,6 +53,8 @@ const budgets = [
   { name: 'Draconic (engine-draconic-*.js, on demand)', match: /^engine-draconic-.*\.js$/, max: 8 * KB },
   // 75 KB: no art manifest (wiz-war-czh.29)
   { name: 'sandbox AI worker (sandbox.worker-*.js, lazy)', match: /^sandbox\.worker-.*\.js$/, max: 75 * KB },
+  // the in-browser match host for offline play (specs/017-offline-play): host, engine, AI and every expansion school
+  { name: 'offline match host (host.worker-*.js, lazy)', match: /^host\.worker-.*\.js$/, max: 100 * KB },
   // the art manifest's views (wiz-war-czh.29, packages/client/src/artManifestView.ts): the game's asset index (loaded
   // with the game, the board and the voice lines) and the Library's full entries; both grow with every asset
   { name: 'game art index (art-index-*.js, lazy)', match: /^art-index-.*\.js$/, max: 12 * KB },

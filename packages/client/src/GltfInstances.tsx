@@ -6,7 +6,9 @@ import { useGLTF } from '@react-three/drei';
 import { extendGltf } from './gltfDecode';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { useThree } from '@react-three/fiber';
 import { capTextures, shareTextures } from './textureBudget';
+import { showWhenCompiled } from './compileFor';
 
 export interface Instance {
   matrix: THREE.Matrix4;
@@ -62,6 +64,9 @@ export default function GltfInstances({ url, items, node }: { url: string; items
 
 function InstancedPart({ part, items }: { part: Part; items: Instance[] }) {
   const ref = useRef<THREE.InstancedMesh>(null);
+  // built off the frame before it shows (the artifact piles arrive after the start-up prep on slow devices, wiz-war-tk7o)
+  const { gl, camera, scene } = useThree();
+  useLayoutEffect(() => (ref.current ? showWhenCompiled(gl, ref.current, camera, scene) : undefined), [part]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const r = ref.current;
     if (!r) return;

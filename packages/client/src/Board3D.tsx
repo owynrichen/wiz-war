@@ -11,7 +11,7 @@ import { capTexture, textureCap } from './textureBudget';
 import { LightBudget } from './LightBudget';
 import { ProgramPin, ShaderWarmup, StartupPrep } from './ShaderWarmup';
 import { Panel } from './ui';
-import { paintFor } from './paintFlag';
+import { paintFor, paintLive, paintTuning } from './paintFlag';
 import { CARD_DEFS, isColumn, SECTOR_SIZE, type Edge, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { artFor, artUrl } from './gameArt';
 import { useDoorPasses } from './doorMotion';
@@ -26,9 +26,10 @@ import { FrameStats, qualityDowngraded, webglContextLost, webglContextRestored, 
 import { essentialProgress, essentialsReady, modelPlan, onEssentialProgress } from './matchModels';
 import { loadedModels } from './modelCache';
 import { feedbackFx, FeedbackView, type FeedbackFx } from './FeedbackFx';
-import { CameraShake, Fireball, FxFlash, fxQuality, fxUrl, preloadFx } from './Fx3D';
+import { CameraShake, Fireball, FxFlash, fxQuality, fxUrl, preloadFx, shareTexture, useSheet } from './Fx3D';
 import { Projectile } from './FxProjectiles';
 import { hasProjectileArt, PROJECTILES, type ProjectileEffect } from './fxArt';
+import { cardMarkers, playsAs, type CardMarker } from './cardFx';
 import { SpellView, type SpellFx } from './SpellFx';
 import { Auras } from './AuraFx';
 import { SCHOOL_FX, spellCues, type Anchor } from './spellFxData';
@@ -1171,6 +1172,69 @@ function ObjectPiece({
   );
 }
 
+/** A player-made card's chosen marker (specs/016-workshop-improvements WS-4): its painted rune circle lying on the
+ * square (or over the whole board for a global effect), in the card's colour; a dashed ring until the art loads. */
+function CardMarker3D({ m, size }: { m: CardMarker; size: number }) {
+  const ring = (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]}>
+      <ringGeometry args={[size * 0.32, size * 0.4, 32]} />
+      <meshBasicMaterial color={m.color} transparent opacity={0.7} toneMapped={false} depthWrite={false} />
+    </mesh>
+  );
+  if (m.cell === null) return null;
+  return fxUrl('fx-runes') ? (
+    <Suspense fallback={ring}>
+      <MarkerRunes cell={m.cell} color={m.color} size={size} opacity={m.pos ? 0.85 : 0.25} />
+    </Suspense>
+  ) : (
+    ring
+  );
+}
+function MarkerRunes({ cell, color, size, opacity }: { cell: number; color: string; size: number; opacity: number }) {
+  const sheet = useSheet('fx-runes', 16);
+  const map = useMemo(() => {
+    const t = shareTexture(sheet.texture);
+    t.repeat.set(1 / sheet.cols, 1 / sheet.rows);
+    t.offset.set((cell % sheet.cols) / sheet.cols, 1 - (Math.floor(cell / sheet.cols) + 1) / sheet.rows);
+    return t;
+  }, [sheet, cell]);
+  useEffect(() => () => map.dispose(), [map]);
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]} renderOrder={2}>
+      <planeGeometry args={[size * 0.9, size * 0.9]} />
+      <meshBasicMaterial map={map} color={color} transparent opacity={opacity} toneMapped={false} depthWrite={false} blending={THREE.AdditiveBlending} />
+    </mesh>
+  );
+}
+function CardMarkers({ view }: { view: GameView }) {
+  const markers = cardMarkers(view, (school) => SCHOOL_FX[school]);
+  if (!markers.length) return null;
+  const { width, height } = view.board;
+  return (
+    <group>
+      {markers.map((m) =>
+        m.pos ? (
+          <Spun key={m.key} inside={(sp) => inSector(sp, m.pos!)}>
+            <group position={[m.pos.x + 0.5, 0, m.pos.y + 0.5]}>
+              <CardMarker3D m={m} size={1} />
+            </group>
+          </Spun>
+        ) : (
+          <group key={m.key} position={[width / 2, 0.01, height / 2]}>
+            {m.wash && (
+              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+                <planeGeometry args={[width, height]} />
+                <meshBasicMaterial color={m.wash} transparent opacity={0.14} toneMapped={false} depthWrite={false} />
+              </mesh>
+            )}
+            <CardMarker3D m={m} size={Math.min(width, height) * 0.6} />
+          </group>
+        ),
+      )}
+    </group>
+  );
+}
+
 /** Hexes (Malefic Curses): the hex's marker inlaid on the square, rimmed in its caster's colour; a glowing ring while
  * it loads. */
 function HexMarkers({ view }: { view: GameView }) {
@@ -1289,7 +1353,8 @@ export function fxFor(view: GameView, ev: GameEvent, nextId: () => number): Fx[]
   const to = targetAt(view, ev.data.target);
   if (!from) return spells;
   // card ids carry their school (elemental-fireball), and some spells exist in several schools
-  const defId = ev.data.defId as string;
+  // a player-made card flies as the effect its author chose, or its base card's (specs/016-workshop-improvements)
+  const defId = playsAs(ev.data.defId as string, (school) => SCHOOL_FX[school]) ?? (ev.data.defId as string);
   const is = (name: string) => defId === name || defId.endsWith(`-${name}`);
   const id = ['fireball', 'waterbolt', 'fire-darts', 'lightning-bolt', 'zot', 'mental-force', 'acid-bath', 'globe-of-pain'].find(is) ?? defId;
   const own = ((): Fx[] => {
@@ -1831,8 +1896,16 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
   // every shader on the board, a 2 to 3 s hang that made the sag worse (wiz-war-5d9). Still sagging after that (or
   // the monitor giving up), a weak device takes the one recompile and goes fully low.
   const [sagged, setSagged] = useState(false);
+  // with Hybrid on, a first sustained sag only drops it to its cheap tuning (half resolution, the pre-crisp cost;
+  // uniforms only), before any of the steps below (wiz-war-sie0)
+  const [paintCheap, setPaintCheap] = useState(paintTuning.cheap);
   const sag = (reason: 'decline' | 'fallback') => {
     if (low) return;
+    if (reason === 'decline' && !sagged && !paintTuning.cheap && !paintTuning.soft && paintNow.current === 'hybrid') {
+      paintTuning.cheap = true;
+      setPaintCheap(true);
+      return qualityDowngraded('paint');
+    }
     if (!sagged) qualityDowngraded(reason);
     if (sagged || reason === 'fallback') setLow(true);
     else setSagged(true);
@@ -1877,6 +1950,9 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
   // asked, so switching back never reloads or recompiles it
   const [look] = useSetting('graphics.paint');
   const paint = paintFor(look, low);
+  paintLive.on = paint !== 'off';
+  const paintNow = useRef(paint);
+  paintNow.current = paint;
   const paintMounted = useRef(false);
   // the frame-rate watch starts once the board has settled: loading (model decode, texture uploads, the shader
   // warm-up) used to read as a sagging frame rate and drop the whole match to low quality a few seconds in, which
@@ -1974,7 +2050,7 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
           <FramePacer fps={fpsCap === 'unlimited' ? 0 : Number(fpsCap)} onIdle={setPacedIdle} />
           {/* a capped frame rate (or the quiet board's idle rate) would read as a sagging one */}
           {!pinned && watchFps && fpsCap === 'unlimited' && !pacedIdle && !resizingNow && <PerformanceMonitor onDecline={() => sag('decline')} onFallback={() => sag('fallback')} />}
-          <FrameStats tier={low || sagged ? 'low' : 'high'} />
+          <FrameStats tier={low || sagged ? 'low' : 'high'} paint={paint === 'hybrid' && paintCheap ? 'hybrid-cheap' : paint} />
           <CameraShake />
           <FxFlash />
           <color attach="background" args={['#120d09']} />
@@ -2020,6 +2096,7 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
           {props.cues && props.cues.cues.length > 0 && <Cues3D layer={props.cues} />}
           <ObjectPieces view={view} highlights={highlights} onTarget={onTarget} me={me} />
           <HexMarkers view={view} />
+          <CardMarkers view={view} />
           <Mist3D view={view} tint={(id) => colorHex(view.players.find((pl) => pl.id === id)?.color ?? '')} />
           <Treasures view={view} highlights={highlights} onTarget={onTarget} />
           <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />

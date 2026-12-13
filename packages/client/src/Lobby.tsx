@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { OFFLINE_MODE, switchMode } from './offline/mode';
+import { hotseatNames, setHotseatNames } from './offline/hotseat';
 import type { Api, St } from './App';
 import type { MatchSettings, MatchSummary } from './net';
 import type { ReplaySource } from './Replay';
 import { defaultLook } from './wizardLook';
-import { formatList, lang, languages, setLocale, t } from './i18n';
+import { formatList, formatNumber, lang, languages, setLocale, t } from './i18n';
 import { MenuShell } from './MenuShell';
 import { shouldShowTour, TOUR_EVENT, tourState } from './menuTourState';
 import { SettingsButton } from './SettingsButton';
@@ -66,6 +68,8 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
     side: 'A',
     aiFill: 'tactical',
   });
+  // offline pass-and-play: the names of the other players on this device (offline/hotseat.ts)
+  const [local, setLocal] = useState<string[]>(() => (OFFLINE_MODE ? hotseatNames() : []));
   const open = st.lobby.filter((m) => m.status === 'lobby');
   const playing = st.lobby.filter((m) => m.status === 'playing');
 
@@ -103,6 +107,10 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
         </Button>
       )}
       <SettingsButton gem />
+      {/* specs/017-offline-play: the in-browser host (vs AI, pass-and-play), or back to the server */}
+      <Button className="offline-link" onClick={() => switchMode(!OFFLINE_MODE)}>
+        {t(OFFLINE_MODE ? 'lobby.menu.playOnline' : 'lobby.menu.playOffline')}
+      </Button>
       <Button disabled={!resume} onClick={() => resume && api.join(resume.id)}>
         {resume ? t('lobby.menu.resume') : t('lobby.menu.resumeNone')}
       </Button>
@@ -194,7 +202,10 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
                 className="grid2"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  api.create(settings);
+                  // pass-and-play (offline): the other players here join from their own connections, and no clocks run
+                  const others = OFFLINE_MODE ? local.slice(0, Math.min(local.length, (settings.maxPlayers ?? 4) - 1)) : [];
+                  if (OFFLINE_MODE) setHotseatNames(others.map((n, i) => n.trim() || t('lobby.hotseat.name', { n: i + 2 })));
+                  api.create(others.length ? { ...settings, turnSeconds: 0, responseSeconds: 0 } : settings);
                 }}
               >
                 <label>
@@ -225,6 +236,27 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
                     <option value="none">{t('lobby.create.fillNone')}</option>
                   </select>
                 </label>
+                {OFFLINE_MODE && (
+                  <>
+                    <label>
+                      {t('lobby.hotseat.players')}
+                      <select value={local.length + 1} onChange={(e) => setLocal(Array.from({ length: Number(e.target.value) - 1 }, (_, i) => local[i] ?? ''))}>
+                        {Array.from({ length: settings.maxPlayers ?? 4 }, (_, i) => (
+                          <option key={i} value={i + 1}>
+                            {i ? formatNumber(i + 1) : t('lobby.hotseat.solo')}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {local.map((n, i) => (
+                      <label key={i}>
+                        {t('lobby.hotseat.name', { n: i + 2 })}
+                        <input value={n} maxLength={24} onChange={(e) => setLocal(local.map((x, j) => (j === i ? e.target.value : x)))} />
+                      </label>
+                    ))}
+                    {local.length > 0 && <p className="span2 muted small">{t('lobby.hotseat.note')}</p>}
+                  </>
+                )}
                 <div className="span2 row end">
                   <Button type="submit" className="primary">
                     {t('lobby.create.submit')}

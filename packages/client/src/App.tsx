@@ -1,6 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useNet } from './net';
+import { wsTransport } from './transport';
+import { localTransport } from './offline/localHost';
+import { OFFLINE_MODE, switchMode } from './offline/mode';
+import { useHotseat } from './offline/hotseat';
+import { reloadForUpdate, swActive, useOnline, useUpdateWaiting } from './offline/pwa';
+import { noteServedClient, promptNow, useUpdateReason } from './appUpdate';
 import { CLIENT_VERSION } from './version';
 import { useViewMode } from './viewMode';
 import { deviceSignals, HINT_KEY, lowPerfReasons, markHintShown, shouldSuggest2D, VIEW_KEY } from './viewHint';
@@ -8,6 +14,7 @@ import { Lobby } from './Lobby';
 import type { ReplaySource } from './Replay';
 import { ensureExpansions, ensureSchools, expansionsLoaded, schoolsLoaded, schoolsOf } from './expansions';
 import type { ExpansionId } from '@wizwar/engine/src/types.js';
+import type { GameView } from '@wizwar/engine';
 import { ensureEngineText, t } from './i18n';
 import { SettingsButton } from './SettingsButton';
 import { Loading, Button, Dialog, Screen, screenTransition, Toast, ToastRegion } from './ui';
@@ -37,6 +44,8 @@ const idle = (f: () => void) => (typeof requestIdleCallback === 'function' ? req
 const afterLoad = (f: () => void) => (document.readyState === 'complete' ? idle(f) : addEventListener('load', () => idle(f), { once: true }));
 const inLibrary = () => location.pathname.startsWith('/library');
 const inRules = () => location.pathname.startsWith('/rules');
+/** pass-and-play's hand-off screen (specs/017-offline-play): only offline, its own chunk */
+const HandOff = lazy(() => import('./offline/HandOff').then((m) => ({ default: m.HandOff })));
 /** /credits: About & Credits (wiz-war-d05); the settings menu opens it with a pushState and a popstate */
 const inCredits = () => location.pathname.startsWith('/credits');
 /** /workshop: the Card Workshop (specs/012-card-creator) */
@@ -47,7 +56,13 @@ const tutorialAt = () => /^\/tutorial\/(basic|advanced|malefic-curses|bestial-fo
 const go = (update: () => void) => screenTransition(() => flushSync(update));
 
 export function App() {
-  const { st, api } = useNet();
+  // offline pass-and-play shows whichever player on this device must act (offline/hotseat.ts); otherwise the one connection
+  const { st, api, handOff } = useHotseat(useNet(OFFLINE_MODE ? localTransport : wsTransport));
+  const updateWaiting = useUpdateWaiting();
+  const updateReason = useUpdateReason();
+  const [updateLater, setUpdateLater] = useState(false);
+  useEffect(() => noteServedClient(st.servedClientVersion), [st.servedClientVersion]);
+  const online = useOnline();
   const viewMode = useViewMode();
   const [library, setLibrary] = useState(inLibrary);
   const [rules, setRules] = useState(inRules);
@@ -129,10 +144,16 @@ export function App() {
   // a match with a custom card pack (specs/012-card-creator): its cards are fetched and installed before the table
   const customMatch = st.match?.custom && st.match.status !== 'lobby' ? st.match.id : null;
   const [cardsFor, setCardsFor] = useState<string | null>(null);
+  // offline (specs/017-offline-play, Workshop drafts): the in-browser host sends the pack in the view's config
+  const offlinePack = OFFLINE_MODE ? (st.view?.config.customCards ?? null) : null;
   useEffect(() => {
     if (!customMatch || cardsFor === customMatch) return;
+    if (OFFLINE_MODE) {
+      if (offlinePack) void import('./packs/matchCards').then((x) => x.installOfflinePack(offlinePack)).then(() => setCardsFor(customMatch));
+      return;
+    }
     void import('./packs/matchCards').then((x) => x.loadMatchCards(customMatch)).then(() => setCardsFor(customMatch));
-  }, [customMatch, cardsFor]);
+  }, [customMatch, cardsFor, offlinePack]);
   useEffect(() => void afterLoad(() => void ensureEngineText()), []);
   // in the waiting room: the game screen and the rules engine, so the table opens at once (wiz-war-pjh.5)
   useEffect(() => {
@@ -230,6 +251,19 @@ export function App() {
     <>
       <h1>Wiz-War</h1>
       <span className="muted small">{st.connected ? t('app.playingAs', { name: st.name }) : t('app.reconnecting')}</span>
+      {/* specs/017-offline-play: offline play, or no network for online play (where offline play is the way on) */}
+      {OFFLINE_MODE ? (
+        <span className="chip offline-chip" role="status">
+          {t('offline.chip')}
+        </span>
+      ) : (
+        !st.connected &&
+        !online && (
+          <button className="chip offline-chip" onClick={() => switchMode(true)}>
+            {t('offline.noNetwork')}
+          </button>
+        )
+      )}
       {!(st.match && st.match.status === 'playing') && (
         <button className={`chip library-link ${library ? 'on' : ''}`} aria-pressed={library} onClick={() => openLibrary(!library)}>
           {t('app.library')}
@@ -361,6 +395,12 @@ export function App() {
   const shown = rules && playing ? 'rules' : credits && playing ? 'credits' : screen;
   useEffect(() => uxEvent('wizwar.ux.screen', { 'wizwar.screen': shown }), [shown]);
   const [hang, setHang] = useState<HangKind | null>(null);
+  // offline packs the browser cleared (iOS: a site unused for a week, unless installed; storage pressure)
+  const [packsGone, setPacksGone] = useState(false);
+  useEffect(() => {
+    if (!swActive()) return;
+    void import('./offline/packs').then((m) => m.missingPacks()).then((gone) => gone.length && setPacksGone(true));
+  }, []);
   useEffect(() => {
     const stop = watchHangs();
     const off = onHang((kind) => {
@@ -382,23 +422,44 @@ export function App() {
   if (!tutorial) where.tutorial = undefined;
   return (
     <div className="app">
+      {handOff && (
+        <Suspense fallback={null}>
+          <HandOff request={handOff} />
+        </Suspense>
+      )}
       {!gameScreen && <header className="topbar">{controls}</header>}
-      {staleClient(st.servedClientVersion) && (
+      {/* a new build on the server, or (installed app) a downloaded update waiting: offered on menus, never mid-game */}
+      {(updateReason || updateWaiting) && !gameScreen && (
         <div className="update-banner" role="status">
-          {t('app.newVersion')} <button onClick={() => location.reload()}>{t('app.reload')}</button>
+          {t('app.newVersion')} <button onClick={reloadForUpdate}>{t('app.reload')}</button>
         </div>
       )}
-      {/* the server no longer serves this client's protocol (wiz-war-czh.16): reloading fetches the new build */}
+      {/* the server no longer serves this client's protocol (wiz-war-czh.16), or (wiz-war-ew3u) a new build was deployed
+          or a code chunk is gone: reloading fetches the new build. A new build waits for a safe point in a match */}
       <Dialog
-        open={!!st.reloadRequired}
-        onClose={() => location.reload()}
+        open={!!st.reloadRequired || (!updateLater && gameScreen && promptNow(updateReason, { inGame, myMove: myMove(st) }))}
+        onClose={() => (st.reloadRequired || updateReason === 'chunk' ? reloadForUpdate() : setUpdateLater(true))}
         backdropClose={false}
         title={t('app.updatedTitle')}
-        actions={<Button onClick={() => location.reload()}>{t('app.reload')}</Button>}
+        actions={
+          <>
+            {!st.reloadRequired && updateReason !== 'chunk' && (
+              <Button size="sm" onClick={() => setUpdateLater(true)}>
+                {t('app.updateLater')}
+              </Button>
+            )}
+            <Button onClick={reloadForUpdate}>{t('app.reload')}</Button>
+          </>
+        }
       >
         <p>{t('app.updatedReload')}</p>
       </Dialog>
       <ToastRegion>
+        {packsGone && (
+          <Toast tone="warn" onDismiss={() => setPacksGone(false)}>
+            {t(OFFLINE_MODE ? 'offline.packsGone.offline' : 'offline.packsGone.online')}
+          </Toast>
+        )}
         {slowOffer && slowOffer !== 'open' && slowOffer !== 'used' && (
           <Suspense fallback={null}>
             <SlowOffer kind={slowOffer} onDone={setSlowOffer} />
@@ -439,9 +500,12 @@ export function App() {
   );
 }
 
-/** Reloading only helps when the server now serves a different client build than the one running. */
-export function staleClient(served: string | null): boolean {
-  return !import.meta.env.DEV && CLIENT_VERSION !== 'dev' && !!served && served !== CLIENT_VERSION;
+/** Someone waits on this player: their turn, or a decision of theirs pending (never interrupted by the update prompt). */
+function myMove(st: { seat: string | null; view: GameView | null }): boolean {
+  const v = st.view;
+  if (!v || !st.seat) return false;
+  if (v.pending.some((p) => p.playerId === st.seat)) return true;
+  return v.players[v.turn.active]?.id === st.seat;
 }
 
 export type Api = ReturnType<typeof useNet>['api'];

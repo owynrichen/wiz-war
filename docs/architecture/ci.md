@@ -35,14 +35,14 @@ The e2e shards (`tools/ci-plan.mjs` `SHARDS`; `tools/docs-drift.mjs` checks this
 |---|---|---|---|---|
 | `2d-game` | PR | chromium | `play`, `view`, `viewHint`, `boardDebug`, `look`, `settings` |  |
 | `2d-a11y` | PR | chromium | `a11y`, `library`, `credits`, `audio`, `loading`, `menuTour`, `workshop`, `packs`, `expansions`, `spellbook`, `creatures`, `dice`, `diceMulti` |  |
-| `2d-tutorial` | PR | chromium | `tutorial`, `tutorialExpansions`, `telemetry`, `report`, `packModeration` |  |
+| `2d-tutorial` | PR | chromium | `tutorial`, `tutorialExpansions`, `telemetry`, `report`, `packModeration`, `playOffline`, `offline`, `hotseat`, `offlineDrafts` | playOffline: a game vs AI against the in-browser host; offline: airplane mode with the service worker; hotseat: pass-and-play; offlineDrafts: Workshop drafts in an offline match ([offline.md](offline.md)) |
 | `2d-phone` | PR | chromium | `tutorialPhone`, `tutorialPhoneRtl`, `tutorialPhoneWide`, `tutorialPhoneWideRtl`, `tutorialPhoneShort`, `dialogs`, `playPhone`, `playPhoneShort`, `menuTourPhone`, `layout`, `packsPhone`, `expansionsPhone`, `creaturesPhone`, `dicePhone`, `spellbookPhone`, `tutorialExpansionsPhone` | the action buttons never under the hand, every dialog inside the screen |
 | `2d-cues` | PR | chromium | `cardActions`, `dirCues`, `motion`, `workshopPhone` |  |
 | `visual` | PR | chromium | `visual` | the visual regression check, see [Visual regression](#visual-regression) |
 | `3d-game` | PR | chromium | `play3d`, `rotateSector`, `turnClock`, `soloWait`, `catchUp`, `dice3d`, `resize` |  |
 | `3d-creatures` | PR | chromium | `creatures3d`, `creatures3dPhone`, `workshop3d` |  |
 | `webkit-phone` | PR | webkit | `tutorialPhone`, `playPhone`, `playPhoneShort`, `report`, `audio`, `frameTiming` | WebKit as an iPhone, see [WebKit and iOS](#webkit-and-ios) |
-| `webkit-phone-ui` | PR | webkit | `menuTourPhone`, `dialogs`, `layout`, `tutorialExpansionsPhone` | WebKit as an iPhone |
+| `webkit-phone-ui` | PR | webkit | `menuTourPhone`, `dialogs`, `layout`, `tutorialExpansionsPhone`, `playOfflineShort`, `offline`, `hotseat` | WebKit as an iPhone |
 | `3d-camera-follow` | main | chromium | `cameraFollow` | follow smoothness, draw calls, pan, per-player views; `camera.mjs` `PART=follow,framing,replay` split one 9 to 18 minute job |
 | `3d-camera-framing` | main | chromium | `cameraFraming` | Top and Angled at four sizes |
 | `3d-camera-replay` | main | chromium | `cameraReplay` | replays, Skip, first person |
@@ -62,7 +62,9 @@ jobs.
 
 **Concurrency**: a PR's newer push cancels its older PR run. Pushes to `main`, tags and merge queue runs are grouped
 by commit, so they never cancel each other (37 of 91 main runs were cancelled this way, G9); the `image` job has its
-own non-cancelling group per ref, so `:main` is moved by one run at a time.
+own non-cancelling group per ref, so `:main` is moved by one run at a time. Every main commit therefore gets its own
+`ci` run (its check is the per-commit status), and promote's readiness summary lists any commit since the live release
+without a green run of its own (failed, cancelled by hand, or never started; `wiz-war-czh.9`).
 
 ## Landing changes
 
@@ -281,7 +283,9 @@ shipped after green Chromium-only CI.
   120 Hz and checks the 3D scene clock (`window.__wizwarPace.scene`, which every clip, walk and effect reads) keeps
   wall time within 15 %, and runs 2× at the `faster` speed. It caught the klv fix's
   stopped clock (`frameloop="never"` stops r3f's clock and clears its `autoStart`, so every step was 0; fixed in
-  `wiz-war-1a8`).
+  `wiz-war-1a8`). `__wizwarPace.sceneAt` is stamped when the clock is read, at the frame's start: stamped after the
+  draw, a multi-second first-use shader compile under software GL put the frame's wall time in one sample and its
+  scene time in the next, reading 0.6x on about one CI run in three (`wiz-war-dt57`).
 - **`webkit-macos` (nightly, manual; off)**: the same engine on `macos-latest` (macOS minutes are free on a public repo).
   Two trial runs (2026-12-07) waited over 15 minutes without a macOS runner and were cancelled, so the job only runs
   when the repo variable `MACOS_SMOKE` is `true`, and `ci-ok` doesn't wait for it.
@@ -294,6 +298,10 @@ shipped after green Chromium-only CI.
   failures aren't real if the screen locks mid-run. `launch()` in `packages/client/e2e/browser.mjs` throws the same
   for a script run on its own. `E2E_IGNORE_DISPLAY=1` skips the check. For long runs, `caffeinate -u -d -i` and
   turn off "Require password after screen saver".
+- **`load-test` (staging load and soak test, wiz-war-czh.18)**: `.github/workflows/load-test.yml`, by hand only
+  (`gh workflow run load-test.yml`, optional `tag`, `minutes`, `players`, `pvp`); promote runs the same
+  `npm run load-test:staging` step itself before a risky promote. See
+  [deploy-selfhosted.md](deploy-selfhosted.md#load-testing).
 - **`ios-sim` (Mobile Safari in the iOS Simulator, wiz-war-czh.23)**: `.github/workflows/ios-sim.yml`, its own
   workflow (so `ci-ok` never waits for a macOS runner), with a 30-minute timeout. It runs nightly (09:41 UTC) when
   the repo variable `IOS_SIM_SMOKE` is `true`, by hand (`gh workflow run ios-sim.yml`, optional `base`), and from
@@ -303,8 +311,11 @@ shipped after green Chromium-only CI.
   session timeout), runs `sudo safaridriver --enable` and `safaridriver -p 4444`, and drives Mobile Safari with
   `safari:useSimulator` from `tools/ios-sim-smoke.mjs` (webdriverio, installed outside the workspace) against
   staging: the page loads, Create match opens the lobby, Start match starts a 3D match vs AI, the board's WebGL canvas
-  renders (or the 2D fallback), End Move & Cast. Screenshots per step, `result.json` and `safaridriver.log` are the
-  `ios-sim-shots` artifact; the job summary has a table.
+  renders (or the 2D fallback), End Move & Cast. Then the same smoke offline (specs/017-offline-play, `OFFLINE=1`):
+  the service worker installs, `tools/ios-sim-net.sh on <host>` drops traffic to the site with the macOS packet
+  filter (safaridriver on localhost keeps working), and the match runs against the in-browser host in 2D; the
+  network is always restored after. Screenshots per step, `result.json` and `safaridriver.log` are the
+  `ios-sim-shots` artifact (`offline/` for the second run); the job summary has a table for each.
 
   | Measured (2026-12-11, 7 runs) | |
   |---|---|
@@ -365,7 +376,7 @@ shipped after green Chromium-only CI.
 runs, a few at a time (`E2E_PARALLEL`, default 3; `E2E_LOGS=dir` keeps the logs, `E2E_VERBOSE=1` prints every
 suite's output). With `npm run soak:i18n` the pseudo suites run as the i18n soak.
 
-Suites (`tools/e2e-all.mjs` `SUITES`): `play`, `play3d`, `a11y`, `view`, `viewHint`, `boardDebug`, `menuTour`, `menuTourPhone`, `library`, `look`, `settings`, `motion`, `rules`, `credits`, `loading`, `workshop`, `workshopPhone`, `workshop3d`, `packs`, `packsPhone`, `expansions`, `expansionsPhone`, `creatures`, `creatures3d`, `creatures3dPhone`, `dice`, `dicePhone`, `diceMulti`, `dice3d`, `creaturesPhone`, `spellbook`, `spellbookPhone`, `audio`, `tutorial`, `tutorialPhone`, `tutorialExpansions`, `tutorialExpansionsPhone`, `tutorialPhoneRtl`, `tutorialPhoneWide`, `tutorialPhoneWideRtl`, `tutorialPhoneShort`, `dialogs`, `layout`, `visual`, `playPhone`, `playPhoneShort`, `tutorialPseudo`, `tutorialPseudoRtl`, `tutorialOffScript`, `tutorialFocus`, `tutorialFocus3d`, `tutorialMc3d`, `tutorialMc3dPhone`, `camera`, `cameraFollow`, `cameraFraming`, `cameraReplay`, `clicks`, `cardActions`, `dirCues`, `rotateSector`, `turnClock`, `soloWait`, `catchUp`, `resize`, `counterPrompt`, `pseudo`, `paintAlive`, `perf3d`, `perf3dCreatures`, `cards`, `actionLatency`, `frameTiming`, `telemetry`, `report`, `packModeration`.
+Suites (`tools/e2e-all.mjs` `SUITES`): `play`, `offlineDrafts`, `hotseat`, `offline`, `playOffline`, `playOfflineShort`, `play3d`, `a11y`, `view`, `viewHint`, `boardDebug`, `menuTour`, `menuTourPhone`, `library`, `look`, `settings`, `motion`, `rules`, `credits`, `loading`, `workshop`, `workshopPhone`, `workshop3d`, `packs`, `packsPhone`, `expansions`, `expansionsPhone`, `creatures`, `creatures3d`, `creatures3dPhone`, `dice`, `dicePhone`, `diceMulti`, `dice3d`, `creaturesPhone`, `spellbook`, `spellbookPhone`, `audio`, `tutorial`, `tutorialPhone`, `tutorialExpansions`, `tutorialExpansionsPhone`, `tutorialPhoneRtl`, `tutorialPhoneWide`, `tutorialPhoneWideRtl`, `tutorialPhoneShort`, `dialogs`, `layout`, `visual`, `playPhone`, `playPhoneShort`, `tutorialPseudo`, `tutorialPseudoRtl`, `tutorialOffScript`, `tutorialFocus`, `tutorialFocus3d`, `tutorialMc3d`, `tutorialMc3dPhone`, `camera`, `cameraFollow`, `cameraFraming`, `cameraReplay`, `clicks`, `cardActions`, `dirCues`, `rotateSector`, `turnClock`, `soloWait`, `catchUp`, `resize`, `counterPrompt`, `pseudo`, `paintAlive`, `perf3d`, `perf3dCreatures`, `cards`, `actionLatency`, `frameTiming`, `telemetry`, `report`, `packModeration`.
 
 Suites that need special servers get their own. To reproduce a CI shard, pass its suites with `E2E_PARALLEL=1`.
 

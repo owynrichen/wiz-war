@@ -83,6 +83,10 @@ try {
   await ctx.addInitScript(() => localStorage.setItem('wizwar.telemetry.sample', '1'));
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
+  const relayed = [];
+  page.on('response', (r) => /\/api\/telemetry\//.test(r.url()) && relayed.push(`${r.url().split('/').pop()} ${r.status()} ${r.request().postDataBuffer()?.length ?? 0}B`));
+  page.on('requestfailed', (r) => /\/api\/telemetry\//.test(r.url()) && relayed.push(`${r.url().split('/').pop()} failed ${r.failure()?.errorText}`));
+  if (process.env.CPU_THROTTLE) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CPU_THROTTLE) });
   await page.goto(`${base}/?view=2d`);
   await page.waitForFunction(() => window.__wizwarTelemetry?.ready, null, { timeout: 30000 });
   await page.getByLabel('Players').selectOption('2');
@@ -118,7 +122,8 @@ try {
   if (!all.some((s) => s.service === 'wizwar-client' && s.name === 'documentLoad')) errors.push('no documentLoad span from the client');
   if (!all.some((s) => s.service === 'wizwar-client' && s.name === 'wizwar.connect')) errors.push('no wizwar.connect span from the client');
   for (let i = 0; i < 20 && !clientMetrics().includes('wizwar.client.connect.duration'); i++) await new Promise((r) => setTimeout(r, 500));
-  if (!clientMetrics().includes('wizwar.client.connect.duration')) errors.push(`client metrics missing (got: ${clientMetrics().join(', ') || 'none'})`);
+  if (process.env.TELEMETRY_DEBUG) console.log('relay posts:', relayed.join(', '));
+  if (!clientMetrics().includes('wizwar.client.connect.duration')) errors.push(`client metrics missing (got: ${clientMetrics().join(', ') || 'none'}; relay posts: ${relayed.join(', ') || 'none'})`);
   await ctx.close();
 
   // 2. Global Privacy Control: no SDK, nothing sent

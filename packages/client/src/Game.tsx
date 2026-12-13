@@ -1,4 +1,5 @@
 import { CardFace, drawnCards } from './CardFace';
+import { OFFLINE_MODE } from './offline/mode';
 import { patternBackground, patternImage, usePatternsOn } from './teamPatterns';
 import { CARD_DEFS, step, type Action, type Dir, type GameView, type LegalAction, type Msg } from '@wizwar/engine';
 import { artFor, artUrl } from './gameArt';
@@ -179,6 +180,9 @@ export function Game({
   const ix = useGameInteraction({ view, me, actions, version: st.version, act: api.act });
   // Settings → Gameplay hints; the team colours re-render the board when changed (Accessibility)
   const [hints] = useSetting('gameplay.hints');
+  // offline: sharing a finished game's result for the statistics, if the player allows analytics (specs/017-offline-play)
+  const [shareOk] = useSetting('privacy.analytics');
+  const [shared, setShared] = useState<boolean | null>(null);
   const [debugBoard] = useSetting('gameplay.debugBoard');
   useSetting('accessibility.teamColours');
   usePatternsOn();
@@ -842,10 +846,20 @@ export function Game({
                   {t('lobby.replays.watch')}
                 </Button>
               )}
-              {st.match && (
+              {st.match && !OFFLINE_MODE && (
                 <a className="button endgame-download" href={`/api/matches/${st.match.id}/replay`} download>
                   {t('replay.download')}
                 </a>
+              )}
+              {st.match && OFFLINE_MODE && (
+                <Button size="sm" className="endgame-download" onClick={() => void import('./offline/replays').then((r) => r.downloadLocalReplay(st.match!.id))}>
+                  {t('replay.download')}
+                </Button>
+              )}
+              {st.match && OFFLINE_MODE && shareOk && (
+                <Button size="sm" disabled={shared !== null} title={t('offline.share.help')} onClick={() => void import('./offline/replays').then((r) => r.shareResult(st.match!.id)).then(setShared)}>
+                  {shared === null ? t('offline.share.button') : shared ? t('offline.share.done') : t('offline.share.failed')}
+                </Button>
               )}
               <Button className="primary" onClick={api.leave} autoFocus>
                 {t('game.backToLobby')}

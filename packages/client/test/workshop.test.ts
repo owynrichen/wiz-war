@@ -10,7 +10,11 @@ import { setupConfig } from '../src/workshop/SandboxSetup';
 import { issueText } from '../src/workshop/Workshop';
 import '@wizwar/engine/src/expansions/malefic.js';
 import type { CustomCard, GameState } from '@wizwar/engine';
-import { cardName, cardRulesText, t } from '../src/i18n';
+import { cardName, cardRulesText, registerMessages, t } from '../src/i18n';
+import enFx from '../../../data/locales/en.fx.json';
+
+// the look-in-play text comes with its picker's chunk (FxPicker.tsx)
+registerMessages(enFx as Record<string, string>);
 
 const fireball = () => {
   const c = cloneCard('elemental-fireball', 'u-testf1reb0', 'Firebolt');
@@ -58,6 +62,11 @@ describe('Card Workshop', () => {
     for (const key of [
       'nameRequired',
       'between',
+      'fx',
+      'fxColor',
+      'fxNeedsTarget',
+      'fxNothingLeft',
+      'fxNotGlobal',
       'locked',
       'tooLong',
       'scriptLater',

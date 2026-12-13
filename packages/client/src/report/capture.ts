@@ -261,17 +261,21 @@ export function collect() {
   };
 }
 
-export async function send(input: ReportInput, ctx: ReturnType<typeof collect>): Promise<{ ok: boolean; id?: string; status: number }> {
+/** `queued`: no network, the report waits in the outbox and goes out when the device is online (specs/017-offline-play). */
+export async function send(input: ReportInput, ctx: ReturnType<typeof collect>): Promise<{ ok: boolean; id?: string; status: number; queued?: boolean }> {
   const token = localStorage.getItem('wizwar.token');
+  const json = JSON.stringify({ ...ctx, ...input, ...(input.contact ? {} : { contact: undefined }) });
   try {
     const r = await fetch('/api/reports', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ ...ctx, ...input, ...(input.contact ? {} : { contact: undefined }) }),
+      body: json,
     });
     const body = await r.json().catch(() => ({}));
     return { ok: r.ok, id: body.id, status: r.status };
   } catch {
-    return { ok: false, status: 0 };
+    // no network: keep it for later
+    const queued = await import('../offline/outbox').then((m) => m.enqueue('report', '/api/reports', json, true).then(() => true)).catch(() => false);
+    return { ok: queued, status: 0, queued };
   }
 }

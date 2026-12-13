@@ -3,7 +3,8 @@
 // the image commit's own packages/client/e2e/play.mjs, then records the result as the `staging/e2e` commit status
 // on that commit (promote.yml reads it when `staging/e2e` from GitHub Actions is missing) before it deploys the image to prod. Runs in the Playwright image.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, posix } from 'node:path';
 
 const REPO = 'owynrichen/wiz-war';
 // the in-cluster fallback: the GitHub Actions job (ci.yml staging-e2e) posts `staging/e2e` through the public host
@@ -28,21 +29,23 @@ console.log(`staging gate: ${version} (${sha})`);
 let ok = false;
 let summary;
 try {
-  // play.mjs and the e2e helpers it imports (relative `./x.mjs` only), at the image's commit
-  const todo = ['play.mjs'];
+  // play.mjs and every helper it imports by relative path (e.g. ../../../tools/mac-display.mjs), at the image's commit,
+  // mirrored under `work` at their repo paths so the relative imports resolve
+  const todo = ['packages/client/e2e/play.mjs'];
   for (const seen = new Set(); todo.length;) {
-    const name = todo.pop();
-    if (seen.has(name)) continue;
-    seen.add(name);
-    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${sha}/packages/client/e2e/${name}`);
-    if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
+    const path = todo.pop();
+    if (seen.has(path)) continue;
+    seen.add(path);
+    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${sha}/${path}`);
+    if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
     const text = await r.text();
-    writeFileSync(`${work}/${name}`, text);
-    for (const [, dep] of text.matchAll(/from '\.\/([\w-]+\.(?:mjs|json))'/g)) todo.push(dep);
+    mkdirSync(dirname(`${work}/${path}`), { recursive: true });
+    writeFileSync(`${work}/${path}`, text);
+    for (const [, dep] of text.matchAll(/from '(\.\.?\/[\w./-]+\.(?:mjs|json))'/g)) todo.push(posix.join(posix.dirname(path), dep));
   }
   // the Playwright image carries the browsers, not the package: install the matching version next to the script
   execFileSync('npm', ['install', '--no-save', '--no-audit', '--no-fund', `playwright@${process.env.PW_VERSION}`], { cwd: work, stdio: 'inherit' });
-  execFileSync('node', ['play.mjs'], { cwd: work, stdio: 'inherit', env: { ...process.env, BASE: base, VIEW: '2d', TURNS: '1', LIMIT_MS: '240000' }, timeout: 300_000 });
+  execFileSync('node', ['play.mjs'], { cwd: `${work}/packages/client/e2e`, stdio: 'inherit', env: { ...process.env, BASE: base, VIEW: '2d', TURNS: '1', LIMIT_MS: '240000' }, timeout: 300_000 });
   ok = true;
   summary = 'smoke + 1-turn AI match passed';
 } catch (e) {

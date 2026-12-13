@@ -1,0 +1,31 @@
+{
+  "seed": "card-select",
+  "scenario": {
+    "first": "s0",
+    "players": {
+      "s0": {
+        "pos": { "x": 2, "y": 2 },
+        "hand": [
+          "elemental-fireball",
+          "elemental-lightning-bolt",
+          "elemental-wall-of-fire",
+          "elemental-flood",
+          "conjuring-create-wall",
+          "conjuring-rosebush",
+          "conjuring-fire-darts",
+          "conjuring-dust-cloud",
+          "cantrip-rotate-sector",
+          "mentalism-teleport",
+          "mutation-golem-form",
+          "alchemy-homunculus",
+          "thaumaturgy-gravity",
+          "mythology-summon-grendel",
+          "elemental-energy-5"
+        ],
+        "turnsTaken": 2,
+        "life": 15
+      },
+      "s1": { "pos": { "x": 4, "y": 3 }, "turnsTaken": 2 }
+    }
+  }
+}

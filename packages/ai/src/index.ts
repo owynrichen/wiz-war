@@ -392,6 +392,11 @@ export function chooseAction(real: GameState, meId: PlayerId, ai: AIContext): Ac
   if (real.turn.phase === 'discardDraw' && !pend) {
     const draws = acts.filter((a) => a.kind === 'draw').map((a) => (a.action as any).count as number);
     const max = Math.max(...draws);
+    // refillHand: the draw replaces whatever is discarded, so all the junk goes (not casual)
+    if (real.options?.refillHand && !real.turn.flags.discarded && ai.style !== 'casual') {
+      const junk = me.hand.filter((c) => cardValue(real, c) <= 2);
+      if (junk.length) return { type: 'discard', cardIds: junk };
+    }
     // discard junk first if the hand is full
     if (!real.turn.flags.discarded && max < 2 && me.hand.length > 3 && ai.style !== 'casual') {
       const junk = [...me.hand].sort((a, b) => cardValue(real, a) - cardValue(real, b))[0];

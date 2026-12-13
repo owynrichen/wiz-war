@@ -1,6 +1,6 @@
 # Observability and analytics
 
-Last reviewed: 2026-12-10
+Last reviewed: 2026-12-13
 
 ## What exists today
 
@@ -110,7 +110,7 @@ names (`wizwar.security.*`, above) and are not repeated here.
 | `wizwar.match.restored` | INFO | a stored match was rebuilt at startup | `wizwar.match.id`, `wizwar.match.status`, `wizwar.match.actions` |
 | `wizwar.match.restore_failed` | WARN | a stored match could not be rebuilt (also counted on `wizwar.matches.restore`) | `wizwar.match.id`, `wizwar.app.version`, `wizwar.rules.version`, `error.type`, `exception.message` |
 | `wizwar.match.replay_downloaded` | INFO | `GET /api/matches/:id/replay` served | `wizwar.match.id`, `wizwar.match.actions` |
-| `wizwar.match.error` | ERROR (WARN for rule errors in timers) | unhandled error in a message handler, or any error in a match timer (AI move, timeout); timers no longer crash the process | `exception.*`, `wizwar.match.id`, `wizwar.message.type` or `wizwar.timer.kind`, `wizwar.guest.hash` |
+| `wizwar.match.error` | ERROR (WARN for rule errors in timers) | unhandled error in a message handler, or any error in a match timer or AI decision callback (AI move, timeout); logged in a `wizwar.match.fault` span (trace id), counted in `wizwar.match.faults`, then the host moves only that match on (closing a creature activation, another legal move, else conceding for the stuck seat) or ends it; nothing reaches the process (wiz-war-czh.32) | `exception.*`, `wizwar.match.id`, `wizwar.message.type` or `wizwar.timer.kind`, `wizwar.guest.hash` |
 
 `packages/server/test/events.test.ts` asserts the events, attributes and trace ids and that no guest id, token or name
 appears in any record.
@@ -196,7 +196,8 @@ about three quarters of the links 404ed in Tempo.
 | `wizwar.errors` | counter | `{error}` | `error.type` (unhandled errors in message or HTTP handling) |
 | `wizwar.reconnects` | counter | `{connection}` | sign-ins with a known token |
 | `wizwar.matches.started` | counter | `{match}` | `wizwar.match.has_ai` |
-| `wizwar.matches.ended` | counter | `{match}` | `wizwar.match.outcome`, `wizwar.reason` |
+| `wizwar.matches.ended` | counter | `{match}` | `wizwar.match.outcome`, `wizwar.reason` (`fault`: ended by the host after a fault it couldn't recover) |
+| `wizwar.match.faults` | counter | `{fault}` | `wizwar.fault.kind` (timer kind, or `ai` for a worker decision), `error.type`; alert `WizwarMatchFaults` |
 | `wizwar.connection.closes` | counter | `{connection}` | `wizwar.close.reason` |
 | `wizwar.rate_limit.hits` | counter | `{request}` | `wizwar.limit` (every `rate_limited` security event) |
 | `wizwar.client.errors` | counter | `{report}` | `wizwar.client.error.kind` |
@@ -208,7 +209,8 @@ about three quarters of the links 404ed in Tempo.
 | `wizwar.analytics.tutorial` | counter | `{event}` | `wizwar.tutorial.id`, `wizwar.tutorial.step` (`NN-<step id>`), `wizwar.tutorial.outcome` |
 | `wizwar.client.telemetry` | counter | `{batch}` | `wizwar.telemetry.signal`, `wizwar.telemetry.outcome` (`forwarded`, `dropped`, `opted_out`) |
 | `http.server.request.duration` | histogram | s | `http.request.method`, `http.route`, `http.response.status_code` |
-| `nodejs.eventloop.delay.{p50,p99,max}` (over the last 15 s window), `process.memory.usage`, `v8js.memory.heap.used` | gauges | s, By | |
+| `nodejs.eventloop.delay.{p50,p99,max}` (over the last 15 s window), `process.memory.usage`, `v8js.memory.heap.used`, `process.uptime` | gauges | s, By | |
+| `process.cpu.time` (user plus system, every thread) | counter | s | the staging load test's CPU figure |
 
 `wizwar.actions` carries the match id, which has unbounded cardinality in Prometheus; drop it in the collector if
 the series count matters.
@@ -268,7 +270,9 @@ fetched when the player opted out. `window.__wizwarTelemetry.ready` is set once 
 
 Export: spans in batches of up to 64 every 10 s, logs every 10 s, metrics every 60 s (cumulative); bodies over
 60 KiB are dropped. On `pagehide` or when the tab is hidden everything batched is flushed with `navigator.sendBeacon`
-(`postJson` in `errorReporting.tsx`, shared with error reports; `fetch` with `keepalive` otherwise). The fetch
+(`postJson` in `errorReporting.tsx`, shared with error reports; `fetch` with `keepalive` otherwise, sent again
+without `keepalive` if the browser refuses it: keepalive bodies share a 64 KiB in-flight quota, so two near-60 KiB
+trace batches used to drop the metrics flushed with them, wiz-war-tf97). The fetch
 instrumentation ignores `/api/telemetry/` and `/api/client-errors`.
 
 ### Client spans
@@ -293,11 +297,11 @@ click to the AI's reply.
 |---|---|---|---|
 | `wizwar.client.load.duration` | histogram | s | (navigation start → load event end) |
 | `wizwar.client.lcp`, `wizwar.client.inp`, `wizwar.client.cls` | histogram | s, s, 1 | `wizwar.vital.rating` (`good`, `needs-improvement`, `poor`) |
-| `wizwar.client.frame.duration` | histogram | s | `wizwar.quality.tier` (`high`, `low`) |
-| `wizwar.client.fps` | histogram (one value a second) | `{frame}/s` | `wizwar.quality.tier` |
+| `wizwar.client.frame.duration` | histogram | s | `wizwar.quality.tier` (`high`, `low`), `wizwar.paint` (the Look drawn: `off`, `kuwahara`, `paper`, `toon`, `watercolour`, `hybrid`, `hybrid-cheap`; wiz-war-sie0) |
+| `wizwar.client.fps` | histogram (one value a second) | `{frame}/s` | `wizwar.quality.tier`, `wizwar.paint` |
 | `wizwar.client.webgl.context_lost` | counter | `{event}` | `wizwar.device.class` (absorbs wiz-war-gz1) |
 | `wizwar.client.webgl.context_restored` | counter | `{event}` | (the board returns to 3D) |
-| `wizwar.client.quality.downgrades` | counter | `{event}` | `wizwar.reason` (`decline`, `fallback`) |
+| `wizwar.client.quality.downgrades` | counter | `{event}` | `wizwar.reason` (`decline`, `fallback`, `paint`: with Hybrid on, the first sustained sag only drops Hybrid to its cheap tuning, half resolution and radius 3, uniforms only, before the board's other steps; wiz-war-sie0). The dashboard's "Frame time p95 by paint setting, device class and version" panel reads both |
 | `wizwar.client.reconnects` | counter | `{attempt}` | `wizwar.outcome` (`success`, `failure`) |
 | `wizwar.client.connect.duration` | histogram | s | `wizwar.reconnect` |
 | `wizwar.client.action.duration` | histogram | s | `wizwar.action.type`, `wizwar.outcome` (click → board updated) |

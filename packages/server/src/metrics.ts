@@ -50,6 +50,7 @@ export interface Instruments {
   httpDuration: Histogram;
   matchesStarted: Counter;
   matchesEnded: Counter;
+  matchFaults: Counter;
   connectionCloses: Counter;
   problemReports: Counter;
   packReports: Counter;
@@ -126,6 +127,13 @@ function create(provider: MeterProvider): Instruments {
   gauge('nodejs.eventloop.delay.max', 'Event loop delay, maximum over the last 15 s window', () => loopWindow.max);
   gauge('process.memory.usage', 'Resident set size', () => process.memoryUsage().rss, 'By');
   gauge('v8js.memory.heap.used', 'V8 heap in use', () => process.memoryUsage().heapUsed, 'By');
+  // CPU (the AI worker threads included) and uptime, for the staging load test (tools/load-test.ts): a falling uptime
+  // is a restart
+  gauge('process.uptime', 'Seconds since the process started', () => process.uptime());
+  meter.createObservableCounter('process.cpu.time', { description: 'CPU time, user plus system, all threads', unit: 's' }).addCallback((r) => {
+    const c = process.cpuUsage();
+    r.observe((c.user + c.system) / 1e6);
+  });
   const hist = (name: string, description: string) => meter.createHistogram(name, { description, unit: 's', advice: { explicitBucketBoundaries: DURATION_BUCKETS } });
   return {
     actions: meter.createCounter('wizwar.actions', { description: 'Game actions applied', unit: '{action}' }),
@@ -145,6 +153,8 @@ function create(provider: MeterProvider): Instruments {
     clientTelemetry: meter.createCounter('wizwar.client.telemetry', { description: 'Client OTLP batches through the relay, by signal and outcome', unit: '{batch}' }),
     matchesStarted: meter.createCounter('wizwar.matches.started', { description: 'Matches started, by whether any seat is AI', unit: '{match}' }),
     matchesEnded: meter.createCounter('wizwar.matches.ended', { description: 'Matches finished, by wizwar.match.outcome', unit: '{match}' }),
+    // Prometheus: wizwar_match_faults_total (WizwarMatchFaults, wiz-war-czh.32)
+    matchFaults: meter.createCounter('wizwar.match.faults', { description: 'Timer or AI callbacks that failed in a match (recovered or the match aborted), by wizwar.fault.kind', unit: '{fault}' }),
     // Prometheus: wizwar_problem_reports_total (the new-report alert, wiz-war-s4v.21)
     packReports: meter.createCounter('wizwar.pack.reports', { description: 'Card packs reported by players, by wizwar.pack.reason', unit: '{report}' }),
     packsExpired: meter.createCounter('wizwar.packs.expired', {

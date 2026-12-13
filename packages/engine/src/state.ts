@@ -11,6 +11,8 @@ export const MAX_LIFE = 20;
 export const HAND_LIMIT = 7;
 export const BASE_SPEED = 3;
 export const STARTING_HAND = 5;
+/** the starting hand with the refillHand option (9th edition) */
+export const REFILL_HAND = 7;
 
 export function newId(s: GameState, prefix: string): string {
   s.idCounter += 1;
@@ -170,6 +172,7 @@ export function createGame(config: MatchConfig): GameState {
       deck.push(id);
     }
   }
+  const hand = config.options?.refillHand ? REFILL_HAND : STARTING_HAND;
   if (books) {
     // each group shuffles the deck it built; a school both groups drafted (not allowed by the server) goes to the first
     const groupOf = (school: string) => books.groups.findIndex((g) => g.cantrip === school || g.schools.includes(school)) as 0 | 1;
@@ -184,10 +187,10 @@ export function createGame(config: MatchConfig): GameState {
     s.groupDecks = s.groupDecks.map((d) => shuffle(s, d));
     for (const p of s.players) p.group = books.groups[1].players.includes(p.id) ? 1 : 0;
     s.deck = [];
-    for (let r = 0; r < STARTING_HAND; r++) for (const p of s.players) p.hand.push(s.groupDecks[p.group!].pop()!);
+    for (let r = 0; r < hand; r++) for (const p of s.players) p.hand.push(s.groupDecks[p.group!].pop()!);
   } else {
     s.deck = shuffle(s, deck);
-    for (let r = 0; r < STARTING_HAND; r++) for (const p of s.players) p.hand.push(s.deck.pop()!);
+    for (let r = 0; r < hand; r++) for (const p of s.players) p.hand.push(s.deck.pop()!);
   }
 
   s.turn.active = randomInt(s, n);

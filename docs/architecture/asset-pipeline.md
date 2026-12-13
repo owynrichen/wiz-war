@@ -1,6 +1,6 @@
 # Asset pipeline
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-12
 
 How every non-code asset gets into the game: 3D models, effects, board floors, card art, the UI kit and audio.
 All of it is build-time only. Generation runs on the art PC (Blender with the `blendermcp` MCP server, ComfyUI on
@@ -144,6 +144,15 @@ review renders (stills and front and three-quarter frames joined into MP4s on th
 `tools/blender/guide_clip_review.py`; `tools/blender/beard_check.py` counts the Star sage's beard vertices behind the robe
 (or hands) on every frame of every clip, the check behind the wiz-war-0qpu fix (`beard_reshape.py`, `beard_tune.py`,
 `beard_offenders.py`).
+
+Bestial Forces creatures (`creature-<kind>`) are built in stages, each approved by Owyn: `mythology_models.py` (one
+connected remeshed body per creature, clothes and props on it), `mythology_bake.py` (the `detail_bake.py` shade and
+normal atlas; the Genie's smoke a translucent colour-attribute gradient), `mythology_rig.py` (a small armature, automatic
+weights for soft parts and whole-bone binding for rigid ones, the `clips.json` `creature` clips written as rotations
+about world axes; secondary bones for follow-through, and the Minotaur's labrys on its own bone held by a keyed
+Child Of constraint, which the glTF exporter bakes when it samples the clips) and `relic_export.py` (the relics as `item-mythology-<card>` dropped items). After `optimize`, the
+creatures' normal maps are resized to 512² (`gltf-transform resize --pattern "*normal*"`) to stay under the 512 KB cap;
+`check-models.mjs` checks each creature carries the required creature clips.
 
 ComfyUI jobs are driven over its HTTP API one at a time (each client waits for an idle `/queue`, so the 8 GB GPU is
 never shared): `tools/comfy.mjs` for image workflows (`tools/comfy/workflows/*.api.json`, node ids in

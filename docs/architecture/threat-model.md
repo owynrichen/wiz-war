@@ -1,6 +1,6 @@
 # Threat model (STRIDE)
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-12
 
 Scope: the game server and client in production (Caddy → Node), the store, and the art supply chain. Mitigations
 cite the code and tests that cover them; open risks link beads issues. See also [../security.md](../security.md)
@@ -78,6 +78,8 @@ flowchart LR
 | T7 | A tampered or oversized custom card pack in a match | B1 | Clients never send packs over the socket: the host sends a share code and the server embeds its own stored copy, validated again (schema, limits, text filter), with card ids scoped to the match (`scopePack`), so a pack can't overwrite base cards or another match's cards; block cards run a closed step set with a per-resolve step budget (no code, `script` refused); packs ≤ 64 KiB, 40 cards ([card-creator.md](card-creator.md)) | Mitigated (wiz-war-830.7.11.4) |
 | I14 | Card pack authors identified | B1, B3 | Authors are shown by display name and an HMAC of the guest id (pack store secret); the store keeps a separately salted guest hash, never ids, tokens or addresses; share codes are random, not content hashes | Mitigated (wiz-war-830.7.11.4) |
 | D10 | Pack store growth and abuse content | B1, B3 | Publish limits per guest and address, identical packs deduplicated, 180 days after last use unless a stored match uses the pack or a moderator promoted it; reports go to the report viewer; moderators hide, delete (soft, logged, restorable) and promote | Mitigated (wiz-war-830.7.11.4) |
+| T8 | A stale or tampered service worker keeps serving old or foreign code (offline play) | B1, B4 | `/sw.js` is same-origin only (`worker-src 'self'`), served `no-cache` so the browser checks it on every visit; its precache is the build's own file list with revisions; an update waits and is applied by the player's Reload, never mid-game; `/api/*` and `/ws` are never cached ([offline.md](offline.md#service-worker-and-caching)) | Mitigated (wiz-war-fzgo.4) |
+| T9 | Forged or flooding offline results skew the statistics | B1 | `POST /api/offline/results` is same-origin and limited to 30 a minute per address and 256 KB; every record is replayed with the server's engine (actions through `validateAction`, a winner required, the current rules only, no custom packs) and only feeds the aggregates, never a match, list or replay; names and guest ids are dropped by the client and again by the server ([offline.md](offline.md#modes-and-offline-ui)) | Mitigated (legal but invented games remain possible: statistics only) |
 | E3 | Supply chain: malicious dependency or asset | B5 | `npm ci` from lockfile; assets are static files (glb, images) served with fixed content types; CI builds and smoke-tests the image | Accepted, standard practice; consider `npm audit` in CI |
 
 ## Open risks

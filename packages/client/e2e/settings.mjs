@@ -19,8 +19,8 @@ try {
   await page.locator('.settings-link').click();
   await dialog.waitFor();
   const tabs = dialog.getByRole('tab');
-  if ((await tabs.count()) !== 7) fail(`settings has ${await tabs.count()} tabs, not 7`);
-  for (let i = 0; i < 7; i++) {
+  if ((await tabs.count()) !== 8) fail(`settings has ${await tabs.count()} tabs, not 8`);
+  for (let i = 0; i < 8; i++) {
     await tabs.nth(i).click();
     if (!(await dialog.locator('.ui-tabpanel:visible').count())) fail(`settings tab ${i} shows no panel`);
   }

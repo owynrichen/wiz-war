@@ -31,6 +31,9 @@ import {
   RULES_VERSION,
   PROTOCOL_VERSION,
   MIN_CLIENT_PROTOCOL,
+  PATCH_PROTOCOL,
+  diffView,
+  type ViewPatch,
   CARD_DEFS,
   installCustomCards,
   powerWarning,
@@ -200,7 +203,12 @@ export type ServerMessage =
     }
   | { t: 'lobby'; matches: MatchSummary[] }
   | { t: 'match'; match: MatchSummary; seat: string | null }
-  | { t: 'state'; matchId: string; view: GameView; actions: LegalAction[]; seat: string | null; timer: { playerId: string; kind: 'turn' | 'response'; remainingMs: number } | null; loading?: boolean }
+  | ({ t: 'state'; matchId: string; seat: string | null; timer: { playerId: string; kind: 'turn' | 'response'; remainingMs: number } | null; loading?: boolean } & (
+      | { view: GameView; actions: LegalAction[]; rev?: number }
+      /** protocol 5 (wiz-war-i3m6): what changed since the view numbered `base` this client was sent (this one is
+       * `rev`), and the legal actions, or a patch to the last list */
+      | ({ base: number; rev: number; patch: ViewPatch } & ({ actions: LegalAction[] } | { actionsPatch: ViewPatch }))
+    ))
   | { t: 'catchup'; matchId: string; from: number; views: GameView[]; missed: number }
   | { t: 'error'; message: string; msg?: Msg }
   /** the client's protocol is too old for this server: it must reload (wiz-war-czh.16) */
@@ -369,6 +377,9 @@ export function protocolFor(s: Pick<MatchSettings, 'expansions' | 'spellbook'>):
 
 export class MatchHost {
   matches = new Map<string, Match>();
+  /** the last view each guest was sent (protocol 5 patches, wiz-war-i3m6): a snapshot, since a view shares objects
+   * with the live state; the log's entries are immutable copies, so they're shared */
+  private sentViews = new Map<string, { matchId: string; rev: number; view: GameView; actions: LegalAction[] }>();
   guests = new Map<string, Guest>();
   private byToken = new Map<string, Guest>();
   private timers = new Map<string, unknown>();
@@ -595,19 +606,8 @@ export class MatchHost {
         try {
           run();
         } catch (e) {
-          // a failed timer must not take the process down; record it against the match instead
-          if (!isUserError(e)) this.obs.count('errors', { 'error.type': (e as Error)?.name ?? 'Error' });
-          this.obs.event(
-            EVT.matchError,
-            {
-              [ATTR.matchId]: key.split(':')[1] ?? '',
-              'wizwar.timer.kind': kind,
-              'exception.type': (e as Error)?.name ?? 'Error',
-              'exception.message': String((e as Error)?.message ?? e),
-              'exception.stacktrace': String((e as Error)?.stack ?? ''),
-            },
-            isUserError(e) ? 'WARN' : 'ERROR',
-          );
+          // a failed timer must not take the process down: record it against its match and recover only that match
+          this.fault(this.matches.get(key.split(':')[1] ?? ''), kind, e, key.split(':')[1]);
         }
       }, ms),
     );
@@ -717,6 +717,8 @@ export class MatchHost {
 
   /** Send welcome/lobby to a (re)connected guest and resume any match. */
   greet(g: Guest) {
+    // a new connection has no view yet: its next state is a full one
+    this.sentViews.delete(g.id);
     this.welcome(g);
     this.sendLobby(g.id);
     if (g.matchId) {
@@ -921,7 +923,7 @@ export class MatchHost {
     const open = [...this.matches.values()].filter((x) => x.status !== 'finished').length;
     if (open >= (this.opts.maxOpenMatches ?? 500)) throw new RuleError(msg('server.the-server-is-full-please-try-again-late'));
     if (g.matchId) this.leave(guestId);
-    const s: MatchSettings = fitSchools({ ...DEFAULT_SETTINGS, ...sanitize(settings) });
+    const s: MatchSettings = fitSchools({ ...DEFAULT_SETTINGS, ...sanitizeSettings(settings) });
     this.needsProtocol(g, protocolFor(s));
     const m: Match = {
       id: randomUUID().slice(0, 6),
@@ -1015,7 +1017,7 @@ export class MatchHost {
     if (m.status !== 'lobby') throw new RuleError(msg('server.the-match-has-started'));
     if (patch.settings !== undefined && (typeof patch.settings !== 'object' || patch.settings === null)) throw new RuleError(msg('server.invalid-settings'));
     if (patch.settings) {
-      const clean = sanitize(patch.settings);
+      const clean = sanitizeSettings(patch.settings);
       const next = fitSchools({ ...m.settings, ...clean });
       if (clean.spellbook) {
         // turning it on, or regrouping: every seat in a group (alternating by default), and the draft starts again
@@ -1436,25 +1438,116 @@ export class MatchHost {
         span.end();
         this.obs.time('aiDecision', start, { [ATTR.aiStyle]: style });
         if (r.cancelled || !live()) return;
-        this.aiApply(m, pid, r.action);
+        try {
+          this.aiApply(m, pid, r.action);
+        } catch (e) {
+          // outside any timer: an escape here would be an unhandled rejection and end the process (wiz-war-czh.32)
+          this.fault(m, 'ai', e);
+        }
       },
-      (e) => {
-        span.end();
-        this.obs.log('ERROR', 'AI decision failed', { [ATTR.matchId]: m.id, 'exception.message': String((e as Error)?.message ?? e) });
-      },
+      (e) => this.fault(m, 'ai', e, undefined, span),
     );
   }
 
   private aiApply(m: Match, pid: string, a: Action | null) {
     if (!m.state) return;
     try {
-      if (a) this.apply(m, pid, a, 'ai');
+      if (a) return this.apply(m, pid, a, 'ai');
     } catch (e) {
-      // fall back to the first legal action so the game never stalls
-      const acts = listActions(m.state, pid);
-      if (acts.length) this.apply(m, pid, acts[acts.length - 1].action, 'ai');
-      else throw e;
+      if (!isUserError(e)) throw e;
+      this.obs.log('WARN', 'AI action refused', { [ATTR.matchId]: m.id, [ATTR.actionType]: a!.type, 'exception.message': String((e as Error).message) });
     }
+    // fall back to a legal action so the game never stalls
+    if (!this.unstick(m, pid, 'ai')) throw new RuleError(msg('server.no-legal-action'));
+  }
+
+  /**
+   * Move a stuck match on: `pid`'s first accepted move among closing an open creature activation and their legal
+   * actions (end-of-phase actions first). False if nothing was accepted.
+   */
+  private unstick(m: Match, pid: string, source: ActionSource): boolean {
+    const s = m.state;
+    if (!s) return false;
+    const tries: Action[] = [];
+    if (s.turn.activation && !s.pending.length && s.players[s.turn.active].id === pid) tries.push({ type: 'endActivation' });
+    tries.push(
+      ...listActions(s, pid)
+        .map((x) => x.action)
+        .reverse(),
+    );
+    for (const a of tries) {
+      if (m.status !== 'playing' || this.actor(m) !== pid) return true;
+      try {
+        this.apply(m, pid, a, source);
+        return true;
+      } catch (e) {
+        if (!isUserError(e)) throw e;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * A timer or AI callback failed (wiz-war-czh.32). Never let it reach the process: log it (in its own span, so
+   * with a trace id), count it (wizwar_match_faults_total, alerted on), then move the match on for whoever it was
+   * waiting for, conceding for them if nothing else is accepted, or end that match. Other matches are untouched.
+   */
+  private fault(m: Match | undefined, kind: string, e: unknown, matchId = m?.id ?? '', aiSpan?: { end(): void }) {
+    aiSpan?.end();
+    const user = isUserError(e);
+    try {
+      this.obs.span('wizwar.match.fault', { [ATTR.matchId]: matchId, 'wizwar.fault.kind': kind }, () => {
+        this.obs.count('matchFaults', { 'wizwar.fault.kind': kind, 'error.type': (e as Error)?.name ?? 'Error' });
+        if (!user) this.obs.count('errors', { 'error.type': (e as Error)?.name ?? 'Error' });
+        const s = m?.state;
+        this.obs.event(
+          EVT.matchError,
+          {
+            [ATTR.matchId]: matchId,
+            'wizwar.timer.kind': kind,
+            'exception.type': (e as Error)?.name ?? 'Error',
+            'exception.message': String((e as Error)?.message ?? e),
+            'exception.stacktrace': String((e as Error)?.stack ?? ''),
+            ...(s ? { 'wizwar.state.seq': s.seq, 'wizwar.turn.phase': s.turn.phase, 'wizwar.creature.acting': !!s.turn.activation } : {}),
+          },
+          user ? 'WARN' : 'ERROR',
+        );
+        if (!m || m.status !== 'playing' || !m.state) return;
+        const pid = this.actor(m);
+        if (!pid) return;
+        let moved = false;
+        try {
+          moved = this.unstick(m, pid, 'system') || (this.apply(m, pid, { type: 'concede' }, 'system'), true);
+        } catch (e2) {
+          this.obs.log('ERROR', 'Could not recover the match after a fault', { [ATTR.matchId]: m.id, 'exception.message': String((e2 as Error)?.message ?? e2) });
+        }
+        if (!moved) this.abort(m);
+      });
+    } catch (e3) {
+      // the last line: whatever happens here stays in this match
+      try {
+        if (m) this.abort(m);
+      } catch {
+        // nothing more to do
+      }
+      this.obs.log('ERROR', 'Match fault handling failed', { [ATTR.matchId]: matchId, 'exception.message': String((e3 as Error)?.message ?? e3) });
+    }
+  }
+
+  /** End a match that can't go on (a fault it couldn't recover from): its players are told, the others play on. */
+  private abort(m: Match) {
+    if (m.status !== 'playing') return;
+    m.status = 'finished';
+    m.finishedAt = this.now();
+    this.opts.aiPool?.cancel(m.id);
+    this.clearTimer(`ai:${m.id}`);
+    this.clearTimer(`timer:${m.id}`);
+    m.timer = null;
+    this.obs.event(EVT.matchEnded, { [ATTR.matchId]: m.id, 'wizwar.match.outcome': 'none', [ATTR.reason]: 'fault' }, 'ERROR');
+    this.obs.count('matchesEnded', { 'wizwar.match.outcome': 'none', [ATTR.reason]: 'fault' });
+    this.persistMatch(m);
+    this.broadcast(m);
+    this.broadcastLobby();
   }
 
   broadcast(m: Match) {
@@ -1473,14 +1566,43 @@ export class MatchHost {
         // a player still loading keeps seeing what they last saw: their catch-up replays the rest from there
         const behind = m.behind?.get(t.guestId);
         if (behind && !m.ready?.has(t.guestId)) {
-          this.opts.send(t.guestId, { t: 'state', matchId: m.id, view: viewFor(behind.state, t.seat), actions: [], seat: t.seat, timer: null, loading: true });
+          this.opts.send(t.guestId, this.stateMsg(t.guestId, m.id, viewFor(behind.state, t.seat), { actions: [], seat: t.seat, timer: null, loading: true }));
           continue;
         }
         const actions = t.seat ? listActions(m.state, t.seat) : [];
         const timer = m.timer ? { playerId: m.timer.playerId, kind: m.timer.kind, remainingMs: Math.max(0, m.timer.deadline - this.now()) } : null;
-        this.opts.send(t.guestId, { t: 'state', matchId: m.id, view: viewFor(m.state, t.seat), actions, seat: t.seat, timer, ...(m.loading ? { loading: true } : {}) });
+        this.opts.send(t.guestId, this.stateMsg(t.guestId, m.id, viewFor(m.state, t.seat), { actions, seat: t.seat, timer, ...(m.loading ? { loading: true } : {}) }));
       }
     }
+  }
+
+  /** A `state` message: the full view, or (protocol 5 clients that have this match's last view) a patch to it. */
+  private stateMsg(
+    guestId: string,
+    matchId: string,
+    view: GameView,
+    rest: { actions: LegalAction[]; seat: string | null; timer: { playerId: string; kind: 'turn' | 'response'; remainingMs: number } | null; loading?: boolean },
+  ): ServerMessage {
+    if ((this.guests.get(guestId)?.protocol ?? 1) < PATCH_PROTOCOL) return { t: 'state', matchId, view, ...rest };
+    // an action's English label is only a fallback for its message: protocol 5 clients show the message
+    rest = { ...rest, actions: rest.actions.map((a) => (a.msg ? (({ label: _l, ...x }) => x)(a) : a) as LegalAction) };
+    const prev = this.sentViews.get(guestId);
+    const rev = (prev?.rev ?? 0) + 1;
+    const { log, ...live } = view;
+    this.sentViews.set(guestId, { matchId, rev, view: { ...structuredClone(live), log: [...log] } as GameView, actions: rest.actions });
+    if (!prev || prev.matchId !== matchId) return { t: 'state', matchId, view, ...rest, rev };
+    // the legal actions too, when a patch to the last list is smaller (mid-turn, most of them carry over)
+    const { actions, ...others } = rest;
+    const ap = diffView(prev.actions, actions);
+    const actionsPart = !ap ? { actionsPatch: [] } : JSON.stringify(ap).length < JSON.stringify(actions).length ? { actionsPatch: ap } : { actions };
+    return { t: 'state', matchId, ...others, ...actionsPart, base: prev.rev, rev, patch: diffView(prev.view, view) ?? [] };
+  }
+
+  /** The client couldn't apply a patch (wiz-war-i3m6): its next state is the full view, sent now. */
+  resync(guestId: string, matchId: string) {
+    this.sentViews.delete(guestId);
+    const m = this.matches.get(matchId);
+    if (m && this.guests.get(guestId)?.matchId === matchId) this.broadcast(m);
   }
 
   private mustGuest(id: string): Guest {
@@ -1509,13 +1631,14 @@ function customAttrs(m: Match): Record<string, string | boolean> {
 }
 
 /** Chosen schools only from the match's expansions: a school whose expansion is off means 3 random schools. */
-function fitSchools(s: MatchSettings): MatchSettings {
+export function fitSchools(s: MatchSettings): MatchSettings {
   if (!s.schools) return s;
   const pool = selectableSchools(s.expansions);
   return s.schools.every((x) => pool.includes(x)) ? s : { ...s, schools: null };
 }
 
-function sanitize(p: Partial<MatchSettings>): Partial<MatchSettings> {
+/** Clean, bounded match settings from untrusted input (a client patch, an uploaded offline result). */
+export function sanitizeSettings(p: Partial<MatchSettings>): Partial<MatchSettings> {
   const out: Partial<MatchSettings> = {};
   if (typeof p.name === 'string') out.name = p.name.slice(0, 40) || 'Wiz-War';
   if (p.maxPlayers !== undefined) out.maxPlayers = Math.min(4, Math.max(2, Math.floor(Number(p.maxPlayers))));
@@ -1535,7 +1658,7 @@ function sanitize(p: Partial<MatchSettings>): Partial<MatchSettings> {
     out.schools = valid.length === 3 || (valid.length === SELECTABLE_SCHOOLS.length && valid.every((x) => SELECTABLE_SCHOOLS.includes(x as never))) ? valid : null;
   }
   if (p.optionalRules !== undefined && typeof p.optionalRules === 'object' && p.optionalRules !== null) {
-    const keys = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'permanentCreations', 'treasureHunters', 'teleportRule'] as const;
+    const keys = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'permanentCreations', 'treasureHunters', 'teleportRule', 'refillHand'] as const;
     out.optionalRules = Object.fromEntries(keys.filter((k) => (p.optionalRules as any)[k] === true).map((k) => [k, true]));
     const mc = (p.optionalRules as any).minotaurCharge;
     if (mc === 'always' || mc === 'never') out.optionalRules.minotaurCharge = mc;

@@ -1415,6 +1415,22 @@ span.card {
 }
 
 /* a player-made global effect on the 2D board (Board.tsx, specs/012-card-creator 4.7g): tokens only */
+/* player-made cards' chosen markers (specs/016-workshop-improvements WS-4) */
+.card-marker-rune {
+  opacity: 0.85;
+}
+.card-marker-global .card-marker-rune {
+  opacity: 0.25;
+}
+.card-marker-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+.card-marker-wash {
+  opacity: 0.16;
+}
 .board-global {
   fill: var(--ui-parchment);
   opacity: 0.18;

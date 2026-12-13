@@ -122,6 +122,12 @@ for (const c of JSON.parse(readFileSync(join(REPO_ROOT, 'data/cards/expansions/h
 }
 // Chaos and Necromancy creations (tools/blender/mc_props.py): Prismatic Mist is drawn on each of its squares
 MODELS.push('boneyard', 'skull-servant', 'prismatic-mist');
+// Bestial Forces creatures (creature-<kind>, clips.json "creature"; tools/blender/mythology_models.py, _bake.py, _rig.py)
+// and the Mythology relics as dropped-item models (item-<card id>, as pieceModels.ts objectModelId names them)
+MODELS.push(...(JSON.parse(readFileSync(join(REPO_ROOT, 'data/art/clips.json'), 'utf8')).creature.kinds as string[]).map((k) => `creature-${k}`));
+for (const c of JSON.parse(readFileSync(join(REPO_ROOT, 'data/cards/expansions/mythology.json'), 'utf8')) as { id: string; type: string }[]) {
+  if (c.type === 'item') MODELS.push(`item-${c.id}`);
+}
 for (const m of [...new Set(MODELS)]) add({ id: m, kind: 'model', image: null, model: null, source: 'procedural', status: 'placeholder', approval: null });
 
 // Special effects assets (specs/003-special-effects, docs/3d-style-guide.md "Effects"): painted flipbook sheets
@@ -197,7 +203,14 @@ for (const [id, file] of [
   ['ctl-minus', 'minus'],
 ])
   add({ id, kind: 'ui', image: `assets/ui/controls/${file}.svg`, source: 'original', status: 'in-review', approval: null });
-for (const id of ['ctl-chip', 'ctl-slider']) add({ id, kind: 'ui', image: null, source: 'original', status: 'in-review', approval: null });
+add({ id: 'ctl-slider', kind: 'ui', image: null, source: 'original', status: 'in-review', approval: null });
+// the in-game top-bar chips and their panels' buttons, Owyn's option A (wiz-war-x5yz; replaced the emerald ctl-chip)
+for (const [id, file] of [
+  ['ctl-chip-tab', 'chip-tab'],
+  ['ctl-menu-tab', 'menu-tab'],
+  ['ctl-menu-tab-rtl', 'menu-tab-rtl'],
+])
+  add({ id, kind: 'ui', image: `assets/ui/controls/${file}.svg`, source: 'original', status: 'in-review', approval: null });
 // Link-preview image and site icons (wiz-war-op7): served from the client build, made by tools/make-share-art.mjs
 if (existsSync(join(REPO_ROOT, 'packages/client/public/og-image.jpg')))
   add({ id: 'share-image', kind: 'ui', image: 'packages/client/public/og-image.jpg', source: 'original', status: 'in-review', approval: null });

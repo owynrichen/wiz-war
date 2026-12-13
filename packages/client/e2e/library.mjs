@@ -49,6 +49,22 @@ await check('wizard animation', async () => {
   if (png.length < 4_000) throw new Error(`preview looks blank (${png.length} bytes)`);
   // ...and how the 2D board draws it: the model seen from above (wiz-war-8ew.31)
   await page.locator('.library-2d img').waitFor({ timeout: 20000 });
+  // ...inside its tile, centred, and not over its caption or the text around it (wiz-war-pr6b: styles once only
+  // loaded with the look picker)
+  const bad = await page.evaluate(() => {
+    const r = (el) => el.getBoundingClientRect();
+    const inside = (a, b) => a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
+    const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    const tile = document.querySelector('.library-2d-tile');
+    const img = tile?.querySelector('img');
+    if (!tile || !img) return 'no tile';
+    const t = r(tile);
+    if (getComputedStyle(tile).position !== 'relative') return 'tile unstyled';
+    if (!inside(r(img), t) || !inside(r(tile.querySelector('.library-2d-square')), t)) return 'render outside its tile';
+    const texts = [document.querySelector('.library-2d figcaption'), ...document.querySelectorAll('.library-detail p, .library-detail h2')];
+    return texts.some((el) => el && el.closest('.library-2d-tile') !== tile && hit(r(el), t)) ? 'render overlaps text' : '';
+  });
+  if (bad) throw new Error(`2D render layout: ${bad}`);
 });
 await check('board sector and layout', async () => {
   await page.getByRole('button', { name: /^Board/ }).click();

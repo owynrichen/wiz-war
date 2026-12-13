@@ -199,13 +199,17 @@ async function pick(page, def) {
         const el = document.querySelector(sel);
         if (!el) return null;
         const r = el.getBoundingClientRect();
-        for (let f = 0.5; f > 0.1; f -= 0.05)
+        // the middle of the card's visible strip on that row, with room round it, not its edge: a tilted card's edge
+        // (the first card's, at the screen's edge) slid off the finger as the card lifted under the press (wiz-war-qvys)
+        for (let f = 0.5; f > 0.1; f -= 0.05) {
+          const row = [];
           for (let g = 0.1; g < 0.95; g += 0.1) {
             const [x, y] = [Math.round(r.left + r.width * g), Math.round(r.top + r.height * f)];
-            // with room round it: a point on the visible strip's very edge is lost to a pixel of drift in the fan
             const on = (dx, dy) => el.contains(document.elementFromPoint(x + dx, y + dy));
-            if (on(0, 0) && on(-8, 0) && on(8, 0) && on(0, -8) && on(0, 8)) return { x, y, box: [r.left, r.top, r.width, r.height].map(Math.round).join(',') };
+            if (on(0, 0) && on(-8, 0) && on(8, 0) && on(0, -8) && on(0, 8)) row.push({ x, y });
           }
+          if (row.length) return { ...row[Math.floor(row.length / 2)], box: [r.left, r.top, r.width, r.height].map(Math.round).join(',') };
+        }
         // a narrow strip: any point on it
         for (let f = 0.5; f > 0.1; f -= 0.05)
           for (let g = 0.1; g < 0.95; g += 0.1) {

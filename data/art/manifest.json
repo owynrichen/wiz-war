@@ -3102,7 +3102,7 @@
         "checklist": "docs/3d-style-guide.md",
         "notes": "Table dressing prop approved on the 3D table (wiz-war-8ew.40)."
       },
-      "rev": "117ea5b5b1"
+      "rev": "91c5c64e64"
     },
     {
       "id": "prop-marker",
@@ -3132,7 +3132,7 @@
         "checklist": "docs/3d-style-guide.md",
         "notes": "Table artifact kit, 19 pieces, second pass on the skull and tall potion (wiz-war-8ew.43.1)."
       },
-      "rev": "04548011dc"
+      "rev": "fb55b0408c"
     },
     {
       "id": "guide",
@@ -3523,6 +3523,132 @@
         "notes": "Malefic Curses prop (wiz-war-pjh.1.18)."
       },
       "rev": "8c497336ef"
+    },
+    {
+      "id": "creature-boggart",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/creature-boggart.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "note": "Stage 2b textures approved by Owyn Richen 2026-12-12; stage 3 (rig and animation) in review (wiz-war-pjh.1.21).",
+      "rev": "e69ab563ff"
+    },
+    {
+      "id": "creature-genie",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/creature-genie.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "note": "Stage 2b textures approved by Owyn Richen 2026-12-12; stage 3 (rig and animation) in review (wiz-war-pjh.1.21).",
+      "rev": "3d6a15167a"
+    },
+    {
+      "id": "creature-grendel",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/creature-grendel.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Grendel: shapes, textures and animation (walk, elbows, death) approved (wiz-war-pjh.1.21)."
+      },
+      "rev": "4fbf223acc"
+    },
+    {
+      "id": "creature-minotaur",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/creature-minotaur.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "note": "Stage 2b textures approved by Owyn Richen 2026-12-12; stage 3 (rig and animation) in review (wiz-war-pjh.1.21).",
+      "rev": "266bbda316"
+    },
+    {
+      "id": "creature-drake",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "creature-totem-spirit",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-mythology-eye-of-horus",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/item-mythology-eye-of-horus.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Mythology relic as a dropped item; stage 2b textures approved (wiz-war-pjh.1.21)."
+      },
+      "rev": "2b071436ac"
+    },
+    {
+      "id": "item-mythology-hermes-sandals",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/item-mythology-hermes-sandals.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Mythology relic as a dropped item; stage 2b textures approved (wiz-war-pjh.1.21)."
+      },
+      "rev": "43f25c316e"
+    },
+    {
+      "id": "item-mythology-ilmarinens-astrolabe",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/item-mythology-ilmarinens-astrolabe.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Mythology relic as a dropped item; stage 2b textures approved (wiz-war-pjh.1.21)."
+      },
+      "rev": "87a6fb2009"
+    },
+    {
+      "id": "item-mythology-thors-hammer",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/item-mythology-thors-hammer.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Mythology relic as a dropped item; stage 2b textures approved (wiz-war-pjh.1.21)."
+      },
+      "rev": "2c28410fa2"
     },
     {
       "id": "fx-fire-burst",
@@ -6023,8 +6149,13 @@
       "kind": "ui",
       "image": "assets/ui/controls/check.svg",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Painted form controls (#188, wiz-war-ntvt)."
+      },
       "rev": "27b4e0b10a"
     },
     {
@@ -6032,8 +6163,13 @@
       "kind": "ui",
       "image": "assets/ui/controls/gem.svg",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Painted form controls (#188, wiz-war-ntvt)."
+      },
       "rev": "d938cba1c3"
     },
     {
@@ -6041,8 +6177,13 @@
       "kind": "ui",
       "image": "assets/ui/controls/chevron-emerald.svg",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Painted form controls (#188, wiz-war-ntvt)."
+      },
       "rev": "237ff30fee"
     },
     {
@@ -6050,25 +6191,69 @@
       "kind": "ui",
       "image": "assets/ui/controls/minus.svg",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Painted form controls (#188, wiz-war-ntvt)."
+      },
       "rev": "e56d8a49cc"
-    },
-    {
-      "id": "ctl-chip",
-      "kind": "ui",
-      "image": null,
-      "source": "original",
-      "status": "in-review",
-      "approval": null
     },
     {
       "id": "ctl-slider",
       "kind": "ui",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Painted form controls (#188, wiz-war-ntvt)."
+      }
+    },
+    {
+      "id": "ctl-chip-tab",
+      "kind": "ui",
+      "image": "assets/ui/controls/chip-tab.svg",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Top-bar chips and panel buttons, option A of review/ui/chips (wiz-war-x5yz)."
+      },
+      "rev": "e84dbd00dc"
+    },
+    {
+      "id": "ctl-menu-tab",
+      "kind": "ui",
+      "image": "assets/ui/controls/menu-tab.svg",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Top-bar chips and panel buttons, option A of review/ui/chips (wiz-war-x5yz)."
+      },
+      "rev": "88cf2355bc"
+    },
+    {
+      "id": "ctl-menu-tab-rtl",
+      "kind": "ui",
+      "image": "assets/ui/controls/menu-tab-rtl.svg",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Top-bar chips and panel buttons, option A of review/ui/chips (wiz-war-x5yz)."
+      },
+      "rev": "9275513864"
     },
     {
       "id": "share-image",

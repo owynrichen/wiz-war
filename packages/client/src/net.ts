@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Action, GameView, LegalAction, WizardLook } from '@wizwar/engine';
+import { applyViewPatch, type ViewPatch } from '@wizwar/engine/src/viewPatch.js';
 import { PROTOCOL_VERSION, type ClientMessage as ProtocolClientMessage, type ClientMessageType, type ServerMessageType } from '@wizwar/engine/src/protocol.js';
 import type { CatchUp } from './catchUp';
 import { hasLanguage, lang, langFromUrl, msgText, setLocale } from './i18n';
 import { ANALYTICS_ID_KEY, setAnalyticsGuest, traceSend, wsEvent } from './telemetry';
 import { noteAnswered, noteAwaiting } from './diagnostics';
+import { wsTransport, type Transport, type TransportKind } from './transport';
 
 /** The profile's language wins on a new device; a choice made here (or ?lang=) is saved to the profile. */
 function syncLanguage(saved: string | null | undefined, save: (lang: string) => void) {
@@ -37,7 +39,9 @@ export interface MatchSettings {
   responseSeconds: number;
   turnSeconds: number;
   aiFill: 'casual' | 'tactical' | 'competitive' | null;
-  optionalRules: Partial<Record<'unclutteredMinds' | 'deadlyTreasures' | 'heavyItems' | 'permanentCreations' | 'treasureHunters' | 'teleportRule', boolean>> & { minotaurCharge?: 'always' | 'never' };
+  optionalRules: Partial<Record<'unclutteredMinds' | 'deadlyTreasures' | 'heavyItems' | 'permanentCreations' | 'treasureHunters' | 'teleportRule' | 'refillHand', boolean>> & {
+    minotaurCharge?: 'always' | 'never';
+  };
   /** a custom card pack (specs/012-card-creator): share code and how it enters the deck */
   customCards?: { code: string; mode: 'replaceSchool' | 'addToDeck'; replaces?: string } | null;
   /** expansions on (specs/013-malefic-curses) */
@@ -105,6 +109,7 @@ export const clientMsg = {
   lang: (lang: string) => ({ t: 'lang', lang }),
   ready: (matchId: string) => ({ t: 'ready', matchId }),
   caughtUp: (matchId: string) => ({ t: 'caughtUp', matchId }),
+  resync: (matchId: string) => ({ t: 'resync', matchId }),
 } satisfies { [K in ClientMessageType]: (...a: any[]) => Extract<ProtocolClientMessage, { t: K }> };
 
 /** Every server message type this client handles (a new server message must be added here and to applyServerMessage). */
@@ -159,6 +164,36 @@ export function applyServerMessage(s: NetState, msg: any, sameMatch = false, now
   }
 }
 
+/** The last view the server sent this connection (protocol 5 patches apply to it, wiz-war-i3m6). */
+export interface ViewBase {
+  matchId: string;
+  rev: number;
+  view: GameView;
+  actions: LegalAction[];
+}
+
+/**
+ * A `state` message with its view: a full one as sent, or a patch applied to `base` (copy-on-write: what didn't
+ * change stays the same objects). 'resync': the patch doesn't fit (another base, or none), ask for the full view.
+ */
+export function resolveState(
+  base: ViewBase | null,
+  msg: { matchId: string; view?: GameView; actions?: LegalAction[]; rev?: number; base?: number; patch?: ViewPatch; actionsPatch?: ViewPatch },
+): { view: GameView; actions: LegalAction[]; base: ViewBase | null } | 'resync' {
+  if (!msg.patch) {
+    const actions = msg.actions ?? [];
+    return { view: msg.view!, actions, base: typeof msg.rev === 'number' ? { matchId: msg.matchId, rev: msg.rev, view: msg.view!, actions } : null };
+  }
+  if (!base || base.matchId !== msg.matchId || base.rev !== msg.base || typeof msg.rev !== 'number') return 'resync';
+  try {
+    const view = applyViewPatch(base.view, msg.patch);
+    const actions = msg.actionsPatch ? applyViewPatch(base.actions, msg.actionsPatch) : (msg.actions ?? []);
+    return { view, actions, base: { matchId: msg.matchId, rev: msg.rev, view, actions } };
+  } catch {
+    return 'resync';
+  }
+}
+
 /** Messages the server always answers (state, match or error): no answer in 15 s offers a problem report. */
 const AWAITS_REPLY = new Set(['action', 'create', 'join', 'start', 'configure']);
 const TOKEN_KEY = 'wizwar.token';
@@ -177,13 +212,21 @@ export function clearLocalData(): void {
   sessionStorage.clear();
 }
 
-export function useNet() {
+/**
+ * The connection to a match host: the server (default) or, offline, the in-browser host (`kind`). Pass-and-play opens
+ * one connection per player on the device (`slot` 1-3: each its own guest; `enabled` false: not connected).
+ */
+export function useNet(kind: TransportKind = wsTransport, slot = 0, enabled = true) {
+  const tokenKey = slot ? `${kind.storageKey}.seat${slot}.token` : `${kind.storageKey}.token`;
+  const nameKey = slot ? `${kind.storageKey}.seat${slot}.name` : `${kind.storageKey}.name`;
+  // the in-browser host's messages carry no telemetry (it has no server to trace to)
+  const wsEv: typeof wsEvent = kind.local ? () => null : wsEvent;
   const [st, setSt] = useState<NetState>({
     connected: false,
     guestId: null,
     serverVersion: null,
     servedClientVersion: null,
-    name: localStorage.getItem(NAME_KEY) ?? '',
+    name: localStorage.getItem(nameKey) ?? (slot ? '' : localStorage.getItem(NAME_KEY)) ?? '',
     look: null,
     lookChosen: false,
     lobby: [],
@@ -195,7 +238,7 @@ export function useNet() {
     timer: null,
     version: 0,
   });
-  const wsRef = useRef<WebSocket | null>(null);
+  const wsRef = useRef<Transport | null>(null);
   // the match we just left: late 'match'/'state' messages for it (already on their way when Leave or Back to lobby
   // was clicked) must not pull us back into it (one click is enough)
   const left = useRef<string | null>(null);
@@ -203,62 +246,88 @@ export function useNet() {
   stRef.current = st; // the latest state, for handlers outside render (leave)
   const retry = useRef(0);
   const lastMatch = useRef<string | null>(null);
+  const closed = useRef(false);
+  const viewBase = useRef<ViewBase | null>(null);
+  const resyncAsked = useRef<number | null>(null);
 
   const connect = useCallback(() => {
-    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${proto}://${location.host}/ws`);
+    wsEv('connect');
+    const ws: Transport = kind.connect({
+      onOpen: () => {
+        // the server's auth span joins the connect span's trace
+        const trace = wsEv('open');
+        retry.current = 0;
+        setSt((s) => ({ ...s, connected: true }));
+        ws.send(
+          JSON.stringify({
+            ...clientMsg.auth(localStorage.getItem(tokenKey) ?? undefined, localStorage.getItem(nameKey) ?? (slot ? undefined : localStorage.getItem(NAME_KEY)) ?? undefined),
+            ...trace,
+          }),
+        );
+      },
+      onClose: () => {
+        wsEv('close');
+        noteAnswered();
+        setSt((s) => ({ ...s, connected: false }));
+        if (!kind.reconnects || closed.current) return;
+        const delay = Math.min(10000, 500 * 2 ** retry.current++);
+        setTimeout(connect, delay);
+      },
+      onMessage: (data) => {
+        let msg = JSON.parse(data);
+        if (msg.t === 'welcome') viewBase.current = null;
+        if (msg.t === 'state') {
+          const r = resolveState(viewBase.current, msg);
+          if (r === 'resync') {
+            // once per base: the full view answers every patch sent before it
+            if (resyncAsked.current !== msg.base) ws.send(JSON.stringify(clientMsg.resync(msg.matchId)));
+            resyncAsked.current = msg.base;
+            return;
+          }
+          viewBase.current = r.base;
+          resyncAsked.current = null;
+          if (msg.patch) msg = { ...msg, view: r.view, actions: r.actions };
+        }
+        if (msg.t === 'state' || msg.t === 'match' || msg.t === 'error') noteAnswered();
+        wsEv('message', { t: String(msg.t), serverVersion: msg.serverVersion, clientVersion: msg.clientVersion, error: msg.msg?.key ?? msg.message });
+        if (left.current && ((msg.t === 'match' && msg.match?.id === left.current) || (msg.t === 'state' && msg.matchId === left.current))) return;
+        if (msg.t === 'welcome' && !kind.local) setAnalyticsGuest(msg.guestId);
+        if (msg.t === 'welcome' && !slot) syncLanguage(msg.lang, (lang) => ws.send(JSON.stringify(clientMsg.lang(lang))));
+        // every state broadcast comes with the match summary, mostly unchanged: re-rendering the game for it would
+        // delay the state right behind it (wiz-war-35n)
+        const sameMatch = msg.t === 'match' && data === lastMatch.current;
+        if (msg.t === 'match') lastMatch.current = data;
+        if (msg.t === 'welcome') {
+          localStorage.setItem(tokenKey, msg.token);
+          localStorage.setItem(nameKey, msg.name);
+        }
+        setSt((s) => applyServerMessage(s, msg, sameMatch));
+      },
+    });
     wsRef.current = ws;
-    wsEvent('connect');
-    ws.onopen = () => {
-      // the server's auth span joins the connect span's trace
-      const trace = wsEvent('open');
-      retry.current = 0;
-      setSt((s) => ({ ...s, connected: true }));
-      ws.send(JSON.stringify({ ...clientMsg.auth(localStorage.getItem(TOKEN_KEY) ?? undefined, localStorage.getItem(NAME_KEY) ?? undefined), ...trace }));
-    };
-    ws.onclose = () => {
-      wsEvent('close');
-      noteAnswered();
-      setSt((s) => ({ ...s, connected: false }));
-      const delay = Math.min(10000, 500 * 2 ** retry.current++);
-      setTimeout(connect, delay);
-    };
-    ws.onmessage = (ev) => {
-      const msg = JSON.parse(ev.data);
-      if (msg.t === 'state' || msg.t === 'match' || msg.t === 'error') noteAnswered();
-      wsEvent('message', { t: String(msg.t), serverVersion: msg.serverVersion, clientVersion: msg.clientVersion, error: msg.msg?.key ?? msg.message });
-      if (left.current && ((msg.t === 'match' && msg.match?.id === left.current) || (msg.t === 'state' && msg.matchId === left.current))) return;
-      if (msg.t === 'welcome') setAnalyticsGuest(msg.guestId);
-      if (msg.t === 'welcome') syncLanguage(msg.lang, (lang) => ws.send(JSON.stringify(clientMsg.lang(lang))));
-      // every state broadcast comes with the match summary, mostly unchanged: re-rendering the game for it would
-      // delay the state right behind it (wiz-war-35n)
-      const sameMatch = msg.t === 'match' && ev.data === lastMatch.current;
-      if (msg.t === 'match') lastMatch.current = ev.data;
-      if (msg.t === 'welcome') {
-        localStorage.setItem(TOKEN_KEY, msg.token);
-        localStorage.setItem(NAME_KEY, msg.name);
-      }
-      setSt((s) => applyServerMessage(s, msg, sameMatch));
-    };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (!enabled) return;
+    closed.current = false;
     connect();
     return () => {
+      closed.current = true;
       wsRef.current?.close();
+      wsRef.current = null;
     };
-  }, [connect]);
+  }, [connect, enabled]);
 
   const send = useCallback((msg: Record<string, unknown>) => {
     const ws = wsRef.current;
     // only messages that really go out get an interaction span (and trace context)
-    if (ws?.readyState === WebSocket.OPEN && AWAITS_REPLY.has(String(msg.t))) noteAwaiting();
-    ws?.send(JSON.stringify(ws.readyState === WebSocket.OPEN ? traceSend(msg as { t: string }) : msg));
-  }, []);
+    if (ws?.open && AWAITS_REPLY.has(String(msg.t))) noteAwaiting();
+    ws?.send(JSON.stringify(ws.open && !kind.local ? traceSend(msg as { t: string }) : msg));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const api = {
     rename: (name: string) => {
-      localStorage.setItem(NAME_KEY, name);
+      localStorage.setItem(nameKey, name);
       send(clientMsg.rename(name));
     },
     /** Save this player's look; the server confirms with a new welcome (or replies with an error). */

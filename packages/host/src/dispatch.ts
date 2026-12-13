@@ -42,6 +42,9 @@ export function dispatch(host: MatchHost, guestId: string, msg: { t: string } & 
     case 'caughtUp':
       host.caughtUp(guestId, String(msg.matchId));
       return true;
+    case 'resync':
+      host.resync(guestId, String(msg.matchId));
+      return true;
     default:
       return false;
   }

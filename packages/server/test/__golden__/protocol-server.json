@@ -39,6 +39,7 @@
     "actions": "array",
     "loading": "boolean",
     "matchId": "string",
+    "rev": "number",
     "seat": "string",
     "t": "string",
     "timer": "null",
@@ -87,5 +88,15 @@
     },
     "protocol": "number",
     "t": "string"
+  },
+  "statePatch": {
+    "actionsPatch": "array",
+    "base": "number",
+    "matchId": "string",
+    "patch": "array",
+    "rev": "number",
+    "seat": "string",
+    "t": "string",
+    "timer": "null"
   }
 }

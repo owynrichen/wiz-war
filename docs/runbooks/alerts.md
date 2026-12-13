@@ -32,6 +32,15 @@ the events and usually comes with [LonghornVolumeDegraded](#longhornvolumedegrad
 More than 5 unhandled server errors in 15 minutes (`wizwar_errors_total` by `error_type`). Find them in the logs
 (`severity ERROR`) and the slow/error traces in Tempo; file a bead with the trace id.
 
+## WizwarMatchFaults
+
+A turn-timer, AI or other match-host callback threw (`wizwar_match_faults_total` by `wizwar_fault_kind` and
+`error_type`). The match host caught it so the server stayed up (wiz-war-czh.32): it moved that match on (closing an
+open creature activation or another legal move, else conceding for the stuck seat) or ended just that match
+(`wizwar.match.ended` with reason `fault`). Find the `wizwar.match.error` log (it carries the match id, the phase,
+whether a creature was acting, the stack and the `wizwar.match.fault` span's trace id), download the match's replay
+and file a bead: every fault is an engine or host bug.
+
 ## WizwarHttp5xxRate
 
 More than 5% of HTTP requests answer 5xx for 10 minutes. The overview dashboard's "HTTP p95 by route" shows which

@@ -1,6 +1,6 @@
 # UI design system and the painted kit
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 The painterly UI redesign ([specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md), beads `wiz-war-830.7.5`).
 **The redesign is in progress**: the tokens, painted kit, components, style page and the responsive game stage
@@ -71,7 +71,11 @@ mark on the chosen option; elsewhere the list stays the platform's); checkboxes 
 boxes with the check and gem marks; a checkbox with `role="switch"` (or `.ui-switch`) is a toggle; range inputs get a
 gold track and an emerald gem thumb; `.ui-segmented` is a fieldset of `label > input[type=radio]` drawn as one bar;
 `.ui-stepper` wraps a number field with ± buttons. The in-game top bar's chips (Wizards, Camera, Chronicle, Menu) are
-emerald gem pills there too, the open one lit parchment. Every rule is in `:where()` (zero specificity), so a
+Owyn's option A (wiz-war-x5yz): parchment tabs on tooled leather with gilt corner curls (`chip-tab.svg`, a 9-slice
+border image), the open one lit with a gold underline; the buttons in their panels are leather bookmark tabs with a gilt
+inline-start edge (`menu-tab.svg`, `menu-tab-rtl.svg` mirrored for right to left), all behind real text, at least
+`--ui-touch` tall, with plain parchment and ink in high contrast and system colours in forced colours. These chip rules
+are prefixed `:root` so they win over `gameStage.css` whichever loads first. Every rule is in `:where()` (zero specificity), so a
 screen's own layout wins, and `.ui-native` opts a control out; screens no longer set their controls' colours, borders
 or padding. Marks are one-colour SVG masks in `assets/ui/controls/` (manifest `ctl-*`) tinted with tokens, so high
 contrast and forced colours follow. Targets are 44 px (fields, and the label around a check or radio). The file loads
@@ -378,6 +382,11 @@ flowchart LR
 - `tools/check-bundle.mjs`: first-screen styles ≤ 10 KB (raised from 8 KB on 2026-12-06 with Owyn's agreement: the menu had reached 8.0 KB, leaving no room for the minimal-UI work, wiz-war-n7h) (the main menu; `play.css`, `library.css`, `settingsMenu.css`, `lookPicker.css` and `gameStage.css` load with their chunks) UI fonts ≤ 60 KB gzipped for Latin and ≤ 72 KB with the Cyrillic and Greek subsets, the 2x kit
   (`assets/ui/*@2x.webp`) ≤ 400 KB and the portrait backgrounds ≤ 100 KB
   ([overview.md](overview.md#bundles-and-lazy-chunks)).
+- Styles live with the chunk that renders them: a rule in another chunk's CSS only applies once that chunk has loaded
+  (wiz-war-pr6b: the Library's 2D render tile was styled in `lookPicker.css`, so a Library opened without the lobby's
+  look picker drew it offset over the text; it now lives in `library.css`, which `LibraryPreview3D.tsx` imports).
+  `e2e/library-2d-layout.mjs` opens pieces, hexes and creatures by deep link at desktop, tablet and phone, LTR and
+  pseudo-RTL, and checks each render stays in its tile and overlaps no text; `library.mjs` checks one.
 - e2e: `layout.mjs` (the top bar and menu at seven sizes, `BROWSER=webkit` locally: the board and hand's share of
   the screen, chips never covered, the menu's primary action in view after each choice, the gem row's affordances
   and keyboard reach, the tour's `data-tour` names), `card-actions.mjs` (the actions visible and uncovered at five sizes, the default proceeds; `MODE=counter`

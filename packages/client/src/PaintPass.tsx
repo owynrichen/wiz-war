@@ -7,7 +7,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { crispObjects, PAINT_CRISP_LAYER, PAINT_MODES, type PaintMode } from './paintFlag';
+import { crispObjects, PAINT_CRISP_LAYER, PAINT_MODES, paintTuning, type PaintMode } from './paintFlag';
 
 export { PAINT_MODES, type PaintMode };
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -273,7 +273,15 @@ const SHARP = {
   depth: { ref: 8, exp: 0.8, min: 0.35, hold: 0, sharpen: 0, fullFar: 0, farRadius: 4 },
   hold: { ref: 8, exp: 0.8, min: 0.35, hold: 0.55, sharpen: 0.35, fullFar: 0, farRadius: 4 },
   full: { ref: 8, exp: 0.8, min: 0.35, hold: 0.55, sharpen: 0.35, fullFar: 14, farRadius: 2.5 },
+  // Hybrid (wiz-war-4zxb): the brush radius in CSS pixels (scaled by the DPR, so capped phones aren't blurrier), run at
+  // native resolution on small canvases below 1.75 DPR, a firmer edge hold and unsharp mask
+  crisp: { ref: 8, exp: 0.8, min: 0.35, hold: 0.7, sharpen: 0.5, fullFar: 14, farRadius: 2.5 },
 };
+/** Hybrid's brush radius in CSS pixels at the full-resolution radius (?paintCss= overrides it for comparison) */
+/** Hybrid runs at native resolution up to this many drawing-buffer pixels (phones, the Library stage); bigger
+ * canvases stay at half resolution with the DPR-scaled radius, so the pass costs no more than before */
+const NATIVE_MAX_PIXELS = 1_100_000;
+const HYBRID_CSS_RADIUS = Number(url.get('paintCss')) || 2;
 type SharpName = keyof typeof SHARP;
 const sharpParam = url.get('paintSharp');
 const tmpDir = new THREE.Vector3();
@@ -296,7 +304,7 @@ export default function PaintPass({ mode: chosen, half: halfProp = true }: { mod
   const soft = useMemo(() => {
     const c = renderer.getContext();
     const info = c.getExtension('WEBGL_debug_renderer_info');
-    return /swiftshader|llvmpipe|software/i.test(String(c.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : c.RENDERER)));
+    return (paintTuning.soft = /swiftshader|llvmpipe|software/i.test(String(c.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : c.RENDERER))));
   }, [renderer]);
   const look = (): PaintMode => {
     const m = state.override ?? chosen;
@@ -432,14 +440,18 @@ export default function PaintPass({ mode: chosen, half: halfProp = true }: { mod
   }, 1);
 
   function post(mode: number, w: number, h: number, halfWanted: boolean, time: number) {
-    const sh = SHARP[state.sharp];
+    // Hybrid uses the crisp tuning unless ?paintSharp= picked one; Kuwahara keeps the chosen (default full) one
+    const hybridCrisp = mode === 5 && !sharpParam && !paintTuning.cheap;
+    const sh = SHARP[hybridCrisp ? 'crisp' : state.sharp];
+    const dpr = gl.getPixelRatio();
     const cam = camera as THREE.PerspectiveCamera;
     // how far the camera is from the board (along its view to the table plane): zoomed out, the filter runs at full
     // resolution with a smaller radius, since half resolution is much of the blur at a distance
     const dir = cam.getWorldDirection(tmpDir);
     const dist = dir.y < -0.05 ? cam.position.y / -dir.y : cam.position.length();
     const zoomedOut = sh.fullFar > 0 && dist > sh.fullFar;
-    const half = halfWanted && !zoomedOut;
+    // Hybrid: native resolution only on small canvases (zoom doesn't matter: its radius is already small), else half
+    const half = hybridCrisp && halfParam === null ? dpr >= 1.75 || w * h > NATIVE_MAX_PIXELS : halfWanted && !zoomedOut;
     const kw = half ? Math.ceil(w / 2) : w,
       kh = half ? Math.ceil(h / 2) : h;
     if (mode === 1 || mode === 5) {
@@ -454,7 +466,7 @@ export default function PaintPass({ mode: chosen, half: halfProp = true }: { mod
       gl.render(p.tensor, p.ortho);
       const ku = (p.kuwahara.material as THREE.ShaderMaterial).uniforms;
       ku.uTexel.value.set(step / w, step / h);
-      ku.uRadius.value = half ? 3 : zoomedOut ? sh.farRadius : 4;
+      ku.uRadius.value = hybridCrisp ? Math.min(4, (HYBRID_CSS_RADIUS * dpr) / step) : half ? 3 : zoomedOut ? sh.farRadius : 4;
       ku.uNear.value = cam.near;
       ku.uFar.value = cam.far;
       ku.uFalloff.value.set(sh.ref, sh.exp, sh.min);

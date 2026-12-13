@@ -23,27 +23,44 @@ with Reset and Copy details. The e2e forced-worker-failure check is left to WS-5
 - [x] **WS-1.4** Quick AI (400 ms budget, 150 ms pacing) and "Skip their turn". (S, 0.5 d)
 - [x] **WS-1.5** One error surface with "Copy details"; e2e forces a worker failure. (S, 0.5 d)
 
-## Phase 2: the `fx` data
+## Phase 2: the `fx` data (`wiz-war-1ve4.3`, done)
 
-- [ ] **WS-2.1** `packages/engine/src/custom/fx.ts` closed lists; `CustomCard.fx`; validation and issue texts. (S, 1 d)
-- [ ] **WS-2.2** Interpreter 5 (`needsV5`), old-server refusal test, old-client fallback test. (S, 0.5 d)
-- [ ] **WS-2.3** `spellCues` and `soundsFor` read `def.fx`, then the clone's base, then defaults; unit tests. (S, 1 d)
+Built: `custom/fx.ts` (12 effects, 16-colour palette or `#rrggbb`, 16 cast and 23 impact sounds plus silent, 10
+markers), interpreter 5, `cardFx.ts` (`playsAs`: a bolt flies as fire, water or lightning by its colour). A projectile's
+impact keeps its painted family's sound in 3D; the chosen impact sound plays for the other effects.
 
-## Phase 3: pickers and preview
+- [x] **WS-2.1** `packages/engine/src/custom/fx.ts` closed lists; `CustomCard.fx`; validation and issue texts. (S, 1 d)
+- [x] **WS-2.2** Interpreter 5 (`needsV5`), old-server refusal test, old-client fallback test. (S, 0.5 d)
+- [x] **WS-2.3** `spellCues` and `soundsFor` read `def.fx`, then the clone's base, then defaults; unit tests. (S, 1 d)
 
-- [ ] **WS-3.1** "In play" section (lazy `FxPicker`): effect, colour palette plus free picker with contrast and
+## Phase 3: pickers and preview (`wiz-war-1ve4.4`)
+
+Built: the "In play" section and the grouped art picker in one lazy chunk; "Play effect" plays the card on a small 2D
+board beside the card preview (WS-3.2: 2D; a 3D vignette is left for later, the sandbox plays it in 3D).
+
+- [x] **WS-3.1** "In play" section (lazy `FxPicker`): effect, colour palette plus free picker with contrast and
   colour-blind warnings, cast and impact (or silent) sounds with play. (M, 2 d)
-- [ ] **WS-3.2** "Play effect" preview on the card preview (2D and 3D), reduced motion still. (M, 1.5 d)
-- [ ] **WS-3.3** Phone layout, axe, RTL, `soak:i18n`. (S, 0.5 d)
-- [ ] **WS-3.4** Art picker grouped by effect; picking an effect suggests its illustrations (stand-ins until
+- [ ] **WS-3.2** "Play effect" preview on the card preview (2D and 3D), reduced motion still. (M, 1.5 d) 2D done.
+- [x] **WS-3.3** Phone layout, axe, RTL, `soak:i18n`. (S, 0.5 d)
+- [x] **WS-3.4** Art picker grouped by effect; picking an effect suggests its illustrations (stand-ins until
   `wiz-war-1ve4.1`). (S, 1 d)
 
-## Phase 4: board markers
+## Phase 4: board markers (`wiz-war-1ve4.5`, done)
 
-- [ ] **WS-4.1** Marker choice for created objects and hexes (2D `Board.tsx`, 3D). (M, 1.5 d)
-- [ ] **WS-4.2** Global effect: the author picks its marker and wash tint. (S, 1 d)
+Built: `cardMarkers` (cardFx.ts) finds each object and hex a player-made card left and its global effect; the 2D
+board draws the chosen painted rune in the card's colour (`CardMarkers2D`) and the 3D table lays it on the square
+(`CardMarkers` in Board3D.tsx); a global effect's chosen tint replaces the default wash. Markers stay still (no
+motion to reduce).
 
-## Phase 5: verification
+- [x] **WS-4.1** Marker choice for created objects and hexes (2D `Board.tsx`, 3D). (M, 1.5 d)
+- [x] **WS-4.2** Global effect: the author picks its marker and wash tint. (S, 1 d)
 
-- [ ] **WS-5.1** e2e: a pack with every choice, played by two players and in a replay; old-client fallback. (M, 1 d)
-- [ ] **WS-5.2** Budgets (`wiz-war-czh.30`), `card-creator.md` and `audio.md` updated, Library check. (S, 0.5 d)
+## Phase 5: verification (`wiz-war-1ve4.6`, done)
+
+Built: `packs.test.ts` (an interpreter-5 pack through a match, every player's card definitions and the replay),
+`cardFx.test.ts` (a match's or replay's pack brings the look), the workshop e2e forces the opponent's worker to fail
+(its own message, Reset starts a new worker). An older client ignores `fx` (it never validated unknown fields) and an
+older server refuses interpreter 5. Budgets: Workshop 13.4 of 13.5 KB, the new chunks in their own lines.
+
+- [x] **WS-5.1** e2e: a pack with every choice, played by two players and in a replay; old-client fallback. (M, 1 d)
+- [x] **WS-5.2** Budgets (`wiz-war-czh.30`), `card-creator.md` and `audio.md` updated, Library check. (S, 0.5 d)

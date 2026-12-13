@@ -1,6 +1,6 @@
 # 3D rendering pipeline
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 How the client draws the board in 3D, and how the 2D board gets the same models. The code is in `packages/client/src`.
 For how pieces should look, see [../3d-style-guide.md](../3d-style-guide.md). Effects are covered in
@@ -265,7 +265,18 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   pieces, clicks; `gl.render` only updates world matrices), so the camera has framed the board when it shows. Once the
   table dressing has mounted and the scene's object count holds still, `LightBudget` fixes its count, `compileAsync` builds every shader on the board, the textures upload one per idle
   slice (`initTexture`), and one hidden frame builds what `compileAsync` can't reach (shadow-map depth materials).
-  It gives up after 12 s and just draws. The tutorial lights nothing on the 3D board while it is veiled.
+  If the pieces haven't settled after 12 s it builds what is there; the veil then holds until that build and upload
+  finish (at most 45 s). It used to lift at 12 s mid-build, so a slow GPU linked the rest in its first visible frame:
+  the 0.6 s and 9.4 s `Board3D` frames on `+665` when a hand card was tapped early (wiz-war-tk7o). The tutorial
+  lights nothing on the 3D board while it is veiled.
+- **Late arrivals** (`showWhenCompiled` in `compileFor.ts`, wiz-war-tk7o): after the prep, a model that loads
+  mid-match (`Gltf.tsx`, with its fade-in's see-through copies, whose `OPAQUE` define is another program) and each
+  instanced part (`GltfInstances.tsx`: the artifact piles, which can arrive after the prep) is hidden until
+  `compileAsync` has built its shaders for the board's lights and the Look's target, instead of linking them in the
+  frame that first draws it; a fading model holds its stand-in until then. Selecting a hand card builds nothing: the
+  program count held at 98-100 across 13 card types (attacks, walls, summons, forms, items) in Chromium (Metal) and
+  WebKit (`e2e/card-select-frames.mjs`, a local diagnostic). The first gesture's `AudioContext` (270 ms of the first
+  tap's handler on a Mac) is now made in idle time and only resumed by the gesture.
 - **The veil** (`SetupVeil` in `Board3D.tsx`): the game background with a UI-kit `Panel`, the stage ("Setting up the
   table… n of m pieces", then "Preparing the table…") as a live status, a native progress bar (pieces 60%, then
   compile and texture uploads), and one of five localized tips (`board.tip.*`). Nothing in it animates, so reduced
@@ -344,7 +355,15 @@ flowchart LR
   (`SHARP` in `PaintPass.tsx`; `?paintSharp=current|depth|hold|full` compares them, `full` is the default). Grid:
   `e2e/sharp-shots.mjs` → `review/paint/sharp-grid.png` (Top zoomed out, Angled, far zoom; Off, the old Hybrid,
   depth only, depth + hold + sharpen, and that plus full resolution when zoomed out). Hybrid GPU time, desktop 1x:
-  old 3.3 to 3.5 ms; depth 1.7 to 2.2; hold 2.0 to 2.3; full (default) 3.8 to 5.1 ms.
+  old 3.3 to 3.5 ms; depth 1.7 to 2.2; hold 2.0 to 2.3; full (default for Kuwahara) 3.8 to 5.1 ms.
+- **Crisp Hybrid** (wiz-war-4zxb, Owyn: Hybrid still too blurry; pending his OK on `review/fx/hybrid/`): Hybrid uses
+  the `crisp` tuning unless `?paintSharp=` picks another (`?paintSharp=full` is the old Hybrid). Its brush radius is
+  2 CSS pixels (`?paintCss=` to compare) times the canvas DPR, so DPR-capped phones are no blurrier than desktops. It
+  runs at native resolution on canvases up to 1.1 M drawing-buffer pixels below 1.75 DPR (phones, the Library stage),
+  else at half resolution with that radius, whatever the zoom. The edge hold rises to 70% and the unsharp mask to 0.5.
+  Labels and other crisp-layer pieces stay unfiltered as before. `e2e/hybrid-shots.mjs` takes before/after shots of the
+  board and a Library wizard at desktop and phone for each quality tier, with each one's GPU time and a contact sheet.
+  perf3d with `GPU=1`: frame medians stay 16.7 ms and p95 about 18 ms at phone, tablet and desktop, the same as before.
 - **Library**: the 3D preview (`LibraryPreview3D.tsx`, the only Library canvas: pieces, forms, props, artifacts and
   effect panels) has a Look chooser under the stage (`preview.paintLook`, `preview.paint.*`; chips with
   `aria-pressed`) that reads and writes the same `graphics.paint` setting, hidden on low quality. It mounts

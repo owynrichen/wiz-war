@@ -109,7 +109,7 @@ if (process.env.LONG)
     [!!process.env.GLWRAP, Number(process.env.LONG_MS ?? 100)],
   );
 const phase = (p) => page.evaluate((p) => ((window.__phase = p), performance.mark(`phase:${p}`)), p).catch(() => {});
-await page.goto(`${base}/?view=${view}${process.env.LONG ? '&perf&debug3d' : ''}`);
+await page.goto(`${base}/?view=${view}${process.env.LONG ? '&perf&debug3d' : ''}${process.env.OFFLINE ? '&offline' : ''}`);
 await page.getByLabel('Players').selectOption(process.env.PLAYERS ?? '3');
 await page.getByLabel('Fill empty seats with').selectOption('competitive');
 await page.getByRole('button', { name: 'Create match' }).click();
@@ -332,7 +332,16 @@ async function dumpLong() {
 }
 await dumpLong();
 if (done) await phase('replay');
-if (done)
+// offline (the in-browser host, specs/017-offline-play): the replay comes from IndexedDB, not the server
+if (done && process.env.OFFLINE)
+  try {
+    await page.getByRole('button', { name: 'Watch replay' }).click();
+    await page.locator('.replay-controls').waitFor();
+    replay = { offline: true, end: await page.locator('.replay-controls').innerText() };
+  } catch (e) {
+    errors.push(`offline replay: ${e.message.split('\n')[0]}`);
+  }
+else if (done)
   try {
     const href = await page.locator('.endgame a', { hasText: 'Download replay' }).getAttribute('href');
     const rec = await (await page.request.get(new URL(href, base).toString())).json();

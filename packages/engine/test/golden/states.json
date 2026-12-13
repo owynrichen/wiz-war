@@ -129,5 +129,15 @@
     "seq": 106,
     "final": "07b466d370539f78fae25d663b6128f6",
     "marks": ["4badc2239e847c1615ca179621721cba"]
+  },
+  "9e-refill-40-2p-casual": {
+    "seq": 117,
+    "final": "591b38bfc7a6845ff4ee576249df57a6",
+    "marks": ["e46c90024cef27eb83aa184b9f5e9d7a", "a5b3a7ea82b636f44ccf822219a06377"]
+  },
+  "9e-refill-41-3p-tactical": {
+    "seq": 137,
+    "final": "be9883cd93683ebffa37ccd0b23a0e8e",
+    "marks": ["1a9b616565a91b7e36ccc2dcf2c868f8", "3c942be54f4a82b3db7b04b2a75128d3"]
   }
 }

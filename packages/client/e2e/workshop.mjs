@@ -79,6 +79,31 @@ await check('validation', async () => {
   if (!(await page.getByRole('button', { name: 'Try it' }).isDisabled())) throw new Error('Try it enabled on an invalid card');
   await page.getByLabel('Name', { exact: true }).fill('Firebolt');
 });
+// the look in play (specs/016-workshop-improvements WS-3): an effect suggests its paintings, a colour, sounds, a preview
+await check('look in play: effect, paintings, colour, sounds, preview', async () => {
+  await tab('Edit');
+  const fx = page.getByRole('group', { name: 'In play' });
+  await fx.getByRole('radio', { name: 'Beam', exact: true }).check({ timeout: 15000 });
+  await fx.getByRole('button', { name: 'Use Mental Force' }).click();
+  const art = page.getByLabel('Painting', { exact: true });
+  if ((await art.inputValue()) !== 'Mental Force') throw new Error(`painting ${await art.inputValue()}`);
+  if (!(await art.locator('optgroup[label="Suggested for Beam"] option').count())) throw new Error('no suggested paintings');
+  await fx.getByRole('radio', { name: 'Another colour' }).check();
+  await fx.getByLabel('Pick a colour').fill('#202020');
+  await fx.getByText('hard to see on the board').waitFor({ timeout: 5000 });
+  await fx.getByRole('radio', { name: 'Rose', exact: true }).check();
+  if (await fx.getByText('hard to see').count()) throw new Error('warning stays on a palette colour');
+  await fx.getByLabel('Impact sound').selectOption({ label: 'Silent' });
+  await fx.getByLabel('Cast sound').selectOption({ label: 'Portal' });
+  await shot('fx-picker');
+  // the preview plays it on a small board, beside the card
+  await tab('Preview');
+  await page.getByText('Ready to try.').waitFor({ timeout: 5000 });
+  await page.locator('.workshop-preview').getByRole('button', { name: 'Play effect' }).click({ timeout: 10000 });
+  await page.locator('.workshop-fx-preview svg').first().waitFor({ timeout: 10000 });
+  await shot('fx-preview');
+  await tab('Edit');
+});
 await check('accessible', axe);
 await check('drafts persist', async () => {
   await page.waitForTimeout(600);
@@ -296,6 +321,9 @@ await check('v2: an item, an area attack and a global effect', async () => {
   await page.getByLabel('What it targets').selectOption({ label: 'The whole board (a global effect)' });
   await page.getByLabel('Squares of sight').fill('2');
   await page.getByRole('button', { name: 'Add an effect as it starts' }).click();
+  // its marker and tint over the board (specs/016-workshop-improvements WS-4)
+  await page.getByLabel('Marker over the board').selectOption({ label: 'Gravity rune' });
+  await page.getByLabel('Board tint while it lasts').selectOption({ label: 'Gold' });
   const globalText = await page.getByLabel('Rules text').getAttribute('placeholder');
   if (!/No one can see farther than 2 squares/.test(globalText ?? '') || !/drops all items/.test(globalText ?? '')) throw new Error(`global text ${globalText}`);
   await tab('Preview');
@@ -308,8 +336,36 @@ await check('v2: accessible', axe);
 await check('v2: try the global effect', async () => {
   await page.getByRole('button', { name: 'Try it' }).click({ timeout: 10000 });
   await page.locator('img[alt="Swiftstone"]').first().waitFor({ state: 'attached', timeout: 30000 });
+  // cast it: the board shows its marker and tint
+  await page.keyboard.press('Escape');
+  await page
+    .locator('.hand .card.usable', { hasText: 'Swiftstone' })
+    .first()
+    .evaluate((b) => b.click());
+  const act = page.locator('.card-inspect .card-action, .card-inspect .card-target').first();
+  await act.evaluate((b) => b.click());
+  // the 2D board draws it in the page; the 3D table in its canvas (the result panel shows the cast happened)
+  if (process.env.VIEW === '3d') await page.locator('.sandbox-result').waitFor({ timeout: 20000 });
+  else await page.locator('.card-marker-global').first().waitFor({ state: 'attached', timeout: 20000 });
   await shot('v2-sandbox');
   await backFromSandbox();
+});
+// a practice opponent that can't start stops the sandbox with its message, never silently (WS-1.5)
+await check('sandbox: a broken opponent shows its error', async () => {
+  await page.route('**/sandbox.worker*', (r) => r.abort());
+  try {
+    await page.getByRole('button', { name: 'Try it' }).click({ timeout: 10000 });
+    await end.waitFor({ timeout: 60000 });
+    await endTurn();
+    await page.getByRole('heading', { name: 'The practice match stopped' }).waitFor({ timeout: 75000 });
+    for (const name of ['Reset', 'Copy details', 'Back to the editor']) await page.getByRole('button', { name, exact: true }).waitFor({ timeout: 5000 });
+    await page.getByText("The practice opponent couldn't play.").waitFor({ timeout: 5000 });
+    await shot('sandbox-broken');
+    await page.getByRole('button', { name: 'Back to the editor', exact: true }).click();
+    await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 10000 });
+  } finally {
+    await page.unroute('**/sandbox.worker*');
+  }
 });
 await check('right to left', async () => {
   await page.evaluate(() => (document.documentElement.dir = 'rtl'));

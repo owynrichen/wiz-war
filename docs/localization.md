@@ -10,7 +10,7 @@ way from the start (constitution III).
 | Interface (screens, buttons, tooltips, screen-reader labels) | `t('area.key', { name })` (`packages/client/src/i18n.ts`) | `data/locales/en.ui.json` |
 | Library entries | `t('library.…')` | `data/locales/en.library.json` (registered by `libraryText.ts`, with the Library chunks, not the first screen) |
 | Rules reference | `t('rules.…')` | `data/locales/en.rules.json` (registered by `rulesText.ts` with `rulesData`; `rules.link` and `rules.opening`, shown on the first screen, are in `en.ui.json`); the Overview, Turn and 3D table figures' text in `data/locales/en.rules-figures.json` (registered by `rulesFiguresData.ts`, with the rules chunk) |
-| Card Workshop | `t('workshop.…')` | `data/locales/en.workshop.json` (registered by `workshop/Workshop.tsx`, with its chunk) and `en.sandbox.json` (the sandbox's result panel and set-ups, registered by their lazy chunks); player-made card names and text are the author's, shown as written with `dir="auto"`; text left to the game is generated in the reader's language (`workshop/customCards.ts`; a building-block card's sentences are engine messages `custom.text.*` in `data/locales/engine/en.custom.json`) |
+| Card Workshop | `t('workshop.…')` | `data/locales/en.workshop.json` (registered by `workshop/Workshop.tsx`, with its chunk) and `en.sandbox.json` (the sandbox's result panel and set-ups, registered by their lazy chunks) and `en.fx.json` (the look-in-play picker and its validation messages, registered by `workshop/FxPicker.tsx`); player-made card names and text are the author's, shown as written with `dir="auto"`; text left to the game is generated in the reader's language (`workshop/customCards.ts`; a building-block card's sentences are engine messages `custom.text.*` in `data/locales/engine/en.custom.json`) |
 | Card names, rules text, traits, labels | `cardName(id)`, `cardRulesText(id)`, … | `data/locales/en.json` (generated: `npm run locale:extract`) |
 | Engine log lines, action labels, prompts, options, rule errors | `log(s, type, m('log.…', params))`, `fail(m('error.…'))`, `label: m('action.…')` | `data/locales/engine/en.*.json` |
 | Server errors | `new RuleError(msg('server.…'))` | `data/locales/engine/en.server.json` |
@@ -41,7 +41,7 @@ engine throws "Message spliced into text" if one turns up as `[object Object]`.
     longer run).
 - `npm run build && npm run soak:i18n`: a real browser walks the lobby, waiting room, a whole match (2D and 3D),
   prompts, the end of the game, the replay and the Library in both test languages. It reports English left on
-  screen, clipped text, squeezed fields, and a layout that didn't mirror. `OUT=dir` saves screenshots.
+  screen, clipped text (visually hidden `.sr-only` text is clipped on purpose and skipped), squeezed fields, and a layout that didn't mirror. `OUT=dir` saves screenshots.
 - Try it yourself: `?lang=pseudo` (accented and ~35% longer) or `?lang=pseudo-rtl` (the same, right to left).
 
 ## Adding a language

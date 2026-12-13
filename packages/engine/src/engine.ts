@@ -442,6 +442,9 @@ export function advance(s: GameState) {
       }
       if (s.turn.flags.endMoveCast) {
         s.turn.phase = 'discardDraw';
+        // a creature's activation ends with its wizard's move-and-cast phase (a pickup through it, say, can end the
+        // phase): left open, every draw and discard is refused and the turn can never finish (wiz-war-czh.32)
+        if (s.turn.activation) delete s.turn.activation;
         log(s, 'phase', m('log.toDiscardDraw', { name: act.name }), act.id);
       }
       return;
@@ -466,6 +469,9 @@ export function advance(s: GameState) {
 // Turn structure
 // ---------------------------------------------------------------------------
 
+/** Who was alive when the action now being applied started (for R-17a); not game state, so it never reaches a digest. */
+const aliveBeforeAction = new WeakMap<GameState, Set<PlayerId>>();
+
 export function checkWin(s: GameState) {
   if (s.winner) return;
   const alive = alivePlayers(s);
@@ -475,7 +481,14 @@ export function checkWin(s: GameState) {
     return;
   }
   if (alive.length === 0) {
-    s.winner = s.players[s.turn.active].id;
+    // R-17a (specs/018): a wizard who dies in the action cannot win, so when everyone left dies together the active
+    // player loses and the first of the others still in the game before the action, in turn order, wins.
+    const before = aliveBeforeAction.get(s);
+    const n = s.players.length;
+    const others = Array.from({ length: n - 1 }, (_, i) => s.players[(s.turn.active + 1 + i) % n]);
+    const p = others.find((o) => !before || before.has(o.id)) ?? s.players[s.turn.active];
+    s.winner = p.id;
+    log(s, 'win', m('log.doubleKill', { name: p.name }), p.id);
     return;
   }
   const order = [...s.players.slice(s.turn.active), ...s.players.slice(0, s.turn.active)];
@@ -903,6 +916,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
   if (s.winner) fail(m('error.gameOver'));
   const p = player(s, env.playerId);
   const a = env.action;
+  aliveBeforeAction.set(s, new Set(alivePlayers(s).map((x) => x.id)));
   if (a.type === 'concede') {
     if (!p.alive) fail(m('error.alreadyEliminated'));
     log(s, 'concede', m('log.concedes', { name: p.name }), p.id);
@@ -1170,6 +1184,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
 
 export function maxDraw(s: GameState, p: PlayerState): number {
   const extra = itemStat(s, p, 'draw');
+  if (s.options?.refillHand) return Math.max(0, handLimit(s, p) - handCount(s, p));
   return Math.max(0, Math.min(2 + extra, handLimit(s, p) - handCount(s, p)));
 }
 

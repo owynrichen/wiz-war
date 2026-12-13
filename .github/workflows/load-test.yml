@@ -1,0 +1,63 @@
+name: load-test
+
+# The staging load and soak test on demand (wiz-war-czh.18, docs/architecture/deploy-selfhosted.md#load-testing):
+# tools/load-test.ts --staging against https://wizwar-staging.owynrichen.com, compared with docs/perf/load-baseline.json.
+# promote.yml runs the same step itself before a risky promote (its load_test input). Never touches production.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Image tag staging must be running (empty: whatever it runs)'
+        required: false
+        default: ''
+      minutes:
+        description: 'Hold minutes (at most 25)'
+        required: false
+        type: number
+        default: 15
+      players:
+        description: 'AI-match players (at most 24)'
+        required: false
+        type: number
+        default: 12
+      pvp:
+        description: 'Human-vs-human pairs (at most 4)'
+        required: false
+        type: number
+        default: 2
+
+concurrency:
+  group: load-test-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    name: staging load test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Load test
+        env:
+          TAG: ${{ inputs.tag }}
+          MINUTES: ${{ inputs.minutes }}
+          PLAYERS: ${{ inputs.players }}
+          PVP: ${{ inputs.pvp }}
+          STAGING_METRICS_TOKEN: ${{ secrets.STAGING_METRICS_TOKEN }}
+        run: |
+          npm run -s load-test:staging -- ${TAG:+--tag "$TAG"} --minutes "$MINUTES" --players "$PLAYERS" --pvp "$PVP" \
+            --summary "$GITHUB_STEP_SUMMARY" --write-baseline load-result.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: load-test-result
+          path: load-result.json
+          if-no-files-found: ignore

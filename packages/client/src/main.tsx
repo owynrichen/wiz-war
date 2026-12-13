@@ -10,12 +10,21 @@ import { installTelemetry, warn, watchSettings } from './telemetry';
 import { getSetting, settings, type SettingKey } from './settings';
 import { installAudio } from './audio';
 import { setSettingsSource } from './audio/audioSettings';
+import { registerServiceWorker } from './offline/pwa';
+import { OFFLINE_MODE } from './offline/mode';
+import { watchForUpdates } from './appUpdate';
 
 captureConsole();
 installErrorReporting();
 setMissingKeyHandler((key) => warn('wizwar.client.i18n.missing_key', 'Missing interface text', { 'wizwar.i18n.key': key }));
 // the OpenTelemetry SDK loads after the first paint, and not at all when the player opted out
 installTelemetry();
+// the service worker for offline play and the install prompt (specs/017-offline-play)
+registerServiceWorker();
+// a tab left open across a deploy: a new build on the server, or a code chunk it no longer has (wiz-war-ew3u)
+watchForUpdates({ poll: !OFFLINE_MODE });
+// problem reports and telemetry made offline go out once the device is online again
+window.addEventListener('load', () => void import('./offline/outbox').then((m) => m.installOutbox()), { once: true });
 // the audio engine loads on the first gesture (autoplay policy), never with the first paint
 installAudio();
 

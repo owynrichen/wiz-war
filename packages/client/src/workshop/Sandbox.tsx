@@ -28,13 +28,15 @@ function aiMover() {
     worker = null;
   }
   let next = 0;
+  let failed: string | null = null;
   const waiting = new Map<number, (r: { action?: Action | null; error?: string }) => void>();
   if (worker) {
     worker.onmessage = (e) => waiting.get(e.data.id)?.(e.data);
-    // a worker that fails to load (or a chunk it imports) answers no one: fail every waiting ask, visibly
+    // a worker that fails to load (or a chunk it imports) answers no one: fail every waiting ask, and every later
+    // one at once (it can fail before the opponent's first turn), visibly
     const fail = (e: Event) => {
-      const error = (e as ErrorEvent).message || t('workshop.sandbox.workerFailed');
-      for (const r of [...waiting.values()]) r({ error });
+      failed = (e as ErrorEvent).message || t('workshop.sandbox.workerFailed');
+      for (const r of [...waiting.values()]) r({ error: failed });
     };
     worker.onerror = fail;
     worker.onmessageerror = fail;
@@ -47,6 +49,7 @@ function aiMover() {
           for (const a of actions) applyActionMut(s, a);
           return { action: chooseAction(s, AI, { style: 'tactical', seed, budgetMs: 400 }) };
         });
+      if (failed) return Promise.resolve({ error: failed });
       const id = ++next;
       return new Promise((ok) => {
         waiting.set(id, (r) => (waiting.delete(id), ok(r)));
@@ -102,8 +105,11 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
   const [cast, setCast] = useState<{ at: Snapshot; moveIndex: number } | null>(null);
   const [setupOpen, setSetupOpen] = useState(false);
   const thinking = useRef(false);
-  const ai = useMemo(aiMover, []);
+  // the opponent's worker: started again by Reset after it failed (a load error, a silence)
+  const [ai, setAi] = useState(aiMover);
   useEffect(() => () => ai.stop(), [ai]);
+  const [aiBroke, setAiBroke] = useState(false);
+  const aiBrokeRef = useRef(false);
 
   const rebuild = useCallback((next: SandboxSetup, config: MatchConfig, keep = 0) => {
     const s = newGame(config);
@@ -121,6 +127,9 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
     setCast(null);
     setError(null);
     setBroken(null);
+    if (aiBrokeRef.current) setAi(aiMover());
+    aiBrokeRef.current = false;
+    setAiBroke(false);
     setVersion((v) => v + 1);
   }, []);
 
@@ -151,7 +160,11 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
       void ai.ask(config, [...moves.current], moves.current.length).then((r) => {
         if (mine !== gen.current) return;
         thinking.current = false;
-        if (r.error) return setBroken(r.error);
+        if (r.error) {
+          aiBrokeRef.current = true;
+          setAiBroke(true);
+          return setBroken(r.error);
+        }
         // like the server's AI seats: an action the engine refuses (or none) falls back to the last legal one
         let m: Move | null = r.action ? { playerId: AI, action: r.action } : null;
         if (m) {
@@ -263,7 +276,7 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
       <main className="workshop-broken center">
         <Panel as="section" aria-labelledby="sandbox-broken">
           <h1 id="sandbox-broken">{t('workshop.sandbox.broken')}</h1>
-          <p>{t('workshop.sandbox.brokenHelp')}</p>
+          <p>{t(aiBroke ? 'workshop.sandbox.aiBrokenHelp' : 'workshop.sandbox.brokenHelp')}</p>
           <pre dir="ltr">{broken}</pre>
           <div className="sandbox-broken-actions">
             <Button onClick={reset}>{t('workshop.sandbox.reset')}</Button>

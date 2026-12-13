@@ -113,6 +113,10 @@ function open(url: string, headers: Record<string, string> = {}) {
   return { ws, msgs, ready, closed };
 }
 const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+/** resolves once `cond` holds (polled every 5 ms); fails after 5 s instead of guessing how long a reply takes */
+async function until(cond: () => boolean, ms = 5000) {
+  for (const end = Date.now() + ms; !cond(); await wait(5)) if (Date.now() > end) throw new Error('timed out waiting for a reply');
+}
 
 describe('server hardening', () => {
   it('sends security headers', async () => {
@@ -120,6 +124,8 @@ describe('server hardening', () => {
     try {
       const res = await fetch(`http://localhost:${srv.port}/api/health`);
       expect(res.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
+      // the service worker and module workers come only from this origin (specs/017-offline-play)
+      expect(res.headers.get('content-security-policy')).toContain("worker-src 'self'");
       expect(res.headers.get('x-content-type-options')).toBe('nosniff');
     } finally {
       await srv.close();
@@ -186,7 +192,7 @@ describe('server hardening', () => {
   });
 
   it('rate limits floods and limits new guests per IP', async () => {
-    const srv = await startServer(0, { limits: { msgRate: 1, msgBurst: 12, maxDropped: 10, newGuestsPerMinute: 2 } });
+    const srv = await startServer(0, { limits: { msgRate: 0.001, msgBurst: 12, maxDropped: 10, newGuestsPerMinute: 2 } });
     try {
       const url = `ws://localhost:${srv.port}/ws`;
       const c = open(url);
@@ -197,26 +203,24 @@ describe('server hardening', () => {
 
       const d = open(url);
       await d.ready;
+      // wait on the replies themselves, not on wall-clock sleeps (they flaked on loaded CI runners, wiz-war-dlv7)
+      const welcomes = () => d.msgs.filter((m) => m.t === 'welcome').length;
       d.ws.send(JSON.stringify({ t: 'auth', name: 'one' }));
-      await wait(100);
+      await until(() => welcomes() === 1);
       d.ws.send(JSON.stringify({ t: 'auth', name: 'two' }));
-      await wait(100);
+      await until(() => welcomes() === 2);
       d.ws.send(JSON.stringify({ t: 'auth', name: 'three' }));
-      await wait(100);
-      expect(d.msgs.filter((m) => m.t === 'welcome')).toHaveLength(2);
-      expect(d.msgs.some((m) => /Too many new players/.test(m.message ?? ''))).toBe(true);
+      await until(() => d.msgs.some((m) => /Too many new players/.test(m.message ?? '')));
+      expect(welcomes()).toBe(2);
       // returning with a known token is always allowed
       const token = d.msgs.find((m) => m.t === 'welcome').token;
       d.ws.send(JSON.stringify({ t: 'auth', token }));
-      await wait(100);
-      expect(d.msgs.filter((m) => m.t === 'welcome')).toHaveLength(3);
+      await until(() => welcomes() === 3);
       // invalid actions get a validation error, not a crash
       d.ws.send(JSON.stringify({ t: 'action', matchId: 'x', action: { type: 'move', dir: 'UP' } }));
       d.ws.send(JSON.stringify({ t: 'configure', matchId: 'x', patch: 5 }));
       d.ws.send(JSON.stringify(42));
-      await wait(100);
-      expect(d.msgs.some((m) => m.message === 'Invalid direction')).toBe(true);
-      expect(d.msgs.some((m) => m.message === 'Bad message')).toBe(true);
+      await until(() => d.msgs.some((m) => m.message === 'Invalid direction') && d.msgs.some((m) => m.message === 'Bad message'));
       d.ws.close();
     } finally {
       await srv.close();

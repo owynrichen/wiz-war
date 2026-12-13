@@ -3,6 +3,7 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 import { getVersion } from '../../scripts/version.mjs';
 import type { ArtManifest } from '../engine/src/art';
 import { artManifestView, viewForImport } from './src/artManifestView';
@@ -93,6 +94,21 @@ export default defineConfig({
         this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: CLIENT_VERSION }) });
       },
     },
+    // the service worker (specs/017-offline-play): our src/sw.ts with the app shell's file list injected (Workbox
+    // injectManifest), served as /sw.js; registered by src/offline/pwa.ts, the manifest is public/site.webmanifest
+    VitePWA({
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      injectRegister: false,
+      manifest: false,
+      injectManifest: {
+        globPatterns: ['index.html', 'site.webmanifest', 'favicon.ico', 'icons/*.png', 'static/**/*.{js,css,woff2,webp,png,svg,json}'],
+        // the hashed /static/ files are their own revision
+        dontCacheBustURLsMatching: /^static\//,
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+      },
+    }),
   ],
   build: {
     assetsDir: 'static',
@@ -116,7 +132,7 @@ export default defineConfig({
           if (school) return `engine-${school[1] ?? school[2]}`;
           if (/packages\/engine\/src\/(creatures|creatureCards|expansions\/(bestial|bestialCore))\.ts$|data\/locales\/engine\/en\.creatures\.json/.test(id)) return 'engine-bestial';
           if (/packages\/engine\/src\/expansions\//.test(id)) return 'engine-malefic';
-          if (/packages\/engine\/src\/(msgFormat|schools|look|art|protocol|locale|cardSchema)\.ts$|data\/art\/|data\/locales\/engine\/en\.server\.json/.test(id)) return 'engine-core';
+          if (/packages\/engine\/src\/(msgFormat|schools|look|art|protocol|viewPatch|locale|cardSchema)\.ts$|data\/art\/|data\/locales\/engine\/en\.server\.json/.test(id)) return 'engine-core';
           if (/packages\/engine\/src\/(msg|data)\.ts$|data\/(cards|boards|locales\/engine)\//.test(id)) return 'engine-text';
           if (/packages\/engine\/src\//.test(id)) return 'engine-rules';
         },

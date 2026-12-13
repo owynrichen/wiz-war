@@ -155,7 +155,7 @@ async function settingsJourney(viewport, label, lang = 'en') {
   await dialog.waitFor();
   const tabs = dialog.getByRole('tab');
   const n = await tabs.count();
-  if (n !== 7) fail(`settings has ${n} tabs, not 7`);
+  if (n !== 8) fail(`settings has ${n} tabs, not 8`);
   for (let i = 0; i < n; i++) {
     await tabs.nth(i).click();
     await audit(page, `${label} settings tab ${i}`);

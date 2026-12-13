@@ -6,6 +6,8 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import { getVersion } from '../../../scripts/version.mjs';
 import { MatchManager, type ServerMessage } from './match.js';
 import { dispatch } from '@wizwar/host';
+import { buildOfflinePacks, type OfflinePacks } from './offlinePacks.js';
+import { checkOfflineResult, MAX_OFFLINE_RESULT_BYTES } from './offlineResults.js';
 import type { MatchStore } from './store.js';
 import { geoFromHeaders, uxEventsFromOtlp, type AnalyticsStore } from './analytics.js';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
@@ -315,6 +317,8 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   const createsByIp = new WindowCounter(limits.matchCreatesPerMinute, 60_000);
   const createsByGuest = new WindowCounter(limits.matchCreatesPerMinute, 60_000);
   const clientErrorsByIp = new WindowCounter(limits.clientErrorsPerMinute, 60_000);
+  // shared offline results (specs/017-offline-play): a device flushes its outbox in one go, so a burst is normal
+  const offlineResultsByIp = new WindowCounter(30, 60_000);
   const clientErrorsTotal = new WindowCounter(limits.clientErrorsTotalPerMinute, 60_000);
 
   const reportsByIp = new WindowCounter(limits.reportsPerHour, 3_600_000);
@@ -593,6 +597,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
    * test. Only booleans and HTTP statuses come back: no URLs, tokens or bodies. Cached briefly, so it can't be used
    * to make the pod hammer GitHub or the collector. */
   const probeFetch = opts.probeFetch ?? fetch;
+  let offlinePacks: OfflinePacks | undefined;
   let deepCache: { at: number; body: Promise<Record<string, unknown>> } | null = null;
   const deepHealth = async () => {
     const dataDir = (() => {
@@ -664,6 +669,33 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     if (path === '/api/health') return json(res, 200, { ok: true, version });
     // smokeMatches: this server keeps `smoke` matches out of the store and analytics (scripts/smoke-deploy.mjs)
     if (path === '/api/version') return json(res, 200, { version, client: clientVersion(), smokeMatches: true });
+    if (path === '/api/offline/packs') {
+      // what a device downloads for offline play (specs/017-offline-play): built once per server run
+      offlinePacks ??= buildOfflinePacks(ASSETS_DIR, join(REPO_ROOT, 'data'), version);
+      res.setHeader('Cache-Control', 'no-cache');
+      return json(res, 200, offlinePacks);
+    }
+    if (path === '/api/offline/results' && req.method === 'POST') {
+      const ip = ipOf(req);
+      if (!originAllowed(req.headers.origin || undefined, req.headers.host, allowlist)) {
+        securityEvent('origin_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR_URL_PATH]: path });
+        return json(res, 403, { error: 'Origin not allowed' });
+      }
+      if (!offlineResultsByIp.hit(ip)) {
+        securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.limit]: 'offline_results' });
+        req.resume();
+        return json(res, 429, { error: 'Too many results' });
+      }
+      return readJson(req, res, ip, MAX_OFFLINE_RESULT_BYTES, 'offline_result_too_large', (body) => {
+        const r = checkOfflineResult(body, `off-${randomUUID().slice(0, 8)}`);
+        if (!r.ok) {
+          securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: `offline_result_${r.reason}` }, 'INFO');
+          return json(res, r.status, { error: r.reason });
+        }
+        opts.analytics?.recordMatch(r.record);
+        return json(res, 202, { ok: true });
+      });
+    }
     if (path === '/api/matches') return json(res, 200, manager.list());
     if (path === '/api/client-errors') return clientErrors(req, res);
     if (path === '/api/reports' && req.method === 'POST') {
