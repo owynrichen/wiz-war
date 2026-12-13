@@ -1,6 +1,6 @@
 # Change safety: how a change is proven safe to ship
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 How we show today that a change is safe, good to promote and won't cause significant regressions, from the commit to
 production, and an adversarial review of where that chain can let a bad change through (bead `wiz-war-czh`, epic
@@ -63,7 +63,7 @@ push has already landed on `main`.
 | `plan` (`tools/ci-plan.mjs`, `tools/repo-hygiene.mjs`) | picks the lane; docs-only pushes skip e2e and docker; no tracked `node_modules` or out-of-repo symlinks (Argo CD refuses them) | a misclassified path (a `.md` file read at runtime, such as a rules text) skips e2e |
 | `build`, `test`, `coverage` | as the local gates, on a clean checkout; `npm audit` summary (critical runtime advisories fail, [ci.md](ci.md#npm-audit)) | client coverage, migration of old data |
 | `docker` | the image builds, refuses `E2E_SCENARIO` in production, serves `/api/health`, `/api/version` for server and client, an asset, the SPA, `/data` writable | that every runtime directory is in the image (only one asset path is probed: `assets/rules` was missed, `19d9dcd`), or how the image behaves under the k8s security context and NetworkPolicy |
-| `e2e` PR shards (`2d-game`, `2d-a11y`, `2d-tutorial`, `2d-phone`, `2d-cues`, `3d-game`, `webkit-phone`, `webkit-phone-ui`) | the main flows in Chromium at desktop and phone sizes, catch-up, turn clock; the phone suites in WebKit as an iPhone, and the scene clock at 30/60/120 Hz | real iOS Safari and devices (ProMotion, GPU), Safari's own audio and keyboard behaviour |
+| `e2e` PR shards (`2d-game`, `2d-a11y`, `2d-tutorial`, `2d-phone`, `2d-phone-rtl`, `2d-phone-sizes`, `2d-cues`, `3d-game`, `3d-creatures`, `visual`, `webkit-phone`, `webkit-phone-ui`, `webkit-phone-layout`) | the main flows in Chromium at desktop and phone sizes, catch-up, turn clock; the phone suites in WebKit as an iPhone, and the scene clock at 30/60/120 Hz | real iOS Safari and devices (ProMotion, GPU), Safari's own audio and keyboard behaviour |
 | `e2e` main shards (camera, `perf3d`, tutorial sync and focus) | camera framing, follow, replay, 3D perf budgets on software GL | real-GPU performance, ProMotion 120 Hz |
 | slow lane (nightly, `full-e2e`): `counter-prompt`, `i18n-soak`, `ai-slow` | counter prompts at five sizes, pseudo and RTL soak, AI styles | **not a gate for the image**: a nightly failure doesn't block a promote |
 | `k8s` (only when `deploy/k8s` changes) | manifests valid | runtime effect of a policy change |

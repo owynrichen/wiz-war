@@ -11,46 +11,37 @@ export const SHARDS = {
   '2d-game': { lane: 'pr', suites: ['play', 'view', 'viewHint', 'boardDebug', 'look', 'settings'] },
   '2d-a11y': { lane: 'pr', suites: ['a11y', 'library', 'credits', 'audio', 'loading', 'menuTour', 'workshop', 'packs', 'expansions', 'houseRules', 'spellbook', 'creatures', 'dice', 'diceMulti'] },
   '2d-tutorial': { lane: 'pr', suites: ['tutorial', 'tutorialExpansions', 'telemetry', 'report', 'packModeration', 'playOffline', 'offline', 'hotseat', 'offlineDrafts'] },
-  '2d-phone': {
+  // the phone suites in three shards of about 8 minutes (wiz-war-217u: one shard took 24, the PR critical path)
+  '2d-phone': { lane: 'pr', suites: ['tutorialPhone', 'dialogs', 'menuTourPhone', 'packsPhone', 'tutorialExpansionsPhone'] },
+  '2d-phone-rtl': { lane: 'pr', suites: ['tutorialPhoneRtl', 'tutorialPhoneWideRtl', 'layout'] },
+  '2d-phone-sizes': {
     lane: 'pr',
-    suites: [
-      'tutorialPhone',
-      'tutorialPhoneRtl',
-      'tutorialPhoneWide',
-      'tutorialPhoneWideRtl',
-      'tutorialPhoneShort',
-      'dialogs',
-      'playPhone',
-      'playPhoneShort',
-      'menuTourPhone',
-      'layout',
-      'packsPhone',
-      'expansionsPhone',
-      'creaturesPhone',
-      'dicePhone',
-      'spellbookPhone',
-      'tutorialExpansionsPhone',
-    ],
+    suites: ['tutorialPhoneWide', 'tutorialPhoneShort', 'playPhone', 'playPhoneShort', 'creaturesPhone', 'dicePhone', 'spellbookPhone', 'expansionsPhone'],
   },
-  // workshopPhone here: the 2d-phone shard runs close to its 30 minutes (specs/016-workshop-improvements)
   '2d-cues': { lane: 'pr', suites: ['cardActions', 'dirCues', 'motion', 'workshopPhone'] },
   visual: { lane: 'pr', suites: ['visual'] },
   '3d-game': { lane: 'pr', suites: ['play3d', 'rotateSector', 'turnClock', 'soloWait', 'catchUp', 'dice3d', 'resize'] },
   // Bestial Forces creatures picked on the 3D board; apart from play3d, whose turns ran out of time beside them
   '3d-creatures': { lane: 'pr', suites: ['creatures3d', 'creatures3dPhone', 'workshop3d'] },
   // Safari's engine as an iPhone (440x796 at DPR 3, touch, isMobile, Safari's user agent; G1 in change-safety.md), in
-  // two shards of about 10 minutes each
+  // three shards of about 8 minutes each
   'webkit-phone': {
     lane: 'pr',
     browser: 'webkit',
     env: { E2E_PHONE: '440x796', TOUCH: '1' },
-    suites: ['tutorialPhone', 'playPhone', 'playPhoneShort', 'report', 'audio', 'frameTiming'],
+    suites: ['tutorialPhone', 'playPhone', 'playPhoneShort', 'frameTiming'],
   },
   'webkit-phone-ui': {
     lane: 'pr',
     browser: 'webkit',
     env: { E2E_PHONE: '440x796', TOUCH: '1' },
-    suites: ['menuTourPhone', 'dialogs', 'layout', 'tutorialExpansionsPhone', 'playOfflineShort', 'offline', 'hotseat'],
+    suites: ['dialogs', 'playOfflineShort', 'offline', 'hotseat'],
+  },
+  'webkit-phone-layout': {
+    lane: 'pr',
+    browser: 'webkit',
+    env: { E2E_PHONE: '440x796', TOUCH: '1' },
+    suites: ['layout', 'menuTourPhone', 'tutorialExpansionsPhone', 'report', 'audio'],
   },
   // the main lane: every push to main
   '3d-camera-follow': { lane: 'main', suites: ['cameraFollow'] },
@@ -58,7 +49,9 @@ export const SHARDS = {
   '3d-camera-replay': { lane: 'main', suites: ['cameraReplay'] },
   '3d-perf': { lane: 'main', suites: ['perf3d'] },
   '2d-tutorial-sync': { lane: 'main', suites: ['tutorialOffScript', 'tutorialFocus'] },
-  '3d-tutorial-focus': { lane: 'main', suites: ['tutorialFocus3d', 'tutorialMc3d', 'tutorialMc3dPhone'] },
+  '3d-tutorial-focus': { lane: 'main', suites: ['tutorialFocus3d'] },
+  '3d-tutorial-mc': { lane: 'main', suites: ['tutorialMc3d'] },
+  '3d-tutorial-mc-phone': { lane: 'main', suites: ['tutorialMc3dPhone'] },
   // the slow lane: nightly, workflow_dispatch, or a pull request labelled full-e2e
   'counter-prompt': { lane: 'slow', suites: ['counterPrompt'] },
   'i18n-soak': { lane: 'slow', suites: ['pseudo', 'tutorialPseudo', 'tutorialPseudoRtl'] },
