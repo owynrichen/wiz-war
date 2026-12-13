@@ -400,3 +400,27 @@ export function inpAttributes(value: number, a: InpAttributionLike, hidden: bool
 
 /** Interactions slower than this get an attribution log (Google's "needs improvement" starts at 200 ms). */
 export const INP_LOG_MS = 200;
+
+/**
+ * Times the page was hidden (performance.now() ms), to tell a slow interaction from a backgrounded tab (wiz-war-d4z):
+ * a hidden tab's animation frames are paused, so the first frame back can measure as one long frame overlapping
+ * whatever was clicked. `hiddenDuring(from, to)` is true when the page was hidden at any point in that window.
+ */
+export function hiddenPeriods(hiddenNow: boolean, now: () => number = () => performance.now()) {
+  const periods: [number, number][] = [];
+  let since: number | null = hiddenNow ? 0 : null;
+  return {
+    change(hidden: boolean) {
+      if (hidden && since === null) since = now();
+      else if (!hidden && since !== null) {
+        periods.push([since, now()]);
+        if (periods.length > 50) periods.shift();
+        since = null;
+      }
+    },
+    hiddenDuring(from: number, to: number): boolean {
+      if (since !== null && since <= to) return true;
+      return periods.some(([s, e]) => s <= to && e >= from);
+    },
+  };
+}

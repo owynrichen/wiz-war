@@ -33,6 +33,7 @@ import {
   MAX_REPEATS,
   REPLY_TIMEOUT_MS,
   telemetryConfig,
+  hiddenPeriods,
   inpAttributes,
   metricContext,
   phaseOf,
@@ -492,6 +493,10 @@ describe('metric context (wiz-war-nyu)', () => {
     const m = posts.join();
     expect(m).toContain('wizwar.device.class');
     expect(m).toContain('wizwar.phase');
+    // one series per page load, so concurrent tabs don't read as counter resets (wiz-war-d4z)
+    const id = /"service\.instance\.id","value":\{"stringValue":"([0-9a-f]{16})"/.exec(m)?.[1];
+    expect(id).toBeDefined();
+    expect(scrub(id!)).toBe(id);
   });
 });
 
@@ -548,5 +553,24 @@ describe('INP attribution (wiz-war-4be)', () => {
     expect(a['wizwar.inp.processing_ms']).toBe(1200);
     expect(a['wizwar.inp.script.0']).toBe('8000ms FrameRequestCallback render @ /static/Board3D-abc.js');
     expect(a['wizwar.inp.script.1']).toBe('50ms a @ cdn.example/x.js');
+  });
+});
+
+describe('hidden-tab INP (wiz-war-d4z)', () => {
+  it('tells an interaction overlapping a hidden period from one after it', () => {
+    let t = 0;
+    const v = hiddenPeriods(false, () => t);
+    t = 1000;
+    v.change(true);
+    t = 40_000;
+    v.change(false);
+    expect(v.hiddenDuring(500, 41_000)).toBe(true);
+    expect(v.hiddenDuring(39_000, 39_500)).toBe(true);
+    expect(v.hiddenDuring(41_000, 42_000)).toBe(false);
+    expect(v.hiddenDuring(0, 900)).toBe(false);
+    t = 50_000;
+    v.change(true);
+    expect(v.hiddenDuring(49_000, 60_000)).toBe(true);
+    expect(hiddenPeriods(true).hiddenDuring(0, 1)).toBe(true);
   });
 });

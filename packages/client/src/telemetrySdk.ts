@@ -19,6 +19,7 @@ import {
   cappedEvents,
   cappedLog,
   ConnectionTelemetry,
+  hiddenPeriods,
   INP_LOG_MS,
   inpAttributes,
   Interactions,
@@ -103,9 +104,23 @@ export interface SdkOptions {
   metricIntervalMs?: number;
 }
 
+/** 16 hex characters: not a UUID or guest id, so the relay's scrubber keeps it. */
+export function instanceId(): string {
+  const b = new Uint8Array(8);
+  crypto.getRandomValues(b);
+  return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+}
+
 export function createTelemetry(cfg: TelemetryConfig = telemetryConfig(), opts: SdkOptions = {}): TelemetryImpl & { flush(): Promise<void> } {
   const post = opts.post ?? postJson;
-  const resource = resourceFromAttributes({ 'service.name': SCOPE, 'service.version': CLIENT_VERSION, 'telemetry.sdk.language': 'webjs' });
+  // Metrics are cumulative per page load: without an instance id every open tab writes the same Prometheus series
+  // and each one's lower count reads as a counter reset, inflating increase() (wiz-war-d4z). Random per page, not stored.
+  const resource = resourceFromAttributes({
+    'service.name': SCOPE,
+    'service.version': CLIENT_VERSION,
+    'service.instance.id': instanceId(),
+    'telemetry.sdk.language': 'webjs',
+  });
   const propagator = new W3CTraceContextPropagator();
 
   const tracerProvider = new TracerProvider({
@@ -240,14 +255,17 @@ export function createTelemetry(cfg: TelemetryConfig = telemetryConfig(), opts: 
     const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
     if (nav?.loadEventEnd) impl.record('histogram', 'wizwar.client.load.duration', nav.loadEventEnd / 1000, {});
     onLCP((m) => impl.record('histogram', 'wizwar.client.lcp', m.value / 1000, { 'wizwar.vital.rating': m.rating }));
-    // the page was hidden at some point: a long INP then is usually a backgrounded tab, not real jank
-    let hidden = document.visibilityState === 'hidden';
-    document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && (hidden = true));
+    // a page hidden during the interaction (or the long frame before it) measures the paused tab, not jank: it is
+    // logged with page_hidden but kept out of the INP histogram (wiz-war-d4z)
+    const visibility = hiddenPeriods(document.visibilityState === 'hidden');
+    document.addEventListener('visibilitychange', () => visibility.change(document.visibilityState === 'hidden'));
     onINP((m) => {
-      impl.record('histogram', 'wizwar.client.inp', m.value / 1000, { 'wizwar.vital.rating': m.rating });
+      const at = m.attribution.interactionTime ?? performance.now() - m.value;
+      const from = Math.min(at, ...(m.attribution.longAnimationFrameEntries ?? []).map((f) => f.startTime));
+      const hidden = visibility.hiddenDuring(from, at + m.value);
+      if (!hidden) impl.record('histogram', 'wizwar.client.inp', m.value / 1000, { 'wizwar.vital.rating': m.rating });
       if (m.value < INP_LOG_MS) return;
       // a span over the interaction, so the log has a trace id and lines up with the fetch and message spans
-      const at = m.attribution.interactionTime ?? performance.now() - m.value;
       const sp = startSpan('wizwar.inp', { 'wizwar.vital.rating': m.rating }, at, 'internal');
       impl.log('WARN', 'wizwar.client.inp.slow', 'Slow interaction to next paint', inpAttributes(m.value, m.attribution, hidden), sp, at + m.value);
       sp.end(at + m.value);

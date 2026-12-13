@@ -268,7 +268,9 @@ fetched when the player opted out. `window.__wizwarTelemetry.ready` is set once 
 | `privacy.telemetrySample` (migrated from `localStorage['wizwar.telemetry.sample']`), else `VITE_TELEMETRY_SAMPLE_RATIO` at build time, else 0.25 | Share of traces sampled (`ParentBased(TraceIdRatioBased)`); metrics and logs are not sampled |
 | `?debug` | Debug-level client logs are exported too (otherwise they stay in the console) |
 
-Export: spans in batches of up to 64 every 10 s, logs every 10 s, metrics every 60 s (cumulative); bodies over
+Export: spans in batches of up to 64 every 10 s, logs every 10 s, metrics every 60 s (cumulative, so the resource
+carries a random per-page `service.instance.id`, 16 hex characters, which Prometheus turns into `instance`: without
+it every open tab wrote the same series and their counts read as counter resets, wiz-war-d4z; sum over `instance`); bodies over
 60 KiB are dropped. On `pagehide` or when the tab is hidden everything batched is flushed with `navigator.sendBeacon`
 (`postJson` in `errorReporting.tsx`, shared with error reports; `fetch` with `keepalive` otherwise, sent again
 without `keepalive` if the browser refuses it: keepalive bodies share a 64 KiB in-flight quota, so two near-60 KiB
@@ -340,7 +342,7 @@ guest ids, e-mails and query strings, the relay's limits and scrubbing, and the 
 | `wizwar.client.i18n.missing_key` | an interface key missing from every bundle (once per key) |
 | `wizwar.client.message.unknown` | a server message type the client doesn't know |
 | `wizwar.client.quality.downgrade` | the 3D board dropped to low quality on its own |
-| `wizwar.client.inp.slow` | the page's INP is 200 ms or more (wiz-war-4be), from the `web-vitals/attribution` build, inside a `wizwar.inp` span over the interaction (so it has a trace id): `wizwar.inp.target` (CSS selector), `.event` (e.g. `pointerup`), `.interaction`, `.input_delay_ms`, `.processing_ms`, `.presentation_ms`, `.load_state`, `.page_hidden` (the page was hidden at some point: a long value is then usually a backgrounded tab), the long-animation-frame totals (`.loaf_count`, `.script_ms`, `.style_layout_ms`, `.paint_ms`) and the three longest scripts as `.script.0..2` (`<ms> <invoker> <function> @ <path>`, no query) |
+| `wizwar.client.inp.slow` | the page's INP is 200 ms or more (wiz-war-4be), from the `web-vitals/attribution` build, inside a `wizwar.inp` span over the interaction (so it has a trace id): `wizwar.inp.target` (CSS selector), `.event` (e.g. `pointerup`), `.interaction`, `.input_delay_ms`, `.processing_ms`, `.presentation_ms`, `.load_state`, `.page_hidden` (the page was hidden during the interaction or the long frame before it: a backgrounded tab, whose value is kept out of the `wizwar.client.inp` histogram, wiz-war-d4z), the long-animation-frame totals (`.loaf_count`, `.script_ms`, `.style_layout_ms`, `.paint_ms`) and the three longest scripts as `.script.0..2` (`<ms> <invoker> <function> @ <path>`, no query) |
 
 Sound load failures use `warn('wizwar.client.asset.failed', …)` with `wizwar.asset.kind = audio` (docs/architecture/audio.md).
 
