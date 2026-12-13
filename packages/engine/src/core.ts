@@ -33,6 +33,7 @@ export {
 export { applyAction, applyActionMut, RuleError, castVariants, itemUseVariants, counterOptions, energyValueOf, maxDraw } from './engine.js';
 export { listActions, type LegalAction } from './legal.js';
 export { copyState, viewFor, type GameView, type PlayerView } from './view.js';
+export { applyViewPatch, diffView, type PatchOp, type ViewPatch } from './viewPatch.js';
 export { victoryPoints, handCount, handLimit, baseSpeed, form, canSee } from './rules.js';
 export { IMPLS, implKey, slug } from './registry.js';
 export { CREATURE_RULES } from './hooks.js';
@@ -157,6 +158,7 @@ export {
   CLIENT_MESSAGE_TYPES,
   MAX_CLIENT_MESSAGE_BYTES,
   MIN_CLIENT_PROTOCOL,
+  PATCH_PROTOCOL,
   PROTOCOL_VERSION,
   SERVER_MESSAGE_TYPES,
   checkClientMessage,

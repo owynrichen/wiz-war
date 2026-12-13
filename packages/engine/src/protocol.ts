@@ -8,7 +8,9 @@
  */
 
 /** this build's protocol version: clients send it in `auth`, the server in `welcome` */
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
+/** the first protocol whose clients take `state` patches (wiz-war-i3m6): older clients keep getting full views */
+export const PATCH_PROTOCOL = 5;
 /** the oldest client protocol the server still serves; a client that sends no version counts as 1 */
 export const MIN_CLIENT_PROTOCOL = 1;
 /** the server's cap on one incoming WebSocket message (after per-message deflate is undone), bytes */
@@ -35,6 +37,8 @@ export type ClientMessage = Trace &
     | { t: 'lang'; lang: string }
     | { t: 'ready'; matchId: string }
     | { t: 'caughtUp'; matchId: string }
+    /** protocol 5: a `state` patch didn't fit this client's view (wiz-war-i3m6): send the full view again */
+    | { t: 'resync'; matchId: string }
   );
 export type ClientMessageType = ClientMessage['t'];
 
@@ -54,6 +58,7 @@ const CLIENT_FIELDS: Record<ClientMessageType, Record<string, FieldKind | `${Fie
   lang: { lang: 'string' },
   ready: { matchId: 'string' },
   caughtUp: { matchId: 'string' },
+  resync: { matchId: 'string' },
 };
 export const CLIENT_MESSAGE_TYPES = Object.keys(CLIENT_FIELDS) as ClientMessageType[];
 

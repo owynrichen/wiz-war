@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Action, GameView, LegalAction, WizardLook } from '@wizwar/engine';
+import { applyViewPatch, type ViewPatch } from '@wizwar/engine/src/viewPatch.js';
 import { PROTOCOL_VERSION, type ClientMessage as ProtocolClientMessage, type ClientMessageType, type ServerMessageType } from '@wizwar/engine/src/protocol.js';
 import type { CatchUp } from './catchUp';
 import { hasLanguage, lang, langFromUrl, msgText, setLocale } from './i18n';
@@ -108,6 +109,7 @@ export const clientMsg = {
   lang: (lang: string) => ({ t: 'lang', lang }),
   ready: (matchId: string) => ({ t: 'ready', matchId }),
   caughtUp: (matchId: string) => ({ t: 'caughtUp', matchId }),
+  resync: (matchId: string) => ({ t: 'resync', matchId }),
 } satisfies { [K in ClientMessageType]: (...a: any[]) => Extract<ProtocolClientMessage, { t: K }> };
 
 /** Every server message type this client handles (a new server message must be added here and to applyServerMessage). */
@@ -159,6 +161,36 @@ export function applyServerMessage(s: NetState, msg: any, sameMatch = false, now
       return { ...s, reloadRequired: true };
     default:
       return s;
+  }
+}
+
+/** The last view the server sent this connection (protocol 5 patches apply to it, wiz-war-i3m6). */
+export interface ViewBase {
+  matchId: string;
+  rev: number;
+  view: GameView;
+  actions: LegalAction[];
+}
+
+/**
+ * A `state` message with its view: a full one as sent, or a patch applied to `base` (copy-on-write: what didn't
+ * change stays the same objects). 'resync': the patch doesn't fit (another base, or none), ask for the full view.
+ */
+export function resolveState(
+  base: ViewBase | null,
+  msg: { matchId: string; view?: GameView; actions?: LegalAction[]; rev?: number; base?: number; patch?: ViewPatch; actionsPatch?: ViewPatch },
+): { view: GameView; actions: LegalAction[]; base: ViewBase | null } | 'resync' {
+  if (!msg.patch) {
+    const actions = msg.actions ?? [];
+    return { view: msg.view!, actions, base: typeof msg.rev === 'number' ? { matchId: msg.matchId, rev: msg.rev, view: msg.view!, actions } : null };
+  }
+  if (!base || base.matchId !== msg.matchId || base.rev !== msg.base || typeof msg.rev !== 'number') return 'resync';
+  try {
+    const view = applyViewPatch(base.view, msg.patch);
+    const actions = msg.actionsPatch ? applyViewPatch(base.actions, msg.actionsPatch) : (msg.actions ?? []);
+    return { view, actions, base: { matchId: msg.matchId, rev: msg.rev, view, actions } };
+  } catch {
+    return 'resync';
   }
 }
 
@@ -215,6 +247,8 @@ export function useNet(kind: TransportKind = wsTransport, slot = 0, enabled = tr
   const retry = useRef(0);
   const lastMatch = useRef<string | null>(null);
   const closed = useRef(false);
+  const viewBase = useRef<ViewBase | null>(null);
+  const resyncAsked = useRef<number | null>(null);
 
   const connect = useCallback(() => {
     wsEv('connect');
@@ -240,7 +274,20 @@ export function useNet(kind: TransportKind = wsTransport, slot = 0, enabled = tr
         setTimeout(connect, delay);
       },
       onMessage: (data) => {
-        const msg = JSON.parse(data);
+        let msg = JSON.parse(data);
+        if (msg.t === 'welcome') viewBase.current = null;
+        if (msg.t === 'state') {
+          const r = resolveState(viewBase.current, msg);
+          if (r === 'resync') {
+            // once per base: the full view answers every patch sent before it
+            if (resyncAsked.current !== msg.base) ws.send(JSON.stringify(clientMsg.resync(msg.matchId)));
+            resyncAsked.current = msg.base;
+            return;
+          }
+          viewBase.current = r.base;
+          resyncAsked.current = null;
+          if (msg.patch) msg = { ...msg, view: r.view, actions: r.actions };
+        }
         if (msg.t === 'state' || msg.t === 'match' || msg.t === 'error') noteAnswered();
         wsEv('message', { t: String(msg.t), serverVersion: msg.serverVersion, clientVersion: msg.clientVersion, error: msg.msg?.key ?? msg.message });
         if (left.current && ((msg.t === 'match' && msg.match?.id === left.current) || (msg.t === 'state' && msg.matchId === left.current))) return;

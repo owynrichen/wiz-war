@@ -118,6 +118,10 @@ describe('protocol over a socket (wiz-war-czh.16)', () => {
       const match = await c.next('match');
       c.send({ t: 'start', matchId: match.match.id });
       const state = await c.next('state');
+      // protocol 5: the next state is a patch to that one (wiz-war-i3m6)
+      c.send({ t: 'ready', matchId: match.match.id });
+      const statePatch = await c.next('state');
+      expect(statePatch).toMatchObject({ base: state.rev, rev: state.rev + 1 });
       c.send({ t: 'start', matchId: match.match.id });
       const error = await c.next('error');
       c.send({ t: 'auth', protocol: MIN_CLIENT_PROTOCOL - 1 });
@@ -126,7 +130,9 @@ describe('protocol over a socket (wiz-war-czh.16)', () => {
       const catchup: Extract<ServerMessage, { t: 'catchup' }> = { t: 'catchup', matchId: match.match.id, from: 0, views: [state.view], missed: 1 };
       const all: Record<ServerMessageType, unknown> = { welcome, lobby, match, state, catchup, error, reload };
       // GameView is the engine's: only its top-level keys are part of this golden file
-      await expect(JSON.stringify(Object.fromEntries(Object.entries(all).map(([k, v]) => [k, shape(v)])), null, 2) + '\n').toMatchFileSnapshot('__golden__/protocol-server.json');
+      await expect(JSON.stringify(Object.fromEntries(Object.entries({ ...all, statePatch: { ...statePatch, timer: null } }).map(([k, v]) => [k, shape(v)])), null, 2) + '\n').toMatchFileSnapshot(
+        '__golden__/protocol-server.json',
+      );
     } finally {
       await srv.close();
     }
