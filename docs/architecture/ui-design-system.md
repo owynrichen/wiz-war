@@ -71,7 +71,11 @@ mark on the chosen option; elsewhere the list stays the platform's); checkboxes 
 boxes with the check and gem marks; a checkbox with `role="switch"` (or `.ui-switch`) is a toggle; range inputs get a
 gold track and an emerald gem thumb; `.ui-segmented` is a fieldset of `label > input[type=radio]` drawn as one bar;
 `.ui-stepper` wraps a number field with ± buttons. The in-game top bar's chips (Wizards, Camera, Chronicle, Menu) are
-emerald gem pills there too, the open one lit parchment. Every rule is in `:where()` (zero specificity), so a
+Owyn's option A (wiz-war-x5yz): parchment tabs on tooled leather with gilt corner curls (`chip-tab.svg`, a 9-slice
+border image), the open one lit with a gold underline; the buttons in their panels are leather bookmark tabs with a gilt
+inline-start edge (`menu-tab.svg`, `menu-tab-rtl.svg` mirrored for right to left), all behind real text, at least
+`--ui-touch` tall, with plain parchment and ink in high contrast and system colours in forced colours. These chip rules
+are prefixed `:root` so they win over `gameStage.css` whichever loads first. Every rule is in `:where()` (zero specificity), so a
 screen's own layout wins, and `.ui-native` opts a control out; screens no longer set their controls' colours, borders
 or padding. Marks are one-colour SVG masks in `assets/ui/controls/` (manifest `ctl-*`) tinted with tokens, so high
 contrast and forced colours follow. Targets are 44 px (fields, and the label around a check or radio). The file loads

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="48" viewBox="0 0 120 48"><g transform="translate(120 0) scale(-1 1)">
+  <!-- Sub-menu item (option A, wiz-war-x5yz): a leather bookmark tab with a gilt edge at the inline start and a
+       notched tail at the end. 9-slice: border-image-slice 16 20 16 20. this is the right-to-left mirror of menu-tab.svg. -->
+  <defs>
+    <linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6436"/><stop offset=".5" stop-color="#83522a"/><stop offset="1" stop-color="#673e1e"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d77e"/><stop offset=".5" stop-color="#c8962e"/><stop offset="1" stop-color="#8a5f18"/></linearGradient>
+    <filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .05  0 0 0 0 0  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  </defs>
+  <path d="M4 3h108l-8 21 8 21H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="url(#l)"/>
+  <path d="M4 3h108l-8 21 8 21H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z" fill="#000" filter="url(#grain)"/>
+  <path d="M12 7h90l-6 17 6 17H12" fill="none" stroke="#3e2410" stroke-width="1.1" stroke-dasharray="3 2.5" opacity=".6"/>
+  <rect x="1" y="3" width="7" height="42" rx="2.5" fill="url(#g)"/>
+  <path d="M4 3h108" stroke="#c89a62" stroke-width="1" opacity=".6"/>
+</g></svg>

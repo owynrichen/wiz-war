@@ -6057,15 +6057,6 @@
       "rev": "e56d8a49cc"
     },
     {
-      "id": "ctl-chip",
-      "kind": "ui",
-      "image": null,
-      "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "note": "Not approved 2026-12-12: Owyn does not want the top-bar chips as emerald gems; superseded by wiz-war-x5yz (artistic chips)."
-    },
-    {
       "id": "ctl-slider",
       "kind": "ui",
       "image": null,
@@ -6077,6 +6068,48 @@
         "checklist": "docs/architecture/ui-design-system.md",
         "notes": "Painted form controls (#188, wiz-war-ntvt)."
       }
+    },
+    {
+      "id": "ctl-chip-tab",
+      "kind": "ui",
+      "image": "assets/ui/controls/chip-tab.svg",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Top-bar chips and panel buttons, option A of review/ui/chips (wiz-war-x5yz)."
+      },
+      "rev": "e84dbd00dc"
+    },
+    {
+      "id": "ctl-menu-tab",
+      "kind": "ui",
+      "image": "assets/ui/controls/menu-tab.svg",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Top-bar chips and panel buttons, option A of review/ui/chips (wiz-war-x5yz)."
+      },
+      "rev": "88cf2355bc"
+    },
+    {
+      "id": "ctl-menu-tab-rtl",
+      "kind": "ui",
+      "image": "assets/ui/controls/menu-tab-rtl.svg",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Top-bar chips and panel buttons, option A of review/ui/chips (wiz-war-x5yz)."
+      },
+      "rev": "9275513864"
     },
     {
       "id": "share-image",
