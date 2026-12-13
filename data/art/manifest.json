@@ -3530,9 +3530,13 @@
       "image": null,
       "model": "assets/models/creature-boggart.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "note": "Stage 2b textures approved by Owyn Richen 2026-12-12; stage 3 (rig and animation) in review (wiz-war-pjh.1.21).",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Shapes, textures and animation (stage 3c) approved: \"much better, approved!\" (wiz-war-pjh.1.21)."
+      },
       "rev": "e69ab563ff"
     },
     {
@@ -3541,9 +3545,13 @@
       "image": null,
       "model": "assets/models/creature-genie.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "note": "Stage 2b textures approved by Owyn Richen 2026-12-12; stage 3 (rig and animation) in review (wiz-war-pjh.1.21).",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Shapes, textures and animation (stage 3c) approved: \"much better, approved!\" (wiz-war-pjh.1.21)."
+      },
       "rev": "3d6a15167a"
     },
     {
@@ -3567,9 +3575,13 @@
       "image": null,
       "model": "assets/models/creature-minotaur.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "note": "Stage 2b textures approved by Owyn Richen 2026-12-12; stage 3 (rig and animation) in review (wiz-war-pjh.1.21).",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Shapes, textures and animation (stage 3c) approved: \"much better, approved!\" (wiz-war-pjh.1.21)."
+      },
       "rev": "266bbda316"
     },
     {
@@ -5892,6 +5904,150 @@
         "notes": "Malefic Curses card illustration (wiz-war-pjh.1.18)."
       },
       "rev": "0ab1511084"
+    },
+    {
+      "id": "embrace-of-jorogumo",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/embrace-of-jorogumo.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "da8ebdd25a"
+    },
+    {
+      "id": "eye-of-horus",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/eye-of-horus.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a6b70c4f4c"
+    },
+    {
+      "id": "hermes-sandals",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/hermes-sandals.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "6c5e2aa6e4"
+    },
+    {
+      "id": "ilmarinen-s-astrolabe",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/ilmarinen-s-astrolabe.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "2312e3657b"
+    },
+    {
+      "id": "medusa-s-gaze",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/medusa-s-gaze.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "473984f067"
+    },
+    {
+      "id": "mercy-of-quetzalcoatl",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/mercy-of-quetzalcoatl.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "5da9bdd95a"
+    },
+    {
+      "id": "phoenix-flames",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/phoenix-flames.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "6fd7fd4054"
+    },
+    {
+      "id": "planar-call",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/planar-call.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "c5dccf0973"
+    },
+    {
+      "id": "siren-song",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/siren-song.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "003517283f"
+    },
+    {
+      "id": "summon-boggart",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/summon-boggart.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "e82df4531d"
+    },
+    {
+      "id": "summon-genie",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/summon-genie.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "3323928c68"
+    },
+    {
+      "id": "summon-grendel",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/summon-grendel.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "821f74aff8"
+    },
+    {
+      "id": "summon-minotaur",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/summon-minotaur.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "a45314e7d6"
+    },
+    {
+      "id": "thor-s-hammer",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/thor-s-hammer.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "fd7b0aa1f0"
+    },
+    {
+      "id": "wrath-of-quetzalcoatl",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/wrath-of-quetzalcoatl.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "537abf43ab"
+    },
+    {
+      "id": "zeus-fury",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/zeus-fury.webp",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "rev": "64bf169bb9"
     },
     {
       "id": "frame",

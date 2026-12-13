@@ -75,6 +75,28 @@ export const SA2 = {
   'skull-scream': f('a howling gust of wind through a narrow cave and a hollow wooden rattle, rushing past', 1.5),
   ghost: f('a long hollow moan of wind through a broken window and cloth sheets flapping', 2),
   'life-drain': f('a deep slow gurgling drain of water through a pipe and a long exhaled breath', 1.5),
+  // Mythology creatures and relics (wiz-war-pjh.1.21): each creature's summon, attack, hit and death
+  'cast-mythology': f('a deep bronze temple gong, a choir-like swell of wind through marble columns and a distant roll of thunder', 2.5, { expect: 'swell' }),
+  'grendel-summon': f('a huge creature rising out of a bog, thick mud sucking and splashing, a deep guttural growl', 2),
+  'grendel-attack': f('a heavy two-handed smash on a stone floor, a deep beastly roar and a thud', 1.2),
+  'grendel-hit': f('a deep pained grunt of a big beast and a wet slap', 1),
+  'grendel-death': f('a long deep groaning roar fading away and a heavy body collapsing into wet mud', 2),
+  'genie-summon': f('a cork popping from a brass lamp and a great rushing swirl of smoke rising with a shimmering chime', 2),
+  'genie-attack': f('a sharp rushing whoosh of air and a booming magical burst like a gust slamming a door', 1.2),
+  'genie-hit': f('a short surprised exhale and a puff of smoke dispersing with a soft metallic ring', 1),
+  'genie-death': f('a long whoosh of smoke being sucked back into a brass lamp ending in a small clink', 2),
+  'boggart-summon': f('old floorboards creaking and popping up, a mischievous little giggle and a scurry', 1.5),
+  'boggart-attack': f('a quick scuffle, a small slap and a cheeky snicker', 1),
+  'boggart-hit': f('a small squeaky yelp and a soft tumble on wood', 1),
+  'boggart-death': f('a little wail fading away and a puff of dust settling on old floorboards', 1.5),
+  'minotaur-summon': f('heavy hooves stamping on stone, a deep bull snort and a low bellow echoing in a stone corridor', 2),
+  'minotaur-attack': f('a heavy axe swung through the air and biting into wood with a bull snort', 1.2),
+  'minotaur-hit': f('a deep bull grunt and a heavy hoof stumbling on stone', 1),
+  'minotaur-death': f('a long dying bull bellow, a heavy body falling and a metal axe clattering on stone', 2),
+  'relic-pickup': f('a warm bright golden chime and a soft sparkle of small bells', 1.2),
+  'hammer-throw': f('a heavy hammer spinning through the air with a crackle of electricity, a thunder crack on impact and a whoosh returning', 1.8),
+  'sandals-whoosh': f('a quick fluttering of small feathered wings and a fast rushing whoosh of air', 1),
+  'astrolabe-reroll': f('a brass mechanism ticking and whirring as gears turn, then a soft clear bell chime', 1.5),
   // the lasting effects' loops (ambience bus)
   'fog-loop': f('soft wind blowing over an empty moor, hollow and low, steady', 6, { loop: true }),
   'flood-loop': f('water lapping and trickling in a flooded stone cellar, steady', 6, { loop: true }),
@@ -144,6 +166,14 @@ const moves = [
 ];
 /** Malefic Curses sounds (sheet sfx-curses) */
 export const CURSES = ['cast-hexcraft', 'cast-chaos', 'cast-necromancy', 'prismatic', 'chaos-burst', 'bones', 'skull-scream', 'ghost', 'life-drain'];
+/** Mythology creature and relic sounds (sheet sfx-creatures) */
+export const CREATURES = [
+  ...['grendel', 'genie', 'boggart', 'minotaur'].flatMap((c) => ['summon', 'attack', 'hit', 'death'].map((a) => `${c}-${a}`)),
+  'relic-pickup',
+  'hammer-throw',
+  'sandals-whoosh',
+  'cast-mythology',
+];
 const LOUD = { 'wall-smash': -13, boom: -13, spikes: -14, 'wall-rise': -14, backlash: -15, teleport: -15 };
 
 export const SHEETS2 = {
@@ -178,5 +208,6 @@ export const SHEETS2 = {
     },
   },
   'sfx-curses': { bus: 'sfx', channels: 1, sprites: Object.fromEntries(CURSES.map((id) => [id, saSprite(id, undefined, LOUD[id])])) },
+  // 'sfx-creatures' (CREATURES) is in review: added once its room in the audio budget is settled (wiz-war-pjh.1.21)
   'sfx-ambience': { bus: 'ambience', channels: 1, sprites: Object.fromEntries(['fog-loop', 'flood-loop', 'fire-wall-loop', 'flies-loop'].map((id) => [id, saSprite(id)])) },
 };

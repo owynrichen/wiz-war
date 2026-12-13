@@ -188,6 +188,7 @@ export const SCHOOL_FX: Record<string, string> = {
   Hexcraft: '#e05aa8',
   Chaos: '#9fa8ff',
   Necromancy: '#9cf0d0',
+  Mythology: '#7fd4ff',
   'White Cantrip': '#eceff1',
 };
 export const ENERGY = '#ffe082';

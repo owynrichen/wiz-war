@@ -60,11 +60,12 @@ def recolour(col, team_hex, tag):
             continue
         for slot in o.material_slots:
             m = slot.material
-            if m and m.name.split(".")[0] in ("team", "team-glow"):
+            base = m.name.split(".")[0].split("@")[0] if m else ""  # creature files keep "team@creature-<kind>"
+            if m and base in ("team", "team-glow"):
                 key = m.name
                 if key not in mats:
                     c = m.copy()
-                    c.name = f"{m.name.split('.')[0]}-{tag}"
+                    c.name = f"{base}-{tag}"
                     b = c.node_tree.nodes.get("Principled BSDF")
                     if b:
                         if c.name.startswith("team-glow"):
@@ -82,9 +83,15 @@ def recolour(col, team_hex, tag):
                 slot.material = mats[key]
 
 
+def find_action(clip, tag):
+    """The clip's action: "<tag>:<clip>" (also with a ".001"-style suffix), else the plain name (the wizard's)."""
+    own = bpy.data.actions.get(f"{tag}:{clip}") or next((a for a in bpy.data.actions if a.name.split(".")[0] == f"{tag}:{clip}"), None)
+    return own or bpy.data.actions.get(clip)
+
+
 def pose(col, clip, frame, tag):
     rig = next(o for o in col.all_objects if o.type == "ARMATURE")
-    act = bpy.data.actions.get(clip) or bpy.data.actions.get(f"{tag}:{clip}")
+    act = find_action(clip, tag)
     rig.animation_data_create()
     for t in rig.animation_data.nla_tracks:
         t.mute = True
@@ -431,13 +438,14 @@ def face(at, to):
 
 
 def mid_frame(clip, tag="wizard"):
-    act = bpy.data.actions.get(clip) or bpy.data.actions.get(f"{tag}:{clip}")
+    act = find_action(clip, tag)
     return int(act.frame_range[1] * 0.5) if act else 1
 
 
 def prop(blend, collection, x, y, rot, scale):
     """A prop from a game model: forms are appended and posed (instances don't carry poses); the rest are instances."""
-    if collection.startswith("form-"):
+    if collection.startswith(("form-", "creature-")):
+        # forms and Bestial Forces creatures (mythology-rigged.blend) are appended and posed, rig moved into place
         col = append(blend, collection)
         for o in [x for x in col.all_objects if x is not None]:
             if o.name.split(".")[0].endswith("base"):
@@ -448,6 +456,13 @@ def prop(blend, collection, x, y, rot, scale):
     col = bpy.data.collections.get(collection) or append(blend, collection)
     if col.name in bpy.context.scene.collection.children:
         bpy.context.scene.collection.children.unlink(col)
+    if collection.startswith("relic-"):
+        # the relics sit side by side in their file: instance each about its own centre
+        # (centre on the vertices; matrix_world is not evaluated yet on appended objects)
+        pts = [o.matrix_basis @ v.co for o in col.all_objects if o is not None and o.type == "MESH" and o.parent is None for v in o.data.vertices]
+        if pts:
+            c = sum(pts, Vector()) / len(pts)
+            col.instance_offset = (c.x, c.y, c.z - 0.25)  # (x the prop scale, ~1.3) they lie at floor level: float them, glowing, at chest height
     hide = KIT_HIDE.get(collection, ())
     for o in [x for x in col.all_objects if x is not None]:
         n = o.name.split(".")[0]
@@ -606,12 +621,20 @@ def stage_card(key, spec, variant=None):
         cams = CAMERAS["item"] if layout == "item" else CAMERAS["solo"]
     # a restaged pass adds props, or replaces the original ones (`replace_props`)
     own = [] if (variant or {}).get("replace_props") else spec["props"]
-    for blend, collection, x, y, rot, scale in own + (variant or {}).get("props", []):
+    for entry in own + (variant or {}).get("props", []):
+        blend, collection, x, y, rot, scale = entry[:6]
         col = prop(blend, collection, x, y, rot, scale)
         if collection.startswith("form-"):
             fid = collection[len("form-"):]
             recolour(col, cast["colour"], "f")
             pose(col, cast["clip"], mid_frame(cast["clip"], fid), fid)
+        elif collection.startswith("creature-"):
+            # a creature in its summoner's colour, posed on a frame of one of its clips (entry[6], default idle;
+            # entry[7], the frame, default the middle)
+            kind = collection[len("creature-"):]
+            clip = entry[6] if len(entry) > 6 else "idle"
+            recolour(col, cast["colour"], f"c-{kind}")
+            pose(col, clip, entry[7] if len(entry) > 7 else mid_frame(clip, kind), kind)
     if variant:
         stage_extras(variant, cast)
     if variant and variant.get("arc") and (layout == "duel" or "to" in variant["arc"]):
