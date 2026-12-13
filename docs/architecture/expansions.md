@@ -245,6 +245,12 @@ summary. The base sections stay as they were.
 - **Bestial Forces Library section** (wiz-war-pjh.1.12): `bestial-forces` (`bestialForcesEntries`): schools, cards by
   school (relics grouped as Relics), the six creatures with a 3D preview (`creature-<kind>`: the stand-in figure,
   `CreatureStandIn`, until the model is approved), the six Totem spirits and rules notes. Text: `library.bf.*`.
+- **Left out section** (wiz-war-420k.15): `left-out` (`leftOutEntries`) lists the 9th and 5th edition cards and the
+  rules-level ideas we chose not to add, grouped by reason (overlap, energy or turn clash, feel, interface cost,
+  duplicate, rules level), each linking to the 8th edition cards that cover the idea. One data file,
+  `data/library/left-out.json`; names and reasons in our own words under `library.leftOut.*`.
+  `packages/client/test/leftOut.test.ts` keeps it in sync with the dropped cards of
+  [spec 018](../../specs/018-ninth-edition-review/spec.md) §3.2 and the skips in §4.
 - Tests: `packages/client/test/rules.test.ts`, `library.test.ts`; e2e `e2e/rules.mjs`, `e2e/library.mjs`.
 The longest card text (Prismatic Mist) may shrink to 16 px in the longer test languages (`RULES_SIZES`).
 
