@@ -6,6 +6,7 @@ import { localTransport } from './offline/localHost';
 import { OFFLINE_MODE, switchMode } from './offline/mode';
 import { useHotseat } from './offline/hotseat';
 import { reloadForUpdate, swActive, useOnline, useUpdateWaiting } from './offline/pwa';
+import { noteServedClient, promptNow, useUpdateReason } from './appUpdate';
 import { CLIENT_VERSION } from './version';
 import { useViewMode } from './viewMode';
 import { deviceSignals, HINT_KEY, lowPerfReasons, markHintShown, shouldSuggest2D, VIEW_KEY } from './viewHint';
@@ -13,6 +14,7 @@ import { Lobby } from './Lobby';
 import type { ReplaySource } from './Replay';
 import { ensureExpansions, ensureSchools, expansionsLoaded, schoolsLoaded, schoolsOf } from './expansions';
 import type { ExpansionId } from '@wizwar/engine/src/types.js';
+import type { GameView } from '@wizwar/engine';
 import { ensureEngineText, t } from './i18n';
 import { SettingsButton } from './SettingsButton';
 import { Loading, Button, Dialog, Screen, screenTransition, Toast, ToastRegion } from './ui';
@@ -57,6 +59,9 @@ export function App() {
   // offline pass-and-play shows whichever player on this device must act (offline/hotseat.ts); otherwise the one connection
   const { st, api, handOff } = useHotseat(useNet(OFFLINE_MODE ? localTransport : wsTransport));
   const updateWaiting = useUpdateWaiting();
+  const updateReason = useUpdateReason();
+  const [updateLater, setUpdateLater] = useState(false);
+  useEffect(() => noteServedClient(st.servedClientVersion), [st.servedClientVersion]);
   const online = useOnline();
   const viewMode = useViewMode();
   const [library, setLibrary] = useState(inLibrary);
@@ -424,18 +429,28 @@ export function App() {
       )}
       {!gameScreen && <header className="topbar">{controls}</header>}
       {/* a new build on the server, or (installed app) a downloaded update waiting: offered on menus, never mid-game */}
-      {(staleClient(st.servedClientVersion) || (updateWaiting && !gameScreen)) && (
+      {(updateReason || updateWaiting) && !gameScreen && (
         <div className="update-banner" role="status">
           {t('app.newVersion')} <button onClick={reloadForUpdate}>{t('app.reload')}</button>
         </div>
       )}
-      {/* the server no longer serves this client's protocol (wiz-war-czh.16): reloading fetches the new build */}
+      {/* the server no longer serves this client's protocol (wiz-war-czh.16), or (wiz-war-ew3u) a new build was deployed
+          or a code chunk is gone: reloading fetches the new build. A new build waits for a safe point in a match */}
       <Dialog
-        open={!!st.reloadRequired}
-        onClose={() => location.reload()}
+        open={!!st.reloadRequired || (!updateLater && gameScreen && promptNow(updateReason, { inGame, myMove: myMove(st) }))}
+        onClose={() => (st.reloadRequired || updateReason === 'chunk' ? reloadForUpdate() : setUpdateLater(true))}
         backdropClose={false}
         title={t('app.updatedTitle')}
-        actions={<Button onClick={() => location.reload()}>{t('app.reload')}</Button>}
+        actions={
+          <>
+            {!st.reloadRequired && updateReason !== 'chunk' && (
+              <Button size="sm" onClick={() => setUpdateLater(true)}>
+                {t('app.updateLater')}
+              </Button>
+            )}
+            <Button onClick={reloadForUpdate}>{t('app.reload')}</Button>
+          </>
+        }
       >
         <p>{t('app.updatedReload')}</p>
       </Dialog>
@@ -485,9 +500,12 @@ export function App() {
   );
 }
 
-/** Reloading only helps when the server now serves a different client build than the one running. */
-export function staleClient(served: string | null): boolean {
-  return !import.meta.env.DEV && CLIENT_VERSION !== 'dev' && !!served && served !== CLIENT_VERSION;
+/** Someone waits on this player: their turn, or a decision of theirs pending (never interrupted by the update prompt). */
+function myMove(st: { seat: string | null; view: GameView | null }): boolean {
+  const v = st.view;
+  if (!v || !st.seat) return false;
+  if (v.pending.some((p) => p.playerId === st.seat)) return true;
+  return v.players[v.turn.active]?.id === st.seat;
 }
 
 export type Api = ReturnType<typeof useNet>['api'];
