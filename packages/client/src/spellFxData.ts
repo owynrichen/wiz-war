@@ -4,6 +4,7 @@
 import type { GameEvent, GameView, Pos, Target } from '@wizwar/engine';
 import { CARD_DEFS } from '@wizwar/engine';
 import { hasProjectileArt } from './fxArt';
+import { fxColor, fxNone, playsAs } from './cardFx';
 
 export type SpellEffect =
   // txh.6 casting and countering
@@ -190,6 +191,7 @@ export const SCHOOL_FX: Record<string, string> = {
   'White Cantrip': '#eceff1',
 };
 export const ENERGY = '#ffe082';
+const schoolFx = (school: string): string | undefined => SCHOOL_FX[school];
 
 /** Each effect's own colour; `null` takes the casting school's colour. */
 const COLOR: Partial<Record<SpellEffect, string>> = {
@@ -346,12 +348,16 @@ export function spellCues(view: GameView, ev: GameEvent): SpellCue[] | null {
   // turning it (sectorSpin.ts), which can be after a counter window rather than at the cast
   if (ev.type === 'rotate') return typeof ev.data?.sector === 'number' ? [{ effect: 'rotate-sector', color: COLOR['rotate-sector']!, at: { sector: ev.data.sector } }] : [];
   if ((ev.type !== 'cast' && ev.type !== 'counter') || !ev.data?.defId || !ev.playerId) return null;
-  const defId = ev.data.defId as string;
-  const def = CARD_DEFS[defId];
-  const s = cardSlug(defId);
+  const cast = ev.data.defId as string;
+  // a player-made card plays the effect its author chose, or its base card's (specs/016-workshop-improvements)
+  const defId = playsAs(cast, schoolFx);
+  const def = CARD_DEFS[cast];
+  const s = defId ? cardSlug(defId) : '';
   const school = def?.school;
+  const tint = fxColor(cast, schoolFx);
   const caster = { player: ev.playerId };
-  const out: SpellCue[] = [{ effect: 'cast', color: SCHOOL_FX[school ?? ''] ?? '#f3c96b', at: caster }];
+  const out: SpellCue[] = [{ effect: 'cast', color: tint ?? SCHOOL_FX[school ?? ''] ?? '#f3c96b', at: caster }];
+  if (fxNone(cast)) return out;
   // Globe of Pain flies as a projectile once it has its art; without it the old burst plays where it's cast
   if (OWN_EFFECT.has(s) || (s === 'globe-of-pain' && hasProjectileArt('globe-of-pain'))) return out;
   const target = effectTarget(view, ev.data.target as Target | undefined);
@@ -360,7 +366,7 @@ export function spellCues(view: GameView, ev: GameEvent): SpellCue[] | null {
   const answersSpell = target?.kind === 'spell';
   const there: Anchor = real(target) ? { target } : against && answersSpell ? { player: against } : caster;
   const own = BY_CARD[s];
-  const cue = (effect: SpellEffect, at: Anchor, extra: Partial<SpellCue> = {}): SpellCue => ({ effect, color: colorOf(effect, school), at, delay: 0.15, ...extra });
+  const cue = (effect: SpellEffect, at: Anchor, extra: Partial<SpellCue> = {}): SpellCue => ({ effect, color: tint ?? colorOf(effect, school), at, delay: 0.15, ...extra });
   if (!own) {
     if (real(target) && !(target.kind === 'wizard' && target.playerId === ev.playerId)) out.push(cue('mark', { target }, { color: out[0].color }));
     return out;

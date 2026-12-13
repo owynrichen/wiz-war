@@ -72,6 +72,8 @@ export interface CardData {
   notes?: string;
   /** a player-made card (specs/012-card-creator) */
   custom?: boolean;
+  /** a player-made card's look in play (custom/fx.ts; specs/016-workshop-improvements) */
+  fx?: import('./custom/fx.js').CardFx;
   /** behaviour key of a sealed clone (the base card's code it runs) */
   implKey?: string;
   /** base card a sealed clone varies (drawn with the variant tint and badge) */

@@ -2,6 +2,7 @@
 // the sheets of data/audio/sounds.json (tools/audio-process.mjs); `play` is the lazy audio facade, so nothing here
 // loads audio before the first gesture. Positions are board world units (square x + 0.5, height, y + 0.5), the same
 // space as the 3D board's camera listener; the 2D board has no listener, so its sounds play centred.
+import { fxOf, playsAs } from './cardFx';
 import { useEffect, useRef } from 'react';
 import { CARD_DEFS, edgeSquares, SECTOR_SIZE, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { cardSlug, spellCues, type Anchor } from './spellFxData';
@@ -181,7 +182,7 @@ const CARD_SOUND: Record<string, string> = {
 };
 
 /** The cast swell for a card's school. */
-export const castSound = (defId: string) => SCHOOL_SOUND[CARD_DEFS[defId]?.school ?? ''] ?? 'cast-cantrip';
+export const castSound = (defId: string) => fxOf(defId)?.castSound ?? SCHOOL_SOUND[CARD_DEFS[defId]?.school ?? ''] ?? 'cast-cantrip';
 
 export type ProjectileFamily = 'fire' | 'lightning' | 'water';
 const FAMILY: Record<string, ProjectileFamily> = {
@@ -234,7 +235,9 @@ export function soundsFor(view: GameView, ev: GameEvent, me: string | null): Cue
     case 'cast':
     case 'counter': {
       const defId = ev.data?.defId as string | undefined;
-      const own = defId ? CARD_SOUND[defId] : undefined;
+      // a player-made card sounds as its author chose, or as its base card (specs/016-workshop-improvements)
+      const as = defId ? playsAs(defId) : null;
+      const own = as ? CARD_SOUND[as] : undefined;
       return [{ id: 'card-play', volume: mine ? 1 : 0.6 }, ...(defId ? [{ id: castSound(defId), at, delay: 0.05 }] : []), ...(own ? [{ id: own, at, delay: 0.3 }] : [])];
     }
     case 'use':
@@ -333,8 +336,10 @@ function anchorAt(view: GameView, a: Anchor): V3 | undefined {
 
 /** The spell effects' sounds for one log event, on their timeline (exported for tests). */
 export function effectCues(view: GameView, ev: GameEvent): Cue[] {
+  // the author's impact sound ('none': silent) replaces the effect's own where it lands
+  const impact = ev.type === 'cast' || ev.type === 'counter' ? fxOf(ev.data?.defId as string | undefined)?.impactSound : undefined;
   return (spellCues(view, ev) ?? []).flatMap((c) => {
-    const id = EFFECT_SOUND[c.effect];
+    const id = impact && c.effect !== 'cast' ? (impact === 'none' ? undefined : impact) : EFFECT_SOUND[c.effect];
     // projectiles sound on their flight (projectileSounds); stone walls on their 'create' event
     if (!id || projectileFamily(c.effect) || c.effect === 'stone-block') return [];
     return [{ id, at: anchorAt(view, c.to ?? c.at), delay: (c.delay ?? 0) + 0.1 }];

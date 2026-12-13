@@ -24,8 +24,8 @@ const card = (behavior: BlocksBehavior): CustomCard => ({
 const pack = (interpreter: number): CustomPack => ({ schema: 'wizwar-pack@1', interpreter, name: 'P', description: '', look: 'Elemental', cards: [card(hex)] });
 
 describe('block format v4: expansion mechanics in player-made cards', () => {
-  it('is interpreter 4; createHex validates, needs v4, and declares Malefic Curses', () => {
-    expect(INTERPRETER).toBe(4);
+  it('is interpreter 4 or later; createHex validates, needs v4, and declares Malefic Curses', () => {
+    expect(INTERPRETER).toBeGreaterThanOrEqual(4);
     expect(validateBlocks(hex, 'neutral')).toEqual([]);
     expect(validateBlocks({ kind: 'blocks', cast: { target: { kind: 'self' }, steps: [{ do: 'createHex', hex: 'hex-of-pain' }] } }, 'neutral').map((i) => i.key)).toContain('stepTarget');
     expect(needsV4(hex)).toBe(true);

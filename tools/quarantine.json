@@ -25,6 +25,13 @@
       "bead": "wiz-war-gtjs",
       "expires": "2026-12-26",
       "reason": "'no creature' next to the wizard in 3D: failed twice on PR #193, which only changes this file"
+    },
+    {
+      "suite": "tutorialPhone",
+      "browser": "webkit",
+      "bead": "wiz-war-8230",
+      "expires": "2026-12-26",
+      "reason": "WebKit phone welcome step: the rules page never opens and the advanced run never reaches Draw; failed on main (#186's run) and PR #196, after wiz-war-nv6f was closed"
     }
   ],
   "vitest": []

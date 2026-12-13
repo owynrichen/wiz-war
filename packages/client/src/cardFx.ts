@@ -1,0 +1,67 @@
+// A player-made card's look in play (specs/016-workshop-improvements WS-2): which base card's effect it plays, in
+// which colour, with which sounds. The author's `fx` comes first; a clone without one plays its base card's
+// (decision 5); anything else plays the defaults (the school's cast circle and a mark). Free of three.js.
+import { CARD_DEFS, fxColorHex, type CardFx, type FxKind } from '@wizwar/engine';
+
+/** The base card (by name, without its school) each general effect borrows its animation from. */
+const PLAYS_AS: Record<Exclude<FxKind, 'projectile-bolt' | 'mark' | 'none'>, string> = {
+  'projectile-orb': 'globe-of-pain',
+  'projectile-darts': 'fire-darts',
+  beam: 'mental-force',
+  burst: 'psychic-storm',
+  aura: 'fire-cloak',
+  cloud: 'dust-cloud',
+  'edge-flash': 'destroy-wall',
+  shield: 'shield',
+  drain: 'thought-steal',
+};
+
+const bySlug = new Map<string, string | null>();
+const defIdFor = (slug: string): string | null => {
+  if (!bySlug.has(slug)) bySlug.set(slug, Object.keys(CARD_DEFS).find((id) => !CARD_DEFS[id].custom && (id === slug || id.endsWith(`-${slug}`))) ?? null);
+  return bySlug.get(slug)!;
+};
+
+/** A colour's hue, 0-360 (grey: -1). */
+export function hue(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  if (d < 0.08) return -1;
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+}
+
+/** A bolt flies as the painted projectile nearest its colour: fire (warm), water (blue) or lightning (the rest). */
+const boltFor = (hex: string | null) => {
+  const h = hex ? hue(hex) : 20;
+  if (h >= 0 && (h < 45 || h >= 330)) return 'fireball';
+  if (h >= 170 && h < 250) return 'waterbolt';
+  return 'lightning-bolt';
+};
+
+/** The author's choices, for a player-made card. */
+export const fxOf = (defId: string | undefined): CardFx | undefined => (defId && CARD_DEFS[defId]?.custom ? CARD_DEFS[defId].fx : undefined);
+
+/** The card's colour in play, or null for its school's. */
+export function fxColor(defId: string | undefined, schoolColor: (school: string) => string | undefined): string | null {
+  return fxColorHex(fxOf(defId)?.color, schoolColor);
+}
+
+/**
+ * The card whose effect plays when `defId` is cast: a base card itself; a player-made card's chosen effect (as the
+ * base card that has it); a clone's base card; or null for a player-made card with 'none' or 'mark' (or no choice),
+ * which plays only the cast circle and its mark.
+ */
+export function playsAs(defId: string, schoolColor: (school: string) => string | undefined = () => undefined): string | null {
+  const d = CARD_DEFS[defId];
+  if (!d?.custom) return defId;
+  const kind = d.fx?.effect;
+  if (kind === 'projectile-bolt') return defIdFor(boltFor(fxColorHex(d.fx?.color, schoolColor) ?? schoolColor(d.school) ?? null));
+  if (kind === 'none' || kind === 'mark') return null;
+  if (kind) return defIdFor(PLAYS_AS[kind]);
+  return d.variantOf ?? null;
+}
+
+/** Whether a player-made card chose no effect at all (not even the mark). */
+export const fxNone = (defId: string | undefined) => fxOf(defId)?.effect === 'none';

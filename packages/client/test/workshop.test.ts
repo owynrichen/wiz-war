@@ -58,6 +58,11 @@ describe('Card Workshop', () => {
     for (const key of [
       'nameRequired',
       'between',
+      'fx',
+      'fxColor',
+      'fxNeedsTarget',
+      'fxNothingLeft',
+      'fxNotGlobal',
       'locked',
       'tooLong',
       'scriptLater',

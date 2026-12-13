@@ -5,12 +5,13 @@ import { CARD_TYPES, DURATIONS, INLINE_ICONS, RANGES, SCHOOLS, TRAITS } from '..
 import { customImpl, IMPLS, slug } from '../registry.js';
 import { abilitiesOf, allSteps, behaviourExpansions, needsV2, needsV3, needsV4, rangeOf, validateBlocks, type BlocksBehavior } from './blocks.js';
 import { noteCustomGlobals } from '../globals.js';
+import { validateFx, type CardFx, type FxLeaves } from './fx.js';
 import type { CardData, CardType, Duration, Range } from '../types.js';
 
 export const CARD_SCHEMA = 'wizwar-card@1';
 export const PACK_SCHEMA = 'wizwar-pack@1';
 /** Behaviour version: a change that alters what an existing card does bumps it and keeps the old path (plan.md §5). */
-export const INTERPRETER = 4;
+export const INTERPRETER = 5;
 
 export const LIMITS = {
   name: 32,
@@ -87,6 +88,8 @@ export interface CustomCard {
   /** the author's rules text, shown as written ('' = the generated text) */
   text: string;
   behavior: Behavior;
+  /** v5 (specs/016-workshop-improvements): how it looks and sounds in play; absent plays the defaults */
+  fx?: CardFx;
 }
 
 export interface CustomPack {
@@ -221,8 +224,27 @@ export function validateCustomCard(c: CustomCard): CustomIssue[] {
     if (a?.target && out.every((i) => !i.field.endsWith('.target'))) need(Array.isArray(c.ranges) && c.ranges.includes(rangeOf(a.target)), 'range', 'rangeMatchesTarget');
   } else if (b.kind === 'script') need(false, 'behavior', 'scriptLater');
   else need(false, 'behavior', 'behavior');
+  out.push(...validateFx(c.fx, fxLeaves(c)));
   need(new TextEncoder().encode(JSON.stringify(c)).length <= LIMITS.cardBytes, 'card', 'tooBig');
   return out;
+}
+
+/** What a card leaves on the board and whether it aims at something, for its `fx` choices. */
+export function fxLeaves(c: CustomCard): FxLeaves {
+  const b = c?.behavior;
+  if (b?.kind === 'blocks') {
+    const abilities = abilitiesOf(b);
+    const steps = abilities.flatMap((a) => allSteps(a.steps ?? []));
+    return {
+      object: steps.some((x) => x.do === 'createObject' || x.do === 'createEdge'),
+      hex: steps.some((x) => x.do === 'createHex'),
+      global: steps.some((x) => x.do === 'global'),
+      targeted: abilities.some((a) => !!a.target && a.target.kind !== 'self' && a.target.kind !== 'board'),
+    };
+  }
+  // a sealed clone: what its base card leaves is in its code, so every choice is open to it
+  const global = Array.isArray(c?.traits) && c.traits.includes('Global');
+  return { object: true, hex: true, global, targeted: c?.range !== 'caster' };
 }
 
 /** Problems with a pack and each of its cards. */
@@ -248,6 +270,8 @@ export function validatePack(p: CustomPack): CustomIssue[] {
   cards.forEach((c, i) => need(!(p.interpreter < 3 && c?.behavior?.kind === 'blocks' && needsV3(c.behavior)), `cards.${i}.behavior`, 'interpreter'));
   // and one written for interpreter 3 can't use the expansion steps of interpreter 4 (wiz-war-pjh.5)
   cards.forEach((c, i) => need(!(p.interpreter < 4 && c?.behavior?.kind === 'blocks' && needsV4(c.behavior)), `cards.${i}.behavior`, 'interpreter'));
+  // and one written for interpreter 4 can't carry the in-play look of interpreter 5 (specs/016-workshop-improvements)
+  cards.forEach((c, i) => need(!(p.interpreter < 5 && c?.fx !== undefined), `cards.${i}.fx`, 'interpreter'));
   need(new TextEncoder().encode(JSON.stringify(p)).length <= LIMITS.packBytes, 'pack', 'tooBig');
   return out;
 }
@@ -271,6 +295,7 @@ export function toCardData(c: CustomCard): CardData {
     illustration: c.look.illustration,
     images: [],
     custom: true,
+    ...(c.fx ? { fx: structuredClone(c.fx) } : {}),
     ...(b.kind === 'builtin' ? { implKey: b.of, variantOf: c.clonedFrom ?? baseDefFor(b.of)?.id, params: { ...b.params } } : {}),
     ...(b.kind === 'blocks' && b.item?.modifiers?.length ? { itemMods: Object.fromEntries(b.item.modifiers.map((x) => [x.stat, x.add])) } : {}),
   };
