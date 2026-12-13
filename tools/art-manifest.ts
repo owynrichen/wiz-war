@@ -203,7 +203,14 @@ for (const [id, file] of [
   ['ctl-minus', 'minus'],
 ])
   add({ id, kind: 'ui', image: `assets/ui/controls/${file}.svg`, source: 'original', status: 'in-review', approval: null });
-for (const id of ['ctl-chip', 'ctl-slider']) add({ id, kind: 'ui', image: null, source: 'original', status: 'in-review', approval: null });
+add({ id: 'ctl-slider', kind: 'ui', image: null, source: 'original', status: 'in-review', approval: null });
+// the in-game top-bar chips and their panels' buttons, Owyn's option A (wiz-war-x5yz; replaced the emerald ctl-chip)
+for (const [id, file] of [
+  ['ctl-chip-tab', 'chip-tab'],
+  ['ctl-menu-tab', 'menu-tab'],
+  ['ctl-menu-tab-rtl', 'menu-tab-rtl'],
+])
+  add({ id, kind: 'ui', image: `assets/ui/controls/${file}.svg`, source: 'original', status: 'in-review', approval: null });
 // Link-preview image and site icons (wiz-war-op7): served from the client build, made by tools/make-share-art.mjs
 if (existsSync(join(REPO_ROOT, 'packages/client/public/og-image.jpg')))
   add({ id: 'share-image', kind: 'ui', image: 'packages/client/public/og-image.jpg', source: 'original', status: 'in-review', approval: null });
