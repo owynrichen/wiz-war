@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { buildBoard, edgeKeyOf, hasLos, layoutOrigins, step } from '../src/board.js';
 import { SECTORS } from '../src/data.js';
 import { listActions } from '../src/legal.js';
-import { checkStep, victoryPoints } from '../src/rules.js';
+import { checkWin } from '../src/engine.js';
+import { checkStep, killWizard, victoryPoints } from '../src/rules.js';
 import { act, clearWalls, give, P, pass, place, setup } from './helpers.js';
 
 describe('board', () => {
@@ -155,6 +156,22 @@ describe('attacks', () => {
     act(s, 'p0', { type: 'cast', cardId: fb, target: { kind: 'wizard', playerId: 'p1' } });
     pass(s);
     expect(s.winner).toBe('p0');
+  });
+
+  it('a double kill with two left: the active wizard dies first and the other wins (R-17a)', () => {
+    const s = setup(2);
+    killWizard(s, 'p1', 'p0');
+    killWizard(s, 'p0', null);
+    checkWin(s);
+    expect(s.winner).toBe('p1');
+  });
+
+  it('a double kill with several left: the first of the others in turn order wins (R-17a)', () => {
+    const s = setup(3);
+    s.turn.active = 1;
+    for (const id of ['p0', 'p2', 'p1']) killWizard(s, id, null);
+    checkWin(s);
+    expect(s.winner).toBe('p2');
   });
 });
 
