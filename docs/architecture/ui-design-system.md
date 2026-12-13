@@ -1,6 +1,6 @@
 # UI design system and the painted kit
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 The painterly UI redesign ([specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md), beads `wiz-war-830.7.5`).
 **The redesign is in progress**: the tokens, painted kit, components, style page and the responsive game stage
@@ -382,6 +382,11 @@ flowchart LR
 - `tools/check-bundle.mjs`: first-screen styles ≤ 10 KB (raised from 8 KB on 2026-12-06 with Owyn's agreement: the menu had reached 8.0 KB, leaving no room for the minimal-UI work, wiz-war-n7h) (the main menu; `play.css`, `library.css`, `settingsMenu.css`, `lookPicker.css` and `gameStage.css` load with their chunks) UI fonts ≤ 60 KB gzipped for Latin and ≤ 72 KB with the Cyrillic and Greek subsets, the 2x kit
   (`assets/ui/*@2x.webp`) ≤ 400 KB and the portrait backgrounds ≤ 100 KB
   ([overview.md](overview.md#bundles-and-lazy-chunks)).
+- Styles live with the chunk that renders them: a rule in another chunk's CSS only applies once that chunk has loaded
+  (wiz-war-pr6b: the Library's 2D render tile was styled in `lookPicker.css`, so a Library opened without the lobby's
+  look picker drew it offset over the text; it now lives in `library.css`, which `LibraryPreview3D.tsx` imports).
+  `e2e/library-2d-layout.mjs` opens pieces, hexes and creatures by deep link at desktop, tablet and phone, LTR and
+  pseudo-RTL, and checks each render stays in its tile and overlaps no text; `library.mjs` checks one.
 - e2e: `layout.mjs` (the top bar and menu at seven sizes, `BROWSER=webkit` locally: the board and hand's share of
   the screen, chips never covered, the menu's primary action in view after each choice, the gem row's affordances
   and keyboard reach, the tour's `data-tour` names), `card-actions.mjs` (the actions visible and uncovered at five sizes, the default proceeds; `MODE=counter`

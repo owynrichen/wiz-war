@@ -526,3 +526,37 @@
   display: block;
   margin-block: 0.5rem;
 }
+/* a piece's 2D (top-down) render beside its 3D preview (LibraryPreview3D.tsx); here, not with the look picker, so
+   it's styled however the Library is reached (wiz-war-pr6b) */
+.library-2d {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 8px 0;
+  min-width: 0;
+}
+.library-2d-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: 6px;
+  /* the 2D board's flagstone floor, roughly */
+  background: #3a3d38;
+}
+.library-2d-square {
+  position: absolute;
+  outline: 1px dashed #8a7658;
+  outline-offset: -1px;
+}
+.library-2d-tile img {
+  position: relative;
+  flex: none;
+}
+.library-2d figcaption {
+  flex: 1 1 8em;
+  min-width: 0;
+}

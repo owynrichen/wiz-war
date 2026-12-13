@@ -1,6 +1,6 @@
 # 3D rendering pipeline
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 How the client draws the board in 3D, and how the 2D board gets the same models. The code is in `packages/client/src`.
 For how pieces should look, see [../3d-style-guide.md](../3d-style-guide.md). Effects are covered in
@@ -344,7 +344,15 @@ flowchart LR
   (`SHARP` in `PaintPass.tsx`; `?paintSharp=current|depth|hold|full` compares them, `full` is the default). Grid:
   `e2e/sharp-shots.mjs` → `review/paint/sharp-grid.png` (Top zoomed out, Angled, far zoom; Off, the old Hybrid,
   depth only, depth + hold + sharpen, and that plus full resolution when zoomed out). Hybrid GPU time, desktop 1x:
-  old 3.3 to 3.5 ms; depth 1.7 to 2.2; hold 2.0 to 2.3; full (default) 3.8 to 5.1 ms.
+  old 3.3 to 3.5 ms; depth 1.7 to 2.2; hold 2.0 to 2.3; full (default for Kuwahara) 3.8 to 5.1 ms.
+- **Crisp Hybrid** (wiz-war-4zxb, Owyn: Hybrid still too blurry; pending his OK on `review/fx/hybrid/`): Hybrid uses
+  the `crisp` tuning unless `?paintSharp=` picks another (`?paintSharp=full` is the old Hybrid). Its brush radius is
+  2 CSS pixels (`?paintCss=` to compare) times the canvas DPR, so DPR-capped phones are no blurrier than desktops. It
+  runs at native resolution on canvases up to 1.1 M drawing-buffer pixels below 1.75 DPR (phones, the Library stage),
+  else at half resolution with that radius, whatever the zoom. The edge hold rises to 70% and the unsharp mask to 0.5.
+  Labels and other crisp-layer pieces stay unfiltered as before. `e2e/hybrid-shots.mjs` takes before/after shots of the
+  board and a Library wizard at desktop and phone for each quality tier, with each one's GPU time and a contact sheet.
+  perf3d with `GPU=1`: frame medians stay 16.7 ms and p95 about 18 ms at phone, tablet and desktop, the same as before.
 - **Library**: the 3D preview (`LibraryPreview3D.tsx`, the only Library canvas: pieces, forms, props, artifacts and
   effect panels) has a Look chooser under the stage (`preview.paintLook`, `preview.paint.*`; chips with
   `aria-pressed`) that reads and writes the same `graphics.paint` setting, hidden on low quality. It mounts
