@@ -5,6 +5,7 @@
 // without expansions for comparison.
 //   npx tsx tools/expansion-soak.ts [--games 200] [--start 1] [--base] [--json out.json]
 //     [--expansion malefic-curses|bestial-forces] [--schools A,B,C]   which expansion's schools, or a fixed school list
+//     [--options refillHand,treasuresOnLair]   optional rules on in every game (specs/018 9th edition options)
 import { writeFileSync } from 'node:fs';
 import { monitorEventLoopDelay, PerformanceObserver } from 'node:perf_hooks';
 import { EXPANSIONS, PLAYABLE_EXPANSION_SCHOOLS, SELECTABLE_SCHOOLS, selectableSchools, type ExpansionId } from '../packages/engine/src/index.js';
@@ -23,6 +24,13 @@ const EXP = (arg('expansion') ?? 'malefic-curses') as ExpansionId;
 const FIXED = arg('schools')
   ?.split(',')
   .map((x) => x.trim());
+const OPTIONS = Object.fromEntries(
+  (arg('options') ?? '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((k) => [k, true]),
+);
 const MAX_ACTIONS = 4000;
 const STYLES: AIStyle[] = ['casual', 'tactical', 'casual', 'competitive'];
 
@@ -34,7 +42,7 @@ function setup(seed: number): { players: number; settings: Partial<MatchSettings
   const mc = EXPANSIONS[EXP].filter((x) => PLAYABLE_EXPANSION_SCHOOLS.includes(x));
   const kind = seed % 5;
   const teleportRule = !base && EXP === 'malefic-curses' && seed % 2 === 0;
-  const optionalRules = teleportRule ? { teleportRule: true } : {};
+  const optionalRules = { ...(teleportRule ? { teleportRule: true } : {}), ...OPTIONS };
   const exp = base ? {} : { expansions: [EXP] };
   if (FIXED) return { players, settings: { ...exp, optionalRules, schools: FIXED }, label: 'fixed' };
   if (kind === 4) return { players, settings: { ...exp, optionalRules, spellbook: { groups: [], picks: [] } }, label: 'spellbook' };

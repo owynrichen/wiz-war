@@ -1,6 +1,6 @@
 # AI (`@wizwar/ai`)
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 The computer opponents. All of it is one module, `packages/ai/src/index.ts`, used only by the server
 (`packages/host/src/matchHost.ts`, through the AI worker pool in `aiPool.ts`; see [Performance](#performance)). The tutorial's wizards are not this AI: they follow scripts (see
@@ -67,6 +67,10 @@ flowchart TD
   competitive AIs make random moves in long games.
 - **Junk discard** (not casual): when at most one card may be drawn, the turn hasn't discarded yet and the hand has
   more than 3 cards, the lowest-value card is discarded if its `cardValue` is at most 2.
+- **Refill to 7** (`refillHand` option, not casual): the draw replaces whatever is discarded, so before drawing the AI
+  discards every card whose `cardValue` is at most 2. A 100-game base soak (`tools/expansion-soak.ts --base
+  --options refillHand`, seeds 101-200) had no stuck or crashed game, with AI decision p95 44.7 ms against 40.1 ms
+  without the option (+11%, from the larger hands).
 - `cardValue` is the energy value, plus 4 for attacks, 3 for counters and items, and 1 for energy cards.
 
 ## Creatures (Bestial Forces)

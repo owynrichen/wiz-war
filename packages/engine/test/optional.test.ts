@@ -79,4 +79,41 @@ describe('optional rules', () => {
     expect(s.options.treasureHunters).toBe(true);
     expect(s.victoryPoints).toBe(2);
   });
+  it('Refill to 7: a 7-card start and a draw back up to the hand limit (R-02/R-03)', () => {
+    const cfg = (options: Record<string, boolean>) =>
+      newGame({
+        seed: 3,
+        side: 'A',
+        options,
+        players: [
+          { id: 'a', name: 'A' },
+          { id: 'b', name: 'B' },
+        ],
+      });
+    expect(cfg({}).players.map((p) => p.hand.length)).toEqual([5, 5]);
+    expect(cfg({ refillHand: true }).players.map((p) => p.hand.length)).toEqual([7, 7]);
+    const s = withOptions({ refillHand: true });
+    give(s, 'p0', 'cantrip-dispel');
+    act(s, 'p0', { type: 'endMoveCast' });
+    expect(s.turn.phase).toBe('discardDraw');
+    expect(
+      Math.max(
+        ...listActions(s, 'p0')
+          .filter((a) => a.kind === 'draw')
+          .map((a) => (a.action as { count: number }).count),
+      ),
+    ).toBe(6);
+    act(s, 'p0', { type: 'draw', count: 6 });
+    expect(P(s, 'p0').hand).toHaveLength(7);
+    // off: at most 2
+    const t = withOptions({});
+    act(t, 'p0', { type: 'endMoveCast' });
+    expect(
+      Math.max(
+        ...listActions(t, 'p0')
+          .filter((a) => a.kind === 'draw')
+          .map((a) => (a.action as { count: number }).count),
+      ),
+    ).toBe(2);
+  });
 });

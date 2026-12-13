@@ -61,15 +61,21 @@ const BF: [string, number, number, AIStyle, number, Extra][] = [
   ['with-malefic', 34, 2, 'casual', 400, { schools: ['Mythology', 'Hexcraft', 'Draconic'], expansions: ['bestial-forces', 'malefic-curses'] }],
 ];
 
+/** 9th edition options (specs/018, wiz-war-420k): base games with one option on, then all of them together. */
+const NINTH: [string, number, number, AIStyle, number, MatchConfig['options']][] = [
+  ['refill', 40, 2, 'casual', 400, { refillHand: true }],
+  ['refill', 41, 3, 'tactical', 200, { refillHand: true }],
+];
+
 const hash = (s: GameState) =>
   createHash('sha256')
     .update(JSON.stringify(withoutDieEvents(s)))
     .digest('hex')
     .slice(0, 32);
 
-function play(seed: number, players: number, style: AIStyle, max: number, extra?: Extra) {
+function play(seed: number, players: number, style: AIStyle, max: number, extra?: Extra, options?: MatchConfig['options']) {
   const base = { seed: `golden-${seed}`, side: seed % 2 ? 'A' : 'B', players: Array.from({ length: players }, (_, i) => ({ id: `s${i}`, name: `G${i}` })) } as const;
-  const s = newGame(extra ? { ...base, ...extra, expansions: extra.expansions ?? ['malefic-curses'] } : base);
+  const s = newGame(extra ? { ...base, ...extra, expansions: extra.expansions ?? ['malefic-curses'] } : options ? { ...base, options } : base);
   const marks: string[] = [];
   for (let i = 0; i < max && !s.winner; i++) {
     const pid = s.pending[0]?.playerId ?? s.players[s.turn.active].id;
@@ -85,16 +91,20 @@ describe('golden seeded AI games', () => {
   const update = !!process.env.GOLDEN_UPDATE;
   const expected = update ? {} : (JSON.parse(readFileSync(FILE, 'utf8')) as Record<string, ReturnType<typeof play>>);
   const got: Record<string, ReturnType<typeof play>> = {};
-  const all: [string, number, number, AIStyle, number, Extra | undefined][] = [
+  const all: [string, number, number, AIStyle, number, Extra | undefined, MatchConfig['options']?][] = [
     ...GAMES.map(([seed, players, style, max]) => [`${seed}-${players}p-${style}`, seed, players, style, max, undefined] as [string, number, number, AIStyle, number, undefined]),
     ...MC.map(([name, seed, players, style, max, extra]) => [`mc-${name}-${seed}-${players}p-${style}`, seed, players, style, max, extra] as [string, number, number, AIStyle, number, Extra]),
     ...BF.map(([name, seed, players, style, max, extra]) => [`bf-${name}-${seed}-${players}p-${style}`, seed, players, style, max, extra] as [string, number, number, AIStyle, number, Extra]),
+    ...NINTH.map(
+      ([name, seed, players, style, max, options]) =>
+        [`9e-${name}-${seed}-${players}p-${style}`, seed, players, style, max, undefined, options] as [string, number, number, AIStyle, number, undefined, MatchConfig['options']],
+    ),
   ];
-  for (const [key, seed, players, style, max, extra] of all) {
+  for (const [key, seed, players, style, max, extra, options] of all) {
     it(
       key,
       () => {
-        got[key] = play(seed, players, style, max, extra);
+        got[key] = play(seed, players, style, max, extra, options);
         if (update) writeFileSync(FILE, JSON.stringify({ ...JSON.parse(readFileSync(FILE, 'utf8').trim() || '{}'), [key]: got[key] }, null, 1) + '\n');
         else expect(got[key]).toEqual(expected[key]);
       },

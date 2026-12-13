@@ -13,7 +13,7 @@ import { Loading, Button } from './ui';
 const LookPicker = lazy(() => import('./LookPicker'));
 const CustomCardsField = lazy(() => import('./packs/CustomCardsField'));
 
-const OPTIONAL_RULES = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'permanentCreations', 'treasureHunters', 'teleportRule'] as const;
+const OPTIONAL_RULES = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'permanentCreations', 'treasureHunters', 'teleportRule', 'refillHand'] as const;
 
 const STYLES = ['casual', 'tactical', 'competitive'] as const;
 
