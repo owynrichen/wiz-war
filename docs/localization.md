@@ -41,7 +41,7 @@ engine throws "Message spliced into text" if one turns up as `[object Object]`.
     longer run).
 - `npm run build && npm run soak:i18n`: a real browser walks the lobby, waiting room, a whole match (2D and 3D),
   prompts, the end of the game, the replay and the Library in both test languages. It reports English left on
-  screen, clipped text, squeezed fields, and a layout that didn't mirror. `OUT=dir` saves screenshots.
+  screen, clipped text (visually hidden `.sr-only` text is clipped on purpose and skipped), squeezed fields, and a layout that didn't mirror. `OUT=dir` saves screenshots.
 - Try it yourself: `?lang=pseudo` (accented and ~35% longer) or `?lang=pseudo-rtl` (the same, right to left).
 
 ## Adding a language
