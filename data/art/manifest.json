@@ -1891,224 +1891,364 @@
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "chaos-chaos-shards",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "chaos-dematerialize",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "chaos-dispelport",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "chaos-flux-shield",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "chaos-mind-meld",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "chaos-nevermind",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "chaos-prismatic-bolt",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "chaos-prismatic-mist",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "chaos-prismatic-storm",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "chaos-random-energy-2",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "chaos-random-energy-3",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "chaos-second-sight",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "chaos-yank",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "necromancy-bone-armor",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "necromancy-boneyard",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "necromancy-cloak-of-shadows",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "necromancy-delay-death",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "necromancy-drain-life",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "necromancy-enervate",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "necromancy-flash-energy-4",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "necromancy-flash-energy-5",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "necromancy-ghost-shield",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "necromancy-screaming-skull",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "necromancy-skull-servant",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "necromancy-spectral-grasp",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "necromancy-wraith-strike",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "necromancy-yank",
       "kind": "card",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-11",
+        "checklist": "specs/004-card-system/spec.md",
+        "notes": "Chaos and Necromancy cards approved with their art (wiz-war-pjh.1.18); re-added to the manifest by czh.29 without the approval, recorded 2026-12-12."
+      }
     },
     {
       "id": "blue-A",
