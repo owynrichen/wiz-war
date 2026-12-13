@@ -26,7 +26,7 @@ import { FrameStats, qualityDowngraded, webglContextLost, webglContextRestored, 
 import { essentialProgress, essentialsReady, modelPlan, onEssentialProgress } from './matchModels';
 import { loadedModels } from './modelCache';
 import { feedbackFx, FeedbackView, type FeedbackFx } from './FeedbackFx';
-import { CameraShake, Fireball, FxFlash, fxQuality, fxUrl, preloadFx, shareTexture, useSheet } from './Fx3D';
+import { CameraShake, Fireball, flash, FxFlash, fxQuality, fxUrl, preloadFx, shareTexture, useSheet } from './Fx3D';
 import { Projectile } from './FxProjectiles';
 import { hasProjectileArt, PROJECTILES, type ProjectileEffect } from './fxArt';
 import { cardMarkers, playsAs, type CardMarker } from './cardFx';
@@ -788,8 +788,24 @@ function useCreatureActions(view: GameView) {
     const add: Record<string, { clip: Clip; started: number }> = {};
     for (const e of fresh) {
       const id = e.data?.creatureId as string | undefined;
-      const clip: Clip | null = !id ? null : e.type === 'creatureAttack' ? 'punch' : e.type === 'creatureDamage' ? 'hit' : e.type === 'creatureEvade' ? 'evade' : null;
+      // 'summon-in' is a creature clip (clips.json "creature"), not one of the wizard's, hence the cast
+      const clip: Clip | null = !id
+        ? null
+        : e.type === 'creatureAttack'
+          ? 'punch'
+          : e.type === 'creatureDamage'
+            ? 'hit'
+            : e.type === 'creatureEvade'
+              ? 'evade'
+              : e.type === 'summon'
+                ? ('summon-in' as Clip)
+                : null;
       if (id && clip) add[id] = { clip, started: performance.now() };
+      // the Genie's attack lands on frame 10 of his clip (tools/blender/mythology_rig.py): a burst of light there
+      if (id && e.type === 'creatureAttack') {
+        const c = view.creatures?.find((x) => x.id === id);
+        if (c?.kind === 'genie') setTimeout(() => flash([c.pos.x + 0.5, 0.3, c.pos.y + 0.5], '#ffb347', 8, 0.3), (10 / 30) * 1000);
+      }
     }
     if (!Object.keys(add).length) return;
     setActions((cur) => ({ ...cur, ...add }));

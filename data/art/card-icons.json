@@ -62,6 +62,12 @@
    "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a grinning skull wreathed in pale green ghostly witchfire.",
    "pick": "35967395734"
   },
+  "school-mythology": {
+   "kind": "school",
+   "key": "Mythology",
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a golden laurel wreath circling a lightning bolt and a single all-seeing eye, on deep sea blue.",
+   "pick": "858381014757"
+  },
   "type-attack": {
    "kind": "type",
    "key": "attack",

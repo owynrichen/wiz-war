@@ -1,6 +1,6 @@
 # Audio engine (wiz-war-nzy.1)
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 `packages/client/src/audio/`:
 
@@ -130,6 +130,13 @@ Malefic Curses (wiz-war-pjh.1.18) adds the sheet `sfx-curses` (`CURSES` in `sfx-
 Hexcraft, Chaos and Necromancy, and `prismatic`, `chaos-burst`, `bones`, `skull-scream`, `ghost` and `life-drain`, which
 `CARD_SOUND` plays just after the swell for the spells that use them. Review page:
 `review/audio/malefic-curses/index.html`.
+
+Mythology (wiz-war-pjh.1.21) has its sounds prompted in `sfx-batch2.mjs` (`CREATURES`, picks in
+`sfx-batch2-picks.json`) but not yet on a sheet: the school's cast swell `cast-mythology`, each creature's
+`<kind>-summon`, `-attack`, `-hit` and `-death`, `relic-pickup`, `hammer-throw` and `sandals-whoosh`. Their sheet
+`sfx-creatures` (463 KB) doesn't fit the audio budget, so it waits on a budget decision. Review page:
+`review/art/mythology/sounds.html`, with the client wiring as a patch beside it. The Astrolabe's reroll has no event
+yet (wiz-war-ca86).
 
 Player-made cards (specs/016-workshop-improvements WS-2) pick their sounds by id from the library: a cast sound from
 `CAST_SOUNDS` (`castSound` plays it instead of the school's swell) and an impact sound from `IMPACT_SOUNDS` or `none`

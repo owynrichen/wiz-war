@@ -9268,6 +9268,1203 @@
    ],
    "imported": "v1-456766997202",
    "pick": "v1-456766997202"
+  },
+  "Embrace of Jorogumo": {
+   "ids": [
+    "mythology-embrace-of-jorogumo"
+   ],
+   "name": "Embrace of Jorogumo",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#8e44ad",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "book"
+    },
+    "clip": "cast-target"
+   },
+   "target": {
+    "colour": "#27ae60",
+    "look": {
+     "body": "male",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "staff"
+    },
+    "clip": "stunned"
+   },
+   "props": [],
+   "setting": "web",
+   "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple conjures the spirit of Jorogumo, a huge ghostly spider-woman looming behind her, whose glistening silk threads seize a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green and drag him off his feet across the floor toward her. Setting: a dark forest hung with huge glistening spider webs.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -20,
+      "el": 16,
+      "dist": 1.4,
+      "lens": 26,
+      "roll": -6,
+      "focus": "center"
+     },
+     "setting": "web",
+     "arc": {
+      "colour": "#f2f2ff",
+      "height": 0.15,
+      "radius": 0.008,
+      "strength": 2,
+      "tube": true,
+      "beads": 12
+     },
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple conjures the spirit of Jorogumo, a huge ghostly spider-woman looming behind her, whose glistening silk threads seize a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green and drag him off his feet across the floor toward her. Setting: a dark forest hung with huge glistening spider webs."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": 55,
+      "el": 18,
+      "dist": 1.6,
+      "lens": 24,
+      "roll": 14,
+      "focus": "center"
+     },
+     "setting": "temple",
+     "arc": {
+      "colour": "#f2f2ff",
+      "height": 0.15,
+      "radius": 0.008,
+      "strength": 2,
+      "tube": true,
+      "beads": 12
+     },
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple conjures the spirit of Jorogumo, a huge ghostly spider-woman looming behind her, whose glistening silk threads seize a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green and drag him off his feet across the floor toward her. Setting: a sunlit ruined Greek temple with broken marble columns and olive trees. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "pick": "v1-855211639171",
+   "imported": "v1-855211639171"
+  },
+  "Eye of Horus": {
+   "ids": [
+    "mythology-eye-of-horus"
+   ],
+   "name": "Eye of Horus",
+   "layout": "item",
+   "camera": "overhead",
+   "caster": {
+    "colour": "#2e86c1",
+    "look": {
+     "body": "male",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "lantern"
+    },
+    "clip": "block"
+   },
+   "props": [
+    [
+     "mythology-rigged.blend",
+     "relic-eye-of-horus",
+     0.3,
+     0.05,
+     0,
+     1.3
+    ]
+   ],
+   "setting": "desert",
+   "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue holds up a gleaming gold-and-lapis Eye of Horus amulet; a shimmering golden eye of light opens in the air before him and magic bolts flying at him burst harmlessly against it. Setting: a desert of red dunes under a huge moon, an old oasis.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 10,
+      "el": 8,
+      "dist": 1.2,
+      "lens": 24,
+      "roll": -4,
+      "focus": "caster"
+     },
+     "setting": "desert",
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue holds up a gleaming gold-and-lapis Eye of Horus amulet; a shimmering golden eye of light opens in the air before him and magic bolts flying at him burst harmlessly against it. Setting: a desert of red dunes under a huge moon, an old oasis."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "close-up",
+      "az": -25,
+      "el": 12,
+      "dist": 1.3,
+      "lens": 32,
+      "roll": 3,
+      "focus": "center"
+     },
+     "setting": "temple",
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue holds up a gleaming gold-and-lapis Eye of Horus amulet; a shimmering golden eye of light opens in the air before him and magic bolts flying at him burst harmlessly against it. Setting: a sunlit ruined Greek temple with broken marble columns and olive trees."
+    }
+   ],
+   "pick": "v1-194092098257",
+   "imported": "v1-194092098257"
+  },
+  "Hermes' Sandals": {
+   "ids": [
+    "mythology-hermes-sandals"
+   ],
+   "name": "Hermes' Sandals",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#d68910",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "belted",
+     "prop": "book"
+    },
+    "clip": "walk"
+   },
+   "props": [
+    [
+     "mythology-rigged.blend",
+     "relic-hermes-sandals",
+     -0.3,
+     0,
+     20,
+     1.4
+    ]
+   ],
+   "setting": "temple",
+   "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and a belted tunic in orange races across the scene in a blur, a pair of winged golden sandals on her feet, the little wings beating, dust and speed lines streaming behind her. Setting: a sunlit ruined Greek temple with broken marble columns and olive trees.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "side",
+      "az": -80,
+      "el": 8,
+      "dist": 1.6,
+      "lens": 26,
+      "roll": -6,
+      "focus": "caster"
+     },
+     "setting": "temple",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and a belted tunic in orange races across the scene in a blur, a pair of winged golden sandals on her feet, the little wings beating, dust and speed lines streaming behind her. Setting: a sunlit ruined Greek temple with broken marble columns and olive trees."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "worms-eye",
+      "az": 20,
+      "el": -4,
+      "dist": 1.1,
+      "lens": 20,
+      "roll": 8,
+      "focus": "caster"
+     },
+     "setting": "olympus",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and a belted tunic in orange races across the scene in a blur, a pair of winged golden sandals on her feet, the little wings beating, dust and speed lines streaming behind her. Setting: the cloud-wrapped peak of a mountain of the gods, marble steps and golden light. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "pick": "v1-261959893456",
+   "imported": "v1-261959893456"
+  },
+  "Ilmarinen's Astrolabe": {
+   "ids": [
+    "mythology-ilmarinens-astrolabe"
+   ],
+   "name": "Ilmarinen's Astrolabe",
+   "layout": "item",
+   "camera": "overhead",
+   "caster": {
+    "colour": "#7f8c8d",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "read"
+   },
+   "props": [
+    [
+     "mythology-rigged.blend",
+     "relic-astrolabe",
+     0.32,
+     0.1,
+     15,
+     1.3
+    ]
+   ],
+   "setting": "stars",
+   "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in grey consults a glowing brass astrolabe whose star map turns by itself, and a tumbling die in the air before him rolls back and lands on a new face. Setting: an astronomer's tower open to a sky full of constellations.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "high",
+      "az": 30,
+      "el": 35,
+      "dist": 1.5,
+      "lens": 28,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "stars",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in grey consults a glowing brass astrolabe whose star map turns by itself, and a tumbling die in the air before him rolls back and lands on a new face. Setting: an astronomer's tower open to a sky full of constellations."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "close-up",
+      "az": -20,
+      "el": 10,
+      "dist": 1.2,
+      "lens": 34,
+      "roll": 3,
+      "focus": "center"
+     },
+     "setting": "attic",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in grey consults a glowing brass astrolabe whose star map turns by itself, and a tumbling die in the air before him rolls back and lands on a new face. Setting: a cluttered dusty attic full of old furniture and cobwebs."
+    }
+   ],
+   "pick": "v1-697418667197",
+   "imported": "v1-697418667197"
+  },
+  "Medusa's Gaze": {
+   "ids": [
+    "mythology-medusas-gaze"
+   ],
+   "name": "Medusa's Gaze",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#27ae60",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "book"
+    },
+    "clip": "cast-target"
+   },
+   "target": {
+    "colour": "#d68910",
+    "look": {
+     "body": "male",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "staff"
+    },
+    "clip": "stunned"
+   },
+   "props": [],
+   "setting": "temple",
+   "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in green, her hair writhing into hissing green snakes, glares with glowing eyes at a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange, who is turning to grey stone from the feet up, frozen in place. Setting: a sunlit ruined Greek temple with broken marble columns and olive trees.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -25,
+      "el": 14,
+      "dist": 1.4,
+      "lens": 26,
+      "roll": -5,
+      "focus": "center"
+     },
+     "setting": "temple",
+     "ghost": [
+      "b"
+     ],
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in green, her hair writhing into hissing green snakes, glares with glowing eyes at a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange, who is turning to grey stone from the feet up, frozen in place. Setting: a sunlit ruined Greek temple with broken marble columns and olive trees."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "worms-eye",
+      "az": 30,
+      "el": -5,
+      "dist": 1.1,
+      "lens": 20,
+      "roll": 8,
+      "focus": "target"
+     },
+     "setting": "maze",
+     "ghost": [
+      "b"
+     ],
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in green, her hair writhing into hissing green snakes, glares with glowing eyes at a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange, who is turning to grey stone from the feet up, frozen in place. Setting: an ancient stone maze with torch-lit corridors. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "pick": "v1-368210964690",
+   "imported": "v1-368210964690"
+  },
+  "Mercy of Quetzalcoatl": {
+   "ids": [
+    "mythology-mercy-of-quetzalcoatl"
+   ],
+   "name": "Mercy of Quetzalcoatl",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#16a085",
+    "look": {
+     "body": "male",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "lantern"
+    },
+    "clip": "block"
+   },
+   "props": [],
+   "setting": "aztec",
+   "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal is wrapped in the coils of a radiant feathered serpent of green and gold light that takes the blow meant for him, its feathers glowing and healing light pouring over him. Setting: a jungle-covered stepped Aztec pyramid at golden hour, feathers drifting.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 8,
+      "dist": 1.2,
+      "lens": 24,
+      "roll": -5,
+      "focus": "caster"
+     },
+     "setting": "aztec",
+     "rings": [
+      {
+       "at": [
+        -0.35,
+        -0.1,
+        0.25
+       ],
+       "radius": 0.35,
+       "colour": "#7dffb0",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal is wrapped in the coils of a radiant feathered serpent of green and gold light that takes the blow meant for him, its feathers glowing and healing light pouring over him. Setting: a jungle-covered stepped Aztec pyramid at golden hour, feathers drifting."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "birds-eye",
+      "az": 100,
+      "el": 58,
+      "dist": 2.2,
+      "lens": 28,
+      "roll": 6,
+      "focus": "caster"
+     },
+     "setting": "aztec",
+     "rings": [
+      {
+       "at": [
+        -0.35,
+        -0.1,
+        0.25
+       ],
+       "radius": 0.35,
+       "colour": "#7dffb0",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in teal is wrapped in the coils of a radiant feathered serpent of green and gold light that takes the blow meant for him, its feathers glowing and healing light pouring over him. Setting: a jungle-covered stepped Aztec pyramid at golden hour, feathers drifting."
+    }
+   ],
+   "pick": "v1-497865580496",
+   "imported": "v1-497865580496"
+  },
+  "Phoenix Flames": {
+   "ids": [
+    "mythology-phoenix-flames"
+   ],
+   "name": "Phoenix Flames",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#c0392b",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "flame"
+    },
+    "clip": "victory"
+   },
+   "props": [
+    [
+     "fx-fire.blend",
+     "fx-fireball",
+     -0.35,
+     0.2,
+     0,
+     1.2
+    ]
+   ],
+   "setting": "olympus",
+   "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red, who had fallen, rises again in a blaze of golden phoenix fire, great flaming wings of a phoenix spreading behind her, ashes swirling up into sparks. Setting: the cloud-wrapped peak of a mountain of the gods, marble steps and golden light.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": -10,
+      "el": 6,
+      "dist": 1.1,
+      "lens": 22,
+      "roll": 4,
+      "focus": "caster"
+     },
+     "setting": "olympus",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red, who had fallen, rises again in a blaze of golden phoenix fire, great flaming wings of a phoenix spreading behind her, ashes swirling up into sparks. Setting: the cloud-wrapped peak of a mountain of the gods, marble steps and golden light."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "wide",
+      "az": 20,
+      "el": 20,
+      "dist": 2.2,
+      "lens": 24,
+      "roll": -3,
+      "focus": "caster"
+     },
+     "setting": "moor",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red, who had fallen, rises again in a blaze of golden phoenix fire, great flaming wings of a phoenix spreading behind her, ashes swirling up into sparks. Setting: a misty moor with standing stones at dusk."
+    }
+   ],
+   "pick": "v1-252310470378",
+   "imported": "v1-252310470378"
+  },
+  "Planar Call": {
+   "ids": [
+    "mythology-planar-call"
+   ],
+   "name": "Planar Call",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#2e86c1",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "book"
+    },
+    "clip": "cast"
+   },
+   "props": [
+    [
+     "mythology-rigged.blend",
+     "creature-genie",
+     0.3,
+     0.45,
+     -20,
+     0.7,
+     "idle"
+    ]
+   ],
+   "setting": "stars",
+   "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue tears open a shimmering portal between the planes and calls through it; strange creatures crowd at the far side of the swirling gate, one of them, a smoky genie, already floating through. Setting: an astronomer's tower open to a sky full of constellations.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -30,
+      "el": 12,
+      "dist": 1.5,
+      "lens": 26,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "stars",
+     "rings": [
+      {
+       "at": [
+        0.55,
+        1,
+        0.45
+       ],
+       "radius": 0.45,
+       "colour": "#b48cff",
+       "turn": 0,
+       "flat": false
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue tears open a shimmering portal between the planes and calls through it; strange creatures crowd at the far side of the swirling gate, one of them, a smoky genie, already floating through. Setting: an astronomer's tower open to a sky full of constellations."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "wide",
+      "az": 25,
+      "el": 18,
+      "dist": 2.2,
+      "lens": 24,
+      "roll": 3,
+      "focus": "center"
+     },
+     "setting": "moor",
+     "rings": [
+      {
+       "at": [
+        0.55,
+        1,
+        0.45
+       ],
+       "radius": 0.45,
+       "colour": "#b48cff",
+       "turn": 0,
+       "flat": false
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in blue tears open a shimmering portal between the planes and calls through it; strange creatures crowd at the far side of the swirling gate, one of them, a smoky genie, already floating through. Setting: a misty moor with standing stones at dusk."
+    }
+   ],
+   "pick": "v1-203493013931",
+   "imported": "v1-203493013931"
+  },
+  "Siren Song": {
+   "ids": [
+    "mythology-siren-song"
+   ],
+   "name": "Siren Song",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#16a085",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "book"
+    },
+    "clip": "cast-target"
+   },
+   "target": {
+    "colour": "#c0392b",
+    "look": {
+     "body": "male",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "lantern"
+    },
+    "clip": "stunned"
+   },
+   "props": [],
+   "setting": "cove",
+   "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal sings an enchanting siren song from a rock in the surf, glowing musical notes swirling toward a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in red, who staggers toward her entranced, cards slipping from his hands. Setting: a moonlit rocky sea cove with crashing surf and mist.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -20,
+      "el": 14,
+      "dist": 1.4,
+      "lens": 26,
+      "roll": -5,
+      "focus": "center"
+     },
+     "setting": "cove",
+     "arc": {
+      "colour": "#9ff0ff",
+      "height": 0.3,
+      "radius": 0.01,
+      "strength": 3,
+      "tube": true,
+      "beads": 12
+     },
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal sings an enchanting siren song from a rock in the surf, glowing musical notes swirling toward a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in red, who staggers toward her entranced, cards slipping from his hands. Setting: a moonlit rocky sea cove with crashing surf and mist."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": 60,
+      "el": 16,
+      "dist": 1.6,
+      "lens": 24,
+      "roll": 12,
+      "focus": "center"
+     },
+     "setting": "cove",
+     "arc": {
+      "colour": "#9ff0ff",
+      "height": 0.3,
+      "radius": 0.01,
+      "strength": 3,
+      "tube": true,
+      "beads": 12
+     },
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in teal sings an enchanting siren song from a rock in the surf, glowing musical notes swirling toward a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in red, who staggers toward her entranced, cards slipping from his hands. Setting: a moonlit rocky sea cove with crashing surf and mist. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "pick": "v2-258522946726",
+   "imported": "v2-258522946726"
+  },
+  "Summon Boggart": {
+   "ids": [
+    "mythology-summon-boggart"
+   ],
+   "name": "Summon Boggart",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#8e44ad",
+    "look": {
+     "body": "male",
+     "hat": "floppy",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "cast"
+   },
+   "props": [
+    [
+     "mythology-rigged.blend",
+     "creature-boggart",
+     0.25,
+     0.12,
+     -25,
+     1.1,
+     "special",
+     10
+    ],
+    [
+     "treasure.blend",
+     "treasure",
+     0.75,
+     0.2,
+     10,
+     0.6
+    ]
+   ],
+   "setting": "attic",
+   "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and robes and a cloak in purple summons a sly little boggart in a floppy nightcap, who pops up out of the floorboards and immediately snatches a treasure chest, grinning. Setting: a cluttered dusty attic full of old furniture and cobwebs.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 20,
+      "el": 8,
+      "dist": 1.1,
+      "lens": 24,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "attic",
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and robes and a cloak in purple summons a sly little boggart in a floppy nightcap, who pops up out of the floorboards and immediately snatches a treasure chest, grinning. Setting: a cluttered dusty attic full of old furniture and cobwebs."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "high",
+      "az": -40,
+      "el": 40,
+      "dist": 1.6,
+      "lens": 28,
+      "roll": 4,
+      "focus": "center"
+     },
+     "setting": "attic",
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and robes and a cloak in purple summons a sly little boggart in a floppy nightcap, who pops up out of the floorboards and immediately snatches a treasure chest, grinning. Setting: a cluttered dusty attic full of old furniture and cobwebs."
+    }
+   ],
+   "pick": "v1-684832043909",
+   "imported": "v1-684832043909"
+  },
+  "Summon Genie": {
+   "ids": [
+    "mythology-summon-genie"
+   ],
+   "name": "Summon Genie",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#d68910",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "belted",
+     "prop": "lantern"
+    },
+    "clip": "cast"
+   },
+   "props": [
+    [
+     "mythology-rigged.blend",
+     "creature-genie",
+     0.28,
+     0.15,
+     -20,
+     1,
+     "summon-in",
+     20
+    ]
+   ],
+   "setting": "bazaar",
+   "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in orange rubs a brass lamp and a towering genie of copper skin and amber smoke pours out of it, arms folded, turban gleaming, ready to grant a spell. Setting: a lantern-lit desert bazaar at night, silk awnings and smoke.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 6,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "bazaar",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in orange rubs a brass lamp and a towering genie of copper skin and amber smoke pours out of it, arms folded, turban gleaming, ready to grant a spell. Setting: a lantern-lit desert bazaar at night, silk awnings and smoke."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": -45,
+      "el": 14,
+      "dist": 1.6,
+      "lens": 24,
+      "roll": -12,
+      "focus": "center"
+     },
+     "setting": "desert",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in orange rubs a brass lamp and a towering genie of copper skin and amber smoke pours out of it, arms folded, turban gleaming, ready to grant a spell. Setting: a desert of red dunes under a huge moon, an old oasis. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "pick": "v1-194154036953",
+   "imported": "v1-194154036953"
+  },
+  "Summon Grendel": {
+   "ids": [
+    "mythology-summon-grendel"
+   ],
+   "name": "Summon Grendel",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#2e86c1",
+    "look": {
+     "body": "female",
+     "hat": "mushroom",
+     "robe": "cloak",
+     "prop": "book"
+    },
+    "clip": "cast"
+   },
+   "props": [
+    [
+     "mythology-rigged.blend",
+     "creature-grendel",
+     0.28,
+     0.2,
+     -15,
+     1.2,
+     "attack",
+     9
+    ]
+   ],
+   "setting": "moor",
+   "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue calls up Grendel from the bog, a hulking shaggy monster rising behind her with both clawed arms raised to smash, eyes glowing yellow. Setting: a misty moor with standing stones at dusk.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "worms-eye",
+      "az": 10,
+      "el": -4,
+      "dist": 1.4,
+      "lens": 20,
+      "roll": -6,
+      "focus": "center"
+     },
+     "setting": "moor",
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue calls up Grendel from the bog, a hulking shaggy monster rising behind her with both clawed arms raised to smash, eyes glowing yellow. Setting: a misty moor with standing stones at dusk. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -30,
+      "el": 14,
+      "dist": 1.6,
+      "lens": 26,
+      "roll": 4,
+      "focus": "center"
+     },
+     "setting": "moor",
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue calls up Grendel from the bog, a hulking shaggy monster rising behind her with both clawed arms raised to smash, eyes glowing yellow. Setting: a misty moor with standing stones at dusk."
+    }
+   ],
+   "pick": "v1-65768039708",
+   "imported": "v1-65768039708"
+  },
+  "Summon Minotaur": {
+   "ids": [
+    "mythology-summon-minotaur"
+   ],
+   "name": "Summon Minotaur",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#27ae60",
+    "look": {
+     "body": "male",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "staff"
+    },
+    "clip": "cast"
+   },
+   "props": [
+    [
+     "mythology-rigged.blend",
+     "creature-minotaur",
+     0.3,
+     0.25,
+     -30,
+     1.1,
+     "special",
+     12
+    ]
+   ],
+   "setting": "maze",
+   "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green summons a minotaur that charges out of the maze, head down and horns first, labrys in hand, stone dust flying. Setting: an ancient stone maze with torch-lit corridors.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 25,
+      "el": 8,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "maze",
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green summons a minotaur that charges out of the maze, head down and horns first, labrys in hand, stone dust flying. Setting: an ancient stone maze with torch-lit corridors."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "wide",
+      "az": -20,
+      "el": 20,
+      "dist": 2.2,
+      "lens": 24,
+      "roll": 3,
+      "focus": "center"
+     },
+     "setting": "maze",
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in green summons a minotaur that charges out of the maze, head down and horns first, labrys in hand, stone dust flying. Setting: an ancient stone maze with torch-lit corridors."
+    }
+   ],
+   "pick": "v1-1037038424223",
+   "imported": "v1-1037038424223"
+  },
+  "Thor's Hammer": {
+   "ids": [
+    "mythology-thors-hammer"
+   ],
+   "name": "Thor's Hammer",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#c0392b",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "throw"
+   },
+   "target": {
+    "colour": "#2e86c1",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "book"
+    },
+    "clip": "hit"
+   },
+   "props": [
+    [
+     "mythology-rigged.blend",
+     "relic-thors-hammer",
+     0.35,
+     0.85,
+     40,
+     1.5
+    ]
+   ],
+   "setting": "fjord",
+   "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red hurls a runed war hammer crackling with lightning at a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in blue; it smashes into her and starts to spin back toward his hand. Setting: a stormy Norse fjord with longships and crashing waves, lightning in the clouds.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -25,
+      "el": 14,
+      "dist": 1.4,
+      "lens": 26,
+      "roll": -5,
+      "focus": "center"
+     },
+     "setting": "fjord",
+     "arc": {
+      "colour": "#9fdcff",
+      "height": 0.2,
+      "radius": 0.012,
+      "strength": 5,
+      "tube": true,
+      "beads": 12
+     },
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red hurls a runed war hammer crackling with lightning at a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in blue; it smashes into her and starts to spin back toward his hand. Setting: a stormy Norse fjord with longships and crashing waves, lightning in the clouds."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "worms-eye",
+      "az": 30,
+      "el": -5,
+      "dist": 1.1,
+      "lens": 20,
+      "roll": 8,
+      "focus": "target"
+     },
+     "setting": "fjord",
+     "arc": {
+      "colour": "#9fdcff",
+      "height": 0.2,
+      "radius": 0.012,
+      "strength": 5,
+      "tube": true,
+      "beads": 12
+     },
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in red hurls a runed war hammer crackling with lightning at a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in blue; it smashes into her and starts to spin back toward his hand. Setting: a stormy Norse fjord with longships and crashing waves, lightning in the clouds. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "pick": "v1-1074965566101",
+   "imported": "v1-1074965566101"
+  },
+  "Wrath of Quetzalcoatl": {
+   "ids": [
+    "mythology-wrath-of-quetzalcoatl"
+   ],
+   "name": "Wrath of Quetzalcoatl",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#d68910",
+    "look": {
+     "body": "female",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "lantern"
+    },
+    "clip": "counterspell"
+   },
+   "target": {
+    "colour": "#8e44ad",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "flame"
+    },
+    "clip": "hit"
+   },
+   "props": [],
+   "setting": "aztec",
+   "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange answers an attack: a vast feathered serpent of green and gold light bursts up from behind her and strikes a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple with its glowing jaws, sending him reeling. Setting: a jungle-covered stepped Aztec pyramid at golden hour, feathers drifting.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "reverse",
+      "az": 160,
+      "el": 14,
+      "dist": 1.5,
+      "lens": 26,
+      "roll": 5,
+      "focus": "caster"
+     },
+     "setting": "aztec",
+     "rings": [
+      {
+       "at": [
+        0.1,
+        0.35,
+        0.5
+       ],
+       "radius": 0.35,
+       "colour": "#7dffb0",
+       "turn": 0,
+       "flat": false
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange answers an attack: a vast feathered serpent of green and gold light bursts up from behind her and strikes a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple with its glowing jaws, sending him reeling. Setting: a jungle-covered stepped Aztec pyramid at golden hour, feathers drifting."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": -60,
+      "el": 18,
+      "dist": 1.7,
+      "lens": 24,
+      "roll": -14,
+      "focus": "center"
+     },
+     "setting": "aztec",
+     "rings": [
+      {
+       "at": [
+        0.1,
+        0.35,
+        0.5
+       ],
+       "radius": 0.35,
+       "colour": "#7dffb0",
+       "turn": 0,
+       "flat": false
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange answers an attack: a vast feathered serpent of green and gold light bursts up from behind her and strikes a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in purple with its glowing jaws, sending him reeling. Setting: a jungle-covered stepped Aztec pyramid at golden hour, feathers drifting. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ],
+   "pick": "v1-49999020741",
+   "imported": "v1-49999020741"
+  },
+  "Zeus' Fury": {
+   "ids": [
+    "mythology-zeus-fury"
+   ],
+   "name": "Zeus' Fury",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#7f8c8d",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "long",
+     "prop": "staff"
+    },
+    "clip": "cast"
+   },
+   "props": [],
+   "setting": "olympus",
+   "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and long robes in grey raises his staff and calls down Zeus' fury: jagged bolts of lightning crash from the storm clouds onto several other wizards around him at once. Setting: the cloud-wrapped peak of a mountain of the gods, marble steps and golden light.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "wide",
+      "az": 15,
+      "el": 25,
+      "dist": 2.4,
+      "lens": 24,
+      "roll": -3,
+      "focus": "caster"
+     },
+     "setting": "olympus",
+     "extra": [
+      {
+       "colour": "#c0392b",
+       "look": {
+        "body": "female",
+        "hat": "floppy",
+        "robe": "long",
+        "prop": "book"
+       },
+       "clip": "hit",
+       "at": [
+        1.2,
+        1
+       ]
+      },
+      {
+       "colour": "#27ae60",
+       "look": {
+        "body": "male",
+        "hat": "pointed",
+        "robe": "belted",
+        "prop": "flame"
+       },
+       "clip": "hit",
+       "at": [
+        -1.4,
+        1.3
+       ]
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and long robes in grey raises his staff and calls down Zeus' fury: jagged bolts of lightning crash from the storm clouds onto several other wizards around him at once. Setting: the cloud-wrapped peak of a mountain of the gods, marble steps and golden light."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "birds-eye",
+      "az": -80,
+      "el": 62,
+      "dist": 3,
+      "lens": 26,
+      "roll": 5,
+      "focus": "caster"
+     },
+     "setting": "fjord",
+     "extra": [
+      {
+       "colour": "#c0392b",
+       "look": {
+        "body": "female",
+        "hat": "floppy",
+        "robe": "long",
+        "prop": "book"
+       },
+       "clip": "hit",
+       "at": [
+        1.2,
+        1
+       ]
+      },
+      {
+       "colour": "#27ae60",
+       "look": {
+        "body": "male",
+        "hat": "pointed",
+        "robe": "belted",
+        "prop": "flame"
+       },
+       "clip": "hit",
+       "at": [
+        -1.4,
+        1.3
+       ]
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and long robes in grey raises his staff and calls down Zeus' fury: jagged bolts of lightning crash from the storm clouds onto several other wizards around him at once. Setting: a stormy Norse fjord with longships and crashing waves, lightning in the clouds."
+    }
+   ],
+   "pick": "v1-1089127490594",
+   "imported": "v1-1089127490594"
   }
  }
 }
