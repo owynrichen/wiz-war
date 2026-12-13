@@ -14,6 +14,11 @@ Findings from the live telemetry ([observability.md](../architecture/observabili
   baseline (`npm run load-test:staging`, wiz-war-czh.18; [load-baseline.json](load-baseline.json) is what promote
   compares with). 12 AI players and 2 human pairs for 15 min: server action p95 4.6 ms, AI decision p95 67 ms,
   0.21 cores, 231 MB peak. An earlier run crashed staging (`wiz-war-czh.32`).
+- Re-baselined 2026-12-13 (`wiz-war-0kc5`): [load-baseline.json](load-baseline.json) is now the per-metric median of
+  three 15-minute runs on `0.1.0-742.bc62efd` (0 errors, 0 restarts each): event-loop p99 median 22.3 ms (worst
+  window 28.4 ms), action p95 4.5 ms, AI decision p95 68 ms, 266 MB peak. Event-loop lag now fails on the median
+  window p99 with absolute limits (over 50 ms and +25%, or over 100 ms), not the noisy worst window
+  ([deploy-selfhosted.md](../architecture/deploy-selfhosted.md#load-testing)).
 
 ## Weekly report
 
