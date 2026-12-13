@@ -1901,7 +1901,7 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
   const [paintCheap, setPaintCheap] = useState(paintTuning.cheap);
   const sag = (reason: 'decline' | 'fallback') => {
     if (low) return;
-    if (reason === 'decline' && !sagged && !paintTuning.cheap && paintNow.current === 'hybrid') {
+    if (reason === 'decline' && !sagged && !paintTuning.cheap && !paintTuning.soft && paintNow.current === 'hybrid') {
       paintTuning.cheap = true;
       setPaintCheap(true);
       return qualityDowngraded('paint');

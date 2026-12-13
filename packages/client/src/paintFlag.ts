@@ -18,4 +18,5 @@ export const paintLive: { on: boolean } = { on: false };
  * 'cheap' (half resolution, radius 3: the pre-crisp cost) once the frame-rate watch saw sustained slow frames with
  * Hybrid on. Uniforms and render-target sizes only, never a shader recompile.
  */
-export const paintTuning: { cheap: boolean } = { cheap: false };
+export const paintTuning: { cheap: boolean; soft: boolean } = { cheap: false, soft: false };
+// soft: software GL, where Hybrid is drawn as Paper (PaintPass), so the cheap tuning saves nothing

@@ -304,7 +304,7 @@ export default function PaintPass({ mode: chosen, half: halfProp = true }: { mod
   const soft = useMemo(() => {
     const c = renderer.getContext();
     const info = c.getExtension('WEBGL_debug_renderer_info');
-    return /swiftshader|llvmpipe|software/i.test(String(c.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : c.RENDERER)));
+    return (paintTuning.soft = /swiftshader|llvmpipe|software/i.test(String(c.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : c.RENDERER))));
   }, [renderer]);
   const look = (): PaintMode => {
     const m = state.override ?? chosen;
