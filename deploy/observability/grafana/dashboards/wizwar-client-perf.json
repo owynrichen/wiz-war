@@ -393,7 +393,7 @@
         {
           "refId": "B",
           "expr": "histogram_quantile(0.95, sum by (le) (rate(wizwar_client_action_duration_seconds_bucket{deployment_environment=~\"$environment\"}[$__rate_interval])))",
-          "legendFormat": "client click→board"
+          "legendFormat": "client click\u2192board"
         }
       ]
     },
@@ -660,6 +660,41 @@
           "refId": "B",
           "expr": "histogram_quantile(0.95, sum by (le, wizwar_message_type) (rate(wizwar_message_sent_size_bytes_bucket{deployment_environment=~\"$environment\"}[$__rate_interval])))",
           "legendFormat": "p95 {{wizwar_message_type}}"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Frame time p95 by paint setting, device class and version",
+      "description": "The Look drawn (wizwar.paint: hybrid, hybrid-cheap after the slow-frame fallback, kuwahara, off, ...) by device class and client version (wiz-war-sie0). Compare Hybrid on versions before and after the crisper pass (#219).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 80,
+        "w": 24,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, wizwar_paint, wizwar_device_class, service_version) (rate(wizwar_client_frame_duration_seconds_bucket{deployment_environment=~\"$environment\", wizwar_phase=\"game\"}[$__rate_interval])))",
+          "legendFormat": "{{wizwar_paint}} {{wizwar_device_class}} {{service_version}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (wizwar_device_class, service_version) (increase(wizwar_client_quality_downgrades_total{deployment_environment=~\"$environment\", wizwar_reason=\"paint\"}[$__range]))",
+          "legendFormat": "Hybrid fallbacks {{wizwar_device_class}} {{service_version}}",
+          "instant": true
         }
       ]
     }
