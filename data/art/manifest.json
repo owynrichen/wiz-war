@@ -3385,6 +3385,128 @@
       "rev": "8c497336ef"
     },
     {
+      "id": "creature-boggart",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/creature-boggart.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "note": "Stage 2b textures approved by Owyn Richen 2026-12-12; stage 3 (rig and animation) in review (wiz-war-pjh.1.21).",
+      "rev": "c6fabc4303"
+    },
+    {
+      "id": "creature-genie",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/creature-genie.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "note": "Stage 2b textures approved by Owyn Richen 2026-12-12; stage 3 (rig and animation) in review (wiz-war-pjh.1.21).",
+      "rev": "5a22053b3e"
+    },
+    {
+      "id": "creature-grendel",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/creature-grendel.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "note": "Stage 2b textures approved by Owyn Richen 2026-12-12; stage 3 (rig and animation) in review (wiz-war-pjh.1.21).",
+      "rev": "39f3fda85d"
+    },
+    {
+      "id": "creature-minotaur",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/creature-minotaur.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "note": "Stage 2b textures approved by Owyn Richen 2026-12-12; stage 3 (rig and animation) in review (wiz-war-pjh.1.21).",
+      "rev": "9f59afec43"
+    },
+    {
+      "id": "creature-drake",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "creature-totem-spirit",
+      "kind": "model",
+      "image": null,
+      "model": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "item-mythology-eye-of-horus",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/item-mythology-eye-of-horus.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Mythology relic as a dropped item; stage 2b textures approved (wiz-war-pjh.1.21)."
+      },
+      "rev": "2b071436ac"
+    },
+    {
+      "id": "item-mythology-hermes-sandals",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/item-mythology-hermes-sandals.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Mythology relic as a dropped item; stage 2b textures approved (wiz-war-pjh.1.21)."
+      },
+      "rev": "43f25c316e"
+    },
+    {
+      "id": "item-mythology-ilmarinens-astrolabe",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/item-mythology-ilmarinens-astrolabe.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Mythology relic as a dropped item; stage 2b textures approved (wiz-war-pjh.1.21)."
+      },
+      "rev": "87a6fb2009"
+    },
+    {
+      "id": "item-mythology-thors-hammer",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/item-mythology-thors-hammer.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Mythology relic as a dropped item; stage 2b textures approved (wiz-war-pjh.1.21)."
+      },
+      "rev": "2c28410fa2"
+    },
+    {
       "id": "fx-fire-burst",
       "kind": "fx",
       "image": "assets/fx/fx-fire-burst.webp",
