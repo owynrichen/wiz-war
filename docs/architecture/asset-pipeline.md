@@ -149,7 +149,8 @@ Bestial Forces creatures (`creature-<kind>`) are built in stages, each approved 
 connected remeshed body per creature, clothes and props on it), `mythology_bake.py` (the `detail_bake.py` shade and
 normal atlas; the Genie's smoke a translucent colour-attribute gradient), `mythology_rig.py` (a small armature, automatic
 weights for soft parts and whole-bone binding for rigid ones, the `clips.json` `creature` clips written as rotations
-about world axes) and `relic_export.py` (the relics as `item-mythology-<card>` dropped items). After `optimize`, the
+about world axes; secondary bones for follow-through, and the Minotaur's labrys on its own bone held by a keyed
+Child Of constraint, which the glTF exporter bakes when it samples the clips) and `relic_export.py` (the relics as `item-mythology-<card>` dropped items). After `optimize`, the
 creatures' normal maps are resized to 512² (`gltf-transform resize --pattern "*normal*"`) to stay under the 512 KB cap;
 `check-models.mjs` checks each creature carries the required creature clips.
 

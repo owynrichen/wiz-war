@@ -10,7 +10,7 @@ from mathutils import Vector
 SHARE = globals().get("SHARE", "Y:/wiz-war-art")
 STAGE = globals().get("STAGE", "stage3")
 OFFSET = {"grendel": -1.6, "genie": -0.55, "boggart": 0.45, "minotaur": 1.4}
-KINDS = globals().get("KINDS", list(OFFSET))
+KINDS = globals().get("REVIEW_KINDS", globals().get("KINDS", list(OFFSET)))
 OUT = f"{SHARE}/review/art/mythology/{STAGE}/frames"
 sc = bpy.context.scene
 sc.render.engine = "BLENDER_EEVEE"

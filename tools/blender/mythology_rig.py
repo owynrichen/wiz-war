@@ -10,7 +10,7 @@
 import math
 
 import bpy
-from mathutils import Matrix, Quaternion, Vector
+from mathutils import Euler, Matrix, Quaternion, Vector
 
 SHARE = globals().get("SHARE", "Y:/wiz-war-art")
 FPS = 30
@@ -68,6 +68,15 @@ RIGS = {
     }),
 }
 
+# stage 3b (Owyn 2026-12-12): secondary bones for follow-through (Grendel's mane; the Boggart's ears, sack and cap),
+# and the Minotaur's labrys as its own bone with no parent, held by a Child Of constraint ("grip", to hand.R) whose
+# influence is keyed: it can follow a hand, or be let go (it drops and falls in his death)
+RIGS["grendel"].update({"mane.1": ((0, 0.2, 0.64), (0, 0.27, 0.47), "chest"), "mane.2": ((0, 0.27, 0.47), (0, 0.3, 0.32), "mane.1")})
+RIGS["boggart"].update({"ear.L": ((0.09, 0, 0.37), (0.18, 0.0, 0.38), "head"), "ear.R": ((-0.09, 0, 0.37), (-0.18, 0.0, 0.38), "head"),
+                        "sack": ((0.05, 0.08, 0.31), (0.05, 0.12, 0.18), "chest"), "cap": ((0.01, 0.01, 0.42), (0.08, 0.08, 0.5), "head")})
+RIGS["minotaur"]["axe"] = ((-0.3, -0.065, 0.19), (-0.3, -0.065, 0.45), None)
+RIGID_BONE = {"cap": "cap", "sack": "sack", "axe": "axe", "axe-end": "axe", "axe-blade": "axe"}
+
 # ---------------------------------------------------------------------------------------------- clips
 # A pose: {bone: ("X"/"Y"/"Z" world axis, degrees)} or a list of those, plus "loc:<bone>": (x, y, z) and
 # "scale:<bone>": s. Keys: {frame: pose}; missing bones are at rest.
@@ -95,6 +104,43 @@ def walk_cycle(stride, arm, bob, lean=4, frames=18):
                "upperarm.R": R(("X", arm)), "spine": R(("X", lean), ("Z", -4)), "loc:hips": (0, 0, 0)})
     up = lambda p: merge(p, {"loc:hips": (0, 0, bob)})  # noqa: E731
     return {0: a, h // 2: up(a), h: b, h + h // 2: up(b), frames: a}
+
+
+def smooth_walk(kind):
+    """An 18-frame in-place cycle with the same contacts as before (left foot forward at 0, right at 9), built from
+    phase-shifted waves so everything overlaps: hip bob (low at the contacts), sway over the stance foot, hip turn
+    with the chest counter-turning, arms swinging opposite the legs and lagging, elbows flexing as the arm comes
+    forward, the head steadying a beat late, and secondary parts (mane, ears, sack, cap) trailing further behind."""
+    P = {"grendel": dict(S=22, A=16, E=14, F=26, B=0.014, W=0.016, H=6, lean=10, M=10),
+         "boggart": dict(S=32, A=28, E=10, F=36, B=0.02, W=0.012, H=8, lean=4, M=16),
+         "minotaur": dict(S=26, A=18, E=10, F=20, B=0.012, W=0.012, H=5, lean=4, M=0)}[kind]
+    keys = {}
+    for f in (0, 2, 4, 6, 8, 9, 10, 12, 14, 16, 18):
+        t = f / 18 * 2 * math.pi
+        lag = 0.5
+        pose = {
+            "thigh.L": R(("X", -P["S"] * math.cos(t))), "thigh.R": R(("X", P["S"] * math.cos(t))),
+            "shin.L": R(("X", P["S"] * 0.9 * max(0.0, -math.sin(t)))), "shin.R": R(("X", P["S"] * 0.9 * max(0.0, math.sin(t)))),
+            "foot.L": R(("X", -6 * math.sin(t))), "foot.R": R(("X", 6 * math.sin(t))),
+            "hips": R(("Z", P["H"] * math.cos(t)), ("Y", -2 * math.sin(t))),
+            "spine": R(("X", P["lean"] * 0.6), ("Z", -P["H"] * 1.4 * math.cos(t - 0.3))),
+            "chest": R(("X", P["lean"] * 0.4 + 2 * math.sin(2 * t - 0.6))),
+            "head": R(("X", -2 * math.sin(2 * t - 1.0)), ("Z", P["H"] * 0.8 * math.cos(t - 0.9))),
+            "upperarm.L": R(("X", P["A"] * math.cos(t - lag))), "upperarm.R": R(("X", -P["A"] * math.cos(t - lag))),
+            "forearm.L": R(("X", -(P["E"] + P["F"] * max(0.0, -math.cos(t - lag - 0.5))))),
+            "forearm.R": R(("X", -(P["E"] + P["F"] * max(0.0, math.cos(t - lag - 0.5))))),
+            "loc:hips": (P["W"] * math.sin(t), 0, P["B"] * 0.5 * (1 - math.cos(2 * t))),
+        }
+        if kind == "grendel":
+            pose["mane.1"] = R(("X", P["M"] * math.sin(2 * t - 1.2)), ("Z", 4 * math.sin(t - 1.2)))
+            pose["mane.2"] = R(("X", P["M"] * 1.4 * math.sin(2 * t - 1.9)))
+        if kind == "boggart":
+            pose["ear.L"] = R(("Y", P["M"] * math.sin(2 * t - 1.3)))
+            pose["ear.R"] = R(("Y", -P["M"] * math.sin(2 * t - 1.3)))
+            pose["sack"] = R(("X", 10 * math.sin(2 * t - 1.5)), ("Y", 6 * math.sin(t - 1.5)))
+            pose["cap"] = R(("Y", 14 * math.sin(t - 1.1)), ("X", 6 * math.sin(2 * t - 1.4)))
+        keys[f] = pose
+    return keys
 
 
 def biped_clips(kind):
@@ -125,6 +171,58 @@ def biped_clips(kind):
         # attack: a quick scratch with the right hand; special: crouch and snatch something off the floor
         clips["attack"] = (27, False, {0: {}, 8: {"upperarm.R": R(("X", -120), ("Y", -20)), "spine": R(("X", -10), ("Z", 15))}, 13: {"upperarm.R": R(("X", -30)), "spine": R(("X", 20), ("Z", -10))}, 27: {}})
         clips["special"] = (27, False, {0: {}, 10: merge(both("upperarm", "X", -50), {"spine": R(("X", 40)), "thigh.L": R(("X", -40)), "thigh.R": R(("X", -40)), "shin.L": R(("X", 60)), "shin.R": R(("X", 60)), "loc:hips": (0, 0.02, -0.03)}), 27: {}})
+    if kind in ("grendel", "boggart"):
+        clips["walk"] = (18, True, smooth_walk(kind))
+    if kind == "grendel":
+        # elbows that bend: a soft bend at rest, the forearms leading and trailing in every move (Owyn 2026-12-12)
+        mane = lambda a: {"mane.1": R(("X", a)), "mane.2": R(("X", a * 1.5))}  # noqa: E731
+        clips["idle"] = (60, True, {0: merge(both("forearm", "X", -12), mane(0)),
+                                    30: merge(both("forearm", "X", -18), mane(4), {"spine": R(("X", 3)), "chest": R(("X", 2)), "head": R(("X", -3), ("Z", 4)), "upperarm.L": R(("Y", 3)), "upperarm.R": R(("Y", -3)), "loc:hips": (0, 0, -0.004)}),
+                                    60: merge(both("forearm", "X", -12), mane(0))})
+        clips["attack"] = (27, False, {0: both("forearm", "X", -12),
+                                       9: merge(both("upperarm", "X", -150), both("forearm", "X", -75), mane(-12), {"spine": R(("X", -18)), "head": R(("X", -10))}),
+                                       14: merge(both("upperarm", "X", -40), both("forearm", "X", -8), mane(14), {"spine": R(("X", 22))}),
+                                       18: merge(both("upperarm", "X", -22), both("forearm", "X", -38), mane(6), {"spine": R(("X", 25))}),
+                                       27: both("forearm", "X", -12)})
+        clips["hit"] = (18, False, {0: both("forearm", "X", -12),
+                                    3: merge(both("forearm", "X", -45), mane(-10), {"spine": R(("X", -16)), "chest": R(("X", -8)), "head": R(("X", -14)), "upperarm.L": R(("Y", 25)), "upperarm.R": R(("Y", -25)), "loc:hips": (0, 0.04, 0)}),
+                                    8: merge(both("forearm", "X", -20), mane(8), {"spine": R(("X", 5))}), 18: both("forearm", "X", -12)})
+        # death: he staggers, falls back and comes to rest with his arms folded over his chest, laid to rest
+        # (lying on his back, "forward" is up: the forearms flex forward, then turn about Z to lie across the chest)
+        fold = {"upperarm.L": R(("Y", 10), ("X", -22)), "upperarm.R": R(("Y", -10), ("X", -22)),
+                "forearm.L": R(("X", -88), ("Z", -72)), "forearm.R": R(("X", -84), ("Z", 68)), "head": R(("X", -6))}
+        clips["death"] = (66, False, {0: both("forearm", "X", -12),
+                                      10: merge(both("forearm", "X", -40), {"spine": R(("X", -12)), "head": R(("X", -20)), "upperarm.L": R(("Y", 30)), "upperarm.R": R(("Y", -30))}),
+                                      30: merge(both("forearm", "X", -60), {"root": R(("X", -45)), "spine": R(("X", -10)), "thigh.L": R(("X", -20)), "thigh.R": R(("X", -30)), "upperarm.L": R(("Y", 25), ("X", -10)), "upperarm.R": R(("Y", -25), ("X", -10))}),
+                                      46: merge(fold, {"root": R(("X", -86)), "thigh.L": R(("X", -30)), "thigh.R": R(("X", -35))}),
+                                      66: merge(fold, {"root": R(("X", -88)), "thigh.L": R(("X", -30)), "thigh.R": R(("X", -35))})})
+    if kind == "minotaur":
+        # the labrys has intent (Owyn 2026-12-12): rests on his shoulder and gets its edge checked; carried over the
+        # shoulder with a bounce; a two-handed overhead chop; jolts when he's hit; let go and falls in his death;
+        # spun in a flourish as he's summoned. "axe" rotations are in the gripping hand's space.
+        hold = {"forearm.R": R(("X", -15)), "forearm.L": R(("X", -10))}  # the labrys carried at his side
+        clips["idle"] = (60, True, {0: merge(hold, {"loc:hips": (0.008, 0, 0)}),
+                                    16: merge(hold, {"loc:hips": (-0.008, 0, -0.004), "spine": R(("Z", 3)), "axe": R(("Z", 25))}),
+                                    30: {"upperarm.R": R(("X", -45)), "forearm.R": R(("X", -75)), "axe": R(("Z", 90)), "upperarm.L": R(("X", -40)), "forearm.L": R(("X", -65)),
+                                         "head": R(("X", 16), ("Z", -14)), "loc:hips": (-0.008, 0, -0.004)},
+                                    40: {"upperarm.R": R(("X", -45)), "forearm.R": R(("X", -75)), "axe": R(("Z", 100)), "upperarm.L": R(("X", -35)), "forearm.L": R(("X", -60)),
+                                         "head": R(("X", 14), ("Z", -12)), "loc:hips": (-0.004, 0, -0.002)},
+                                    50: merge(hold, {"loc:hips": (0.004, 0, 0), "spine": R(("Z", -2))}),
+                                    60: merge(hold, {"loc:hips": (0.008, 0, 0)})})
+        w = smooth_walk("minotaur")
+        for f, pose in w.items():
+            t = f / 18 * 2 * math.pi
+            pose["axe"] = R(("X", 10 * math.sin(t - 1.2)))  # it swings a beat behind his arm
+        clips["walk"] = (18, True, w)
+        clips["attack"] = (27, False, {0: {}, 8: merge(both("upperarm", "X", -165), both("forearm", "X", -45), {"spine": R(("X", -15)), "head": R(("X", -8)), "axe": R(("X", -10))}),
+                                       11: merge(both("upperarm", "X", -170), both("forearm", "X", -55), {"spine": R(("X", -18)), "loc:hips": (0, 0, 0.01)}),
+                                       14: merge(both("upperarm", "X", -40), both("forearm", "X", -5), {"spine": R(("X", 28)), "loc:hips": (0, 0, -0.03), "axe": R(("X", 15))}),
+                                       18: merge(both("upperarm", "X", -35), both("forearm", "X", -8), {"spine": R(("X", 30)), "loc:hips": (0, 0, -0.035)}), 27: {}})
+        clips["hit"] = (18, False, {0: {}, 3: {"spine": R(("X", -16)), "head": R(("X", -14)), "upperarm.R": R(("Y", -30)), "forearm.R": R(("X", -30)), "axe": R(("X", 28), ("Z", 15)), "loc:hips": (0, 0.04, 0)},
+                                    7: {"spine": R(("X", -6)), "upperarm.R": R(("Y", -12)), "axe": R(("X", -14))}, 11: {"axe": R(("X", 6))}, 18: {}})
+        clips["summon-in"] = (27, False, {0: {"scale:root": 0.05, "root": R(("Z", -180))}, 10: {"scale:root": 0.9, "upperarm.R": R(("X", -150)), "axe": R(("Z", 180))},
+                                          14: {"scale:root": 1.12, "root": R(("Z", -20)), "upperarm.R": R(("X", -160)), "axe": R(("Z", 359))},
+                                          20: {"scale:root": 0.96, "upperarm.R": R(("X", -60)), "forearm.R": R(("X", -60))}, 27: {}})
     clips["punch"] = clips["attack"]
     return clips
 
@@ -137,9 +235,20 @@ def genie_clips():
         # drifting: he leans into the way he goes, the smoke trailing
         "walk": (18, True, {0: merge(bob(0.01), sway(10), {"tail.1": R(("X", -12)), "hips": R(("X", 10))}), 9: merge(bob(0.03), sway(-10), {"tail.1": R(("X", -14)), "hips": R(("X", 10))}),
                             18: merge(bob(0.01), sway(10), {"tail.1": R(("X", -12)), "hips": R(("X", 10))})}),
-        # attack (a cast): he draws back, then thrusts his folded arms and chest forward with a lunge of smoke
-        "attack": (27, False, {0: {}, 8: merge(bob(0.03), {"hips": R(("X", -14)), "head": R(("X", -6)), "upperarm.L": R(("Y", 18)), "upperarm.R": R(("Y", -18)), "tail.1": R(("X", 8))}),
-                               14: merge(bob(0.0), {"hips": R(("X", 18)), "head": R(("X", 6)), "upperarm.L": R(("X", -40)), "upperarm.R": R(("X", -40)), "tail.1": R(("X", -16))}), 27: {}}),
+        # attack: a big wind-up, arms flung wide and back, the smoke drawn back; a thunderous clap with the hands
+        # together in front, the smoke surging forward; a held burst; recovery (Owyn 2026-12-12: unlike the hit).
+        # Arms: abduction is about Y (L negative, R positive); the folded forearms already point inwards, so bringing
+        # the upper arms forward puts the hands together in front of the chest.
+        "attack": (27, False, {0: {},
+                               6: merge(bob(0.03), {"tail.1": R(("X", -10)), "tail.2": R(("X", -6)), "chest": R(("X", -8)), "head": R(("X", -8)),
+                                                    "upperarm.L": R(("Y", -70), ("X", 15)), "upperarm.R": R(("Y", 70), ("X", 15)), "forearm.L": R(("Y", -95)), "forearm.R": R(("Y", 95))}),
+                               11: merge(bob(0.05), {"tail.1": R(("X", -14)), "tail.2": R(("X", -9)), "chest": R(("X", -12)), "head": R(("X", -12)),
+                                                     "upperarm.L": R(("Y", -80), ("X", 25)), "upperarm.R": R(("Y", 80), ("X", 25)), "forearm.L": R(("Y", -105)), "forearm.R": R(("Y", 105))}),
+                               14: merge(bob(0.0), {"tail.1": R(("X", 18)), "tail.2": R(("X", 10)), "hips": R(("X", -8)), "chest": R(("X", 10)), "head": R(("X", 4)),
+                                                    "upperarm.L": R(("X", -70)), "upperarm.R": R(("X", -70)), "forearm.L": R(("Z", 15)), "forearm.R": R(("Z", -15)), "scale:chest": 1.05}),
+                               18: merge(bob(0.0), {"tail.1": R(("X", 22)), "tail.2": R(("X", 12)), "hips": R(("X", -8)), "chest": R(("X", 12)),
+                                                    "upperarm.L": R(("X", -72)), "upperarm.R": R(("X", -72)), "forearm.L": R(("Z", 15)), "forearm.R": R(("Z", -15))}),
+                               27: {}}),
         "hit": (18, False, {0: {}, 4: merge(bob(0.03), {"hips": R(("X", -14)), "head": R(("X", -12)), "tail.1": R(("X", 10))}), 18: {}}),
         "evade": (18, False, {0: {}, 6: {"tail.1": R(("Y", 25)), "hips": R(("Y", -15)), "loc:hips": (0.05, 0, 0.03)}, 18: {}}),
         # death: he spins down and is drawn back into his lamp
@@ -200,7 +309,13 @@ def bind(col, rig):
         o.select_set(True)
     rig.select_set(True)
     bpy.context.view_layer.objects.active = rig
+    # the labrys's bone moves only the labrys: kept out of the body's automatic weights
+    free = [b for b in rig.data.bones if b.name == "axe"]
+    for b in free:
+        b.use_deform = False
     bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+    for b in free:
+        b.use_deform = True
     # rigid parts: whole to the nearest deforming bone
     bones = [(b.name, rig.matrix_world @ b.head_local, rig.matrix_world @ b.tail_local) for b in rig.data.bones if b.use_deform]
 
@@ -217,9 +332,7 @@ def bind(col, rig):
     for o in rigid:
         c = sum((o.matrix_world @ v.co for v in o.data.vertices), Vector()) / max(1, len(o.data.vertices))
         name = o.name.split(".")[0]
-        bone = "lamp" if name == "lamp" else nearest(c)
-        if name in ("axe", "axe-blade"):
-            bone = "hand.R"
+        bone = "lamp" if name == "lamp" else RIGID_BONE.get(name) if (RIGID_BONE.get(name) or "") in rig.data.bones else nearest(c)
         mw = o.matrix_world.copy()
         o.parent = rig
         o.matrix_world = mw
@@ -240,6 +353,51 @@ def pose_quat(rig, bone, rots):
         local = (rest.inverted() @ w).normalized()
         q = Quaternion(local, math.radians(deg)) @ q
     return q
+
+
+def grip_axe(rig):
+    """The labrys bone follows hand.R through a Child Of constraint set at rest (Owyn 2026-12-12)."""
+    pb = rig.pose.bones["axe"]
+    for c in list(pb.constraints):
+        pb.constraints.remove(c)
+    for b in rig.pose.bones:
+        b.rotation_mode = "QUATERNION"
+        b.rotation_quaternion, b.location, b.scale = (1, 0, 0, 0), (0, 0, 0), (1, 1, 1)
+    bpy.context.view_layer.update()
+    c = pb.constraints.new("CHILD_OF")
+    c.name, c.target, c.subtarget = "grip", rig, "hand.R"
+    c.inverse_matrix = rig.pose.bones["hand.R"].matrix.inverted()  # same armature: pose space
+
+
+def axe_drop(rig, act, grip):
+    """Death: at frame 14 he lets go; the labrys keeps where it was, then drops, hits the floor beside him, bounces
+    and settles (keys on the free bone in armature space)."""
+    sc = bpy.context.scene
+    pb = rig.pose.bones["axe"]
+    sc.frame_set(14)
+    bpy.context.view_layer.update()
+    held = pb.matrix.copy()
+    grip.influence = 1.0
+    grip.keyframe_insert("influence", frame=14)
+    grip.influence = 0.0
+    for f in (15, 66):
+        grip.keyframe_insert("influence", frame=f)
+    for f in range(15, 67):  # the body's own death keys left the axe at rest in his hand: clear them after the release
+        for path in ("location", "rotation_quaternion", "scale"):
+            try:
+                pb.keyframe_delete(path, frame=f)
+            except RuntimeError:
+                pass
+    rest = rig.data.bones["axe"].matrix_local
+    floor_rot = Euler((0, 0, math.radians(35))).to_matrix().to_4x4()  # haft (bone Y) and blades flat on the floor
+    path = [(15, held), (22, Matrix.Translation((-0.38, -0.12, 0.015)) @ floor_rot), (25, Matrix.Translation((-0.4, -0.13, 0.06)) @ floor_rot @ Euler((0, math.radians(8), 0)).to_matrix().to_4x4()),
+            (28, Matrix.Translation((-0.41, -0.14, 0.015)) @ floor_rot), (66, Matrix.Translation((-0.41, -0.14, 0.015)) @ floor_rot)]
+    for f, m in path:
+        basis = rest.inverted() @ m
+        loc, rot, _ = basis.decompose()
+        pb.location, pb.rotation_quaternion = loc, rot
+        pb.keyframe_insert("location", frame=f)
+        pb.keyframe_insert("rotation_quaternion", frame=f)
 
 
 def make_clips(kind, rig):
@@ -281,6 +439,13 @@ def make_clips(kind, rig):
                 pb.scale = (s, s, s)
                 for path in ("rotation_quaternion", "location", "scale"):
                     pb.keyframe_insert(path, frame=f)
+        if "axe" in rig.pose.bones:
+            grip = rig.pose.bones["axe"].constraints["grip"]
+            for f in sorted(keys):
+                grip.influence = 1.0
+                grip.keyframe_insert("influence", frame=f)
+            if cn == "death":
+                axe_drop(rig, act, grip)
         act.frame_range = (0, frames)
         act.use_frame_range = True
         rig.animation_data.action = None
@@ -337,6 +502,8 @@ result = {}
 for kind in KINDS:
     col, rig = build_rig(kind)
     r = bind(col, rig)
+    if "axe" in rig.data.bones:
+        grip_axe(rig)
     r["clips"] = make_clips(kind, rig)
     r["export"] = export(kind, col, rig)
     r["bones"] = len(rig.data.bones)
