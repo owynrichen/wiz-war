@@ -26,6 +26,7 @@ import type { Preview } from './libraryData';
 import { LOOK_SLOTS, LOOK_VARIANTS, lookParts, type WizardLook } from './wizardLook';
 import { PORTAL_COLORS, portalColor } from './portalColors';
 import { doorSwing, ITEM_GLOW, ITEM_GLOW_AT, PIECE_LOOKS, UPRIGHT_TILT, wallSideGlows } from './pieceModels';
+import './library.css';
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import { TREASURE_STYLES, treasureParts } from './treasureKit';
 import { ARTIFACT_MODEL, artifactSize } from './artifactKit';
