@@ -6,7 +6,9 @@ import { noteFrame, resizing } from './diagnostics';
 import { pace } from './FramePacer';
 import { count, deviceContext, type Attrs, histogram, telemetryEnabled, telemetryReady, warn } from './telemetry';
 
-export function FrameStats({ tier }: { tier: 'low' | 'high' }) {
+/** Frame samples carry the quality tier and the look drawn (wiz-war-sie0), both low-cardinality: Hybrid's tuning
+ * (crisp, or cheap after a slow-frame fallback) rides on the look as 'hybrid-cheap'. */
+export function FrameStats({ tier, paint }: { tier: 'low' | 'high'; paint: string }) {
   const on = useRef(telemetryEnabled());
   const second = useRef({ start: 0, frames: 0 });
   // problem reports (wiz-war-3e3.16): long frames, and a fresh render to read the canvas from for the screenshot
@@ -25,13 +27,13 @@ export function FrameStats({ tier }: { tier: 'low' | 'high' }) {
     if (pace.idle || resizing()) return;
     if (delta > 0.05 && delta <= 1) noteFrame(delta * 1000);
     if (!on.current || !telemetryReady() || delta <= 0 || delta > 1) return;
-    histogram('wizwar.client.frame.duration', delta, { 'wizwar.quality.tier': tier });
+    histogram('wizwar.client.frame.duration', delta, { 'wizwar.quality.tier': tier, 'wizwar.paint': paint });
     const s = second.current;
     const t = performance.now();
     if (!s.start) s.start = t;
     s.frames++;
     if (t - s.start >= 1000) {
-      histogram('wizwar.client.fps', (s.frames * 1000) / (t - s.start), { 'wizwar.quality.tier': tier });
+      histogram('wizwar.client.fps', (s.frames * 1000) / (t - s.start), { 'wizwar.quality.tier': tier, 'wizwar.paint': paint });
       s.start = t;
       s.frames = 0;
     }
@@ -39,8 +41,14 @@ export function FrameStats({ tier }: { tier: 'low' | 'high' }) {
   return null;
 }
 
-/** The board dropped to low quality on its own (the frame rate sagged). */
-export function qualityDowngraded(reason: 'decline' | 'fallback') {
+/** The board dropped to low quality on its own (the frame rate sagged), or ('paint') Hybrid fell back to its cheap
+ * tuning first. */
+export function qualityDowngraded(reason: 'decline' | 'fallback' | 'paint') {
+  if (reason === 'paint') {
+    count('wizwar.client.quality.downgrades', 1, { 'wizwar.reason': reason });
+    warn('wizwar.client.quality.downgrade', 'Hybrid look dropped to its cheaper tuning', { 'wizwar.reason': reason });
+    return;
+  }
   count('wizwar.client.quality.downgrades', 1, { 'wizwar.reason': reason });
   warn('wizwar.client.quality.downgrade', '3D quality dropped to low', { 'wizwar.reason': reason });
 }

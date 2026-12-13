@@ -13,3 +13,9 @@ export const crispObjects = new Set<Object3D>();
 export const paintFor = (look: PaintMode, low: boolean): PaintMode => (low ? 'off' : look);
 /** A Look is being drawn (the scene goes through the paint pass's render target): late shader builds target it. */
 export const paintLive: { on: boolean } = { on: false };
+/**
+ * Hybrid's tuning (wiz-war-sie0): 'crisp' (wiz-war-4zxb: DPR-scaled brush, native resolution on small canvases), or
+ * 'cheap' (half resolution, radius 3: the pre-crisp cost) once the frame-rate watch saw sustained slow frames with
+ * Hybrid on. Uniforms and render-target sizes only, never a shader recompile.
+ */
+export const paintTuning: { cheap: boolean } = { cheap: false };

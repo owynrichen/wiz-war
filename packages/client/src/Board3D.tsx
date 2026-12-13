@@ -11,7 +11,7 @@ import { capTexture, textureCap } from './textureBudget';
 import { LightBudget } from './LightBudget';
 import { ProgramPin, ShaderWarmup, StartupPrep } from './ShaderWarmup';
 import { Panel } from './ui';
-import { paintFor, paintLive } from './paintFlag';
+import { paintFor, paintLive, paintTuning } from './paintFlag';
 import { CARD_DEFS, isColumn, SECTOR_SIZE, type Edge, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { artFor, artUrl } from './gameArt';
 import { useDoorPasses } from './doorMotion';
@@ -1896,8 +1896,16 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
   // every shader on the board, a 2 to 3 s hang that made the sag worse (wiz-war-5d9). Still sagging after that (or
   // the monitor giving up), a weak device takes the one recompile and goes fully low.
   const [sagged, setSagged] = useState(false);
+  // with Hybrid on, a first sustained sag only drops it to its cheap tuning (half resolution, the pre-crisp cost;
+  // uniforms only), before any of the steps below (wiz-war-sie0)
+  const [paintCheap, setPaintCheap] = useState(paintTuning.cheap);
   const sag = (reason: 'decline' | 'fallback') => {
     if (low) return;
+    if (reason === 'decline' && !sagged && !paintTuning.cheap && paintNow.current === 'hybrid') {
+      paintTuning.cheap = true;
+      setPaintCheap(true);
+      return qualityDowngraded('paint');
+    }
     if (!sagged) qualityDowngraded(reason);
     if (sagged || reason === 'fallback') setLow(true);
     else setSagged(true);
@@ -1943,6 +1951,8 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
   const [look] = useSetting('graphics.paint');
   const paint = paintFor(look, low);
   paintLive.on = paint !== 'off';
+  const paintNow = useRef(paint);
+  paintNow.current = paint;
   const paintMounted = useRef(false);
   // the frame-rate watch starts once the board has settled: loading (model decode, texture uploads, the shader
   // warm-up) used to read as a sagging frame rate and drop the whole match to low quality a few seconds in, which
@@ -2040,7 +2050,7 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
           <FramePacer fps={fpsCap === 'unlimited' ? 0 : Number(fpsCap)} onIdle={setPacedIdle} />
           {/* a capped frame rate (or the quiet board's idle rate) would read as a sagging one */}
           {!pinned && watchFps && fpsCap === 'unlimited' && !pacedIdle && !resizingNow && <PerformanceMonitor onDecline={() => sag('decline')} onFallback={() => sag('fallback')} />}
-          <FrameStats tier={low || sagged ? 'low' : 'high'} />
+          <FrameStats tier={low || sagged ? 'low' : 'high'} paint={paint === 'hybrid' && paintCheap ? 'hybrid-cheap' : paint} />
           <CameraShake />
           <FxFlash />
           <color attach="background" args={['#120d09']} />

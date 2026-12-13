@@ -7,7 +7,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { crispObjects, PAINT_CRISP_LAYER, PAINT_MODES, type PaintMode } from './paintFlag';
+import { crispObjects, PAINT_CRISP_LAYER, PAINT_MODES, paintTuning, type PaintMode } from './paintFlag';
 
 export { PAINT_MODES, type PaintMode };
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -441,7 +441,7 @@ export default function PaintPass({ mode: chosen, half: halfProp = true }: { mod
 
   function post(mode: number, w: number, h: number, halfWanted: boolean, time: number) {
     // Hybrid uses the crisp tuning unless ?paintSharp= picked one; Kuwahara keeps the chosen (default full) one
-    const hybridCrisp = mode === 5 && !sharpParam;
+    const hybridCrisp = mode === 5 && !sharpParam && !paintTuning.cheap;
     const sh = SHARP[hybridCrisp ? 'crisp' : state.sharp];
     const dpr = gl.getPixelRatio();
     const cam = camera as THREE.PerspectiveCamera;

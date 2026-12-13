@@ -1,6 +1,6 @@
 # Observability and analytics
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 ## What exists today
 
@@ -297,11 +297,11 @@ click to the AI's reply.
 |---|---|---|---|
 | `wizwar.client.load.duration` | histogram | s | (navigation start → load event end) |
 | `wizwar.client.lcp`, `wizwar.client.inp`, `wizwar.client.cls` | histogram | s, s, 1 | `wizwar.vital.rating` (`good`, `needs-improvement`, `poor`) |
-| `wizwar.client.frame.duration` | histogram | s | `wizwar.quality.tier` (`high`, `low`) |
-| `wizwar.client.fps` | histogram (one value a second) | `{frame}/s` | `wizwar.quality.tier` |
+| `wizwar.client.frame.duration` | histogram | s | `wizwar.quality.tier` (`high`, `low`), `wizwar.paint` (the Look drawn: `off`, `kuwahara`, `paper`, `toon`, `watercolour`, `hybrid`, `hybrid-cheap`; wiz-war-sie0) |
+| `wizwar.client.fps` | histogram (one value a second) | `{frame}/s` | `wizwar.quality.tier`, `wizwar.paint` |
 | `wizwar.client.webgl.context_lost` | counter | `{event}` | `wizwar.device.class` (absorbs wiz-war-gz1) |
 | `wizwar.client.webgl.context_restored` | counter | `{event}` | (the board returns to 3D) |
-| `wizwar.client.quality.downgrades` | counter | `{event}` | `wizwar.reason` (`decline`, `fallback`) |
+| `wizwar.client.quality.downgrades` | counter | `{event}` | `wizwar.reason` (`decline`, `fallback`, `paint`: with Hybrid on, the first sustained sag only drops Hybrid to its cheap tuning, half resolution and radius 3, uniforms only, before the board's other steps; wiz-war-sie0). The dashboard's "Frame time p95 by paint setting, device class and version" panel reads both |
 | `wizwar.client.reconnects` | counter | `{attempt}` | `wizwar.outcome` (`success`, `failure`) |
 | `wizwar.client.connect.duration` | histogram | s | `wizwar.reconnect` |
 | `wizwar.client.action.duration` | histogram | s | `wizwar.action.type`, `wizwar.outcome` (click → board updated) |
