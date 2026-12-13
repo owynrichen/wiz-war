@@ -34,6 +34,9 @@ export const scan = (page, where) =>
     for (const el of document.querySelectorAll('button, label, .tag, .badge, h1, h2, h3, legend, .menu-item, .chip')) {
       if (!el.checkVisibility?.() || el.closest(SKIP)) continue;
       const cs = getComputedStyle(el);
+      // visually hidden on purpose (.sr-only and friends: a 1px box, clipped away), read only by screen readers
+      const r = el.getBoundingClientRect();
+      if (el.matches('.sr-only, .visually-hidden') || (r.width <= 1 && r.height <= 1) || (cs.clip && cs.clip !== 'auto') || /inset\(50%|rect\(0/.test(cs.clipPath)) continue;
       if ((cs.overflow === 'hidden' || cs.textOverflow === 'ellipsis' || cs.whiteSpace === 'nowrap') && el.scrollWidth > el.clientWidth + 2)
         found.push(`clipped <${el.tagName.toLowerCase()} class="${el.className}">: "${el.textContent.trim().slice(0, 60)}"`);
     }
