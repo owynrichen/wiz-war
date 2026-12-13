@@ -6005,8 +6005,13 @@
       "kind": "ui",
       "image": "assets/ui/controls/check.svg",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Painted form controls (#188, wiz-war-ntvt)."
+      },
       "rev": "27b4e0b10a"
     },
     {
@@ -6014,8 +6019,13 @@
       "kind": "ui",
       "image": "assets/ui/controls/gem.svg",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Painted form controls (#188, wiz-war-ntvt)."
+      },
       "rev": "d938cba1c3"
     },
     {
@@ -6023,8 +6033,13 @@
       "kind": "ui",
       "image": "assets/ui/controls/chevron-emerald.svg",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Painted form controls (#188, wiz-war-ntvt)."
+      },
       "rev": "237ff30fee"
     },
     {
@@ -6032,8 +6047,13 @@
       "kind": "ui",
       "image": "assets/ui/controls/minus.svg",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Painted form controls (#188, wiz-war-ntvt)."
+      },
       "rev": "e56d8a49cc"
     },
     {
@@ -6042,15 +6062,21 @@
       "image": null,
       "source": "original",
       "status": "in-review",
-      "approval": null
+      "approval": null,
+      "note": "Not approved 2026-12-12: Owyn does not want the top-bar chips as emerald gems; superseded by wiz-war-x5yz (artistic chips)."
     },
     {
       "id": "ctl-slider",
       "kind": "ui",
       "image": null,
       "source": "original",
-      "status": "in-review",
-      "approval": null
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-12",
+        "checklist": "docs/architecture/ui-design-system.md",
+        "notes": "Painted form controls (#188, wiz-war-ntvt)."
+      }
     },
     {
       "id": "share-image",
