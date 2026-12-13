@@ -1,9 +1,10 @@
 {
-  "recorded": "2026-12-13T05:18:26.362Z",
+  "recorded": "2026-12-13T10:40:00.000Z",
   "regressPercent": 25,
+  "note": "per-metric median of three 15-minute staging runs on 0.1.0-742.bc62efd (load-test runs 49092590296, 49092600689, 49095036452; wiz-war-0kc5)",
   "result": {
     "url": "https://wizwar-staging.owynrichen.com",
-    "version": "0.1.0-732.762618f",
+    "version": "0.1.0-742.bc62efd",
     "players": 12,
     "pairs": 2,
     "seats": 3,
@@ -14,38 +15,39 @@
     ],
     "minutes": 15,
     "peakConnections": 16,
-    "matchesStarted": 102,
-    "matchesFinished": 88,
-    "actions": 4517,
+    "matchesStarted": 95,
+    "matchesFinished": 83,
+    "actions": 4587,
     "errors": 0,
     "errorRate": 0,
     "restarts": 0,
     "metricsUnreachable": 0,
     "stopped": null,
     "rttMs": {
-      "p50": 138,
-      "p95": 178,
-      "max": 1317
+      "p50": 131,
+      "p95": 151,
+      "max": 320
     },
     "waitForOthersMs": {
-      "p50": 8134,
-      "p95": 13363
+      "p50": 7379,
+      "p95": 12853
     },
     "server": {
-      "actionP50Ms": 1.8,
-      "actionP95Ms": 4.6,
-      "aiDecisionP50Ms": 8.4,
-      "aiDecisionP95Ms": 66.7,
-      "messageP95Ms": 6.9,
-      "eventLoopP99MaxMs": 33.8,
-      "eventLoopMaxMs": 107,
-      "rssStartMb": 198,
-      "rssMaxMb": 231,
-      "rssEndMb": 208,
-      "heapMaxMb": 48,
+      "actionP50Ms": 1.9,
+      "actionP95Ms": 4.5,
+      "aiDecisionP50Ms": 8.2,
+      "aiDecisionP95Ms": 68.1,
+      "messageP95Ms": 4.9,
+      "eventLoopP99MedianMs": 22.3,
+      "eventLoopP99MaxMs": 28.4,
+      "eventLoopMaxMs": 84.6,
+      "rssStartMb": 238,
+      "rssMaxMb": 266,
+      "rssEndMb": 247,
+      "heapMaxMb": 55,
       "cpuAvgCores": 0.21,
-      "cpuMaxCores": 0.32,
-      "aiQueuedMax": 0
+      "cpuMaxCores": 0.3,
+      "aiQueuedMax": 1
     }
   }
 }

@@ -1,6 +1,6 @@
 # Self-hosted deployment: k3s (Argo CD) or Proxmox LXC
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 The plan and decision record for running Wiz-War at home (bead `wiz-war-s4v.10`). Nothing here is deployed yet; the
 implementation beads are listed at the end. Today's deploy is the single-VM Docker Compose stack in
@@ -569,11 +569,13 @@ the script: at most 24 players, 4 pairs and 25 minutes.
 
 Besides the client-side round trip, AI wait and errors, it scrapes staging's `/metrics` every 15 s (the
 `STAGING_METRICS_TOKEN` bearer, the same series Prometheus keeps) for the server action, message and AI decision
-p50/p95 (the histogram increase over the run), the worst event-loop p99, RSS and heap, CPU (`process.cpu.time`,
+p50/p95 (the histogram increase over the run), the event-loop p99 (median and worst of the 15 s windows), RSS and heap, CPU (`process.cpu.time`,
 AI worker threads included) and restarts (a falling `process.uptime`). It fails on an early stop, more than 1%
 errors, any restart, or a metric more than `--regress` percent (default 25) worse than
 `docs/perf/load-baseline.json` beyond a small absolute noise floor; `--write-baseline <file>` records a new
-baseline. Exit 3 means staging isn't running `--tag`.
+baseline. Event-loop lag has absolute limits instead, since a percentage of a few tens of milliseconds flaps
+(wiz-war-0kc5): the median window p99 fails only when it is over 50 ms and the regression, or over 100 ms; the worst
+window p99 (one GC or scheduling spike) is reported and fails only over 250 ms. Exit 3 means staging isn't running `--tag`.
 
 Staging's ConfigMap raises the per-address abuse limits (`NEW_GUESTS_PER_MINUTE`, `CONNECTIONS_PER_IP`,
 `MATCH_CREATES_PER_MINUTE` 60, `AI_MATCHES_PER_IP` 30), since every simulated player comes from one address;

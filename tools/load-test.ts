@@ -332,6 +332,9 @@ const report = () => {
     server.aiDecisionP95Ms = quantile(samples, 'wizwar_ai_decision_duration_seconds', 0.95);
     server.messageP95Ms = quantile(samples, 'wizwar_message_duration_seconds', 0.95);
     const ms = (x: number) => Math.round(x * 10000) / 10;
+    // per-window p99s: the median is the steady-state lag; the max is one GC or scheduling spike, reported only
+    const p99s = samples.map((s) => one(s, 'nodejs_eventloop_delay_p99_seconds')).sort((a, b) => a - b);
+    server.eventLoopP99MedianMs = ms(p99s[Math.floor((p99s.length - 1) / 2)]);
     server.eventLoopP99MaxMs = ms(Math.max(...samples.map((s) => one(s, 'nodejs_eventloop_delay_p99_seconds'))));
     server.eventLoopMaxMs = ms(Math.max(...samples.map((s) => one(s, 'nodejs_eventloop_delay_max_seconds'))));
     const mb = (x: number) => Math.round(x / 1048576);
@@ -405,14 +408,16 @@ checks.push({ name: 'stopped early', value: stopReason ? 1 : 0, ok: !stopReason,
 checks.push({ name: 'error rate (max 1%)', value: result.errorRate, ok: result.errorRate <= 0.01 });
 checks.push({ name: 'restarts', value: restarts, ok: restarts === 0 });
 checks.push({ name: 'actions played', value: actions, ok: actions > 0 });
-/** lower is better; `floor` is the absolute slack under which a change is noise */
-const compared: [string, (r: typeof result) => number | null | undefined, number][] = [
+/** lower is better; `floor` is the absolute slack under which a change is noise; with `limits`, a value fails only
+ * over `limits.min` and the regression, or over `limits.max` outright (whatever the baseline) */
+const compared: [string, (r: typeof result) => number | null | undefined, number, { min: number; max: number }?][] = [
   ['round trip p50 (ms)', (r) => r.rttMs.p50, 20],
   ['round trip p95 (ms)', (r) => r.rttMs.p95, 40],
   ['wait for AI p95 (ms)', (r) => r.waitForOthersMs.p95, 250],
   ['server action p95 (ms)', (r) => r.server.actionP95Ms, 5],
   ['AI decision p95 (ms)', (r) => r.server.aiDecisionP95Ms, 50],
-  ['event loop p99 max (ms)', (r) => r.server.eventLoopP99MaxMs, 10],
+  ['event loop p99 median (ms)', (r) => r.server.eventLoopP99MedianMs, 10, { min: 50, max: 100 }],
+  ['event loop p99 max (ms)', (r) => r.server.eventLoopP99MaxMs, Infinity, { min: Infinity, max: 250 }],
   ['RSS max (MB)', (r) => r.server.rssMaxMb, 32],
   ['CPU avg (cores)', (r) => r.server.cpuAvgCores, 0.05],
 ];
@@ -424,10 +429,11 @@ if (baselineFile)
   } catch {
     console.error(`No baseline at ${baselineFile}: nothing to compare.`);
   }
-for (const [name, get, floor] of compared) {
+for (const [name, get, floor, limits] of compared) {
   const value = get(result) ?? null;
   const b = baseline ? (get(baseline) ?? null) : null;
-  const ok = value === null || b === null || value <= b * (1 + regress / 100) || value - b <= floor;
+  const regressed = value !== null && b !== null && value > b * (1 + regress / 100) && value - b > floor;
+  const ok = limits ? value === null || (value <= limits.max && !(regressed && value > limits.min)) : !regressed;
   checks.push({ name, value, base: b, ok, note: value !== null && b ? `${value >= b ? '+' : ''}${Math.round(((value - b) / b) * 100)}%` : undefined });
 }
 const pass = checks.every((c) => c.ok);
