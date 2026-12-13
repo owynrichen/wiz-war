@@ -43,8 +43,9 @@ try {
   await page.keyboard.press('Escape');
 
   // airplane mode: the page reloads from the cache, and offline play runs in the browser
-  await context.setOffline(true);
+  // the flag first: a request already in flight fails the moment the network goes (seen in CI)
   offline = true;
+  await context.setOffline(true);
   await page.goto(`${base}/?view=2d&offline`);
   await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 30000 });
   result.offlineReload = true;

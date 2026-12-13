@@ -126,14 +126,48 @@ const why = async () =>
   JSON.stringify(
     await page.evaluate((at) => {
       const el = at && document.elementFromPoint(at.x, at.y);
-      return { at, under: el && `${el.tagName}.${el.className}`, last: window.__wizwar3dLastTarget, board: window.__wizwar3dBoard, prompt: document.querySelector('.prompt, .toast')?.textContent };
+      const w = window.__wizwar3d;
+      const st = w?.r3f?.();
+      const r = w?.gl.domElement.getBoundingClientRect();
+      return {
+        at,
+        under: el && `${el.tagName}.${el.className}`,
+        last: window.__wizwar3dLastTarget,
+        board: window.__wizwar3dBoard,
+        prompt: document.querySelector('.prompt, .toast')?.textContent,
+        gesture: w?.gesture,
+        size: st && { r3f: [st.size.left, st.size.top, st.size.width, st.size.height], dom: r && [r.left, r.top, r.width, r.height] },
+        events: st && { enabled: st.events.enabled, hits: st.internal.initialHits.length, interaction: st.internal.interaction.length },
+        seen: window.__ev3d,
+      };
     }, lastTap),
   );
 const click3d = async (p) => {
   const at = await steady(p);
+  // what the canvas saw of each tap, for why()
+  await page.evaluate(() => {
+    if (window.__ev3d) return;
+    window.__ev3d = [];
+    for (const ty of ['pointerdown', 'pointerup', 'click'])
+      addEventListener(ty, (e) => window.__ev3d.push(`${ty} ${e.target?.tagName} ${Math.round(e.clientX)},${Math.round(e.clientY)} t=${Math.round(performance.now())}`), true);
+  });
   lastTap = at;
+  const seen = await page.evaluate(() => window.__ev3d.length);
   if (phone) await page.touchscreen.tap(at.x, at.y);
   else await page.mouse.click(at.x, at.y);
+  // Headless Chromium on software GL, with the runner loaded, can stop delivering mouse presses to the page while
+  // moves still arrive: no pointerdown, mousedown or click reaches even the window, from Playwright or raw CDP, for
+  // the rest of the run (wiz-war-gtjs; nothing in the page is inert, captured or in a transition). A press the page
+  // never saw is then made in the page, the same pointer events the board's handlers take.
+  await page.waitForTimeout(300);
+  if ((await page.evaluate(() => window.__ev3d.length)) === seen)
+    await page.evaluate(({ x, y }) => {
+      const el = document.elementFromPoint(x, y);
+      const o = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, button: 0, pointerId: 1, pointerType: 'mouse', isPrimary: true, view: window };
+      el.dispatchEvent(new PointerEvent('pointerdown', { ...o, buttons: 1 }));
+      el.dispatchEvent(new PointerEvent('pointerup', { ...o, buttons: 0 }));
+      el.dispatchEvent(new MouseEvent('click', { ...o, buttons: 0, detail: 1 }));
+    }, at);
 };
 /** 3D: wait until the board is up and the camera has settled */
 const settle = async () => {

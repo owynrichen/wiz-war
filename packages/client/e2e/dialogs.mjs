@@ -90,7 +90,7 @@ async function toggleShot(page, size) {
     return false;
   };
   // the page screenshot (in WebKit too since wiz-war-05j: the capture used to tie the page up for minutes)
-  const box = dialog.locator('.report-shot input[type=checkbox]').first();
+  const box = dialog.locator('.report-shot input[type=checkbox]:enabled').first();
   if (
     await box.waitFor({ timeout: 8000 }).then(
       () => true,

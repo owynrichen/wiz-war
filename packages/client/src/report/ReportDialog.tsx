@@ -2,7 +2,7 @@
 // what will be sent (with the screenshot of the page, which can be removed, and up to two pictures the player attaches)
 // and consent. Its own chunk and its own React root,
 // so any screen (and the crash screen) can open it without carrying it.
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { t } from '../i18n';
 import { Dialog } from '../ui';
@@ -29,6 +29,8 @@ export function openReportDialog(crash = false) {
 
 function ReportDialog({ crash, shot: shooting, ctx, onClose }: { crash: boolean; shot: Promise<string | undefined>; ctx: ReturnType<typeof collect>; onClose: () => void }) {
   const [shot, setShot] = useState<string | undefined | null>(null);
+  // the picture is of the window: its shape, for the room it takes while it's being taken
+  const [shotAspect] = useState(() => innerWidth / Math.max(1, innerHeight));
   useEffect(() => {
     let live = true;
     void shooting.then((s) => live && (setShot(s), setWithShot(!!s)));
@@ -141,16 +143,19 @@ function ReportDialog({ crash, shot: shooting, ctx, onClose }: { crash: boolean;
             <label htmlFor={ids.contact}>{t('report.contact')}</label>
             <input id={ids.contact} className="report-contact" maxLength={200} value={contact} onChange={(e) => setContact(e.target.value)} />
             <p className="small muted">{t('report.contactNote')}</p>
-            {shot === null && (
-              <p className="small muted" role="status">
-                {t('report.capturing')}
-              </p>
-            )}
-            {shot && (
-              <div className="report-shot">
-                {withShot && <img src={shot} alt={t('report.screenshotAlt')} />}
+            {/* the picture's place is kept while it is taken: the form below it no longer jumps down when it
+                arrives, under a tap on the consent box (wiz-war-ino2) */}
+            {shot !== undefined && (
+              <div className="report-shot" style={{ '--shot-aspect': shotAspect } as CSSProperties}>
+                {shot === null ? (
+                  <p className="report-shot-wait small muted" role="status">
+                    {t('report.capturing')}
+                  </p>
+                ) : (
+                  withShot && <img src={shot} alt={t('report.screenshotAlt')} />
+                )}
                 <label>
-                  <input type="checkbox" checked={withShot} onChange={(e) => setWithShot(e.target.checked)} /> {t('report.includeScreenshot')}
+                  <input type="checkbox" checked={withShot} disabled={shot === null} onChange={(e) => setWithShot(e.target.checked)} /> {t('report.includeScreenshot')}
                 </label>
                 <p className="small muted">{t('report.screenshotNote')}</p>
               </div>
