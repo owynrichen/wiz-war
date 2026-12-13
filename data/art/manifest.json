@@ -3393,7 +3393,7 @@
       "status": "in-review",
       "approval": null,
       "note": "Stage 2b textures approved by Owyn Richen 2026-12-12; stage 3 (rig and animation) in review (wiz-war-pjh.1.21).",
-      "rev": "f23e65c633"
+      "rev": "e69ab563ff"
     },
     {
       "id": "creature-genie",
@@ -3404,7 +3404,7 @@
       "status": "in-review",
       "approval": null,
       "note": "Stage 2b textures approved by Owyn Richen 2026-12-12; stage 3 (rig and animation) in review (wiz-war-pjh.1.21).",
-      "rev": "0059233247"
+      "rev": "3d6a15167a"
     },
     {
       "id": "creature-grendel",
@@ -3412,9 +3412,13 @@
       "image": null,
       "model": "assets/models/creature-grendel.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "note": "Stage 2b textures approved by Owyn Richen 2026-12-12; stage 3 (rig and animation) in review (wiz-war-pjh.1.21).",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Grendel: shapes, textures and animation (walk, elbows, death) approved (wiz-war-pjh.1.21)."
+      },
       "rev": "4fbf223acc"
     },
     {
@@ -3426,7 +3430,7 @@
       "status": "in-review",
       "approval": null,
       "note": "Stage 2b textures approved by Owyn Richen 2026-12-12; stage 3 (rig and animation) in review (wiz-war-pjh.1.21).",
-      "rev": "94bf918571"
+      "rev": "266bbda316"
     },
     {
       "id": "creature-drake",
