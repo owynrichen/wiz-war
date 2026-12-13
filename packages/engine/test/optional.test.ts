@@ -116,4 +116,22 @@ describe('optional rules', () => {
       ),
     ).toBe(2);
   });
+  it('Treasures on the Lair: both treasures start on the home base (R-08)', () => {
+    const cfg = (options: Record<string, boolean>) =>
+      newGame({
+        seed: 3,
+        side: 'A',
+        options,
+        players: [
+          { id: 'a', name: 'A' },
+          { id: 'b', name: 'B' },
+          { id: 'c', name: 'C' },
+        ],
+      });
+    const on = cfg({ treasuresOnLair: true });
+    for (const t of on.treasures) expect(t.pos).toEqual(on.board.homes[t.ownerId]);
+    expect(on.treasures).toHaveLength(6);
+    const off = cfg({});
+    expect(off.treasures.some((t) => t.pos!.x !== off.board.homes[t.ownerId].x || t.pos!.y !== off.board.homes[t.ownerId].y)).toBe(true);
+  });
 });

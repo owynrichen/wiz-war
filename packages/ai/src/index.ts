@@ -174,7 +174,11 @@ function goalDistance(s: GameState, me: PlayerState): number {
       if (!owner.alive) continue;
       // treasure already scoring for me
       if (t.pos.x === s.board.homes[me.id].x && t.pos.y === s.board.homes[me.id].y) continue;
-      best = Math.min(best, d(t.pos));
+      // treasuresOnLair: a treasure still on its owner's Lair sits behind locked doors and the owner's guard, so
+      // the AI weighs it a little further off and kills stay worth chasing
+      const home = s.board.homes[t.ownerId];
+      const onLair = s.options?.treasuresOnLair && t.pos.x === home.x && t.pos.y === home.y;
+      best = Math.min(best, d(t.pos) + (onLair ? 3 : 0));
     }
   for (const e of s.players) {
     if (!e.alive || e.id === me.id) continue;

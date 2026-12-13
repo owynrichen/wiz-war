@@ -22,7 +22,8 @@ const view = viewFor(s, 'p1');               // redacted per-player view (hidden
   cannot win: the first of the others alive before the action, in turn order, wins (R-17a, specs/018; `RULES_VERSION` 2).
 - **9th edition options** (`MatchConfig.options`, specs/018, all off by default so base games and replays don't
   change): `refillHand` deals 7 cards (`REFILL_HAND` in `state.ts`) and lets the draw (`maxDraw`) refill the hand to
-  its limit instead of drawing up to 2.
+  its limit instead of drawing up to 2; `treasuresOnLair` puts both of a wizard's treasures on their home base at
+  setup (`newGame`) instead of on the sector's treasure start squares.
 
 ### State model (`types.ts`)
 

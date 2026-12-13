@@ -316,6 +316,8 @@ export interface OptionalRules {
   /** 9th edition (R-02/R-03, specs/018): a 7-card starting hand, and the draw refills the hand to its limit instead of
    * drawing up to 2 */
   refillHand?: boolean;
+  /** 9th edition (R-08, specs/018): both of a wizard's treasures start on their home base (the Lair) */
+  treasuresOnLair?: boolean;
   /** house rule (wiz-war-pjh.4): Teleport follows the Malefic Curses teleport rule, a straight line that wraps, bumping
    * past a Stone Block for 1 damage */
   teleportRule?: boolean;
