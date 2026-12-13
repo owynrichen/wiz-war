@@ -429,7 +429,7 @@ Alertmanager. So our alerting is folded into it, and our own Prometheus has no a
   and one `PrometheusRule` `wizwar`. The game's NetworkPolicy admits the cluster Prometheus pod on 3000.
   Nothing in `default`, `cert-manager`, `argocd` or `longhorn-system` is modified.
 - **Alerts** (all labelled `service: wizwar`, each with a `runbook_url` into
-  [../runbooks/alerts.md](../runbooks/alerts.md)): `WizwarDown`, `WizwarNotReady`, `WizwarServerErrors`,
+  [../runbooks/alerts.md](../runbooks/alerts.md)): `WizwarDown`, `WizwarNotReady`, `WizwarServerErrors`, `WizwarMatchFaults`,
   `WizwarHttp5xxRate`, `WizwarEventLoopLag`/`Stall`, `WizwarAiDecisionSlow`, `WizwarAiPoolSaturated`
   (from the new `wizwar.ai.pool.*` gauges), `WizwarDisconnectSpike`, `WizwarPvcFilling`, `WizwarPodRestarts`,
   `CertificateExpiringSoon` (`certmanager_certificate_expiration_timestamp_seconds - time() < 14*86400`),

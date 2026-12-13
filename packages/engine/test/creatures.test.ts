@@ -81,6 +81,21 @@ describe('creatures', () => {
     act(s, 'p0', { type: 'move', dir: 'S' });
   });
 
+  it('an activation ends with the move-and-cast phase, so the turn can still finish (wiz-war-czh.32)', () => {
+    const s = game();
+    const c = summon(s);
+    s.turn.movement = 3;
+    act(s, 'p0', { type: 'activateCreature', creatureId: c.id });
+    // something done through the creature ends the phase (a Stretch pickup on a free activation, say)
+    s.turn.flags.endMoveCast = true;
+    act(s, 'p0', { type: 'creatureMove', creatureId: c.id, dir: 'E' });
+    expect(s.turn.phase).toBe('discardDraw');
+    expect(s.turn.activation).toBeUndefined();
+    const draw = listActions(s, 'p0').find((a) => a.action.type === 'draw')!;
+    expect(draw).toBeDefined();
+    act(s, 'p0', draw.action);
+  });
+
   it('needs 2 movement to activate (BF-L1)', () => {
     const s = game();
     const c = summon(s);

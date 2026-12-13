@@ -46,7 +46,7 @@ export interface HostSpan {
   end(): void;
 }
 
-export type HostCounter = 'actions' | 'matchesStarted' | 'matchesEnded' | 'errors';
+export type HostCounter = 'actions' | 'matchesStarted' | 'matchesEnded' | 'errors' | 'matchFaults';
 export type HostHistogram = 'actionDuration' | 'aiDecision';
 
 export interface HostObserver {

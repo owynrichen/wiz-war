@@ -595,19 +595,8 @@ export class MatchHost {
         try {
           run();
         } catch (e) {
-          // a failed timer must not take the process down; record it against the match instead
-          if (!isUserError(e)) this.obs.count('errors', { 'error.type': (e as Error)?.name ?? 'Error' });
-          this.obs.event(
-            EVT.matchError,
-            {
-              [ATTR.matchId]: key.split(':')[1] ?? '',
-              'wizwar.timer.kind': kind,
-              'exception.type': (e as Error)?.name ?? 'Error',
-              'exception.message': String((e as Error)?.message ?? e),
-              'exception.stacktrace': String((e as Error)?.stack ?? ''),
-            },
-            isUserError(e) ? 'WARN' : 'ERROR',
-          );
+          // a failed timer must not take the process down: record it against its match and recover only that match
+          this.fault(this.matches.get(key.split(':')[1] ?? ''), kind, e, key.split(':')[1]);
         }
       }, ms),
     );
@@ -1436,25 +1425,116 @@ export class MatchHost {
         span.end();
         this.obs.time('aiDecision', start, { [ATTR.aiStyle]: style });
         if (r.cancelled || !live()) return;
-        this.aiApply(m, pid, r.action);
+        try {
+          this.aiApply(m, pid, r.action);
+        } catch (e) {
+          // outside any timer: an escape here would be an unhandled rejection and end the process (wiz-war-czh.32)
+          this.fault(m, 'ai', e);
+        }
       },
-      (e) => {
-        span.end();
-        this.obs.log('ERROR', 'AI decision failed', { [ATTR.matchId]: m.id, 'exception.message': String((e as Error)?.message ?? e) });
-      },
+      (e) => this.fault(m, 'ai', e, undefined, span),
     );
   }
 
   private aiApply(m: Match, pid: string, a: Action | null) {
     if (!m.state) return;
     try {
-      if (a) this.apply(m, pid, a, 'ai');
+      if (a) return this.apply(m, pid, a, 'ai');
     } catch (e) {
-      // fall back to the first legal action so the game never stalls
-      const acts = listActions(m.state, pid);
-      if (acts.length) this.apply(m, pid, acts[acts.length - 1].action, 'ai');
-      else throw e;
+      if (!isUserError(e)) throw e;
+      this.obs.log('WARN', 'AI action refused', { [ATTR.matchId]: m.id, [ATTR.actionType]: a!.type, 'exception.message': String((e as Error).message) });
     }
+    // fall back to a legal action so the game never stalls
+    if (!this.unstick(m, pid, 'ai')) throw new RuleError(msg('server.no-legal-action'));
+  }
+
+  /**
+   * Move a stuck match on: `pid`'s first accepted move among closing an open creature activation and their legal
+   * actions (end-of-phase actions first). False if nothing was accepted.
+   */
+  private unstick(m: Match, pid: string, source: ActionSource): boolean {
+    const s = m.state;
+    if (!s) return false;
+    const tries: Action[] = [];
+    if (s.turn.activation && !s.pending.length && s.players[s.turn.active].id === pid) tries.push({ type: 'endActivation' });
+    tries.push(
+      ...listActions(s, pid)
+        .map((x) => x.action)
+        .reverse(),
+    );
+    for (const a of tries) {
+      if (m.status !== 'playing' || this.actor(m) !== pid) return true;
+      try {
+        this.apply(m, pid, a, source);
+        return true;
+      } catch (e) {
+        if (!isUserError(e)) throw e;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * A timer or AI callback failed (wiz-war-czh.32). Never let it reach the process: log it (in its own span, so
+   * with a trace id), count it (wizwar_match_faults_total, alerted on), then move the match on for whoever it was
+   * waiting for, conceding for them if nothing else is accepted, or end that match. Other matches are untouched.
+   */
+  private fault(m: Match | undefined, kind: string, e: unknown, matchId = m?.id ?? '', aiSpan?: { end(): void }) {
+    aiSpan?.end();
+    const user = isUserError(e);
+    try {
+      this.obs.span('wizwar.match.fault', { [ATTR.matchId]: matchId, 'wizwar.fault.kind': kind }, () => {
+        this.obs.count('matchFaults', { 'wizwar.fault.kind': kind, 'error.type': (e as Error)?.name ?? 'Error' });
+        if (!user) this.obs.count('errors', { 'error.type': (e as Error)?.name ?? 'Error' });
+        const s = m?.state;
+        this.obs.event(
+          EVT.matchError,
+          {
+            [ATTR.matchId]: matchId,
+            'wizwar.timer.kind': kind,
+            'exception.type': (e as Error)?.name ?? 'Error',
+            'exception.message': String((e as Error)?.message ?? e),
+            'exception.stacktrace': String((e as Error)?.stack ?? ''),
+            ...(s ? { 'wizwar.state.seq': s.seq, 'wizwar.turn.phase': s.turn.phase, 'wizwar.creature.acting': !!s.turn.activation } : {}),
+          },
+          user ? 'WARN' : 'ERROR',
+        );
+        if (!m || m.status !== 'playing' || !m.state) return;
+        const pid = this.actor(m);
+        if (!pid) return;
+        let moved = false;
+        try {
+          moved = this.unstick(m, pid, 'system') || (this.apply(m, pid, { type: 'concede' }, 'system'), true);
+        } catch (e2) {
+          this.obs.log('ERROR', 'Could not recover the match after a fault', { [ATTR.matchId]: m.id, 'exception.message': String((e2 as Error)?.message ?? e2) });
+        }
+        if (!moved) this.abort(m);
+      });
+    } catch (e3) {
+      // the last line: whatever happens here stays in this match
+      try {
+        if (m) this.abort(m);
+      } catch {
+        // nothing more to do
+      }
+      this.obs.log('ERROR', 'Match fault handling failed', { [ATTR.matchId]: matchId, 'exception.message': String((e3 as Error)?.message ?? e3) });
+    }
+  }
+
+  /** End a match that can't go on (a fault it couldn't recover from): its players are told, the others play on. */
+  private abort(m: Match) {
+    if (m.status !== 'playing') return;
+    m.status = 'finished';
+    m.finishedAt = this.now();
+    this.opts.aiPool?.cancel(m.id);
+    this.clearTimer(`ai:${m.id}`);
+    this.clearTimer(`timer:${m.id}`);
+    m.timer = null;
+    this.obs.event(EVT.matchEnded, { [ATTR.matchId]: m.id, 'wizwar.match.outcome': 'none', [ATTR.reason]: 'fault' }, 'ERROR');
+    this.obs.count('matchesEnded', { 'wizwar.match.outcome': 'none', [ATTR.reason]: 'fault' });
+    this.persistMatch(m);
+    this.broadcast(m);
+    this.broadcastLobby();
   }
 
   broadcast(m: Match) {

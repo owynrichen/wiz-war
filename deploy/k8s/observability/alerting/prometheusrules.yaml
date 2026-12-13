@@ -33,6 +33,12 @@ spec:
           annotations:
             summary: '{{ $value | humanize }} unhandled server errors in 15 minutes.'
             runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarservererrors
+        - alert: WizwarMatchFaults
+          expr: sum(increase(wizwar_match_faults_total{namespace="wizwar"}[15m])) > 0
+          labels: { severity: warning, service: wizwar, namespace: observability }
+          annotations:
+            summary: '{{ $value | humanize }} match timer or AI faults in 15 minutes (each match recovered or aborted; the server stayed up).'
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarmatchfaults
         - alert: WizwarHttp5xxRate
           expr: |
             (sum(rate(http_server_request_duration_seconds_count{namespace="wizwar", http_response_status_code=~"5.."}[10m])) or vector(0))

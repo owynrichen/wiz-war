@@ -16,10 +16,15 @@ export function postJson(path: string, body: string | Uint8Array): Promise<boole
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden' && navigator.sendBeacon) {
       return Promise.resolve(navigator.sendBeacon(path, new Blob([body as BlobPart], { type: 'application/json' })));
     }
-    return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body as BodyInit, keepalive: true }).then(
-      (r) => r.ok,
-      () => false,
-    );
+    const send = (keepalive: boolean) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body as BodyInit, keepalive });
+    // keepalive requests share a 64 KiB in-flight quota per page (Chromium refuses the rest): a large trace batch in
+    // flight would drop the metrics sent with it, so a refused one is sent again as an ordinary request (wiz-war-tf97)
+    return send(true)
+      .catch(() => send(false))
+      .then(
+        (r) => r.ok,
+        () => false,
+      );
   } catch {
     // reporting must never throw
     return Promise.resolve(false);
