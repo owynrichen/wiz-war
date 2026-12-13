@@ -10,6 +10,10 @@ Findings from the live telemetry ([observability.md](../architecture/observabili
 - [bestial-forces-2026-12-12.md](bestial-forces-2026-12-12.md): 200 AI-only Bestial Forces games against the base
   game, and the phone 3D check with six animated creatures (BF-5.2). Nothing stuck; server actions were slower, fixed by copying the log once
   (wiz-war-pjh.1.26; now 2.8 / 4.9 ms p50 / p95 against 4.7 / 12.5).
+- [load-test-staging-2026-12-12.md](load-test-staging-2026-12-12.md): the staging load and soak test's first
+  baseline (`npm run load-test:staging`, wiz-war-czh.18; [load-baseline.json](load-baseline.json) is what promote
+  compares with). 12 AI players and 2 human pairs for 15 min: server action p95 4.6 ms, AI decision p95 67 ms,
+  0.21 cores, 231 MB peak. An earlier run crashed staging (`wiz-war-czh.32`).
 
 ## Weekly report
 

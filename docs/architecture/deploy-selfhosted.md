@@ -572,7 +572,7 @@ Besides the client-side round trip, AI wait and errors, it scrapes staging's `/m
 p50/p95 (the histogram increase over the run), the worst event-loop p99, RSS and heap, CPU (`process.cpu.time`,
 AI worker threads included) and restarts (a falling `process.uptime`). It fails on an early stop, more than 1%
 errors, any restart, or a metric more than `--regress` percent (default 25) worse than
-the stored baseline in `docs/perf/` (`load-baseline.json`) beyond a small absolute noise floor; `--write-baseline <file>` records a new
+`docs/perf/load-baseline.json` beyond a small absolute noise floor; `--write-baseline <file>` records a new
 baseline. Exit 3 means staging isn't running `--tag`.
 
 Staging's ConfigMap raises the per-address abuse limits (`NEW_GUESTS_PER_MINUTE`, `CONNECTIONS_PER_IP`,

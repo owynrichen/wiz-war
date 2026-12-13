@@ -173,6 +173,8 @@ function play(seat: Seat) {
           ws.send(JSON.stringify({ t: 'start', matchId }));
         }
       } else if (m.t === 'error') {
+        // a smoke match purges its guests when it ends, so a leave after the end is refused: not a server error
+        if (ended) return;
         errors++;
         if (flag('verbose')) console.error(JSON.stringify(m));
         if (!matchId) end();
@@ -269,21 +271,27 @@ async function scrape(): Promise<Sample | null> {
 }
 const one = (s: Sample, name: string) => s.series.filter((x) => x.name === name).reduce((a, x) => a + x.value, 0);
 const has = (s: Sample, name: string) => s.series.some((x) => x.name === name);
-/** Quantile (ms) of a histogram's increase between two samples, summed over every label set. */
-function quantile(a: Sample, b: Sample, name: string, q: number) {
-  const buckets = (s: Sample) => {
-    const m = new Map<number, number>();
-    for (const x of s.series.filter((x) => x.name === `${name}_bucket`)) {
-      const le = x.labels.match(/le="([^"]+)"/)?.[1];
-      const k = le === '+Inf' ? Infinity : Number(le);
-      m.set(k, (m.get(k) ?? 0) + x.value);
-    }
-    return m;
-  };
-  const ba = buckets(a);
-  const bb = buckets(b);
-  const les = [...bb.keys()].sort((x, y) => x - y);
-  const d = les.map((le) => Math.max(0, (bb.get(le) ?? 0) - (ba.get(le) ?? 0)));
+const buckets = (s: Sample, name: string) => {
+  const m = new Map<number, number>();
+  for (const x of s.series.filter((x) => x.name === `${name}_bucket`)) {
+    const le = x.labels.match(/[{,]le="([^"]+)"/)?.[1];
+    const k = le === '+Inf' ? Infinity : Number(le);
+    m.set(k, (m.get(k) ?? 0) + x.value);
+  }
+  return m;
+};
+/** Quantile (ms) of a histogram's increase over the samples, summed over every label set; a counter that fell (a
+ * restart) counts from zero again. */
+function quantile(xs: Sample[], name: string, q: number) {
+  const inc = new Map<number, number>();
+  for (let i = 1; i < xs.length; i++) {
+    const a = buckets(xs[i - 1], name);
+    const b = buckets(xs[i], name);
+    const reset = [...b].some(([le, v]) => v < (a.get(le) ?? 0));
+    for (const [le, v] of b) inc.set(le, (inc.get(le) ?? 0) + (reset ? v : v - (a.get(le) ?? 0)));
+  }
+  const les = [...inc.keys()].sort((x, y) => x - y);
+  const d = les.map((le) => inc.get(le)!);
   const total = d[d.length - 1] ?? 0;
   if (!total) return null;
   const want = total * q;
@@ -318,11 +326,11 @@ const report = () => {
   const last = samples[samples.length - 1];
   const server: Record<string, number | null> = {};
   if (first && last && last !== first) {
-    server.actionP50Ms = quantile(first, last, 'wizwar_action_duration_seconds', 0.5);
-    server.actionP95Ms = quantile(first, last, 'wizwar_action_duration_seconds', 0.95);
-    server.aiDecisionP50Ms = quantile(first, last, 'wizwar_ai_decision_duration_seconds', 0.5);
-    server.aiDecisionP95Ms = quantile(first, last, 'wizwar_ai_decision_duration_seconds', 0.95);
-    server.messageP95Ms = quantile(first, last, 'wizwar_message_duration_seconds', 0.95);
+    server.actionP50Ms = quantile(samples, 'wizwar_action_duration_seconds', 0.5);
+    server.actionP95Ms = quantile(samples, 'wizwar_action_duration_seconds', 0.95);
+    server.aiDecisionP50Ms = quantile(samples, 'wizwar_ai_decision_duration_seconds', 0.5);
+    server.aiDecisionP95Ms = quantile(samples, 'wizwar_ai_decision_duration_seconds', 0.95);
+    server.messageP95Ms = quantile(samples, 'wizwar_message_duration_seconds', 0.95);
     const ms = (x: number) => Math.round(x * 10000) / 10;
     server.eventLoopP99MaxMs = ms(Math.max(...samples.map((s) => one(s, 'nodejs_eventloop_delay_p99_seconds'))));
     server.eventLoopMaxMs = ms(Math.max(...samples.map((s) => one(s, 'nodejs_eventloop_delay_max_seconds'))));
@@ -332,10 +340,12 @@ const report = () => {
     server.rssEndMb = mb(one(last, 'process_memory_usage_bytes'));
     server.heapMaxMb = mb(Math.max(...samples.map((s) => one(s, 'v8js_memory_heap_used_bytes'))));
     if (has(last, 'process_cpu_time_seconds_total')) {
-      const cpu = (a: Sample, b: Sample) => (one(b, 'process_cpu_time_seconds_total') - one(a, 'process_cpu_time_seconds_total')) / ((b.at - a.at) / 1000);
+      const cpuOf = (s: Sample) => one(s, 'process_cpu_time_seconds_total');
+      // per window; a restart's window counts from zero
+      const used = samples.slice(1).map((s, i) => (cpuOf(s) >= cpuOf(samples[i]) ? cpuOf(s) - cpuOf(samples[i]) : cpuOf(s)));
       const r2 = (x: number) => Math.round(x * 100) / 100;
-      server.cpuAvgCores = restarts ? null : r2(cpu(first, last));
-      server.cpuMaxCores = r2(Math.max(0, ...samples.slice(1).map((s, i) => cpu(samples[i], s))));
+      server.cpuAvgCores = r2(used.reduce((a, x) => a + x, 0) / ((last.at - first.at) / 1000));
+      server.cpuMaxCores = r2(Math.max(0, ...used.map((u, i) => u / ((samples[i + 1].at - samples[i].at) / 1000))));
     }
     server.aiQueuedMax = Math.max(...samples.map((s) => one(s, 'wizwar_ai_pool_queued')));
   }
