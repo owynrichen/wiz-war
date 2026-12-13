@@ -124,6 +124,8 @@ describe('server hardening', () => {
     try {
       const res = await fetch(`http://localhost:${srv.port}/api/health`);
       expect(res.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
+      // the service worker and module workers come only from this origin (specs/017-offline-play)
+      expect(res.headers.get('content-security-policy')).toContain("worker-src 'self'");
       expect(res.headers.get('x-content-type-options')).toBe('nosniff');
     } finally {
       await srv.close();

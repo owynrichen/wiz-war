@@ -15,6 +15,8 @@ describe('cache headers', () => {
   });
   it('lets crawlers and Cloudflare cache the link-preview art and icons for a day (wiz-war-op7)', () => {
     for (const f of ['og-image.jpg', 'favicon.ico', 'robots.txt', 'site.webmanifest', 'icons/icon-512.png', 'icons/favicon.svg']) expect(cacheControl(f, false, false)).toBe('public, max-age=86400');
+    // the service worker is checked on every visit, so an update reaches installed apps (specs/017-offline-play)
+    expect(cacheControl('sw.js', false, false)).toBe('no-cache');
     expect(cacheControl('icons/../index.html', false, false)).toBe('no-cache');
   });
 });

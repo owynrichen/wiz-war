@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { useNet } from './net';
 import { wsTransport } from './transport';
 import { localTransport } from './offline/localHost';
+import { reloadForUpdate, useUpdateWaiting } from './offline/pwa';
 import { CLIENT_VERSION } from './version';
 import { useViewMode } from './viewMode';
 import { deviceSignals, HINT_KEY, lowPerfReasons, markHintShown, shouldSuggest2D, VIEW_KEY } from './viewHint';
@@ -53,6 +54,7 @@ const OFFLINE = new URLSearchParams(location.search).has('offline');
 
 export function App() {
   const { st, api } = useNet(OFFLINE ? localTransport : wsTransport);
+  const updateWaiting = useUpdateWaiting();
   const viewMode = useViewMode();
   const [library, setLibrary] = useState(inLibrary);
   const [rules, setRules] = useState(inRules);
@@ -388,9 +390,10 @@ export function App() {
   return (
     <div className="app">
       {!gameScreen && <header className="topbar">{controls}</header>}
-      {staleClient(st.servedClientVersion) && (
+      {/* a new build on the server, or (installed app) a downloaded update waiting: offered on menus, never mid-game */}
+      {(staleClient(st.servedClientVersion) || (updateWaiting && !gameScreen)) && (
         <div className="update-banner" role="status">
-          {t('app.newVersion')} <button onClick={() => location.reload()}>{t('app.reload')}</button>
+          {t('app.newVersion')} <button onClick={reloadForUpdate}>{t('app.reload')}</button>
         </div>
       )}
       {/* the server no longer serves this client's protocol (wiz-war-czh.16): reloading fetches the new build */}

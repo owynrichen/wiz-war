@@ -8,8 +8,8 @@ import { checkKeys, type KeyAction } from './keyNames';
 export const STORAGE_KEY = 'wizwar.settings';
 export const SETTINGS_VERSION = 3;
 
-export type SettingsTab = 'graphics' | 'audio' | 'gameplay' | 'accessibility' | 'language' | 'controls' | 'privacy';
-export const SETTINGS_TABS: SettingsTab[] = ['graphics', 'audio', 'gameplay', 'accessibility', 'language', 'controls', 'privacy'];
+export type SettingsTab = 'graphics' | 'audio' | 'gameplay' | 'accessibility' | 'language' | 'controls' | 'offline' | 'privacy';
+export const SETTINGS_TABS: SettingsTab[] = ['graphics', 'audio', 'gameplay', 'accessibility', 'language', 'controls', 'offline', 'privacy'];
 
 export const QUALITIES = ['auto', 'low', 'high'] as const;
 export const FOCUS_SETTINGS = ['default', 'off', 'spotlight', 'vignette', 'vignette-layer'] as const;

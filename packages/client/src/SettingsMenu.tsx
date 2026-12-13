@@ -3,7 +3,7 @@
 // and privacy: wiz-war-3e3.14.2-.4).
 import { openReport } from './diagnostics';
 import { replayTour } from './menuTourState';
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from 'react';
 import { audioReady, play } from './audio';
 import { bindable, conflicts, KEY_ACTIONS, keymap, keyName, RESERVED_KEYS, rebind, type KeyAction } from './keymap';
 import { clearLocalData, forgetGuest } from './net';
@@ -37,8 +37,11 @@ import {
   type SettingsTab,
   type SettingValue,
 } from './settings';
-import { Button, Dialog, Tabs } from './ui';
+import { Button, Dialog, Loading, Tabs } from './ui';
 import './settingsMenu.css';
+
+// Settings → Offline play (specs/017-offline-play): its own chunk
+const OfflineRows = lazy(() => import('./offline/OfflineSettings'));
 
 // the menu's text comes with its chunk (off the first screen)
 registerMessages(enSettings);
@@ -189,6 +192,12 @@ function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>, onClose
       return <ControlsRows />;
     case 'language':
       return <LanguagePicker />;
+    case 'offline':
+      return (
+        <Suspense fallback={<Loading variant="inline" />}>
+          <OfflineRows />
+        </Suspense>
+      );
     case 'privacy':
       return (
         <>
