@@ -70,7 +70,10 @@ try {
   // the filing flow in the chosen engine (WebKit on the webkit-phone shard, wiz-war-05j)
   browser = await launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  page.on('pageerror', (e) => errors.push(`page error: ${e.message}`));
+  // a failed chunk names no file in WebKit: the requests that failed are reported with it
+  const failed = [];
+  page.on('requestfailed', (r) => failed.push(`${r.url().replace(base, '')} ${r.failure()?.errorText ?? ''}`));
+  page.on('pageerror', (e) => errors.push(`page error: ${e.message}${/Importing a module/.test(e.message) ? ` (failed requests: ${failed.join(', ') || 'none'})` : ''}`));
   if (process.env.REPORT_E2E_DUMP) page.on('console', (m) => m.type() === 'warning' && console.log('warn:', m.text().slice(0, 200)));
   // the page capture must not fall back to the board alone (wiz-war-05j, wiz-war-fhja)
   page.on('console', (m) => m.type() === 'warning' && /report: page capture failed/.test(m.text()) && errors.push(`page: ${m.text()}`));
