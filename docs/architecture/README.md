@@ -27,7 +27,7 @@ check them.
 | [audio-voice.md](audio-voice.md) | Tutorial voice: the voice acting pipeline (ComfyUI-ChatterboxTTS nodes, models, workflows, `voice-gen.mjs`, approval), TTS research, the removed `wizwar_tts` node, lip sync and the Library's Tutorial voice section | 2026-12-12 |
 | [board-debug.md](board-debug.md) | The developer board debug overlay (`?debug`): coordinates, walls and doors, sight, objects and effects, the AI's last move | 2026-12-10 |
 | [rendering-3d.md](rendering-3d.md) | 3D board, models, effects, cameras, focus, table, performance, 2D top-down renders | 2026-12-13 |
-| [replay-persistence.md](replay-persistence.md) | Stored matches, restore, replays, tutorial replays | 2026-12-12 |
+| [replay-persistence.md](replay-persistence.md) | Stored matches, restore, replays, tutorial replays | 2026-12-13 |
 | [ai.md](ai.md) | The AI player | 2026-12-12 |
 | [card-creator.md](card-creator.md) | Card Workshop (phases 0-3 built): custom card schema, building-block interpreter, pack store and share codes, host option, replays, limits | 2026-12-12 |
 | [dice.md](dice.md) | Dice rolls: the one roll helper and its `die` event, and how clients show every roll | 2026-12-12 |

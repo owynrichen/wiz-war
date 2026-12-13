@@ -1,6 +1,6 @@
 # Replay and persistence
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 The engine is deterministic: `newGameFromConfig(config)` followed by the same actions in the same order always gives
 the same state (seeded RNG in `packages/engine/src/rng.ts`, fixed dice in scenarios). Persistence and replays both
@@ -66,6 +66,10 @@ classDiagram
   differently). Store format v1 records (before these fields) are migrated on read by `migrateStoredMatch`
   (`appVersion: 'unknown'`, `rulesVersion: 1`); writes are always v2, and older servers ignore the new fields.
   Replays carry `serverVersion` and, since v2 of the store, an optional `rulesVersion` (the replay format stays 1).
+- **Older rules versions** restore and replay on the current engine (only newer ones are quarantined). `RULES_VERSION`
+  2 (R-17a, the double-kill winner) changes only the winner of a game that ends with everyone left dying in one
+  action, so a version-1 match or replay that ended that way shows the new winner; every other version-1 log replays
+  identically, which the version-1 restore fixtures (kept, not regenerated) prove.
 - `MatchManager.configFor(id, settings, seats, seed)` in `packages/host/src/matchHost.ts` turns a stored match into
   the engine's `MatchConfig`. Start, restore and replay all use it, so they all build the same game.
   (`E2E_SCENARIO`, for tests only, overrides the seed and scenario.)

@@ -18,7 +18,8 @@ const view = viewFor(s, 'p1');               // redacted per-player view (hidden
 - `applyActionMut` mutates in place; it's faster and is what the server and AI use.
 - **Whose input is needed:** `s.pending[0]?.playerId`, or otherwise the active
   player, `s.players[s.turn.active]`.
-- `s.winner` is set when the game ends.
+- `s.winner` is set when the game ends. If everyone left dies in one action, the active wizard dies first and
+  cannot win: the first of the others alive before the action, in turn order, wins (R-17a, specs/018; `RULES_VERSION` 2).
 
 ### State model (`types.ts`)
 

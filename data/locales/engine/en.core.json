@@ -4,6 +4,7 @@
   "log.fizzle": "{spell} fizzles.",
   "log.wallOfEarthCollapses": "The Wall of Earth collapses.",
   "log.toDiscardDraw": "{name} moves to Discard and Draw.",
+  "log.doubleKill": "The last wizards fell together; {name} outlasted the active wizard and wins!",
   "log.lastStanding": "{name} is the last wizard standing and wins!",
   "log.victoryPoints": "{name} scores {n} victory points and wins!",
   "log.turnBegins": "{name}'s turn begins.",
