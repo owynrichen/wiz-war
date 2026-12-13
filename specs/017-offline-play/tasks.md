@@ -64,10 +64,10 @@ pass-and-play offline on desktop and phone as an installable PWA), about **29 da
 
 ## Phase 7: online-only UI and queues (`wiz-war-fzgo.8`, ~2 d) — MVP
 
-- [ ] **OF-7.1** Offline status chip; online-only features disabled with reasons. (S, 1 d)
-- [ ] **OF-7.2** Report and telemetry outbox, flush on `online`, size cap and TTL. (S, 1 d)
-- [ ] **OF-7.3** Opt-in upload of finished offline games when back online (decision 6): per game, to the replay
-  store and analytics. (S, 1 d)
+- [x] **OF-7.1** Offline status chip; online-only features disabled with reasons. (S, 1 d)
+- [x] **OF-7.2** Report and telemetry outbox, flush on `online`, size cap and TTL. (S, 1 d)
+- [x] **OF-7.3** Opt-in upload of finished offline games when back online (decision 6): "Share this result" on the
+  end screen, through the outbox to `POST /api/offline/results`, replayed and added to the statistics only. (S, 1 d)
 
 ## Phase 8: later (`wiz-war-fzgo.9`)
 

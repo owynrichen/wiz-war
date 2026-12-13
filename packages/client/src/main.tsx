@@ -19,6 +19,8 @@ setMissingKeyHandler((key) => warn('wizwar.client.i18n.missing_key', 'Missing in
 installTelemetry();
 // the service worker for offline play and the install prompt (specs/017-offline-play)
 registerServiceWorker();
+// problem reports and telemetry made offline go out once the device is online again
+window.addEventListener('load', () => void import('./offline/outbox').then((m) => m.installOutbox()), { once: true });
 // the audio engine loads on the first gesture (autoplay policy), never with the first paint
 installAudio();
 

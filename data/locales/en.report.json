@@ -101,5 +101,6 @@
   "reports.packs.action.promoted": "Kept for good",
   "reports.packs.action.unpromoted": "No longer kept for good",
   "reports.packs.action.reported": "Reported",
-  "reports.packs.action.expired": "Expired (unused 180 days)"
+  "reports.packs.action.expired": "Expired (unused 180 days)",
+  "report.queued": "You're offline, so your report is saved on this device. It will be sent automatically the next time you're online."
 }

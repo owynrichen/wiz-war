@@ -3,10 +3,9 @@ import { flushSync } from 'react-dom';
 import { useNet } from './net';
 import { wsTransport } from './transport';
 import { localTransport } from './offline/localHost';
-import { OFFLINE_MODE } from './offline/mode';
+import { OFFLINE_MODE, switchMode } from './offline/mode';
 import { useHotseat } from './offline/hotseat';
-import { HandOff } from './offline/HandOff';
-import { reloadForUpdate, swActive, useUpdateWaiting } from './offline/pwa';
+import { reloadForUpdate, swActive, useOnline, useUpdateWaiting } from './offline/pwa';
 import { CLIENT_VERSION } from './version';
 import { useViewMode } from './viewMode';
 import { deviceSignals, HINT_KEY, lowPerfReasons, markHintShown, shouldSuggest2D, VIEW_KEY } from './viewHint';
@@ -43,6 +42,8 @@ const idle = (f: () => void) => (typeof requestIdleCallback === 'function' ? req
 const afterLoad = (f: () => void) => (document.readyState === 'complete' ? idle(f) : addEventListener('load', () => idle(f), { once: true }));
 const inLibrary = () => location.pathname.startsWith('/library');
 const inRules = () => location.pathname.startsWith('/rules');
+/** pass-and-play's hand-off screen (specs/017-offline-play): only offline, its own chunk */
+const HandOff = lazy(() => import('./offline/HandOff').then((m) => ({ default: m.HandOff })));
 /** /credits: About & Credits (wiz-war-d05); the settings menu opens it with a pushState and a popstate */
 const inCredits = () => location.pathname.startsWith('/credits');
 /** /workshop: the Card Workshop (specs/012-card-creator) */
@@ -56,6 +57,7 @@ export function App() {
   // offline pass-and-play shows whichever player on this device must act (offline/hotseat.ts); otherwise the one connection
   const { st, api, handOff } = useHotseat(useNet(OFFLINE_MODE ? localTransport : wsTransport));
   const updateWaiting = useUpdateWaiting();
+  const online = useOnline();
   const viewMode = useViewMode();
   const [library, setLibrary] = useState(inLibrary);
   const [rules, setRules] = useState(inRules);
@@ -238,6 +240,19 @@ export function App() {
     <>
       <h1>Wiz-War</h1>
       <span className="muted small">{st.connected ? t('app.playingAs', { name: st.name }) : t('app.reconnecting')}</span>
+      {/* specs/017-offline-play: offline play, or no network for online play (where offline play is the way on) */}
+      {OFFLINE_MODE ? (
+        <span className="chip offline-chip" role="status">
+          {t('offline.chip')}
+        </span>
+      ) : (
+        !st.connected &&
+        !online && (
+          <button className="chip offline-chip" onClick={() => switchMode(true)}>
+            {t('offline.noNetwork')}
+          </button>
+        )
+      )}
       {!(st.match && st.match.status === 'playing') && (
         <button className={`chip library-link ${library ? 'on' : ''}`} aria-pressed={library} onClick={() => openLibrary(!library)}>
           {t('app.library')}
@@ -396,7 +411,11 @@ export function App() {
   if (!tutorial) where.tutorial = undefined;
   return (
     <div className="app">
-      {handOff && <HandOff request={handOff} />}
+      {handOff && (
+        <Suspense fallback={null}>
+          <HandOff request={handOff} />
+        </Suspense>
+      )}
       {!gameScreen && <header className="topbar">{controls}</header>}
       {/* a new build on the server, or (installed app) a downloaded update waiting: offered on menus, never mid-game */}
       {(staleClient(st.servedClientVersion) || (updateWaiting && !gameScreen)) && (
