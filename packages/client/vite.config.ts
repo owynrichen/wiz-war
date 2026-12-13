@@ -132,7 +132,7 @@ export default defineConfig({
           if (school) return `engine-${school[1] ?? school[2]}`;
           if (/packages\/engine\/src\/(creatures|creatureCards|expansions\/(bestial|bestialCore))\.ts$|data\/locales\/engine\/en\.creatures\.json/.test(id)) return 'engine-bestial';
           if (/packages\/engine\/src\/expansions\//.test(id)) return 'engine-malefic';
-          if (/packages\/engine\/src\/(msgFormat|schools|look|art|protocol|locale|cardSchema)\.ts$|data\/art\/|data\/locales\/engine\/en\.server\.json/.test(id)) return 'engine-core';
+          if (/packages\/engine\/src\/(msgFormat|schools|look|art|protocol|viewPatch|locale|cardSchema)\.ts$|data\/art\/|data\/locales\/engine\/en\.server\.json/.test(id)) return 'engine-core';
           if (/packages\/engine\/src\/(msg|data)\.ts$|data\/(cards|boards|locales\/engine)\//.test(id)) return 'engine-text';
           if (/packages\/engine\/src\//.test(id)) return 'engine-rules';
         },
