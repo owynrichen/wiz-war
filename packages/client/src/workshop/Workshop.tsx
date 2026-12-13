@@ -35,6 +35,10 @@ const ShareDialog = lazy(() => import('../packs/ShareDialog'));
 const ImportDialog = lazy(() => import('../packs/ImportDialog'));
 // the block editor is only needed for cards built from blocks
 const AbilityEditor = lazy(() => import('./BlockEditor'));
+// the look in play and the art picker (specs/016-workshop-improvements WS-3)
+const FxPicker = lazy(() => import('./FxPicker'));
+const FxPreview = lazy(() => import('./FxPicker').then((x) => ({ default: x.FxPreview })));
+const ArtPicker = lazy(() => import('./FxPicker').then((x) => ({ default: x.ArtPicker })));
 const ItemEditor = lazy(() => import('./BlockEditor').then((x) => ({ default: x.ItemEditor })));
 
 /** Base cards to clone: one per name (cards shared by several schools are one behaviour), in school order. */
@@ -43,11 +47,10 @@ function baseCards() {
   return ALL_CARDS.filter((d) => !seen.has(d.name) && seen.add(d.name));
 }
 
-/** Every painting a card may use, labelled with the first card that shows it. */
-function illustrations(): { key: string; defId: string }[] {
-  const seen = new Map<string, string>();
-  for (const d of ALL_CARDS) if (!seen.has(d.illustration)) seen.set(d.illustration, d.id);
-  return [...seen].map(([key, defId]) => ({ key, defId }));
+/** The card with its look in play, or without one when nothing is chosen. */
+function withFx(c: CustomCard, fx: CustomCard['fx']): CustomCard {
+  const { fx: _old, ...rest } = c;
+  return fx ? { ...rest, fx } : rest;
 }
 
 const schoolName = (s: string) => t(`school.${s}`);
@@ -315,7 +318,6 @@ function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard;
   const b = card.behavior;
   const params = b.kind === 'builtin' ? (BUILTIN_PARAMS[b.of] ?? []) : [];
   const generated = plain(generatedText(card));
-  const arts = useMemo(illustrations, []);
   const [confirm, setConfirm] = useState(false);
   const blocks = b.kind === 'blocks' ? b : null;
   const blockType = card.type === 'counter' ? 'counter' : card.type === 'neutral' ? 'neutral' : card.type === 'item' ? 'item' : 'attack';
@@ -410,13 +412,9 @@ function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard;
       </Field>
       <Field label={t('workshop.field.illustration')}>
         {(id) => (
-          <select id={id} value={card.look.illustration} onChange={(e) => set({ look: { ...card.look, illustration: e.target.value } })}>
-            {arts.map((a) => (
-              <option key={a.key} value={a.key}>
-                {cardName(a.defId)}
-              </option>
-            ))}
-          </select>
+          <Suspense fallback={<Loading variant="inline" />}>
+            <ArtPicker id={id} card={card} onChange={(illustration) => set({ look: { ...card.look, illustration } })} />
+          </Suspense>
         )}
       </Field>
       <Field label={t('workshop.field.school')} hint={t('workshop.school.hint')}>
@@ -430,6 +428,18 @@ function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard;
           </select>
         )}
       </Field>
+      {card.type !== 'energy' && (
+        <Suspense fallback={<Loading variant="inline" />}>
+          <FxPicker card={card} onChange={(fx) => onChange(withFx(card, fx))} onSuggestArt={(illustration) => set({ look: { ...card.look, illustration } })} />
+        </Suspense>
+      )}
+      {issues
+        .filter((i) => i.field.startsWith('fx'))
+        .map((i) => (
+          <p key={i.field} className="workshop-error">
+            {issueText(i)}
+          </p>
+        ))}
       <div className="workshop-generate">
         <Button size="sm" disabled title={t('workshop.art.generateSoon')}>
           {t('workshop.art.generate')}
@@ -495,6 +505,11 @@ function Preview({ card, issues, version }: { card: CustomCard; issues: CustomIs
           <p className="muted">{t('workshop.valid')}</p>
         )}
       </div>
+      {card.type !== 'energy' && (
+        <Suspense fallback={<Loading variant="inline" />}>
+          <FxPreview card={card} version={version} />
+        </Suspense>
+      )}
     </Panel>
   );
 }

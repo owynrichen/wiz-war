@@ -33,13 +33,16 @@ impact keeps its painted family's sound in 3D; the chosen impact sound plays for
 - [x] **WS-2.2** Interpreter 5 (`needsV5`), old-server refusal test, old-client fallback test. (S, 0.5 d)
 - [x] **WS-2.3** `spellCues` and `soundsFor` read `def.fx`, then the clone's base, then defaults; unit tests. (S, 1 d)
 
-## Phase 3: pickers and preview
+## Phase 3: pickers and preview (`wiz-war-1ve4.4`)
 
-- [ ] **WS-3.1** "In play" section (lazy `FxPicker`): effect, colour palette plus free picker with contrast and
+Built: the "In play" section and the grouped art picker in one lazy chunk; "Play effect" plays the card on a small 2D
+board beside the card preview (WS-3.2: 2D; a 3D vignette is left for later, the sandbox plays it in 3D).
+
+- [x] **WS-3.1** "In play" section (lazy `FxPicker`): effect, colour palette plus free picker with contrast and
   colour-blind warnings, cast and impact (or silent) sounds with play. (M, 2 d)
-- [ ] **WS-3.2** "Play effect" preview on the card preview (2D and 3D), reduced motion still. (M, 1.5 d)
-- [ ] **WS-3.3** Phone layout, axe, RTL, `soak:i18n`. (S, 0.5 d)
-- [ ] **WS-3.4** Art picker grouped by effect; picking an effect suggests its illustrations (stand-ins until
+- [ ] **WS-3.2** "Play effect" preview on the card preview (2D and 3D), reduced motion still. (M, 1.5 d) 2D done.
+- [x] **WS-3.3** Phone layout, axe, RTL, `soak:i18n`. (S, 0.5 d)
+- [x] **WS-3.4** Art picker grouped by effect; picking an effect suggests its illustrations (stand-ins until
   `wiz-war-1ve4.1`). (S, 1 d)
 
 ## Phase 4: board markers

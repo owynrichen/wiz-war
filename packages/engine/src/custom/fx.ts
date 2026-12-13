@@ -10,7 +10,7 @@ export type FxKind = (typeof FX_KINDS)[number];
 /** The safe palette (decision 2): readable on every sector, distinct under the common colour-blindnesses. */
 export const FX_PALETTE = {
   ember: '#ff8a3d',
-  flame: '#ff5a36',
+  flame: '#ff7043',
   gold: '#ffd54f',
   sun: '#fff176',
   leaf: '#7cd67c',
@@ -18,12 +18,12 @@ export const FX_PALETTE = {
   teal: '#4dd0b0',
   sky: '#4fc3f7',
   ice: '#b3e5fc',
-  royal: '#5c7cff',
+  royal: '#7c9cff',
   violet: '#c77dff',
-  rose: '#f06292',
-  blood: '#d32f2f',
+  rose: '#f48fb1',
+  blood: '#ff6b6b',
   bone: '#eceff1',
-  shadow: '#7e57c2',
+  shadow: '#b39ddb',
   ash: '#9e9e9e',
 } as const;
 export type PaletteId = keyof typeof FX_PALETTE;
