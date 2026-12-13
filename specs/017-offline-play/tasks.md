@@ -32,13 +32,19 @@ pass-and-play offline on desktop and phone as an installable PWA), about **29 da
 
 ## Phase 4: packs and offline vs AI (`wiz-war-fzgo.5`, ~6 d) — MVP
 
-- [ ] **OF-4.1** `tools/offline-packs.mjs` → `packs.json` (URLs, bytes, tag) from the art and audio manifests. (M, 1 d)
-- [ ] **OF-4.2** `wizwar-offline` IndexedDB (saves, replays, packs, settings, outbox) with migrations. (S, 1 d)
-- [ ] **OF-4.3** "Download for offline play" screen: packs, sizes, estimate, persist(), progress, cancel, quota
+- [x] **OF-4.1** `GET /api/offline/packs` (`server/src/offlinePacks.ts`: URLs, bytes, release) from `assets/` and
+  the art manifest (a server route: the image has the full `assets/`, the client build doesn't). (M, 1 d)
+- [x] **OF-4.2** `wizwar-offline` IndexedDB (saves, replays, packs, settings, outbox) with migrations. (S, 1 d)
+- [x] **OF-4.3** "Download for offline play" screen: packs, sizes, estimate, persist(), progress, cancel, quota
   rollback, update-available. (M, 2 d)
-- [ ] **OF-4.4** Offline menu, vs AI setup limited to downloaded packs, autosave/resume, local replays. (M, 1.5 d)
-- [ ] **OF-4.5** Airplane-mode e2e (Chromium + WebKit, `context.setOffline(true)`): install SW, download Core, go
+- [x] **OF-4.4** Offline menu (Play offline / Play online), vs AI setup, autosave/resume, local replays. Expansions
+  stay playable offline (their code is in the shell); their art shows placeholders until their pack is downloaded.
+  (M, 1.5 d)
+- [x] **OF-4.5** Airplane-mode e2e (Chromium + WebKit, `context.setOffline(true)`): install SW, download Core, go
   offline, play vs AI, reload mid-turn, finish, watch replay. (S, 0.5 d)
+
+- [ ] **OF-4.6** Workshop drafts against the AI offline (decision 7): Try it already runs offline from the shell;
+  a draft as a match's custom pack in an offline match vs AI (the host's `packs` from the drafts store). (S, 1 d)
 
 ## Phase 5: pass-and-play (`wiz-war-fzgo.6`, ~4 d) — MVP
 
@@ -57,6 +63,8 @@ pass-and-play offline on desktop and phone as an installable PWA), about **29 da
 
 - [ ] **OF-7.1** Offline status chip; online-only features disabled with reasons. (S, 1 d)
 - [ ] **OF-7.2** Report and telemetry outbox, flush on `online`, size cap and TTL. (S, 1 d)
+- [ ] **OF-7.3** Opt-in upload of finished offline games when back online (decision 6): per game, to the replay
+  store and analytics. (S, 1 d)
 
 ## Phase 8: later (`wiz-war-fzgo.9`)
 

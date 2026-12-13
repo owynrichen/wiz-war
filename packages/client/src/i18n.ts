@@ -150,6 +150,10 @@ export function t(key: string, params?: Record<string, unknown>): string {
 export function formatNumber(n: number): string {
   return new Intl.NumberFormat(intlTag()).format(n);
 }
+/** A size in bytes as megabytes, e.g. "35.2 MB" (offline packs, specs/017-offline-play). */
+export function formatMegabytes(bytes: number): string {
+  return new Intl.NumberFormat(intlTag(), { style: 'unit', unit: 'megabyte', maximumFractionDigits: 1 }).format(bytes / 1_000_000);
+}
 export function formatDate(d: Date | number, opts: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' }): string {
   return new Intl.DateTimeFormat(intlTag(), opts).format(d);
 }

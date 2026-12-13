@@ -218,3 +218,30 @@ describe('WebSocket server', () => {
     }
   });
 });
+
+describe('offline packs (specs/017-offline-play)', () => {
+  it('lists the packs a device downloads, tagged like the client asks for them, for this release', async () => {
+    const srv = await startServer(0);
+    try {
+      const res = await fetch(`http://localhost:${srv.port}/api/offline/packs`);
+      expect(res.headers.get('cache-control')).toBe('no-cache');
+      const body = (await res.json()) as { release: string; packs: { id: string; bytes: number; files: { url: string; bytes: number; format?: string }[] }[] };
+      expect(body.release).toBe(srv.version);
+      const ids = body.packs.map((p) => p.id);
+      expect(ids).toContain('core');
+      expect(ids).toContain('voices');
+      const all = body.packs.flatMap((p) => p.files);
+      // every file once, in one pack, each a served asset URL with its size
+      expect(new Set(all.map((f) => f.url)).size).toBe(all.length);
+      expect(all.every((f) => f.url.startsWith('/assets/') && f.bytes > 0)).toBe(true);
+      // versioned art keeps its ?v= revision; voices and music are in their own packs
+      expect(body.packs.find((p) => p.id === 'core')!.files.some((f) => /\.glb\?v=[0-9a-f]{10}$/.test(f.url))).toBe(true);
+      expect(body.packs.find((p) => p.id === 'voices')!.files.every((f) => f.url.startsWith('/assets/audio/voice/'))).toBe(true);
+      expect(body.packs.find((p) => p.id === 'core')!.files.some((f) => /music-|\/voice\//.test(f.url))).toBe(false);
+      // sounds come in two formats; the client takes one
+      expect(all.some((f) => f.format === 'webm') && all.some((f) => f.format === 'm4a')).toBe(true);
+    } finally {
+      await srv.close();
+    }
+  });
+});

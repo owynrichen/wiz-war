@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { OFFLINE_MODE, switchMode } from './offline/mode';
 import type { Api, St } from './App';
 import type { MatchSettings, MatchSummary } from './net';
 import type { ReplaySource } from './Replay';
@@ -103,6 +104,10 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
         </Button>
       )}
       <SettingsButton gem />
+      {/* specs/017-offline-play: the in-browser host (vs AI, pass-and-play), or back to the server */}
+      <Button className="offline-link" onClick={() => switchMode(!OFFLINE_MODE)}>
+        {t(OFFLINE_MODE ? 'lobby.menu.playOnline' : 'lobby.menu.playOffline')}
+      </Button>
       <Button disabled={!resume} onClick={() => resume && api.join(resume.id)}>
         {resume ? t('lobby.menu.resume') : t('lobby.menu.resumeNone')}
       </Button>

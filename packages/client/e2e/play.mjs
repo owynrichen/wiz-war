@@ -331,9 +331,17 @@ async function dumpLong() {
   return long;
 }
 await dumpLong();
-// offline (the in-browser host): local replays come with offline saves (specs/017-offline-play phase 4)
-if (done && !process.env.OFFLINE) await phase('replay');
-if (done && !process.env.OFFLINE)
+if (done) await phase('replay');
+// offline (the in-browser host, specs/017-offline-play): the replay comes from IndexedDB, not the server
+if (done && process.env.OFFLINE)
+  try {
+    await page.getByRole('button', { name: 'Watch replay' }).click();
+    await page.locator('.replay-controls').waitFor();
+    replay = { offline: true, end: await page.locator('.replay-controls').innerText() };
+  } catch (e) {
+    errors.push(`offline replay: ${e.message.split('\n')[0]}`);
+  }
+else if (done)
   try {
     const href = await page.locator('.endgame a', { hasText: 'Download replay' }).getAttribute('href');
     const rec = await (await page.request.get(new URL(href, base).toString())).json();

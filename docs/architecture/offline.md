@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-12
 
-**Status: approved 2026-12-12; phases 1 (the shared `MatchHost`), 2 (the in-browser host, `/?offline`) and 3 (the service worker and install) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
+**Status: approved 2026-12-12; phases 1 (the shared `MatchHost`), 2 (the in-browser host), 3 (the service worker and install) and 4 (packs, saves, replays, vs AI offline) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
 How Wiz-War plays with no network: one match host shared by the server and the browser, a service worker and offline
 packs, and the offline modes (vs AI, pass-and-play) on desktop, phones and tablets.
 
@@ -70,8 +70,10 @@ sequenceDiagram
   H-->>C: state
 ```
 
-The `offline` e2e suite (Chromium and WebKit) installs the service worker, turns the network off, reloads and starts a
-match against the in-browser host.
+The `offline` e2e suite (Chromium and WebKit) installs the service worker, downloads Core from Settings → Offline
+play, turns the network off (`context.setOffline`), reloads, starts a match against the AI, reloads mid-game (the
+autosave resumes it) and checks that downloaded art shows. `playOffline` plays a whole game vs AI against the
+in-browser host and watches its local replay.
 
 Parity (`packages/host/test/parity.test.ts`): every golden game and restore fixture, and a scripted game with humans,
 an AI seat, clocks and timeouts, run through the server's `MatchManager` and the bare `MatchHost` with a fake clock,
@@ -105,27 +107,53 @@ AI) and `playOfflineShort` (WebKit as an iPhone) play through the real worker.
 
 ## Offline packs
 
-`packs.json` (built per release) lists each pack's URLs, bytes and release tag: `core`, `voices`, `music`, one per
-expansion and `custom:<code>` for card packs opened online. Each pack downloads into its own cache
-`wizwar-pack-<id>-<tag>`; the old tag is deleted after the new one completes. The page checks
-`navigator.storage.estimate()`, asks for `persist()` and rolls a pack back on a quota error.
+- **List**: `GET /api/offline/packs` (`packages/server/src/offlinePacks.ts`, built once per server run from `assets/`
+  and `data/`, `no-cache`) returns the release (the server's version) and the packs: `core` (UI, boards, base card
+  art, icons, models, effects, tokens, rules pictures, sound effects and ambience, about 33 MB with one sound
+  format), `malefic-curses` and `bestial-forces` (card art only their cards use; a pack with no such files is left
+  out), `music` and `voices`. Each file is listed with its URL exactly as the client asks for it (`assetUrl`: `?v=`
+  from the art manifest) and its size; sounds come as webm and m4a, and the device downloads only the format its
+  browser plays (the audio engine's order).
+- **Download** (`packages/client/src/offline/packs.ts`): checks `navigator.storage.estimate()`, asks for
+  `navigator.storage.persist()`, fetches four files at a time into the Cache Storage cache
+  `wizwar-pack-<id>-<release>` with progress, keeps files already there (a stopped download resumes), and on any
+  failure, a quota error or Cancel deletes the partial pack. On success the pack's older releases are deleted. Its
+  `packs` record says `partial` or `complete` and which release; a complete pack of another release shows "Update
+  available".
+- **Serving**: the service worker answers `/assets/*` from any pack cache with the exact URL; offline, a file of the
+  same path from another release beats nothing (`ignoreSearch`). Byte-range requests (audio elements, Safari) get a
+  `206` cut from the cached file (`workbox-range-requests`).
+- **UI**: Settings → Offline play (`OfflineSettings.tsx`, its own chunk, the shared `<Loading>` while the list
+  loads): a checkbox per pack with its size and state, the storage used and free, one Download button with the total,
+  a progress bar per pack, Cancel, and Remove per downloaded pack. Phones start with Core only, other devices with
+  every pack; Core is always included. `missingPacks()` notices packs whose cache was cleared (iOS eviction) and
+  forgets them, so they are offered again.
 
 ## Local storage (IndexedDB `wizwar-offline`)
 
-| Store | Holds |
-|---|---|
-| `saves` | `StoredMatch` records (the server's format and `STORE_VERSION`), migrated with `migrateStoredMatch` |
-| `replays` | `ReplayRecord`s of finished offline games |
-| `packs` | pack id, tag, status, bytes |
-| `settings` | offline-only preferences |
-| `outbox` | queued problem reports and telemetry, size-capped, 7-day TTL |
+`packages/client/src/offline/db.ts`, version 1 (an `onupgradeneeded` ladder: each later version adds its own step).
+The page and the host worker both use it.
 
-A save from a rules version the engine can't load is kept as a replay with a message. Nothing secret is stored: the
-only credential is the existing guest token, and offline matches need none.
+| Store | Key | Holds |
+|---|---|---|
+| `saves` | match id | `StoredMatch` (the server's record format and `STORE_VERSION`) plus `mode` (`ai` or `hotseat`): one autosave per mode, written after every action |
+| `replays` | match id | the `ReplayRecord` of every finished offline match (plus `mode`, `savedAt`) |
+| `packs` | pack id | release, `partial` or `complete`, bytes, file count |
+| `settings` | key | `guests` (the local host's guest records); offline-only preferences |
+| `outbox` | auto | queued problem reports and telemetry (phase 7) |
+
+The host worker (`host.worker.ts`) loads the saves and guests before it starts the `MatchHost`, whose `store`
+writes them back in order. Restoring replays the action log with the current engine (`migrateStoredMatch` for older
+store formats), exactly as the server restores; a save this build can't continue (a rules change) becomes a replay
+marked `outdated` and its save is dropped. The page's offline guest token is `wizwar.offline.token` in
+`localStorage`. Nothing secret is stored: offline guests only exist on this device.
 
 ## Modes and offline UI
 
-- **vs AI**: the host's AI seats run in a worker; phones default to 2D and the low texture tier.
+- **vs AI**: Play offline (main menu) opens `/?offline`: the same lobby, match setup and game screens against the
+  in-browser host; Play online goes back. A match closed mid-game comes back on the next start (the autosave and the
+  guest's reconnect). The end screen's Watch replay and Download replay read the local replay
+  (`offline/replays.ts`).
 - **Pass-and-play**: each human seat is a local peer; a hand-off screen hides hands and private state between turns
   and for prompts to another seat.
 - **Unavailable offline** (disabled with a reason): lobby, join, uncached share codes, profile sync, report upload,

@@ -1,4 +1,5 @@
 import { isReplayRecord, matchSchools, packUsesExpansions, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
+import { OFFLINE_MODE } from './offline/mode';
 import { Loading } from './ui';
 import { patternBackground } from './teamPatterns';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -61,10 +62,20 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
 
   useEffect(() => {
     if (!('matchId' in source)) return;
-    fetch(`/api/matches/${encodeURIComponent(source.matchId)}/replay`)
-      .then(async (r) => {
-        const body = await r.json();
-        if (!r.ok) throw new Error(body.error ?? `HTTP ${r.status}`);
+    // offline (specs/017-offline-play): the in-browser host's replays are in IndexedDB
+    (OFFLINE_MODE
+      ? import('./offline/replays').then(async ({ localReplay }) => {
+          const rec = await localReplay(source.matchId);
+          if (!rec) throw new Error(t('replay.unavailable'));
+          return rec;
+        })
+      : fetch(`/api/matches/${encodeURIComponent(source.matchId)}/replay`).then(async (r) => {
+          const body = await r.json();
+          if (!r.ok) throw new Error(body.error ?? `HTTP ${r.status}`);
+          return body;
+        })
+    )
+      .then((body) => {
         if (!isReplayRecord(body)) throw new Error(t('replay.notReplay'));
         setRec(body);
       })
