@@ -20,6 +20,7 @@ let intensity = 0;
 const wantBeds = new Map<string, BedOptions>();
 
 const GESTURES = ['pointerdown', 'keydown', 'touchend'] as const;
+let early: AudioContext | null = null;
 
 /** Automation (tests, e2e) and ?audio=off start muted; ?audio=on plays even under automation (the audio e2e). */
 function defaultMuted() {
@@ -40,8 +41,9 @@ function unlock() {
     loading = Promise.resolve(null);
     return;
   }
-  // created and resumed synchronously inside the gesture, then the engine code loads
-  const ctx = new Ctx({ latencyHint: 'interactive' });
+  // resumed synchronously inside the gesture (made ahead in idle time: creating one took 270 ms of the first tap's
+  // handler on a Mac, wiz-war-tk7o), then the engine code loads
+  const ctx = early ?? new Ctx({ latencyHint: 'interactive' });
   void ctx.resume();
   loading = import('./engine').then(({ AudioEngine }) => {
     const e = new AudioEngine(ctx);
@@ -66,6 +68,13 @@ export function installAudio() {
   installed = true;
   mutedAll = mutedAll || defaultMuted();
   for (const g of GESTURES) window.addEventListener(g, unlock, { capture: true, passive: true });
+  // a context made before any gesture starts suspended; the gesture only resumes it
+  const make = () => {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (Ctx && !loading && !early) early = new Ctx({ latencyHint: 'interactive' });
+  };
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(make, { timeout: 5000 });
+  else setTimeout(make, 1000);
 }
 
 /** Plays a sound effect sprite. `at` is a board position for positional sound. */

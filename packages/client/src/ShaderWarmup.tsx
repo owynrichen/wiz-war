@@ -9,7 +9,7 @@ import { extendGltf } from './gltfDecode';
 import { useLoader, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import * as THREE from 'three';
-import { patch as patchFocus, uniforms as focusUniforms } from './focusShader';
+import { compileFor, startup } from './compileFor';
 import { FX_SHEETS, fxUrl, keepSheet } from './Fx3D';
 import { holdLightBudget, settleLightBudget } from './LightBudget';
 import { capTextures, shareTextures } from './textureBudget';
@@ -19,28 +19,7 @@ const FX_MODELS = ['fx-fireball', 'fx-fire-dart', 'fx-flask', 'fx-shard', 'fx-ro
 
 const idle = (f: () => void) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 200));
 
-let scratch: THREE.WebGLRenderTarget | null = null;
-
-/** compileAsync for where the board is drawn: the Look draws the scene into a render target (linear, no tone
- * mapping), which takes a different shader from the canvas's, so warming for the canvas built the wrong ones. */
-export function compileFor(gl: THREE.WebGLRenderer, obj: THREE.Object3D, camera: THREE.Camera, scene: THREE.Scene, painted: boolean) {
-  // with the focus falloff on, FocusLight patches materials a few frames after they arrive: patch them now, so the
-  // shaders built here are the ones drawn
-  if (focusUniforms.uFocusMode.value > 0)
-    obj.traverse((o) => {
-      const m = (o as THREE.Mesh).material;
-      for (const x of Array.isArray(m) ? m : m ? [m] : []) patchFocus(x);
-    });
-  if (!painted) return gl.compileAsync(obj, camera, scene);
-  const prev = gl.getRenderTarget();
-  // the programs are chosen (and their builds started) synchronously, so the target only needs to be set for the call
-  gl.setRenderTarget((scratch ??= new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })));
-  try {
-    return gl.compileAsync(obj, camera, scene);
-  } finally {
-    gl.setRenderTarget(prev);
-  }
-}
+export { compileFor } from './compileFor';
 
 /** Plain materials in the shapes effects use (sprites, additive and see-through meshes, lit debris). */
 function effectMaterials(): THREE.Object3D {
@@ -119,8 +98,13 @@ let loading = 0;
   m.itemError = (u) => ((loading = Math.max(0, loading - 1)), error(u));
 }
 
-/** Longest the board stays veiled while its shaders build and textures upload (a slow GPU then just draws). */
+/** How long the board waits for its pieces to settle before it builds what it has (the rest is built as it arrives,
+ * compileFor.ts showWhenCompiled). */
 const PREPARE_MAX_MS = 12000;
+/** Longest the board stays veiled while its shaders build and textures upload (a GPU slower than this then just
+ * draws). The cap used to lift the veil mid-build, so a slow GPU linked the rest in the first frame: the 0.6 s and
+ * 9.4 s Board3D frames on +665 when a card was tapped early (wiz-war-tk7o). */
+const VEIL_MAX_MS = 45000;
 
 /** Start-up (wiz-war-av3): before the board's first visible frame, build its shaders with compileAsync (parallel where
  * KHR_parallel_shader_compile exists) and upload its textures one per idle slice, so the first frames don't link
@@ -130,6 +114,7 @@ export function StartupPrep({ ready, painted, onReady, onProgress }: { ready: bo
   const { gl, camera, scene } = useThree();
   const [render] = useState(() => gl.render);
   useLayoutEffect(() => {
+    startup.done = false;
     holdLightBudget();
     // what render does besides drawing: world matrices, so clicks and the camera work under the veil
     gl.render = (sc, cam) => {
@@ -146,10 +131,16 @@ export function StartupPrep({ ready, painted, onReady, onProgress }: { ready: bo
       live = false;
       gl.render = render;
       settleLightBudget();
+      startup.done = true;
       onReady();
     };
-    const cap = setTimeout(finish, PREPARE_MAX_MS);
+    let started = false;
+    // the pieces never settled (a model still loading): build what's there now, and keep the veil until it's built
+    const cap = setTimeout(() => prepare(), PREPARE_MAX_MS);
+    const veil = setTimeout(finish, VEIL_MAX_MS);
     const prepare = () => {
+      if (started || !live) return;
+      started = true;
       // every piece has run frames by now (lights on, materials settled): fix the light count, which is built into
       // every lit shader
       settleLightBudget();
@@ -189,6 +180,7 @@ export function StartupPrep({ ready, painted, onReady, onProgress }: { ready: bo
     return () => {
       live = false;
       clearTimeout(cap);
+      clearTimeout(veil);
     };
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;

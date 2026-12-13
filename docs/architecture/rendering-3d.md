@@ -265,7 +265,18 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   pieces, clicks; `gl.render` only updates world matrices), so the camera has framed the board when it shows. Once the
   table dressing has mounted and the scene's object count holds still, `LightBudget` fixes its count, `compileAsync` builds every shader on the board, the textures upload one per idle
   slice (`initTexture`), and one hidden frame builds what `compileAsync` can't reach (shadow-map depth materials).
-  It gives up after 12 s and just draws. The tutorial lights nothing on the 3D board while it is veiled.
+  If the pieces haven't settled after 12 s it builds what is there; the veil then holds until that build and upload
+  finish (at most 45 s). It used to lift at 12 s mid-build, so a slow GPU linked the rest in its first visible frame:
+  the 0.6 s and 9.4 s `Board3D` frames on `+665` when a hand card was tapped early (wiz-war-tk7o). The tutorial
+  lights nothing on the 3D board while it is veiled.
+- **Late arrivals** (`showWhenCompiled` in `compileFor.ts`, wiz-war-tk7o): after the prep, a model that loads
+  mid-match (`Gltf.tsx`, with its fade-in's see-through copies, whose `OPAQUE` define is another program) and each
+  instanced part (`GltfInstances.tsx`: the artifact piles, which can arrive after the prep) is hidden until
+  `compileAsync` has built its shaders for the board's lights and the Look's target, instead of linking them in the
+  frame that first draws it; a fading model holds its stand-in until then. Selecting a hand card builds nothing: the
+  program count held at 98-100 across 13 card types (attacks, walls, summons, forms, items) in Chromium (Metal) and
+  WebKit (`e2e/card-select-frames.mjs`, a local diagnostic). The first gesture's `AudioContext` (270 ms of the first
+  tap's handler on a Mac) is now made in idle time and only resumed by the gesture.
 - **The veil** (`SetupVeil` in `Board3D.tsx`): the game background with a UI-kit `Panel`, the stage ("Setting up the
   table… n of m pieces", then "Preparing the table…") as a live status, a native progress bar (pieces 60%, then
   compile and texture uploads), and one of five localized tips (`board.tip.*`). Nothing in it animates, so reduced

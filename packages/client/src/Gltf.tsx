@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { LOOPING, resolveClip, WALK_SPEED, type Clip } from './animation';
 import { loadedModels } from './modelCache';
 import { capTextures, shareTextures } from './textureBudget';
+import { showWhenCompiled } from './compileFor';
 import { applyLook, applyMetalEnvironment, energyLevel, FIRST_PARTS, metalEnvironment, preparePiece } from './modelPrep';
 const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -122,9 +123,13 @@ export default function Gltf({
       fade.current = null;
     };
   }, [url, object, fading]);
+  // its shaders (and the fade's see-through copies) are built off the frame before it shows (wiz-war-tk7o)
+  const { camera, scene: board } = useThree();
+  useLayoutEffect(() => showWhenCompiled(gl, object, camera, board), [object]); // eslint-disable-line react-hooks/exhaustive-deps
   useFrame((_, dt) => {
     const f = fade.current;
-    if (!f) return;
+    // the stand-in holds until the model can draw
+    if (!f || !object.visible) return;
     if (!f.standIn && standInRef.current) f.standIn = new Fader(standInRef.current);
     f.t = Math.min(1, f.t + dt / FADE_SECONDS);
     f.model?.set(f.t);

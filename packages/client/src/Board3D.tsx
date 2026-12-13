@@ -11,7 +11,7 @@ import { capTexture, textureCap } from './textureBudget';
 import { LightBudget } from './LightBudget';
 import { ProgramPin, ShaderWarmup, StartupPrep } from './ShaderWarmup';
 import { Panel } from './ui';
-import { paintFor } from './paintFlag';
+import { paintFor, paintLive } from './paintFlag';
 import { CARD_DEFS, isColumn, SECTOR_SIZE, type Edge, type GameEvent, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { artFor, artUrl } from './gameArt';
 import { useDoorPasses } from './doorMotion';
@@ -1942,6 +1942,7 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
   // asked, so switching back never reloads or recompiles it
   const [look] = useSetting('graphics.paint');
   const paint = paintFor(look, low);
+  paintLive.on = paint !== 'off';
   const paintMounted = useRef(false);
   // the frame-rate watch starts once the board has settled: loading (model decode, texture uploads, the shader
   // warm-up) used to read as a sagging frame rate and drop the whole match to low quality a few seconds in, which

@@ -11,3 +11,5 @@ export const PAINT_CRISP_LAYER = 2;
 export const crispObjects = new Set<Object3D>();
 /** The look to draw at this quality: low quality is always off. */
 export const paintFor = (look: PaintMode, low: boolean): PaintMode => (low ? 'off' : look);
+/** A Look is being drawn (the scene goes through the paint pass's render target): late shader builds target it. */
+export const paintLive: { on: boolean } = { on: false };
