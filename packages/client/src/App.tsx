@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useNet } from './net';
+import { wsTransport } from './transport';
+import { localTransport } from './offline/localHost';
 import { CLIENT_VERSION } from './version';
 import { useViewMode } from './viewMode';
 import { deviceSignals, HINT_KEY, lowPerfReasons, markHintShown, shouldSuggest2D, VIEW_KEY } from './viewHint';
@@ -46,8 +48,11 @@ const tutorialAt = () => /^\/tutorial\/(basic|advanced|malefic-curses|bestial-fo
 /** A screen change the player asked for: inside a view transition where there is one (ui/motion.ts). */
 const go = (update: () => void) => screenTransition(() => flushSync(update));
 
+/** /?offline: play against the in-browser match host instead of the server (specs/017-offline-play) */
+const OFFLINE = new URLSearchParams(location.search).has('offline');
+
 export function App() {
-  const { st, api } = useNet();
+  const { st, api } = useNet(OFFLINE ? localTransport : wsTransport);
   const viewMode = useViewMode();
   const [library, setLibrary] = useState(inLibrary);
   const [rules, setRules] = useState(inRules);

@@ -23,6 +23,7 @@
     "@react-three/fiber": "^9.8.2",
     "@wizwar/ai": "0.1.0",
     "@wizwar/engine": "0.1.0",
+    "@wizwar/host": "0.1.0",
     "modern-screenshot": "^4.7.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

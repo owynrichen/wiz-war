@@ -5,6 +5,7 @@ import type { CatchUp } from './catchUp';
 import { hasLanguage, lang, langFromUrl, msgText, setLocale } from './i18n';
 import { ANALYTICS_ID_KEY, setAnalyticsGuest, traceSend, wsEvent } from './telemetry';
 import { noteAnswered, noteAwaiting } from './diagnostics';
+import { wsTransport, type Transport, type TransportKind } from './transport';
 
 /** The profile's language wins on a new device; a choice made here (or ?lang=) is saved to the profile. */
 function syncLanguage(saved: string | null | undefined, save: (lang: string) => void) {
@@ -177,13 +178,18 @@ export function clearLocalData(): void {
   sessionStorage.clear();
 }
 
-export function useNet() {
+/** The connection to a match host: the server (default) or, offline, the in-browser host (`kind`). */
+export function useNet(kind: TransportKind = wsTransport) {
+  const tokenKey = `${kind.storageKey}.token`;
+  const nameKey = `${kind.storageKey}.name`;
+  // the in-browser host's messages carry no telemetry (it has no server to trace to)
+  const wsEv: typeof wsEvent = kind.local ? () => null : wsEvent;
   const [st, setSt] = useState<NetState>({
     connected: false,
     guestId: null,
     serverVersion: null,
     servedClientVersion: null,
-    name: localStorage.getItem(NAME_KEY) ?? '',
+    name: localStorage.getItem(nameKey) ?? localStorage.getItem(NAME_KEY) ?? '',
     look: null,
     lookChosen: false,
     lobby: [],
@@ -195,7 +201,7 @@ export function useNet() {
     timer: null,
     version: 0,
   });
-  const wsRef = useRef<WebSocket | null>(null);
+  const wsRef = useRef<Transport | null>(null);
   // the match we just left: late 'match'/'state' messages for it (already on their way when Leave or Back to lobby
   // was clicked) must not pull us back into it (one click is enough)
   const left = useRef<string | null>(null);
@@ -203,48 +209,52 @@ export function useNet() {
   stRef.current = st; // the latest state, for handlers outside render (leave)
   const retry = useRef(0);
   const lastMatch = useRef<string | null>(null);
+  const closed = useRef(false);
 
   const connect = useCallback(() => {
-    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${proto}://${location.host}/ws`);
+    wsEv('connect');
+    const ws: Transport = kind.connect({
+      onOpen: () => {
+        // the server's auth span joins the connect span's trace
+        const trace = wsEv('open');
+        retry.current = 0;
+        setSt((s) => ({ ...s, connected: true }));
+        ws.send(JSON.stringify({ ...clientMsg.auth(localStorage.getItem(tokenKey) ?? undefined, localStorage.getItem(nameKey) ?? localStorage.getItem(NAME_KEY) ?? undefined), ...trace }));
+      },
+      onClose: () => {
+        wsEv('close');
+        noteAnswered();
+        setSt((s) => ({ ...s, connected: false }));
+        if (!kind.reconnects || closed.current) return;
+        const delay = Math.min(10000, 500 * 2 ** retry.current++);
+        setTimeout(connect, delay);
+      },
+      onMessage: (data) => {
+        const msg = JSON.parse(data);
+        if (msg.t === 'state' || msg.t === 'match' || msg.t === 'error') noteAnswered();
+        wsEv('message', { t: String(msg.t), serverVersion: msg.serverVersion, clientVersion: msg.clientVersion, error: msg.msg?.key ?? msg.message });
+        if (left.current && ((msg.t === 'match' && msg.match?.id === left.current) || (msg.t === 'state' && msg.matchId === left.current))) return;
+        if (msg.t === 'welcome' && !kind.local) setAnalyticsGuest(msg.guestId);
+        if (msg.t === 'welcome') syncLanguage(msg.lang, (lang) => ws.send(JSON.stringify(clientMsg.lang(lang))));
+        // every state broadcast comes with the match summary, mostly unchanged: re-rendering the game for it would
+        // delay the state right behind it (wiz-war-35n)
+        const sameMatch = msg.t === 'match' && data === lastMatch.current;
+        if (msg.t === 'match') lastMatch.current = data;
+        if (msg.t === 'welcome') {
+          localStorage.setItem(tokenKey, msg.token);
+          localStorage.setItem(nameKey, msg.name);
+        }
+        setSt((s) => applyServerMessage(s, msg, sameMatch));
+      },
+    });
     wsRef.current = ws;
-    wsEvent('connect');
-    ws.onopen = () => {
-      // the server's auth span joins the connect span's trace
-      const trace = wsEvent('open');
-      retry.current = 0;
-      setSt((s) => ({ ...s, connected: true }));
-      ws.send(JSON.stringify({ ...clientMsg.auth(localStorage.getItem(TOKEN_KEY) ?? undefined, localStorage.getItem(NAME_KEY) ?? undefined), ...trace }));
-    };
-    ws.onclose = () => {
-      wsEvent('close');
-      noteAnswered();
-      setSt((s) => ({ ...s, connected: false }));
-      const delay = Math.min(10000, 500 * 2 ** retry.current++);
-      setTimeout(connect, delay);
-    };
-    ws.onmessage = (ev) => {
-      const msg = JSON.parse(ev.data);
-      if (msg.t === 'state' || msg.t === 'match' || msg.t === 'error') noteAnswered();
-      wsEvent('message', { t: String(msg.t), serverVersion: msg.serverVersion, clientVersion: msg.clientVersion, error: msg.msg?.key ?? msg.message });
-      if (left.current && ((msg.t === 'match' && msg.match?.id === left.current) || (msg.t === 'state' && msg.matchId === left.current))) return;
-      if (msg.t === 'welcome') setAnalyticsGuest(msg.guestId);
-      if (msg.t === 'welcome') syncLanguage(msg.lang, (lang) => ws.send(JSON.stringify(clientMsg.lang(lang))));
-      // every state broadcast comes with the match summary, mostly unchanged: re-rendering the game for it would
-      // delay the state right behind it (wiz-war-35n)
-      const sameMatch = msg.t === 'match' && ev.data === lastMatch.current;
-      if (msg.t === 'match') lastMatch.current = ev.data;
-      if (msg.t === 'welcome') {
-        localStorage.setItem(TOKEN_KEY, msg.token);
-        localStorage.setItem(NAME_KEY, msg.name);
-      }
-      setSt((s) => applyServerMessage(s, msg, sameMatch));
-    };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    closed.current = false;
     connect();
     return () => {
+      closed.current = true;
       wsRef.current?.close();
     };
   }, [connect]);
@@ -252,13 +262,13 @@ export function useNet() {
   const send = useCallback((msg: Record<string, unknown>) => {
     const ws = wsRef.current;
     // only messages that really go out get an interaction span (and trace context)
-    if (ws?.readyState === WebSocket.OPEN && AWAITS_REPLY.has(String(msg.t))) noteAwaiting();
-    ws?.send(JSON.stringify(ws.readyState === WebSocket.OPEN ? traceSend(msg as { t: string }) : msg));
-  }, []);
+    if (ws?.open && AWAITS_REPLY.has(String(msg.t))) noteAwaiting();
+    ws?.send(JSON.stringify(ws.open && !kind.local ? traceSend(msg as { t: string }) : msg));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const api = {
     rename: (name: string) => {
-      localStorage.setItem(NAME_KEY, name);
+      localStorage.setItem(nameKey, name);
       send(clientMsg.rename(name));
     },
     /** Save this player's look; the server confirms with a new welcome (or replies with an error). */

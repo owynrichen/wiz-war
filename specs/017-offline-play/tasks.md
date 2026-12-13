@@ -16,10 +16,10 @@ pass-and-play offline on desktop and phone as an installable PWA), about **29 da
 
 ## Phase 2: in-browser host and transport (`wiz-war-fzgo.3`, ~4 d) — MVP
 
-- [ ] **OF-2.1** `Transport` interface in `net.ts`; `WsTransport` from today's code; e2e unchanged. (M, 1 d)
-- [ ] **OF-2.2** `offline/host.worker.ts` + `LocalTransport` over `MessageChannel`; AI in the (generalised) sandbox
-  worker. (M, 1.5 d)
-- [ ] **OF-2.3** Parity suite also through the real worker (vitest web-worker + one Playwright run); bundle budget
+- [x] **OF-2.1** `Transport` interface in `net.ts`; `WsTransport` from today's code; e2e unchanged. (M, 1 d)
+- [x] **OF-2.2** `offline/host.worker.ts` + `LocalTransport` over `MessageChannel`; AI inline in the host worker
+  (changed from a second worker: nested workers are unreliable in older Safari). (M, 1.5 d)
+- [x] **OF-2.3** Parity suite also through the real worker (vitest web-worker + one Playwright run); bundle budget
   entry for the host chunk. (M, 1.5 d)
 
 ## Phase 3: PWA shell (`wiz-war-fzgo.4`, ~4 d) — MVP
