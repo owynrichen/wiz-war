@@ -603,8 +603,10 @@ export function GuideOverlay({
   }, [place, boxes, steady, anchor.placed]);
   // a finger or pointer down on the guide holds it where it is until released: a guide that moved under a press (its
   // corner or its place changing as the board frames the highlights) took the release with it, and the tap was lost
-  // on the board beneath (wiz-war-mbbd, wiz-war-nv6f)
-  const [held, setHeld] = useState<{ style: CSSProperties; place: Placement; over: boolean } | null>(null);
+  // on the board beneath (wiz-war-mbbd, wiz-war-nv6f). Its bubble doesn't fold under the press either: a fold timer or a
+  // new line due between press and release hid Next under the finger (wiz-war-qvys)
+  const [held, setHeld] = useState<{ style: CSSProperties; place: Placement; over: boolean; collapsed: boolean } | null>(null);
+  const shut = held ? held.collapsed : collapsed;
   useEffect(() => {
     if (!held) return;
     const release = () => setHeld(null);
@@ -712,10 +714,10 @@ export function GuideOverlay({
         ref={guideRef}
         style={held?.style ?? anchor.style}
         data-place={held?.place ?? place}
-        onPointerDownCapture={() => setHeld((h) => h ?? { style: anchor.style, place, over })}
+        onPointerDownCapture={() => setHeld((h) => h ?? { style: anchor.style, place, over, collapsed })}
         data-unplaced={anchor.placed && steady ? undefined : ''}
         data-folded={folded ? '' : undefined}
-        data-collapsed={collapsed ? '' : undefined}
+        data-collapsed={shut ? '' : undefined}
         data-over={(held?.over ?? over) ? '' : undefined}
         data-reduced-motion={reduced ? '' : undefined}
         data-step={step.id}
@@ -729,9 +731,9 @@ export function GuideOverlay({
           <Suspense fallback={<Loading variant="inline" />}>
             <GuideWizard model={guide} clip={reduced ? 'idle' : clip} viseme={viseme} cue={index * 100 + lineCue} />
           </Suspense>
-          {(!folded || collapsed) && <BubbleToggle collapsed={collapsed} fresh={fresh} controls="guide-dialog" onToggle={toggle} />}
+          {(!folded || shut) && <BubbleToggle collapsed={shut} fresh={fresh} controls="guide-dialog" onToggle={toggle} />}
         </div>
-        <section id="guide-dialog" className={`guide-bubble ${run.fallen ? 'fallen' : ''}`} ref={bubbleRef} aria-labelledby="guide-title" hidden={collapsed} onPointerDown={engage}>
+        <section id="guide-dialog" className={`guide-bubble ${run.fallen ? 'fallen' : ''}`} ref={bubbleRef} aria-labelledby="guide-title" hidden={shut} onPointerDown={engage}>
           <p className="guide-progress small muted">{t('tutorial.step', { n: index + 1, total })}</p>
           <h2 id="guide-title" className="guide-title">
             {title}

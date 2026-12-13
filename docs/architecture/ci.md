@@ -281,7 +281,9 @@ shipped after green Chromium-only CI.
   120 Hz and checks the 3D scene clock (`window.__wizwarPace.scene`, which every clip, walk and effect reads) keeps
   wall time within 15 %, and runs 2× at the `faster` speed. It caught the klv fix's
   stopped clock (`frameloop="never"` stops r3f's clock and clears its `autoStart`, so every step was 0; fixed in
-  `wiz-war-1a8`).
+  `wiz-war-1a8`). `__wizwarPace.sceneAt` is stamped when the clock is read, at the frame's start: stamped after the
+  draw, a multi-second first-use shader compile under software GL put the frame's wall time in one sample and its
+  scene time in the next, reading 0.6x on about one CI run in three (`wiz-war-dt57`).
 - **`webkit-macos` (nightly, manual; off)**: the same engine on `macos-latest` (macOS minutes are free on a public repo).
   Two trial runs (2026-12-07) waited over 15 minutes without a macOS runner and were cancelled, so the job only runs
   when the repo variable `MACOS_SMOKE` is `true`, and `ci-ok` doesn't wait for it.

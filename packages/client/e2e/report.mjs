@@ -331,7 +331,28 @@ try {
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(el, 'Hello');
       el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: 'Hello' }));
     });
-    await dlg.getByLabel('I agree to send this report').check();
+    // a lost tap on the box (wiz-war-qvys, about 1 run in 15 in Linux WebKit) reports the events the page saw
+    await ios.evaluate(() => {
+      window.__ev = [];
+      for (const ty of ['pointerdown', 'pointerup', 'click', 'change', 'touchstart', 'touchend'])
+        addEventListener(
+          ty,
+          (e) =>
+            window.__ev.push(
+              `${ty} ${e.target?.tagName}.${e.target?.className} checked=${document.querySelector('.report-consent input, input[type=checkbox]:last-of-type')?.checked} t=${Math.round(performance.now())}`,
+            ),
+          true,
+        );
+      window.__mounts = document.querySelectorAll('[role=dialog]').length;
+    });
+    await dlg
+      .getByLabel('I agree to send this report')
+      .check()
+      .catch(async (e) => {
+        throw new Error(
+          `${e.message.split('\n')[0]} DIAG ${JSON.stringify(await ios.evaluate(() => [window.__ev, window.__mounts, document.querySelectorAll('[role=dialog]').length, document.activeElement?.outerHTML.slice(0, 80)]))}`,
+        );
+      });
     if ((await what.inputValue()) !== 'Hello') errors.push(`composition: after compositionend the field reads ${await what.inputValue()}`);
   } finally {
     await wk.close();
