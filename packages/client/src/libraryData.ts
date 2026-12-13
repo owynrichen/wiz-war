@@ -14,8 +14,9 @@ import { cardName, cardRulesText, label, lang, t } from './i18n';
 import './libraryText';
 import './rulesText';
 import { voiceRows } from './voiceLibrary';
+import LEFT_OUT from '../../../data/library/left-out.json';
 
-export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects' | 'sounds' | 'music' | 'voice' | 'malefic-curses' | 'bestial-forces';
+export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects' | 'sounds' | 'music' | 'voice' | 'malefic-curses' | 'bestial-forces' | 'left-out';
 
 export const SECTIONS: { id: LibSection; title: string }[] = [
   { id: 'cards', title: 'Cards' },
@@ -30,6 +31,8 @@ export const SECTIONS: { id: LibSection; title: string }[] = [
   // one section per playable expansion (wiz-war-pjh.3): its schools, cards, markers and rules notes
   { id: 'malefic-curses', title: 'Malefic Curses' },
   { id: 'bestial-forces', title: 'Bestial Forces' },
+  // 9th and 5th edition cards and rules we chose not to add, with why (wiz-war-420k.15, specs/018-ninth-edition-review)
+  { id: 'left-out', title: 'Left out' },
 ];
 
 /** How an entry is previewed. 3D previews name a piece the preview renderer knows. */
@@ -477,6 +480,7 @@ export function libraryEntries(): LibEntry[] {
     });
   out.push(...maleficCursesEntries(out));
   out.push(...bestialForcesEntries(out));
+  out.push(...leftOutEntries());
   cache = { lang: lang(), entries: out };
   return out;
 }
@@ -669,6 +673,22 @@ function bestialForcesEntries(base: LibEntry[]): LibEntry[] {
       related: [],
     });
   return out;
+}
+
+/** The Left out section (wiz-war-420k.15), from data/library/left-out.json: a reason each, and the 8th edition cards that cover the idea. */
+function leftOutEntries(): LibEntry[] {
+  const all = [...LEFT_OUT.cards.map((x) => ({ ...x, kind: 'card' })), ...LEFT_OUT.rules.map((x) => ({ ...x, kind: 'rule' }))];
+  return all.map((x) => ({
+    section: 'left-out',
+    id: `${x.kind}-${x.id}`,
+    name: t(`library.leftOut.${x.kind}.${x.id}`),
+    group: t(`library.leftOut.why.${x.why}`),
+    summary: t(`library.leftOut.reason.${x.id}`),
+    preview: { type: 'note' },
+    art: [],
+    data: x,
+    related: x.covers.map((id) => ({ section: 'cards' as LibSection, id, label: t('library.leftOut.covers', { card: cardName(id) }) })),
+  }));
 }
 
 export type ArtFilter = 'all' | 'needs-art' | 'in-review' | 'approved';

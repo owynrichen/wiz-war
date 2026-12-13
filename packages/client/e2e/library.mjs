@@ -439,6 +439,28 @@ for (const [w, h] of [
     await pg.close();
   });
 }
+// the Left out section (wiz-war-420k.15): reasons, search, cross-links to the 8th edition card; desktop, tablet, phone
+for (const [w, h] of [
+  [1440, 900],
+  [820, 1180],
+  [390, 844],
+]) {
+  await check(`${w}x${h} Left out section`, async () => {
+    const pg = await browser.newPage({ viewport: { width: w, height: h }, hasTouch: w < 800, isMobile: w < 800 });
+    pg.on('pageerror', (e) => errors.push(e.message));
+    await pg.goto(`${base}/library/left-out`);
+    for (const name of ['Blunt', 'Speed', 'Illusion Wall', 'Six players']) await pg.locator('.library-item', { hasText: name }).first().waitFor({ timeout: 15000 });
+    if (!(await pg.locator('#library-filters').isVisible())) await pg.locator('.library-phone-controls .chip').click();
+    await pg.locator('#library-filters input[type=search]').fill('large rock');
+    await pg.locator('.library-item', { hasText: 'Throwing Star' }).waitFor({ timeout: 5000 });
+    if (await pg.locator('.library-item', { hasText: 'Blunt' }).count()) throw new Error('search did not filter');
+    await pg.goto(`${base}/library/left-out/card-throwing-star`);
+    await pg.locator('.library-detail p', { hasText: 'Large Rock already is that card' }).waitFor({ timeout: 10000 });
+    await pg.locator('.library-detail a', { hasText: 'Large Rock' }).first().click();
+    await pg.locator('.library-detail h2', { hasText: 'Large Rock' }).waitFor({ timeout: 10000 });
+    await pg.close();
+  });
+}
 console.log(JSON.stringify({ errors }));
 await browser.close();
 if (errors.length) process.exit(1);

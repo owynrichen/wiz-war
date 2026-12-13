@@ -1,0 +1,29 @@
+{
+  "$comment": "Library 'Left out' section (wiz-war-420k.15): the 9th and 5th edition cards and rules we chose not to add. Names and reasons are localized in data/locales/en.library.json (library.leftOut.*), in our own words. 'spec' is the card's name in specs/018-ninth-edition-review §3.2 (packages/client/test/leftOut.test.ts keeps the two in sync); 'covers' are 8th edition cards with the same idea.",
+  "cards": [
+    { "id": "blunt", "spec": "Blunt", "why": "overlap", "covers": ["conjuring-shield"] },
+    { "id": "deflect", "spec": "Deflect (5e Absorb)", "why": "overlap", "covers": ["conjuring-shield"] },
+    { "id": "split-damage", "spec": "Split Damage (5e Reflection)", "why": "overlap", "covers": ["mentalism-pain-link"] },
+    { "id": "go-away", "spec": "Go Away", "why": "overlap", "covers": ["mutation-heave-ho"] },
+    { "id": "power-drain", "spec": "Power Drain", "why": "overlap", "covers": ["necromancy-drain-life"] },
+    { "id": "telepathy", "spec": "Telepathy (5e Telepath)", "why": "overlap", "covers": ["chaos-second-sight", "chaos-mind-meld"] },
+    { "id": "shieldstone", "spec": "Shieldstone", "why": "overlap", "covers": ["conjuring-shield"] },
+    { "id": "soulstone", "spec": "Soulstone", "why": "overlap", "covers": ["necromancy-delay-death"] },
+    { "id": "double", "spec": "Double (5e Amplify)", "why": "clash", "covers": ["alchemy-add"] },
+    { "id": "extend", "spec": "Extend", "why": "clash", "covers": [] },
+    { "id": "reuse-spell", "spec": "Reuse Spell", "why": "clash", "covers": [] },
+    { "id": "speed", "spec": "Speed", "why": "clash", "covers": ["mutation-mad-dash"] },
+    { "id": "sudden-death", "spec": "Sudden Death", "why": "feel", "covers": [] },
+    { "id": "spelljam", "spec": "Spelljam (5e No Spell)", "why": "feel", "covers": ["cantrip-negate-neutral"] },
+    { "id": "buddy", "spec": "Buddy", "why": "feel", "covers": [] },
+    { "id": "thought-erasure", "spec": "Thought Erasure (5e Card Erasure)", "why": "interface", "covers": ["mentalism-brain-burn"] },
+    { "id": "illusion-wall", "spec": "Illusion Wall", "why": "interface", "covers": [] },
+    { "id": "throwing-star", "spec": "Throwing Star", "why": "duplicate", "covers": ["cantrip-large-rock"] }
+  ],
+  "rules": [
+    { "id": "full-ruleset", "why": "rules", "covers": [] },
+    { "id": "number-cards", "why": "rules", "covers": [] },
+    { "id": "terrain-hit-points", "why": "rules", "covers": [] },
+    { "id": "six-players", "why": "parked", "covers": [] }
+  ]
+}
