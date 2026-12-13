@@ -1184,6 +1184,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
 
 export function maxDraw(s: GameState, p: PlayerState): number {
   const extra = itemStat(s, p, 'draw');
+  if (s.options?.refillHand) return Math.max(0, handLimit(s, p) - handCount(s, p));
   return Math.max(0, Math.min(2 + extra, handLimit(s, p) - handCount(s, p)));
 }
 

@@ -112,6 +112,8 @@
   "rule.treasureHunters.help": "kills score nothing; win with two enemy treasures in your home base",
   "rule.teleportRule": "Teleport rule",
   "rule.teleportRule.help": "Teleport goes 1 to 4 squares in a straight line, wrapping round the map, and a Stone Block costs 1 damage",
+  "rule.refillHand": "Refill to 7",
+  "rule.refillHand.help": "start with 7 cards, and draw back up to your hand limit instead of 2 cards (9th edition)",
   "rule.minotaurCharge": "Minotaur charges",
   "rule.minotaurCharge.help": "When a wizard comes into a Minotaur's sight, it charges always, after asking its controller, or never",
   "rule.minotaurCharge.always": "Always",

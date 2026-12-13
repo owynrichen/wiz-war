@@ -313,6 +313,9 @@ export interface OptionalRules {
   permanentCreations?: boolean;
   /** win by being sole survivor or having 2 enemy treasures in your home base; kills score nothing */
   treasureHunters?: boolean;
+  /** 9th edition (R-02/R-03, specs/018): a 7-card starting hand, and the draw refills the hand to its limit instead of
+   * drawing up to 2 */
+  refillHand?: boolean;
   /** house rule (wiz-war-pjh.4): Teleport follows the Malefic Curses teleport rule, a straight line that wraps, bumping
    * past a Stone Block for 1 damage */
   teleportRule?: boolean;
