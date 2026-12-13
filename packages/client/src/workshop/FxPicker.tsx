@@ -21,7 +21,7 @@ import {
 import { useId, useMemo, useState } from 'react';
 import { play } from '../audio';
 import { Board } from '../Board';
-import { cardName, registerMessages, t } from '../i18n';
+import { cardName, hasKey, registerMessages, t } from '../i18n';
 import { CROP, sampleView } from '../libraryFx2d';
 import { SCHOOL_FX } from '../spellFxData';
 import { Button } from '../ui';
@@ -33,7 +33,8 @@ registerMessages(enFx as Record<string, string>);
 /** A painting's name: the first card that shows it, in the reader's language. */
 export const artName = (key: string) => {
   const d = ALL_CARDS.find((c) => c.illustration === key);
-  return d ? cardName(d.id) : key;
+  // a generic painting no card shows (wiz-war-1ve4.1) has its own name
+  return d ? cardName(d.id) : hasKey(`fx.art.${key}`) ? t(`fx.art.${key}`) : key;
 };
 
 const TARGETED: FxKind[] = ['projectile-bolt', 'projectile-orb', 'projectile-darts', 'beam', 'drain'];
@@ -238,7 +239,8 @@ export function FxPreview({ card }: { card: CustomCard; version?: number }) {
 /** Every painting a card may use: the chosen effect's first ("Suggested"), then grouped by effect, then the rest. */
 export function ArtPicker({ id, card, onChange }: { id: string; card: CustomCard; onChange: (key: string) => void }) {
   const groups = useMemo(() => {
-    const all = [...new Set(ALL_CARDS.map((c) => c.illustration))];
+    // the base cards' paintings and the generic ones painted for the effects
+    const all = [...new Set([...ALL_CARDS.map((c) => c.illustration), ...Object.values(ILLUSTRATIONS_BY_EFFECT).flat()])];
     const used = new Set<string>();
     const take = (keys: string[]) => keys.filter((k) => all.includes(k) && !used.has(k) && used.add(k));
     const chosen = card.fx?.effect && card.fx.effect !== 'none' ? card.fx.effect : null;

@@ -96,6 +96,7 @@
   "workshop.sandbox.skip": "Skip their turn",
   "workshop.sandbox.tools": "Practice tools",
   "workshop.sandbox.copy": "Copy details",
+  "workshop.sandbox.aiBrokenHelp": "The practice opponent couldn't play. Your card is safe: Reset starts it again, and Copy details helps a bug report.",
   "workshop.sandbox.brokenHelp": "Something in the rules went wrong while playing your card. Your card is safe: go back to the editor and try again.",
   "workshop.new": "New card",
   "workshop.newName": "New spell",

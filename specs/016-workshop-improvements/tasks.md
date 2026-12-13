@@ -55,7 +55,12 @@ motion to reduce).
 - [x] **WS-4.1** Marker choice for created objects and hexes (2D `Board.tsx`, 3D). (M, 1.5 d)
 - [x] **WS-4.2** Global effect: the author picks its marker and wash tint. (S, 1 d)
 
-## Phase 5: verification
+## Phase 5: verification (`wiz-war-1ve4.6`, done)
 
-- [ ] **WS-5.1** e2e: a pack with every choice, played by two players and in a replay; old-client fallback. (M, 1 d)
-- [ ] **WS-5.2** Budgets (`wiz-war-czh.30`), `card-creator.md` and `audio.md` updated, Library check. (S, 0.5 d)
+Built: `packs.test.ts` (an interpreter-5 pack through a match, every player's card definitions and the replay),
+`cardFx.test.ts` (a match's or replay's pack brings the look), the workshop e2e forces the opponent's worker to fail
+(its own message, Reset starts a new worker). An older client ignores `fx` (it never validated unknown fields) and an
+older server refuses interpreter 5. Budgets: Workshop 13.4 of 13.5 KB, the new chunks in their own lines.
+
+- [x] **WS-5.1** e2e: a pack with every choice, played by two players and in a replay; old-client fallback. (M, 1 d)
+- [x] **WS-5.2** Budgets (`wiz-war-czh.30`), `card-creator.md` and `audio.md` updated, Library check. (S, 0.5 d)

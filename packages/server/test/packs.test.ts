@@ -150,6 +150,28 @@ describe('matches with a custom pack', () => {
     expect(replayMatch(rec).error).toBeNull();
   });
 
+  // specs/016-workshop-improvements WS-5: the look in play travels with the pack to every player and the replay
+  it('a pack with a look in play (interpreter 5) reaches the match, the players and the replay unchanged', () => {
+    const packs = new PackStore(null);
+    const fx = { effect: 'beam', color: { custom: '#f48fb1' }, castSound: 'portal', impactSound: 'none' } as const;
+    const p = { ...pack('Look pack'), interpreter: 5, cards: [{ ...pack().cards[0], fx }] };
+    expect(packs.publish({ ...p, interpreter: 4 }, 'host', 'Host').ok).toBe(false);
+    const r = packs.publish(p, 'host', 'Host');
+    if (!r.ok) throw new Error('publish');
+    const mgr = manager(packs, new MemoryStore());
+    const g = mgr.resolveGuest(undefined, 'Host');
+    const m = mgr.create(g.id, { maxPlayers: 2, aiFill: 'casual', schools: ['Elemental', 'Mentalism', 'Mutation'] });
+    mgr.configure(g.id, m.id, { settings: { customCards: { code: r.code, mode: 'addToDeck' } } });
+    const card = mgr.customCardsOf(m.id)!.pack.cards[0];
+    expect(card.fx).toEqual(fx);
+    mgr.start(g.id, m.id, 'seed-fx');
+    expect(CARD_DEFS[card.id].fx).toEqual(fx);
+    m.status = 'finished';
+    const rec = mgr.replayFor(m.id);
+    expect(rec.config.customCards?.pack.cards[0].fx).toEqual(fx);
+    expect(replayMatch(rec).error).toBeNull();
+  });
+
   it('a pack removed before the start refuses the start; another match gets other ids; abandoning releases them', () => {
     const packs = new PackStore(null);
     const r = packs.publish(pack(), 'host', 'Host');

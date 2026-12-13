@@ -350,6 +350,23 @@ await check('v2: try the global effect', async () => {
   await shot('v2-sandbox');
   await backFromSandbox();
 });
+// a practice opponent that can't start stops the sandbox with its message, never silently (WS-1.5)
+await check('sandbox: a broken opponent shows its error', async () => {
+  await page.route('**/sandbox.worker*', (r) => r.abort());
+  try {
+    await page.getByRole('button', { name: 'Try it' }).click({ timeout: 10000 });
+    await end.waitFor({ timeout: 60000 });
+    await endTurn();
+    await page.getByRole('heading', { name: 'The practice match stopped' }).waitFor({ timeout: 75000 });
+    for (const name of ['Reset', 'Copy details', 'Back to the editor']) await page.getByRole('button', { name, exact: true }).waitFor({ timeout: 5000 });
+    await page.getByText("The practice opponent couldn't play.").waitFor({ timeout: 5000 });
+    await shot('sandbox-broken');
+    await page.getByRole('button', { name: 'Back to the editor', exact: true }).click();
+    await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 10000 });
+  } finally {
+    await page.unroute('**/sandbox.worker*');
+  }
+});
 await check('right to left', async () => {
   await page.evaluate(() => (document.documentElement.dir = 'rtl'));
   await shot('rtl');
