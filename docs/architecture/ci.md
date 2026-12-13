@@ -62,7 +62,9 @@ jobs.
 
 **Concurrency**: a PR's newer push cancels its older PR run. Pushes to `main`, tags and merge queue runs are grouped
 by commit, so they never cancel each other (37 of 91 main runs were cancelled this way, G9); the `image` job has its
-own non-cancelling group per ref, so `:main` is moved by one run at a time.
+own non-cancelling group per ref, so `:main` is moved by one run at a time. Every main commit therefore gets its own
+`ci` run (its check is the per-commit status), and promote's readiness summary lists any commit since the live release
+without a green run of its own (failed, cancelled by hand, or never started; `wiz-war-czh.9`).
 
 ## Landing changes
 

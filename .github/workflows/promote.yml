@@ -214,6 +214,21 @@ jobs:
             if [ -n "$SHA" ] && [ -n "$live_sha" ]; then
               echo "<details><summary>commits since live: $(git rev-list --count "$live_sha..$SHA")</summary>"
               echo; git log --no-merges --format='- `%h` %s' "$live_sha..$SHA"; echo '</details>'
+              # main push runs no longer cancel each other (czh.8), but a run can still fail, be cancelled by hand or
+              # never start: name the included commits without a green CI run of their own (wiz-war-czh.9)
+              unverified=""
+              for c in $(git rev-list --no-merges "$live_sha..$SHA"); do
+                ok="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?event=push&head_sha=$c&per_page=20" \
+                  --jq '[.workflow_runs[] | select(.conclusion == "success")] | length' 2>/dev/null || echo '?')"
+                [ "$ok" = 0 ] && unverified="$unverified $(git log -1 --format='`%h` %s' "$c")"$'\n'
+                [ "$ok" = '?' ] && unverified="$unverified $(git log -1 --format='`%h` (lookup failed) %s' "$c")"$'\n'
+              done
+              if [ -n "$unverified" ]; then
+                echo "- ⚠️ commits since live without a green CI run of their own (verified only by a later run):"
+                printf '%s' "$unverified" | sed 's/^ */  - /'
+              else
+                echo "- every commit since live had its own green CI run"
+              fi
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
