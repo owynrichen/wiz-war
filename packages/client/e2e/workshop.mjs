@@ -237,7 +237,9 @@ const castFirebolt = async (at, { must = true } = {}) => {
 const endTurn = async () => {
   // the opponent may answer the cast first: End Move & Cast is back once that's settled
   await ourTurn();
-  await end.click().catch((e) => {
+  // on the 3D table a real click can land and then hang (Chromium stops answering presses there under load, see
+  // creatures.mjs): press the button itself
+  await (D3 ? end.evaluate((b) => b.click()) : end.click()).catch((e) => {
     throw new Error(`End Move & Cast: ${e.message.replace(/\s*\n\s*/g, ' | ').slice(0, 1500)}`);
   });
   // draw the card's next copy from the top of the deck

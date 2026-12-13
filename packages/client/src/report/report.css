@@ -42,9 +42,12 @@
   object-fit: contain;
   border: 1px solid currentColor;
 }
-.report-shot-wait {
-  display: grid;
-  place-items: center;
+.report-form .report-shot-wait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ui-space-2);
+  text-align: center;
   border-style: dashed;
 }
 .report-attached {
