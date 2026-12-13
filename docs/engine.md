@@ -25,6 +25,8 @@ const view = viewFor(s, 'p1');               // redacted per-player view (hidden
   its limit instead of drawing up to 2; `treasuresOnLair` puts both of a wizard's treasures on their home base at
   setup (`newGame`) instead of on the sector's treasure start squares; `reattackAfterCounter` gives the active
   wizard's attack back (`turn.attacks` minus 1, a `reattack` log entry) when their attack frame resolves canceled.
+  The waiting room's "9th edition feel" preset (`NINTH_EDITION` in `packages/client/src/WaitingRoom.tsx`, R-19) turns
+  these three on with `heavyItems` and `permanentCreations`; the engine sees only the five options.
 
 ### State model (`types.ts`)
 

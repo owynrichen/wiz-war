@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 export const SHARDS = {
   // the fast lane: every pull request
   '2d-game': { lane: 'pr', suites: ['play', 'view', 'viewHint', 'boardDebug', 'look', 'settings'] },
-  '2d-a11y': { lane: 'pr', suites: ['a11y', 'library', 'credits', 'audio', 'loading', 'menuTour', 'workshop', 'packs', 'expansions', 'spellbook', 'creatures', 'dice', 'diceMulti'] },
+  '2d-a11y': { lane: 'pr', suites: ['a11y', 'library', 'credits', 'audio', 'loading', 'menuTour', 'workshop', 'packs', 'expansions', 'houseRules', 'spellbook', 'creatures', 'dice', 'diceMulti'] },
   '2d-tutorial': { lane: 'pr', suites: ['tutorial', 'tutorialExpansions', 'telemetry', 'report', 'packModeration', 'playOffline', 'offline', 'hotseat', 'offlineDrafts'] },
   '2d-phone': {
     lane: 'pr',

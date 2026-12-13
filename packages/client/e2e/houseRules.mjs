@@ -1,0 +1,75 @@
+// The 9th edition options in the waiting room (specs/018, wiz-war-420k): the host turns Refill to 7, Treasures on the
+// Lair and Attack again after a counter on and off one by one, then the "9th edition feel" preset turns all five of
+// its rules on and off at once; axe on the waiting room; a match started with the preset deals 7 cards.
+// Usage: BASE=http://localhost:3000 node e2e/houseRules.mjs
+import AxeBuilder from '@axe-core/playwright';
+import { chromium } from 'playwright';
+
+const base = process.env.BASE ?? 'http://localhost:3000';
+const [w, h] = (process.env.VIEWPORT ?? '1280x800').split('x').map(Number);
+const phone = w < 700;
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...(phone ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) });
+const errors = [];
+const check = async (what, fn) => {
+  try {
+    await fn();
+  } catch (e) {
+    errors.push(`${what}: ${String(e.message).split('\n')[0]}`);
+  }
+};
+// controlled inputs change when the server echoes the setting: click, then wait for the state
+const tick = async (loc, on = true) => {
+  if ((await loc.isChecked()) !== on) await loc.click();
+  await loc.page().waitForFunction(([el, want]) => el.checked === want, [await loc.elementHandle(), on], { timeout: 10000 });
+};
+
+const NEW = [/^Refill to 7/, /^Treasures on the Lair/, /^Attack again after a counter/];
+const PRESET = [/^Heavy Items/, /^Permanent Creations/, ...NEW];
+const a = await ctx.newPage();
+a.on('pageerror', (e) => /Transition was (skipped|aborted)/.test(e.message) || errors.push(e.message));
+await a.goto(`${base}/?view=2d`);
+await a.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 20000 });
+await a.getByLabel('Players').selectOption('2');
+await a.getByLabel('Fill empty seats with').selectOption('casual');
+await a.getByRole('button', { name: 'Create match' }).click();
+const box = (name) => a.getByRole('checkbox', { name });
+const preset = box(/^9th edition feel/);
+
+await check('each new option turns on and off, and is off by default', async () => {
+  await preset.waitFor({ timeout: 10000 });
+  for (const n of [...NEW, /^9th edition feel/]) if (await box(n).isChecked()) throw new Error(`${n} is on by default`);
+  for (const n of NEW) {
+    await tick(box(n));
+    await tick(box(n), false);
+  }
+});
+await check('the preset turns its five rules on and off', async () => {
+  await tick(preset);
+  for (const n of PRESET) if (!(await box(n).isChecked())) throw new Error(`${n} is off with the preset on`);
+  if (await box(/^Treasure Hunters/).isChecked()) throw new Error('the preset turned Treasure Hunters on');
+  // one rule off: the preset no longer shows on
+  await tick(box(NEW[0]), false);
+  if (await preset.isChecked()) throw new Error('the preset still shows on with a rule off');
+  await tick(preset);
+  await tick(preset, false);
+  for (const n of PRESET) if (await box(n).isChecked()) throw new Error(`${n} is still on with the preset off`);
+});
+await check('axe on the waiting room', async () => {
+  await a.waitForFunction(() => document.activeElement && (document.activeElement.blur(), true));
+  const r = await new AxeBuilder({ page: a }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  if (r.violations.length) throw new Error(r.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`).join(', '));
+});
+await check('a match with the preset starts with 7 cards', async () => {
+  await tick(preset);
+  await a.getByRole('button', { name: 'Start match' }).click();
+  await a.locator('svg.board').waitFor({ timeout: 30000 });
+  // the AI may move first: the human's hand is 7 until their own first draw
+  await a.waitForFunction(() => document.querySelectorAll('.hand .card').length === 7, null, { timeout: 15000 });
+});
+await browser.close();
+if (errors.length) {
+  console.error(`houseRules${phone ? ' (phone)' : ''}: FAIL\n- ${errors.join('\n- ')}`);
+  process.exit(1);
+}
+console.log(`houseRules${phone ? ' (phone)' : ''}: ok`);

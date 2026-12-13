@@ -15,6 +15,10 @@ const CustomCardsField = lazy(() => import('./packs/CustomCardsField'));
 
 const OPTIONAL_RULES = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'permanentCreations', 'treasureHunters', 'teleportRule', 'refillHand', 'treasuresOnLair', 'reattackAfterCounter'] as const;
 
+/** The "9th edition feel" preset (R-19, specs/018): the 8th edition options the 9th made standard, plus its draw,
+ * setup and counter rules. */
+export const NINTH_EDITION = ['heavyItems', 'permanentCreations', 'refillHand', 'treasuresOnLair', 'reattackAfterCounter'] as const;
+
 const STYLES = ['casual', 'tactical', 'competitive'] as const;
 
 export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav }) {
@@ -221,6 +225,16 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
         )}
         <fieldset className="schools" disabled={!host}>
           <legend>{t('wait.optional')}</legend>
+          <label className="check" title={t('rule.ninthEdition.help')}>
+            <input
+              type="checkbox"
+              data-preset="ninthEdition"
+              checked={NINTH_EDITION.every((k) => s.optionalRules?.[k])}
+              onChange={(e) => set({ optionalRules: { ...s.optionalRules, ...Object.fromEntries(NINTH_EDITION.map((k) => [k, e.target.checked])) } })}
+            />{' '}
+            {t('rule.ninthEdition')}
+            <span className="muted small"> — {t('rule.ninthEdition.help')}</span>
+          </label>
           {OPTIONAL_RULES.map((key) => (
             <label key={key} className="check" title={t(`rule.${key}.help`)}>
               <input type="checkbox" checked={!!s.optionalRules?.[key]} onChange={(e) => set({ optionalRules: { ...s.optionalRules, [key]: e.target.checked } })} /> {t(`rule.${key}`)}

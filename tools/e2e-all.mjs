@@ -64,6 +64,8 @@ const SUITES = {
   // expansions: lobby option, school choice, badge before joining (specs/013-malefic-curses)
   expansions: {},
   expansionsPhone: { script: 'expansions', env: { VIEWPORT: '390x844' } },
+  // the 9th edition options and the "9th edition feel" preset in the waiting room (specs/018)
+  houseRules: {},
   // creatures: summon, tap to activate, tap a square to move, Escape to end (specs/014-bestial-forces)
   creatures: { script: 'creatures', server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/creature-scenario.json', import.meta.url), 'utf8') } },
   // the big die (wiz-war-v0yq): a summon's roll in 2D, 3D, on a phone, under reduced motion, for both players and in the replay
