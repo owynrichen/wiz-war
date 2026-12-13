@@ -221,7 +221,11 @@ const castFirebolt = async (at, { must = true } = {}) => {
   const step = (what) => (e) => {
     throw new Error(`${what}: ${e.message.replace(/\s*\n\s*/g, ' | ').slice(0, 1500)}`);
   };
-  await page.locator('.card-inspect .card-target').click().catch(step('the target button'));
+  // the button itself: a real click on the busy 3D table can hang after it lands (waiting for navigations)
+  await page
+    .locator('.card-inspect .card-target')
+    .evaluate((b) => b.click())
+    .catch(step('the target button'));
   // the target list renders after the tap: open its groups only once they are there, or the items stay hidden
   await page.locator('.options details').first().waitFor({ timeout: 10000 }).catch(step('the target list'));
   await page.locator('.options details').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
