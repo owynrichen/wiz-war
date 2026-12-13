@@ -71,6 +71,10 @@ flowchart TD
   discards every card whose `cardValue` is at most 2. A 100-game base soak (`tools/expansion-soak.ts --base
   --options refillHand`, seeds 101-200) had no stuck or crashed game, with AI decision p95 44.7 ms against 40.1 ms
   without the option (+11%, from the larger hands).
+- **Treasures on the Lair** (`treasuresOnLair` option): an enemy treasure still on its owner's home base counts 3
+  squares further in `goalDistance`, since it sits behind locked doors and the owner's guard; kills stay worth
+  chasing. The same 100-game soak with `--options treasuresOnLair` had no stuck or crashed game, decision p95
+  40.4 ms (+1%).
 - `cardValue` is the energy value, plus 4 for attacks, 3 for counters and items, and 1 for energy cards.
 
 ## Creatures (Bestial Forces)

@@ -65,6 +65,8 @@ const BF: [string, number, number, AIStyle, number, Extra][] = [
 const NINTH: [string, number, number, AIStyle, number, MatchConfig['options']][] = [
   ['refill', 40, 2, 'casual', 400, { refillHand: true }],
   ['refill', 41, 3, 'tactical', 200, { refillHand: true }],
+  ['lair', 42, 2, 'casual', 400, { treasuresOnLair: true }],
+  ['lair', 43, 4, 'tactical', 200, { treasuresOnLair: true }],
 ];
 
 const hash = (s: GameState) =>

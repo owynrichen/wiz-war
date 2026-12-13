@@ -139,5 +139,15 @@
     "seq": 137,
     "final": "be9883cd93683ebffa37ccd0b23a0e8e",
     "marks": ["1a9b616565a91b7e36ccc2dcf2c868f8", "3c942be54f4a82b3db7b04b2a75128d3"]
+  },
+  "9e-lair-42-2p-casual": {
+    "seq": 169,
+    "final": "d065480f41c45121f936a9533bf53a0d",
+    "marks": ["12113fa6cf0b7c70b604911a67d9a3dc", "822530681c4e817dc3b7d8c4ab46616e", "8ba9545abfba08cf68995d54b01b686c"]
+  },
+  "9e-lair-43-4p-tactical": {
+    "seq": 205,
+    "final": "92af22183f26e6c10b0898b327daef94",
+    "marks": ["1d0ec07f5d042227b6d0dfd51318830a", "66d5d7b86bceb59fa92650da75df1515", "7fd66d5ed8b23c7ebb076a7e358ac51f"]
   }
 }

@@ -145,7 +145,8 @@ export function createGame(config: MatchConfig): GameState {
   for (const p of s.players) {
     s.turnsTaken[p.id] = 0;
     treasureStarts[p.id].forEach((pos, i) => {
-      s.treasures.push({ id: `t-${p.id}-${i}`, ownerId: p.id, pos: { ...pos }, carriedBy: null });
+      const at = config.options?.treasuresOnLair ? board.homes[p.id] : pos;
+      s.treasures.push({ id: `t-${p.id}-${i}`, ownerId: p.id, pos: { ...at }, carriedBy: null });
     });
   }
 
