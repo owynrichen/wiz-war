@@ -1,7 +1,7 @@
 // A player-made card's look in play (specs/016-workshop-improvements WS-2): which base card's effect it plays, in
 // which colour, with which sounds. The author's `fx` comes first; a clone without one plays its base card's
 // (decision 5); anything else plays the defaults (the school's cast circle and a mark). Free of three.js.
-import { CARD_DEFS, fxColorHex, type CardFx, type FxKind } from '@wizwar/engine';
+import { CARD_DEFS, FX_PALETTE, fxColorHex, type CardFx, type FxKind, type GameView, type Pos } from '@wizwar/engine';
 
 /** The base card (by name, without its school) each general effect borrows its animation from. */
 const PLAYS_AS: Record<Exclude<FxKind, 'projectile-bolt' | 'mark' | 'none'>, string> = {
@@ -65,3 +65,50 @@ export function playsAs(defId: string, schoolColor: (school: string) => string |
 
 /** Whether a player-made card chose no effect at all (not even the mark). */
 export const fxNone = (defId: string | undefined) => fxOf(defId)?.effect === 'none';
+
+/** The painted rune circle (fx-runes cell) of each board marker. */
+const MARKER_CELL: Record<string, number> = {
+  'rune-cast': 0,
+  'rune-ward': 8,
+  'rune-seal': 9,
+  'rune-dispel': 10,
+  'rune-trap': 11,
+  'rune-meditate': 12,
+  'rune-mark': 13,
+  'rune-gravity': 14,
+  'rune-decay': 15,
+};
+
+export interface CardMarker {
+  key: string;
+  /** the square it marks; none for a global effect (the whole board) */
+  pos?: Pos;
+  cell: number | null;
+  color: string;
+  /** a global effect's board wash */
+  wash?: string;
+  defId: string;
+}
+
+/**
+ * The author-chosen markers on the board (WS-4): on each object and hex a player-made card left, and over the board
+ * for its global effect. Cards without a choice keep the game's own look (none here).
+ */
+export function cardMarkers(view: Pick<GameView, 'effects' | 'objects'>, schoolColor: (school: string) => string | undefined): CardMarker[] {
+  const out: CardMarker[] = [];
+  for (const e of view.effects) {
+    const d = CARD_DEFS[e.defId];
+    const fx = d?.custom ? d.fx : undefined;
+    if (!fx || (!fx.marker && !fx.wash)) continue;
+    const cell = fx.marker && fx.marker !== 'default' ? (MARKER_CELL[fx.marker] ?? null) : null;
+    const color = fxColorHex(fx.color, schoolColor) ?? schoolColor(d.school) ?? schoolColor('White Cantrip') ?? FX_PALETTE.gold;
+    if (e.data?.global) {
+      out.push({ key: e.id, cell, color, defId: e.defId, ...(fx.wash ? { wash: fxColorHex(fx.wash, schoolColor) ?? color } : {}) });
+      continue;
+    }
+    if (cell === null) continue;
+    if (e.data?.hex && e.target.kind === 'square') out.push({ key: e.id, pos: e.target.pos, cell, color, defId: e.defId });
+    for (const o of view.objects) if (o.effectId === e.id) out.push({ key: `${e.id}-${o.id}`, pos: o.pos, cell, color, defId: e.defId });
+  }
+  return out;
+}

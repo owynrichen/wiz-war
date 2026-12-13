@@ -5,7 +5,7 @@ import { CAST_SOUNDS, cloneCard, IMPACT_SOUNDS, installCustomCards, newGame, vie
 import { fxFor } from '../src/Board3D';
 import { fx2dFor } from '../src/Fx2D';
 import { targetSquare } from '../src/Board';
-import { hue, playsAs } from '../src/cardFx';
+import { cardMarkers, hue, playsAs } from '../src/cardFx';
 import { castSound, effectCues, soundsFor, SOUNDS } from '../src/sfx';
 import { SCHOOL_FX, spellCues } from '../src/spellFxData';
 
@@ -85,5 +85,41 @@ describe('a player-made card in play', () => {
   it('base cards are unchanged', () => {
     expect(playsAs('elemental-fireball')).toBe('elemental-fireball');
     expect(castSound('elemental-fireball')).toBe('cast-elemental');
+  });
+});
+
+describe('board markers (WS-4)', () => {
+  const blocksCard = (fx: CustomCard['fx'], step: Record<string, unknown>, target: Record<string, unknown>, extra: Partial<CustomCard> = {}): CustomCard => {
+    const c = {
+      ...cloneCard('elemental-fireball', `u-fxmark${String(++k).padStart(4, '0')}`, `Mark ${k}`),
+      clonedFrom: undefined,
+      type: 'neutral',
+      types: ['neutral'],
+      duration: 'permanent',
+      traits: [],
+      behavior: { kind: 'blocks', cast: { target, steps: [step] } },
+      fx,
+      ...extra,
+    } as unknown as CustomCard;
+    installCustomCards([c]);
+    return c;
+  };
+  it("marks each object a card left, in the card's colour; nothing without a choice", () => {
+    const c = blocksCard({ marker: 'rune-ward', color: { tint: 'gold' } }, { do: 'createObject', object: 'stone-block' }, { kind: 'square', range: 'los' });
+    const pos = { x: 3, y: 4 };
+    const view = { effects: [{ id: 'e1', defId: c.id, target: { kind: 'square', pos }, data: {} }], objects: [{ id: 'o1', kind: 'stone-block', pos, effectId: 'e1' }] } as never;
+    expect(cardMarkers(view, () => undefined)).toEqual([{ key: 'e1-o1', pos, cell: 8, color: '#ffd54f', defId: c.id }]);
+    const plain = { effects: [{ id: 'e2', defId: 'elemental-stone-block', target: { kind: 'square', pos }, data: {} }], objects: [{ id: 'o2', kind: 'stone-block', pos, effectId: 'e2' }] } as never;
+    expect(cardMarkers(plain, () => undefined)).toEqual([]);
+  });
+  it("a global effect's marker and wash cover the board", () => {
+    const c = blocksCard(
+      { marker: 'rune-gravity', wash: { custom: '#123456' } },
+      { do: 'global', rules: [{ rule: 'losMax', squares: 2 }] },
+      { kind: 'board' },
+      { duration: 'temporary', traits: ['Global'], range: 'anywhere', ranges: ['anywhere'] },
+    );
+    const view = { effects: [{ id: 'g', defId: c.id, target: { kind: 'none' }, data: { global: { rules: [] } } }], objects: [] } as never;
+    expect(cardMarkers(view, () => '#ff8a3d')).toEqual([{ key: 'g', cell: 14, color: '#ff8a3d', wash: '#123456', defId: c.id }]);
   });
 });

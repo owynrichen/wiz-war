@@ -45,10 +45,15 @@ board beside the card preview (WS-3.2: 2D; a 3D vignette is left for later, the 
 - [x] **WS-3.4** Art picker grouped by effect; picking an effect suggests its illustrations (stand-ins until
   `wiz-war-1ve4.1`). (S, 1 d)
 
-## Phase 4: board markers
+## Phase 4: board markers (`wiz-war-1ve4.5`, done)
 
-- [ ] **WS-4.1** Marker choice for created objects and hexes (2D `Board.tsx`, 3D). (M, 1.5 d)
-- [ ] **WS-4.2** Global effect: the author picks its marker and wash tint. (S, 1 d)
+Built: `cardMarkers` (cardFx.ts) finds each object and hex a player-made card left and its global effect; the 2D
+board draws the chosen painted rune in the card's colour (`CardMarkers2D`) and the 3D table lays it on the square
+(`CardMarkers` in Board3D.tsx); a global effect's chosen tint replaces the default wash. Markers stay still (no
+motion to reduce).
+
+- [x] **WS-4.1** Marker choice for created objects and hexes (2D `Board.tsx`, 3D). (M, 1.5 d)
+- [x] **WS-4.2** Global effect: the author picks its marker and wash tint. (S, 1 d)
 
 ## Phase 5: verification
 

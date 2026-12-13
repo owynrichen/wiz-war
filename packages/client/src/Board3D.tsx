@@ -26,10 +26,10 @@ import { FrameStats, qualityDowngraded, webglContextLost, webglContextRestored, 
 import { essentialProgress, essentialsReady, modelPlan, onEssentialProgress } from './matchModels';
 import { loadedModels } from './modelCache';
 import { feedbackFx, FeedbackView, type FeedbackFx } from './FeedbackFx';
-import { CameraShake, Fireball, FxFlash, fxQuality, fxUrl, preloadFx } from './Fx3D';
+import { CameraShake, Fireball, FxFlash, fxQuality, fxUrl, preloadFx, shareTexture, useSheet } from './Fx3D';
 import { Projectile } from './FxProjectiles';
 import { hasProjectileArt, PROJECTILES, type ProjectileEffect } from './fxArt';
-import { playsAs } from './cardFx';
+import { cardMarkers, playsAs, type CardMarker } from './cardFx';
 import { SpellView, type SpellFx } from './SpellFx';
 import { Auras } from './AuraFx';
 import { SCHOOL_FX, spellCues, type Anchor } from './spellFxData';
@@ -1172,6 +1172,69 @@ function ObjectPiece({
   );
 }
 
+/** A player-made card's chosen marker (specs/016-workshop-improvements WS-4): its painted rune circle lying on the
+ * square (or over the whole board for a global effect), in the card's colour; a dashed ring until the art loads. */
+function CardMarker3D({ m, size }: { m: CardMarker; size: number }) {
+  const ring = (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]}>
+      <ringGeometry args={[size * 0.32, size * 0.4, 32]} />
+      <meshBasicMaterial color={m.color} transparent opacity={0.7} toneMapped={false} depthWrite={false} />
+    </mesh>
+  );
+  if (m.cell === null) return null;
+  return fxUrl('fx-runes') ? (
+    <Suspense fallback={ring}>
+      <MarkerRunes cell={m.cell} color={m.color} size={size} opacity={m.pos ? 0.85 : 0.25} />
+    </Suspense>
+  ) : (
+    ring
+  );
+}
+function MarkerRunes({ cell, color, size, opacity }: { cell: number; color: string; size: number; opacity: number }) {
+  const sheet = useSheet('fx-runes', 16);
+  const map = useMemo(() => {
+    const t = shareTexture(sheet.texture);
+    t.repeat.set(1 / sheet.cols, 1 / sheet.rows);
+    t.offset.set((cell % sheet.cols) / sheet.cols, 1 - (Math.floor(cell / sheet.cols) + 1) / sheet.rows);
+    return t;
+  }, [sheet, cell]);
+  useEffect(() => () => map.dispose(), [map]);
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]} renderOrder={2}>
+      <planeGeometry args={[size * 0.9, size * 0.9]} />
+      <meshBasicMaterial map={map} color={color} transparent opacity={opacity} toneMapped={false} depthWrite={false} blending={THREE.AdditiveBlending} />
+    </mesh>
+  );
+}
+function CardMarkers({ view }: { view: GameView }) {
+  const markers = cardMarkers(view, (school) => SCHOOL_FX[school]);
+  if (!markers.length) return null;
+  const { width, height } = view.board;
+  return (
+    <group>
+      {markers.map((m) =>
+        m.pos ? (
+          <Spun key={m.key} inside={(sp) => inSector(sp, m.pos!)}>
+            <group position={[m.pos.x + 0.5, 0, m.pos.y + 0.5]}>
+              <CardMarker3D m={m} size={1} />
+            </group>
+          </Spun>
+        ) : (
+          <group key={m.key} position={[width / 2, 0.01, height / 2]}>
+            {m.wash && (
+              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+                <planeGeometry args={[width, height]} />
+                <meshBasicMaterial color={m.wash} transparent opacity={0.14} toneMapped={false} depthWrite={false} />
+              </mesh>
+            )}
+            <CardMarker3D m={m} size={Math.min(width, height) * 0.6} />
+          </group>
+        ),
+      )}
+    </group>
+  );
+}
+
 /** Hexes (Malefic Curses): the hex's marker inlaid on the square, rimmed in its caster's colour; a glowing ring while
  * it loads. */
 function HexMarkers({ view }: { view: GameView }) {
@@ -2022,6 +2085,7 @@ function Board3DScene(props: Props & { onContextLost: (c: LostContext) => void; 
           {props.cues && props.cues.cues.length > 0 && <Cues3D layer={props.cues} />}
           <ObjectPieces view={view} highlights={highlights} onTarget={onTarget} me={me} />
           <HexMarkers view={view} />
+          <CardMarkers view={view} />
           <Mist3D view={view} tint={(id) => colorHex(view.players.find((pl) => pl.id === id)?.color ?? '')} />
           <Treasures view={view} highlights={highlights} onTarget={onTarget} />
           <Wizards view={view} highlights={highlights} me={me} onTarget={onTarget} />

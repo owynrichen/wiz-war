@@ -3,7 +3,7 @@
 // Darts, a gushing jet for Waterbolt and Acid Bath) and a flash at the target, in the effect's colour. With reduced motion only the flash shows, fading
 // (styles.css). Other spells (wiz-war-txh.3-6) get a simple sign of their 3D effect: a turning rune ring, a
 // flashing dome, a spray of shards, a link between two wizards, a spreading wave, a sector's outline, or motes.
-import { playsAs } from './cardFx';
+import { playsAs, type CardMarker } from './cardFx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { SECTOR_SIZE, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { artFor, artUrl } from './gameArt';
@@ -150,7 +150,7 @@ function TwoView({ s, cell }: { s: Sign; cell: number }) {
 
 /** One cell of a painted effects sheet (4 x 4 cells of 256 px, light on black), tinted with the current
  * colour: the cell is a luminance mask over a filled square. */
-function PaintedCell({ id, cell, x, y, r, className }: { id: string; cell: number; x: number; y: number; r: number; className: string }) {
+export function PaintedCell({ id, cell, x, y, r, className }: { id: string; cell: number; x: number; y: number; r: number; className: string }) {
   const mask = `fx2d-mask-${useId().replace(/:/g, '')}`;
   const a = artFor('fx', id);
   if (!a?.image) return null;
@@ -166,7 +166,7 @@ function PaintedCell({ id, cell, x, y, r, className }: { id: string; cell: numbe
     </g>
   );
 }
-const hasArt = (id: string) => !!artFor('fx', id)?.image;
+export const hasArt = (id: string) => !!artFor('fx', id)?.image;
 
 function SignView({ s, cell }: { s: Sign; cell: number }) {
   if (s.shape === 'life' && s.b) return <LifeView s={s} cell={cell} />;
@@ -413,4 +413,23 @@ export function Fx2D({ view, cell, targetSquare }: { view: GameView; cell: numbe
   }, [view, cell, targetSquare]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   return <>{shots.map((s) => ('sign' in s ? <SignView key={s.id} s={s} cell={cell} /> : <ShotView key={s.id} s={s} />))}</>;
+}
+
+/** The author-chosen markers of player-made cards (specs/016-workshop-improvements WS-4): a still rune circle in
+ * the card's colour on each object and hex it left, and one over the board for a global effect. */
+export function CardMarkers2D({ markers, cell, width, height }: { markers: CardMarker[]; cell: number; width: number; height: number }) {
+  return (
+    <g className="card-markers" pointerEvents="none" aria-hidden="true">
+      {markers.map((m) => {
+        const [x, y, r] = m.pos ? [m.pos.x * cell + cell / 2, m.pos.y * cell + cell / 2, cell * 0.42] : [width / 2, height / 2, Math.min(width, height) * 0.3];
+        return (
+          <g key={m.key} className={m.pos ? 'card-marker' : 'card-marker card-marker-global'} style={{ color: m.color }}>
+            {m.wash && <rect className="card-marker-wash" x={-8} y={-8} width={width + 16} height={height + 16} style={{ fill: m.wash }} />}
+            {m.cell !== null &&
+              (hasArt('fx-runes') ? <PaintedCell id="fx-runes" cell={m.cell} x={x} y={y} r={r} className="card-marker-rune" /> : <circle className="card-marker-ring" cx={x} cy={y} r={r * 0.8} />)}
+          </g>
+        );
+      })}
+    </g>
+  );
 }

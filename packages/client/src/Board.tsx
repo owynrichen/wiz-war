@@ -12,7 +12,9 @@ import { portalColor } from './portalColors';
 import { casterColor, doorAway, doorSwing, lookAt, lookModel, objectModelId, treasureModel, treasureSpots, UPRIGHT_TILT, wallModelId, wallSideGlows, wizardModel } from './pieceModels';
 import { useTopDown, type TopDownSpec } from './useTopDown';
 import { useDoorPasses } from './doorMotion';
-import { Fx2D } from './Fx2D';
+import { CardMarkers2D, Fx2D } from './Fx2D';
+import { cardMarkers } from './cardFx';
+import { SCHOOL_FX } from './spellFxData';
 import { Mist2D, mists } from './MistMarkers';
 import { useBoardAnimSpeed } from './boardMotion';
 import { columnInSector, edgeInSector, endSpin, inSector, noteSpins, spinCentre, spinMs, spinning, useSpin, type Spin } from './sectorSpin';
@@ -668,6 +670,7 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
             </g>
           );
         })}
+      <CardMarkers2D markers={cardMarkers(view, (school) => SCHOOL_FX[school])} cell={CELL} width={W} height={H} />
       <Mist2D view={view} cell={CELL} />
       {/* Prismatic Mist's model from above on each of its squares (the rounded squares are its stand-in) */}
       {mists(view).flatMap((e) =>
@@ -682,7 +685,8 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
       {/* a player-made global effect (specs/012-card-creator 4.7g): a wash over the whole board in the shade of its
           first rule; the base Fog, Flood and Gravity keep their own visuals */}
       {view.effects
-        .filter((e) => e.data?.global?.rules?.length)
+        // an author's own wash replaces it (CardMarkers2D)
+        .filter((e) => e.data?.global?.rules?.length && !CARD_DEFS[e.defId]?.fx?.wash)
         .map((e) => (
           <rect key={e.id} className={`board-global board-global-${e.data.global.rules[0].rule}`} x={-8} y={-8} width={W + 16} height={H + 16} pointerEvents="none" />
         ))}
