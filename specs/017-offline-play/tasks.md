@@ -48,10 +48,11 @@ pass-and-play offline on desktop and phone as an installable PWA), about **29 da
 
 ## Phase 5: pass-and-play (`wiz-war-fzgo.6`, ~4 d) — MVP
 
-- [ ] **OF-5.1** Local multi-seat peers in the host; seat names; timers off by default. (M, 1 d)
-- [ ] **OF-5.2** Hand-off screen for turns and cross-seat prompts; public view while shown. (M, 1.5 d)
-- [ ] **OF-5.3** Accessibility (focus, live region, reduced motion, keyboard), RTL and pseudo soak. (S, 1 d)
-- [ ] **OF-5.4** e2e: 3-seat pass-and-play offline, assert no hand visible during hand-off. (S, 0.5 d)
+- [x] **OF-5.1** One connection (guest) per player on the device, no host change; seat names; clocks off. (M, 1 d)
+- [x] **OF-5.2** Hand-off screen for turns and cross-seat prompts; public view while shown. (M, 1.5 d)
+- [x] **OF-5.3** Accessibility (focus, live region, reduced motion, keyboard), RTL and pseudo soak. (S, 1 d)
+- [x] **OF-5.4** e2e `hotseat`: 2 players, three hand-offs, each covering the screen with focus, Esc can't skip.
+  (S, 0.5 d)
 
 ## Phase 6: mobile hardening (`wiz-war-fzgo.7`, ~3 d) — MVP
 
