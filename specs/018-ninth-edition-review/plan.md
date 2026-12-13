@@ -14,7 +14,7 @@ Owyn's decisions are in the spec's Decisions section. Six players is parked as `
 | `wiz-war-420k.3` | Option `treasuresOnLair` | 1 day | — |
 | `wiz-war-420k.4` | Option `reattackAfterCounter` | 1.5 days | — |
 | `wiz-war-420k.5` | Lobby preset "9th edition feel" | 1 day | .2, .3, .4 |
-| `wiz-war-420k.6` | Classic Grimoire: design spec (`019-…`) and card mapping, 16 cards (spec §3.3) | 2.5 days | — |
+| `wiz-war-420k.6` | Classic Grimoire: design spec ([019](../019-classic-grimoire/spec.md)) and card mapping, 16 cards (spec §3.3) | 2.5 days | — |
 | `wiz-war-420k.7` | Classic Grimoire: expansion plumbing and data | 1 day | .6 |
 | `wiz-war-420k.8` | Board cards: Swap Sectors, Trade Lairs, Abolish Portals, Renew Portals | 5 days | .6, .7 |
 | `wiz-war-420k.9` | Walls, doors and statuses: Wall of Water, Wall of Shadow, Remove Lock, Shrink, Ugly | 5 days | .6, .7 |
@@ -23,6 +23,8 @@ Owyn's decisions are in the spec's Decisions section. Six players is parked as `
 | `wiz-war-420k.12` | AI scoring hooks and a soak | 2.5 days | .8, .9, .10, .14 |
 | `wiz-war-420k.13` | Library, rules reference and localization | 2 days | .8, .9, .10, .14 |
 | `wiz-war-420k.14` | Counters and self: Reflection, Heal, Power Run | 3 days | .6, .7 |
+
+The Grimoire beads' estimates and dependencies are now kept in [019's plan](../019-classic-grimoire/plan.md).
 
 The total is about 1 week for the options, the preset and the fix, plus about 4.5 weeks for the 16-card Grimoire
 (revised 2026-12-13: assumed card text, spec §3.2).
