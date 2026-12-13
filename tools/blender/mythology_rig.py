@@ -138,7 +138,8 @@ def smooth_walk(kind):
             pose["ear.L"] = R(("Y", P["M"] * math.sin(2 * t - 1.3)))
             pose["ear.R"] = R(("Y", -P["M"] * math.sin(2 * t - 1.3)))
             pose["sack"] = R(("X", 10 * math.sin(2 * t - 1.5)), ("Y", 6 * math.sin(t - 1.5)))
-            pose["cap"] = R(("Y", 14 * math.sin(t - 1.1)), ("X", 6 * math.sin(2 * t - 1.4)))
+            # the nightcap trails without folding into his head (Owyn 2026-12-13): a small sway and a backward-only flop
+            pose["cap"] = R(("Y", 6 * math.sin(t - 1.1)), ("X", -3 - 3 * max(0.0, math.sin(2 * t - 1.4))))
         keys[f] = pose
     return keys
 
@@ -200,19 +201,24 @@ def biped_clips(kind):
         # the labrys has intent (Owyn 2026-12-12): rests on his shoulder and gets its edge checked; carried over the
         # shoulder with a bounce; a two-handed overhead chop; jolts when he's hit; let go and falls in his death;
         # spun in a flourish as he's summoned. "axe" rotations are in the gripping hand's space.
-        hold = {"forearm.R": R(("X", -15)), "forearm.L": R(("X", -10))}  # the labrys carried at his side
+        # the labrys held in front of him, the haft diagonal across his body, head up and to his left, clear of his
+        # arm and shoulder (Owyn 2026-12-13); the left hand steadies the haft low
+        hold = {"upperarm.R": R(("X", -30), ("Y", -18)), "forearm.R": R(("X", -55), ("Z", 20)), "axe": R(("Y", -45), ("X", 15)),
+                "upperarm.L": R(("X", -25), ("Y", 22)), "forearm.L": R(("X", -45), ("Z", -25))}
+        look = {"upperarm.R": R(("X", -45), ("Y", -18)), "forearm.R": R(("X", -80), ("Z", 20)), "axe": R(("Y", -20), ("X", 10)),
+                "upperarm.L": R(("X", -40), ("Y", 25)), "forearm.L": R(("X", -70), ("Z", -20)), "head": R(("X", 14), ("Z", 12))}
         clips["idle"] = (60, True, {0: merge(hold, {"loc:hips": (0.008, 0, 0)}),
-                                    16: merge(hold, {"loc:hips": (-0.008, 0, -0.004), "spine": R(("Z", 3)), "axe": R(("Z", 25))}),
-                                    30: {"upperarm.R": R(("X", -45)), "forearm.R": R(("X", -75)), "axe": R(("Z", 90)), "upperarm.L": R(("X", -40)), "forearm.L": R(("X", -65)),
-                                         "head": R(("X", 16), ("Z", -14)), "loc:hips": (-0.008, 0, -0.004)},
-                                    40: {"upperarm.R": R(("X", -45)), "forearm.R": R(("X", -75)), "axe": R(("Z", 100)), "upperarm.L": R(("X", -35)), "forearm.L": R(("X", -60)),
-                                         "head": R(("X", 14), ("Z", -12)), "loc:hips": (-0.004, 0, -0.002)},
+                                    16: merge(hold, {"loc:hips": (-0.008, 0, -0.004), "spine": R(("Z", 3))}),
+                                    30: merge(look, {"loc:hips": (-0.008, 0, -0.004)}),
+                                    40: merge(look, {"axe": R(("Y", -28), ("X", 10)), "loc:hips": (-0.004, 0, -0.002)}),
                                     50: merge(hold, {"loc:hips": (0.004, 0, 0), "spine": R(("Z", -2))}),
                                     60: merge(hold, {"loc:hips": (0.008, 0, 0)})})
         w = smooth_walk("minotaur")
         for f, pose in w.items():
             t = f / 18 * 2 * math.pi
-            pose["axe"] = R(("X", 10 * math.sin(t - 1.2)))  # it swings a beat behind his arm
+            for k in ("upperarm.R", "forearm.R", "upperarm.L", "forearm.L"):
+                pose[k] = hold[k] + [("X", 4 * math.sin(t - 1.0))]
+            pose["axe"] = hold["axe"] + [("X", 5 * math.sin(2 * t - 1.2))]  # it bobs a beat behind his steps
         clips["walk"] = (18, True, w)
         clips["attack"] = (27, False, {0: {}, 8: merge(both("upperarm", "X", -165), both("forearm", "X", -45), {"spine": R(("X", -15)), "head": R(("X", -8)), "axe": R(("X", -10))}),
                                        11: merge(both("upperarm", "X", -170), both("forearm", "X", -55), {"spine": R(("X", -18)), "loc:hips": (0, 0, 0.01)}),
@@ -235,19 +241,19 @@ def genie_clips():
         # drifting: he leans into the way he goes, the smoke trailing
         "walk": (18, True, {0: merge(bob(0.01), sway(10), {"tail.1": R(("X", -12)), "hips": R(("X", 10))}), 9: merge(bob(0.03), sway(-10), {"tail.1": R(("X", -14)), "hips": R(("X", 10))}),
                             18: merge(bob(0.01), sway(10), {"tail.1": R(("X", -12)), "hips": R(("X", 10))})}),
-        # attack: a big wind-up, arms flung wide and back, the smoke drawn back; a thunderous clap with the hands
-        # together in front, the smoke surging forward; a held burst; recovery (Owyn 2026-12-12: unlike the hit).
-        # Arms: abduction is about Y (L negative, R positive); the folded forearms already point inwards, so bringing
-        # the upper arms forward puts the hands together in front of the chest.
+        # attack (Owyn 2026-12-13: no stretching clap): only motion his rig and mesh take well. A coiled wind-up
+        # (twist and lean back, rising, the smoke tail recoiling), then a fast lunge forward with the folded arms
+        # pushed out together, the tail surging, an overshoot and a float back. The impact is frame 10.
         "attack": (27, False, {0: {},
-                               6: merge(bob(0.03), {"tail.1": R(("X", -10)), "tail.2": R(("X", -6)), "chest": R(("X", -8)), "head": R(("X", -8)),
-                                                    "upperarm.L": R(("Y", -70), ("X", 15)), "upperarm.R": R(("Y", 70), ("X", 15)), "forearm.L": R(("Y", -95)), "forearm.R": R(("Y", 95))}),
-                               11: merge(bob(0.05), {"tail.1": R(("X", -14)), "tail.2": R(("X", -9)), "chest": R(("X", -12)), "head": R(("X", -12)),
-                                                     "upperarm.L": R(("Y", -80), ("X", 25)), "upperarm.R": R(("Y", 80), ("X", 25)), "forearm.L": R(("Y", -105)), "forearm.R": R(("Y", 105))}),
-                               14: merge(bob(0.0), {"tail.1": R(("X", 18)), "tail.2": R(("X", 10)), "hips": R(("X", -8)), "chest": R(("X", 10)), "head": R(("X", 4)),
-                                                    "upperarm.L": R(("X", -70)), "upperarm.R": R(("X", -70)), "forearm.L": R(("Z", 15)), "forearm.R": R(("Z", -15)), "scale:chest": 1.05}),
-                               18: merge(bob(0.0), {"tail.1": R(("X", 22)), "tail.2": R(("X", 12)), "hips": R(("X", -8)), "chest": R(("X", 12)),
-                                                    "upperarm.L": R(("X", -72)), "upperarm.R": R(("X", -72)), "forearm.L": R(("Z", 15)), "forearm.R": R(("Z", -15))}),
+                               6: merge({"loc:hips": (0, 0.03, 0.05)}, {"tail.1": R(("X", -14), ("Z", -10)), "tail.2": R(("X", -10)), "hips": R(("Z", 20), ("X", -10)), "chest": R(("Z", 15), ("X", -8)),
+                                                                         "head": R(("Z", -10), ("X", -6)), "upperarm.L": R(("X", 15)), "upperarm.R": R(("X", 15))}),
+                               8: merge({"loc:hips": (0, 0.035, 0.055)}, {"tail.1": R(("X", -16), ("Z", -12)), "tail.2": R(("X", -12)), "hips": R(("Z", 24), ("X", -12)), "chest": R(("Z", 18), ("X", -10)),
+                                                                          "head": R(("Z", -12), ("X", -8)), "upperarm.L": R(("X", 18)), "upperarm.R": R(("X", 18))}),
+                               10: merge({"loc:hips": (0, -0.07, 0.0)}, {"tail.1": R(("X", 9)), "tail.2": R(("X", 5)), "hips": R(("Z", -6), ("X", -4)), "chest": R(("Z", -4), ("X", 6)),
+                                                                           "head": R(("X", 6)), "upperarm.L": R(("X", -38)), "upperarm.R": R(("X", -38)), "scale:chest": 1.04}),
+                               13: merge({"loc:hips": (0, -0.08, -0.01)}, {"tail.1": R(("X", 11)), "tail.2": R(("X", 6)), "hips": R(("Z", -10), ("X", -4)), "chest": R(("Z", -6), ("X", 8)),
+                                                                            "upperarm.L": R(("X", -42)), "upperarm.R": R(("X", -42))}),
+                               19: merge({"loc:hips": (0, -0.03, 0.02)}, {"tail.1": R(("X", 4)), "hips": R(("Z", 2)), "upperarm.L": R(("X", -8)), "upperarm.R": R(("X", -8))}),
                                27: {}}),
         "hit": (18, False, {0: {}, 4: merge(bob(0.03), {"hips": R(("X", -14)), "head": R(("X", -12)), "tail.1": R(("X", 10))}), 18: {}}),
         "evade": (18, False, {0: {}, 6: {"tail.1": R(("Y", 25)), "hips": R(("Y", -15)), "loc:hips": (0.05, 0, 0.03)}, 18: {}}),
@@ -377,6 +383,11 @@ def axe_drop(rig, act, grip):
     sc.frame_set(14)
     bpy.context.view_layer.update()
     held = pb.matrix.copy()
+    for f in range(15, 67):  # the clip's own keys held the grip on (stage 3b bug: it snapped back into his hand)
+        try:
+            grip.keyframe_delete("influence", frame=f)
+        except RuntimeError:
+            pass
     grip.influence = 1.0
     grip.keyframe_insert("influence", frame=14)
     grip.influence = 0.0
@@ -389,9 +400,20 @@ def axe_drop(rig, act, grip):
             except RuntimeError:
                 pass
     rest = rig.data.bones["axe"].matrix_local
-    floor_rot = Euler((0, 0, math.radians(35))).to_matrix().to_4x4()  # haft (bone Y) and blades flat on the floor
-    path = [(15, held), (22, Matrix.Translation((-0.38, -0.12, 0.015)) @ floor_rot), (25, Matrix.Translation((-0.4, -0.13, 0.06)) @ floor_rot @ Euler((0, math.radians(8), 0)).to_matrix().to_4x4()),
-            (28, Matrix.Translation((-0.41, -0.14, 0.015)) @ floor_rot), (66, Matrix.Translation((-0.41, -0.14, 0.015)) @ floor_rot)]
+    # lying flat on its side: the haft (bone Y) and blades (bone X) level, the blades' flat (bone Z) up; the haft's
+    # radius (0.014) above the floor, z = 0 in the creature's space. It lands blade-first, bounces, rolls a little
+    # about the haft and settles beside him, inside his square (x, y within +-0.45)
+    flat = lambda yaw, roll=0.0, tilt=0.0: (Euler((0, 0, math.radians(yaw))).to_matrix() @ Euler((math.radians(tilt), math.radians(roll), 0)).to_matrix()).to_4x4()  # noqa: E731
+    T = lambda x, y, z: Matrix.Translation((x, y, z))  # noqa: E731
+    R0 = 0.014
+    path = [(15, held),
+            (20, T(-0.36, -0.1, 0.16) @ flat(20, 30, 40)),
+            (23, T(-0.39, -0.13, R0 + 0.01) @ flat(30, 12, 8)),   # first hit, the blade end
+            (26, T(-0.41, -0.15, 0.07) @ flat(36, -10, -6)),      # bounce
+            (29, T(-0.42, -0.16, R0) @ flat(38, -4, 0)),          # second touch
+            (32, T(-0.425, -0.165, R0 + 0.012) @ flat(39, 6, 0)), # small hop, rolling on the haft
+            (36, T(-0.43, -0.17, R0) @ flat(40, 0, 0)),           # rest, flat
+            (66, T(-0.43, -0.17, R0) @ flat(40, 0, 0))]
     for f, m in path:
         basis = rest.inverted() @ m
         loc, rot, _ = basis.decompose()
