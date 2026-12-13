@@ -25,6 +25,19 @@
       "bead": "wiz-war-8230",
       "expires": "2026-12-26",
       "reason": "WebKit phone welcome step: the rules page never opens and the advanced run never reaches Draw; failed on main (#186's run) and PR #196, after wiz-war-nv6f was closed"
+    },
+    {
+      "suite": "report",
+      "browser": "webkit",
+      "bead": "wiz-war-ino2",
+      "expires": "2026-12-27",
+      "reason": "webkit composition check: 'Importing a module script failed' on PR #190, 'the turn panel is not in the screenshot' on PR #206 (neither touches the report)"
+    },
+    {
+      "suite": "workshop3d",
+      "bead": "wiz-war-96rd",
+      "expires": "2026-12-27",
+      "reason": "the same sandbox 'our turn never came back' flake as workshop, in 3D: PR #206"
     }
   ],
   "vitest": []
