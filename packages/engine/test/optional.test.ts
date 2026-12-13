@@ -134,4 +134,30 @@ describe('optional rules', () => {
     const off = cfg({});
     expect(off.treasures.some((t) => t.pos!.x !== off.board.homes[t.ownerId].x || t.pos!.y !== off.board.homes[t.ownerId].y)).toBe(true);
   });
+  it('Attack again after a counter: a fully countered attack gives the attack back (R-12a)', () => {
+    const run = (options: Record<string, boolean>, defId: string) => {
+      const s = withOptions(options);
+      clearWalls(s);
+      place(s, 'p0', { x: 2, y: 2 });
+      place(s, 'p1', { x: 6, y: 2 });
+      const fb = give(s, 'p0', 'elemental-fireball');
+      const c = give(s, 'p1', defId);
+      act(s, 'p0', { type: 'cast', cardId: fb, target: { kind: 'wizard', playerId: 'p1' } });
+      act(s, 'p1', { type: 'respond', cardId: c, target: { kind: 'spell', frameId: (s.pending[0] as { frameId: string }).frameId } });
+      pass(s);
+      return s;
+    };
+    const on = run({ reattackAfterCounter: true }, 'cantrip-full-shield');
+    expect(on.turn.attacks).toBe(0);
+    expect(on.log.some((e) => e.type === 'reattack')).toBe(true);
+    const fb2 = give(on, 'p0', 'elemental-fireball');
+    act(on, 'p0', { type: 'cast', cardId: fb2, target: { kind: 'wizard', playerId: 'p1' } });
+    pass(on);
+    expect(P(on, 'p1').life).toBe(10);
+    expect(on.turn.attacks).toBe(1);
+    // off: the countered attack still counts
+    expect(run({}, 'cantrip-full-shield').turn.attacks).toBe(1);
+    // only weakened (Shield): still counts
+    expect(run({ reattackAfterCounter: true }, 'conjuring-shield').turn.attacks).toBe(1);
+  });
 });

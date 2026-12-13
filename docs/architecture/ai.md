@@ -75,6 +75,11 @@ flowchart TD
   squares further in `goalDistance`, since it sits behind locked doors and the owner's guard; kills stay worth
   chasing. The same 100-game soak with `--options treasuresOnLair` had no stuck or crashed game, decision p95
   40.4 ms (+1%).
+- **Attack again after a counter** (`reattackAfterCounter` option): no special case. Once the engine gives the attack
+  back, `listActions` offers attacks again and the next `chooseAction` weighs a second attack like any other
+  (`packages/ai/test/ai-options.test.ts`). The 100-game soak with the option had no stuck or crashed game; its
+  decision times sat within the run-to-run spread of the base soak on a loaded machine (p95 52.9 ms, base 40.1 to
+  60.9 ms).
 - `cardValue` is the energy value, plus 4 for attacks, 3 for counters and items, and 1 for energy cards.
 
 ## Creatures (Bestial Forces)

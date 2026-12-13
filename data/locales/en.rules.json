@@ -168,6 +168,7 @@
   "rules.fig.board.teleport.alt": "A wizard beside a wall, with the three squares of a straight teleport jump to the east lit up, the last one marked as the landing square.",
   "rules.optional.p8": "Refill to 7: every wizard starts with 7 cards instead of 5, and in Discard & Draw you draw back up to your hand limit instead of up to 2 cards (the 9th edition's draw).",
   "rules.optional.p9": "Treasures on the Lair: both of your treasures start on your home base instead of on their two treasure squares, so they are easier to defend and slower to steal (the 9th edition's setup).",
+  "rules.optional.p10": "Attack again after a counter: when your attack is fully countered, so that it is canceled, it no longer uses up your attack, and you may make another attack that turn. An attack that is only weakened still counts.",
   "rules.optional.p7": "Teleport rule: Teleport moves you 1 to 4 squares in a straight line instead of along any path, ignoring walls, doors and objects and wrapping round the edges of the map and through portals; landing on a Stone Block costs 1 damage and carries you one square further.",
   "rules.fig.board.creatures": "A wizard with a creature beside him. Activated, it walks the lit squares on its own speed.",
   "rules.fig.board.creatures.alt": "A sector board with the wizard and a creature token next to him, the squares it can reach lit.",

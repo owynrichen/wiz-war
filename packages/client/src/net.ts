@@ -39,7 +39,9 @@ export interface MatchSettings {
   responseSeconds: number;
   turnSeconds: number;
   aiFill: 'casual' | 'tactical' | 'competitive' | null;
-  optionalRules: Partial<Record<'unclutteredMinds' | 'deadlyTreasures' | 'heavyItems' | 'permanentCreations' | 'treasureHunters' | 'teleportRule' | 'refillHand' | 'treasuresOnLair', boolean>> & {
+  optionalRules: Partial<
+    Record<'unclutteredMinds' | 'deadlyTreasures' | 'heavyItems' | 'permanentCreations' | 'treasureHunters' | 'teleportRule' | 'refillHand' | 'treasuresOnLair' | 'reattackAfterCounter', boolean>
+  > & {
     minotaurCharge?: 'always' | 'never';
   };
   /** a custom card pack (specs/012-card-creator): share code and how it enters the deck */

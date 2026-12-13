@@ -116,6 +116,8 @@
   "rule.refillHand.help": "start with 7 cards, and draw back up to your hand limit instead of 2 cards (9th edition)",
   "rule.treasuresOnLair": "Treasures on the Lair",
   "rule.treasuresOnLair.help": "both of your treasures start on your home base (9th edition)",
+  "rule.reattackAfterCounter": "Attack again after a counter",
+  "rule.reattackAfterCounter.help": "when your attack is fully countered, you may make another attack that turn (9th edition)",
   "rule.minotaurCharge": "Minotaur charges",
   "rule.minotaurCharge.help": "When a wizard comes into a Minotaur's sight, it charges always, after asking its controller, or never",
   "rule.minotaurCharge.always": "Always",
