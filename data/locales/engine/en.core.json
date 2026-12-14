@@ -145,5 +145,6 @@
   "school.Draconic": "Draconic",
   "school.Totem": "Totem",
   "school.Mythology": "Mythology",
-  "log.dieRoll": "The die shows {n}."
+  "log.dieRoll": "The die shows {n}.",
+  "log.dieReroll": "The die shows {from}, rerolled to {n}."
 }

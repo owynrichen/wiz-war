@@ -1,6 +1,7 @@
 // Mythology (Bestial Forces, specs/014-bestial-forces): a scenario test per card, and the relic carry rule.
 import { describe, expect, it } from 'vitest';
 import { creatureById } from '../src/creatures.js';
+import { randomInt, rollDie, withoutDieEvents } from '../src/rng.js';
 import { handLimit, handCount } from '../src/rules.js';
 import { listActions } from '../src/legal.js';
 import type { Creature, GameState } from '../src/types.js';
@@ -170,6 +171,25 @@ describe('relics', () => {
     act(s, 'p0', { type: 'cast', cardId: a, target: { kind: 'none' } });
     summon(s, 'grendel');
     expect(handCount(s, P(s, 'p0'))).toBe(P(s, 'p0').hand.length + 1);
+  });
+
+  it("Ilmarinen's Astrolabe: a reroll is marked on its die event, once per roll (wiz-war-ca86)", () => {
+    const s = game();
+    const a = give(s, 'p0', 'mythology-ilmarinens-astrolabe');
+    act(s, 'p0', { type: 'cast', cardId: a, target: { kind: 'none' } });
+    // find an RNG state whose next d4 is a 1
+    while (randomInt({ rng: s.rng }, 4) !== 0) randomInt(s, 4);
+    const before = withoutDieEvents(s).seq;
+    const r = rollDie(s, { roller: 'p0', purpose: 'summon' });
+    const ev = s.log[s.log.length - 1];
+    expect(ev.type).toBe('die');
+    expect(ev.data).toEqual({ value: r, purpose: 'summon', rerolled: 1 });
+    expect(ev.msg?.key).toBe('log.dieReroll');
+    expect(withoutDieEvents(s).seq).toBe(before);
+    // a plain roll carries no reroll mark
+    while (randomInt({ rng: s.rng }, 4) === 0) randomInt(s, 4);
+    rollDie(s, { roller: 'p0', purpose: 'summon' });
+    expect(s.log[s.log.length - 1].data).not.toHaveProperty('rerolled');
   });
 
   it("Thor's Hammer: 3 physical when thrown, and stays", () => {

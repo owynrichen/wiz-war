@@ -1,6 +1,6 @@
 # Dice rolls
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 Every die in the game is a d4 rolled by the engine from the seeded PRNG, and every player (and spectator and
 replay) sees the same roll (beads `wiz-war-v0yq`).
@@ -17,6 +17,7 @@ Astrolabe), tells `ROLL_LISTENERS` (which must not change the state), and logs a
 | `playerId` | who rolled (`roller`; the active player when it is `null`) |
 | `data.value` | the result, 1-4 |
 | `data.purpose` | what for: a rule key (`summon`, `random-energy`, `evade-gnome`, `punch-werewolf`, `random-direction`, `grendel`, ...) or a card's key (`prismatic-bolt`, `planar-call`, ...) |
+| `data.rerolled` | only when a reroll hook (Ilmarinen's Astrolabe) replaced the roll: the first result; `msg` is then `log.dieReroll` and the client plays its reroll sound |
 | `msg` | `log.dieRoll` ("The die shows {n}.") |
 
 The rules' own `roll` lines (e.g. "Ana rolls 3 for Fireball: 5 energy") stay as they were; the `die` event is

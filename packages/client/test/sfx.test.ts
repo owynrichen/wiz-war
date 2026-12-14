@@ -38,6 +38,8 @@ describe('sound effects (wiz-war-nzy.2)', () => {
     // every die the engine rolls tumbles once; the rules' roll line is silent (wiz-war-v0yq)
     expect(soundsFor(view, ev('die', 'p0', { value: 3, purpose: 'summon' }), 'p0').map((c) => c.id)).toEqual(['die-tumble']);
     expect(soundsFor(view, ev('roll', 'p0', { value: 3 }), 'p0')).toEqual([]);
+    // an Astrolabe reroll tumbles twice until its chime is made (wiz-war-ca86)
+    expect(soundsFor(view, ev('die', 'p0', { value: 3, purpose: 'summon', rerolled: 1 }), 'p0').map((c) => c.id)).toEqual(['die-tumble', 'die-tumble']);
     expect(stepsBetween({ x: 0, y: 0 }, { x: 2, y: 1 })).toBe(3);
     expect(stepsBetween({ x: 0, y: 0 }, { x: 9, y: 0 })).toBe(0);
   });
