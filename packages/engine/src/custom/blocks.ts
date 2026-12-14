@@ -31,7 +31,9 @@ export type CountOf = (typeof COUNTS)[number];
 export type Expr = number | { energy: true; add?: number; mul?: 1 | 2 } | { count: CountOf; trait?: string; add?: number; max?: number } | { roll: 1 | 2; add?: number; half?: true };
 
 export const ELEMENTS = ['fire', 'water', 'lightning'] as const;
-export const OBJECTS = ['rosebush', 'thornbush', 'stone-block', 'dust-cloud'] as const;
+export const OBJECTS = ['rosebush', 'thornbush', 'stone-block', 'dust-cloud', 'boneyard', 'skull-servant'] as const;
+/** Objects whose rules are an expansion school's code (v9, wiz-war-bf9s group 3): Necromancy's. */
+export const EXPANSION_OBJECTS: Partial<Record<(typeof OBJECTS)[number], string>> = { boneyard: 'Necromancy', 'skull-servant': 'Necromancy' };
 /** Statuses a block may put on the caster (statuses.ts): v1 had the first three. */
 export const STATUSES = ['strength', 'shatter', 'invisible', 'extraAttack', 'featherweight', 'ward', 'painLink', 'shrunk'] as const;
 /** Statuses whose rules are an expansion's code (v6). */
@@ -106,7 +108,9 @@ export type Step =
   /** v8 (wiz-war-bf9s group 2): foes who see the caster flee up to 4 squares out of sight (Ugly) */
   | { do: 'ugly' }
   /** v8: the caster takes `amount` less damage from each hit while it lasts (as the Bear spirit) */
-  | { do: 'toughen'; amount: 1 | 2; tokens: number };
+  | { do: 'toughen'; amount: 1 | 2; tokens: number }
+  /** v9: a cloud of Prismatic Mist on the target square and the open squares next to it (Chaos) */
+  | { do: 'createMist' };
 
 export const HEX_KINDS = ['hex-of-pain', 'hex-of-amnesia', 'hex-of-lethargy', 'hex-of-teleportation'] as const;
 /** Steps whose code is an expansion's (loaded on demand in the client), and which expansion. */
@@ -123,9 +127,13 @@ export const EXPANSION_STEPS: Partial<Record<Step['do'], ExpansionStep>> = {
   waterWave: 'classic-grimoire',
   tradeLairs: 'classic-grimoire',
   ugly: 'classic-grimoire',
+  createMist: 'malefic-curses',
 };
+/** The school whose code an expansion step runs (the client loads that school's chunk). */
+const STEP_SCHOOL: Partial<Record<Step['do'], string>> = { createHex: 'Hexcraft', createMist: 'Chaos' };
+const SCHOOL_OF: Record<ExpansionStep, string> = { 'malefic-curses': 'Hexcraft', 'bestial-forces': 'Mythology', 'classic-grimoire': 'Grimoire' };
 /** The interpreter each step after v6 needs (wiz-war-bf9s): a pack using one must declare at least that. */
-export const STEP_SINCE: Partial<Record<Step['do'], number>> = { shadowWall: 7, waterWave: 7, unlockDoor: 7, lockDoor: 7, tradeLairs: 7, ugly: 8, toughen: 8 };
+export const STEP_SINCE: Partial<Record<Step['do'], number>> = { shadowWall: 7, waterWave: 7, unlockDoor: 7, lockDoor: 7, tradeLairs: 7, ugly: 8, toughen: 8, createMist: 9 };
 /** Steps interpreter 6 added. */
 export const V6_STEPS = ['teleportTarget', 'drag', 'lifeForMove', 'rotateSector', 'swapSectors', 'closeSeam', 'openSeams', 'summon', 'reflect', 'healInstead'] as const;
 
@@ -194,6 +202,7 @@ export const STEP_KINDS = [
   'tradeLairs',
   'ugly',
   'toughen',
+  'createMist',
 ] as const;
 /** Steps interpreter 3 added. */
 export const V3_STEPS = ['discard', 'moveTarget', 'drop', 'endPhase', 'rollTable'] as const;
@@ -257,6 +266,7 @@ export function stepFits(step: Step['do'], target: TargetSpec['kind']): boolean 
       return target === 'wizard';
     case 'createHex':
     case 'summon':
+    case 'createMist':
       return target === 'square';
     case 'teleportTarget':
     case 'drag':
@@ -575,6 +585,8 @@ export function needsV6(b: BlocksBehavior): boolean {
 export function requiredInterpreter(b: BlocksBehavior): number {
   let n = 1;
   for (const a of abilitiesOf(b)) for (const st of allSteps(a.steps ?? [])) n = Math.max(n, STEP_SINCE[st.do] ?? 1);
+  // v9: Necromancy's objects
+  for (const a of abilitiesOf(b)) for (const st of allSteps(a.steps ?? [])) if (st.do === 'createObject' && EXPANSION_OBJECTS[st.object]) n = Math.max(n, 9);
   // v8: the lifesteal item modifier (as Shadowstone)
   if (b.item?.modifiers?.some((x) => x.stat === 'lifesteal')) n = Math.max(n, 8);
   return n;
@@ -585,8 +597,21 @@ export function behaviourExpansions(b: BlocksBehavior): ExpansionStep[] {
   const out = new Set<ExpansionStep>();
   for (const a of abilitiesOf(b))
     for (const st of allSteps(a.steps ?? [])) {
-      const e = EXPANSION_STEPS[st.do] ?? (st.do === 'status' ? EXPANSION_STATUSES[st.status] : undefined);
+      const e = EXPANSION_STEPS[st.do] ?? (st.do === 'status' ? EXPANSION_STATUSES[st.status] : st.do === 'createObject' && EXPANSION_OBJECTS[st.object] ? 'malefic-curses' : undefined);
       if (e) out.add(e);
+    }
+  return [...out];
+}
+
+/** The expansion schools whose code a behaviour's steps run (the client loads exactly these chunks). */
+export function behaviourSchools(b: BlocksBehavior): string[] {
+  const out = new Set<string>();
+  for (const a of abilitiesOf(b))
+    for (const st of allSteps(a.steps ?? [])) {
+      if (st.do === 'summon') out.add(st.creature === 'drake' ? 'Draconic' : 'Mythology');
+      else if (st.do === 'createObject' && EXPANSION_OBJECTS[st.object]) out.add(EXPANSION_OBJECTS[st.object]!);
+      else if (st.do === 'status' && EXPANSION_STATUSES[st.status]) out.add(SCHOOL_OF[EXPANSION_STATUSES[st.status]!]);
+      else if (EXPANSION_STEPS[st.do]) out.add(STEP_SCHOOL[st.do] ?? SCHOOL_OF[EXPANSION_STEPS[st.do]!]);
     }
   return [...out];
 }

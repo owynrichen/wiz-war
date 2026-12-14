@@ -5,7 +5,7 @@ import { isAdjacentSquare, posKey } from '../board.js';
 import { readyExpansionSchool } from '../data.js';
 import { drawCards, hitWizard, registerChoice } from '../engine.js';
 import { canHexAt, MISTS, discardRandom, teleportWizard } from '../hexes.js';
-import { addHook, AFTER_FRAME, AFTER_HIT, BEFORE_HIT, PUNCH, SEES } from '../hooks.js';
+import { addHook, AFTER_FRAME, AFTER_HIT, BEFORE_HIT, EXPANSION_STEP_RUNNERS, PUNCH, SEES } from '../hooks.js';
 import { both, card, m, type Msg } from '../msg.js';
 import { register, type CastCtx, type Variant } from '../registry.js';
 import { rollDie, shuffle } from '../rng.js';
@@ -204,7 +204,13 @@ registerChoice('prismatic-bolt', (s, d, [pid]) => {
 
 register('prismatic-mist', {
   variants: (ctx) => squareTargets(ctx, 'sector', (p) => canHexAt(ctx.s, p)).map((t) => v(ctx.s, t, m('hex.placeAt', { pos: posKey((t as { pos: Pos }).pos) }))),
-  resolve: (s, f) => {
+  resolve: (s, f) => mist(s, f),
+});
+// a player-made card's createMist step (custom/blocks.ts v9, wiz-war-bf9s): the same cloud
+EXPANSION_STEP_RUNNERS.createMist = (s, f) => mist(s, f);
+
+function mist(s: GameState, f: Frame) {
+  {
     if (f.target.kind !== 'square' || !canHexAt(s, f.target.pos)) return;
     const c = f.target.pos;
     const squares = [c];
@@ -216,8 +222,8 @@ register('prismatic-mist', {
     }
     createEffect(s, f, { tokens: null, data: { mist: 'prismatic-mist', squares } });
     log(s, 'create', m('chaos.mist', { n: squares.length }), f.casterId, { squares });
-  },
-});
+  }
+}
 
 MISTS['prismatic-mist'] = (s, p) => {
   const n = rollDie(s, { roller: p.id, purpose: 'prismatic-mist' });

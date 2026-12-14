@@ -121,6 +121,7 @@ function stepText(st: Step): Msg {
     case 'lockDoor':
     case 'tradeLairs':
     case 'ugly':
+    case 'createMist':
       return m(`custom.text.${st.do}`);
     case 'toughen':
       return m('custom.text.toughen', { n: st.amount, turns: st.tokens });

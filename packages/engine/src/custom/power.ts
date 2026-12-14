@@ -92,6 +92,8 @@ function stepScore(s: Step): number {
       return 1;
     case 'tradeLairs':
       return 6;
+    case 'createMist':
+      return 3.5;
     case 'ugly':
       return 3.5;
     case 'toughen':

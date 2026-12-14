@@ -1,7 +1,7 @@
 // The sandbox screen (specs/012-card-creator US3): the normal game screen over a local match (sandboxGame.ts), the
 // AI's turns computed in a worker. Loaded lazily from the Workshop, with the game screen.
-import { applyActionMut, listActions, newGame, packUsesExpansions, RuleError, viewFor, type Action, type CustomCard, type GameState, type MatchConfig } from '@wizwar/engine';
-import { ensureSchools, packSchools, schoolsLoaded } from '../expansions';
+import { applyActionMut, listActions, newGame, packUsesSchools, RuleError, viewFor, type Action, type CustomCard, type GameState, type MatchConfig } from '@wizwar/engine';
+import { ensureSchools, schoolsLoaded } from '../expansions';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Api, St } from '../App';
 import { Game } from '../Game';
@@ -65,7 +65,7 @@ function aiMover() {
 
 /** A card that uses an expansion's mechanics (createHex) brings that code in before the practice match starts (wiz-war-pjh.5). */
 export default function Sandbox({ card, onBack }: { card: CustomCard; onBack: () => void }) {
-  const schools = packSchools(packUsesExpansions({ cards: [card] }));
+  const schools = packUsesSchools({ cards: [card] });
   const [ready, setReady] = useState(() => schoolsLoaded(schools));
   useEffect(() => {
     if (!ready) void ensureSchools(schools).then(() => setReady(true));

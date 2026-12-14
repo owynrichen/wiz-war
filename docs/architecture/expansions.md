@@ -149,7 +149,8 @@ flowchart LR
   checks). `App.tsx` loads the match's schools from the waiting room on (the chosen ones, or every school of its
   expansions when they're random; the view's `schools` once it starts) and waits for them before showing the match;
   `Replay.tsx` and the sandbox worker load `matchSchools(config)`; a pack whose cards use expansion steps
-  (`packUsesExpansions`) loads Hexcraft (`packSchools`: the hexes and their names).
+  loads exactly the school chunks they run (`packUsesSchools`: Hexcraft for hexes, Chaos for mists, Necromancy for its
+  objects, Mythology or Draconic for summons and relics, Grimoire for its steps).
 - Load order doesn't matter: expansion cards join the deck and hooks run in the `PLAYABLE_EXPANSION_SCHOOLS` order
   (`readyExpansionSchool`, `addHook`), the order Node loads them. A school not in a match never acts (its hooks look for
   its own cards, objects or creatures): `packages/client/test/schoolLoading.test.ts` replays every Malefic and Bestial
