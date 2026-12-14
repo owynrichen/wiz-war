@@ -3590,9 +3590,13 @@
       "image": null,
       "model": "assets/models/creature-drake.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "note": "Shapes and textures approved by Owyn Richen 2026-12-13; rig and animation in review (wiz-war-pjh.1.23/1.24).",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Shapes, textures and animation approved: \"look good, ship it\" (wiz-war-pjh.1.23/1.24)."
+      },
       "rev": "a250f0d0f8"
     },
     {
@@ -3601,9 +3605,13 @@
       "image": null,
       "model": "assets/models/creature-totem-spirit.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "note": "Shapes and textures approved by Owyn Richen 2026-12-13; rig and animation in review (wiz-war-pjh.1.23/1.24).",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Shapes, textures and animation approved: \"look good, ship it\" (wiz-war-pjh.1.23/1.24)."
+      },
       "rev": "2e378d1bce"
     },
     {
