@@ -472,8 +472,10 @@ if (part('replay')) {
   firstPerson.pitchRange = [looked.pitch, lookedUp.pitch];
   await page.keyboard.press('0');
   await settle();
-  // the camera rides the figure's glide: wait (bounded) for it to arrive at the wizard's eyes
-  fpp = await until(fpPose, nearWizard, 5000);
+  // the camera rides the figure's glide: wait (bounded) for it to arrive at the wizard's eyes. By now the seat has
+  // timed out and the AI plays it: on its turns the wizard may walk on (since the Drag-exposure term, wiz-war-rkc7, it
+  // steps off sight lines to its treasure), so allow for a turn's worth of steps before the figure is still again
+  fpp = await until(fpPose, nearWizard, 20000);
   firstPerson.afterMove = fpp;
   if (!nearWizard(fpp)) errors.push(`first person did not follow the wizard: ${JSON.stringify(fpp)}`);
   await fpShot('moved');
@@ -486,7 +488,7 @@ if (part('replay')) {
   if (mid.hidden) errors.push('first person: own figure hidden during the replay');
   await page.waitForFunction(() => !window.__wizwar3d.cam.replaying, null, { timeout: 20000 }).catch(() => errors.push('first-person replay did not end'));
   await settle();
-  fpp = await until(fpPose, (p) => nearWizard(p) && p.hidden === p.id, 10000);
+  fpp = await until(fpPose, (p) => nearWizard(p) && p.hidden === p.id, 30000);
   firstPerson.afterReplay = fpp;
   if (!nearWizard(fpp) || fpp.hidden !== fpp.id) errors.push(`first person did not return after the replay: ${JSON.stringify(fpp)}`);
   await fpShot('return');
