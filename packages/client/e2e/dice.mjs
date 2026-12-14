@@ -11,6 +11,9 @@ const view = process.env.VIEW === '3d' ? '3d' : '2d';
 const reduced = process.env.REDUCED === '1';
 const multi = process.env.MULTI === '1';
 const replay = process.env.REPLAY === '1';
+// DIE_GL_FAIL=1: the 3D die's canvas gets no WebGL context (as under software GL beside the board on CI): the painted
+// die must take its place and land (wiz-war-mn0m)
+const dieGlFail = process.env.DIE_GL_FAIL === '1';
 const [w, h] = (process.env.VIEWPORT ?? '1280x800').split('x').map(Number);
 const phone = w < 700;
 const SLOW = Number(process.env.E2E_SLOW ?? (process.env.CI ? 3 : 1));
@@ -19,7 +22,7 @@ const browser = await chromium.launch(view === '3d' ? { args: [gl, '--enable-web
 const ctx = () =>
   browser.newContext({ viewport: { width: w, height: h }, reducedMotion: reduced ? 'reduce' : 'no-preference', ...(phone ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) });
 const errors = [];
-const name = `dice ${view}${phone ? ' phone' : ''}${reduced ? ' reduced' : ''}${multi ? ' multiplayer' : ''}${replay ? ' replay' : ''}`;
+const name = `dice ${view}${phone ? ' phone' : ''}${reduced ? ' reduced' : ''}${multi ? ' multiplayer' : ''}${replay ? ' replay' : ''}${dieGlFail ? ' no die GL' : ''}`;
 const watch = (page) => page.on('pageerror', (e) => /Transition was (skipped|aborted)/.test(e.message) || errors.push(e.message));
 const shots = process.env.SHOTS;
 const check = async (what, fn) => {
@@ -32,16 +35,26 @@ const check = async (what, fn) => {
 };
 /** Every big die a page shows, recorded as it appears and as it lands (the checks then don't race its 1.5 s). */
 const record = (page) =>
-  page.addInitScript(() => {
+  page.addInitScript((glFail) => {
+    if (glFail) {
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+        return /webgl/.test(kind) && this.closest('.die-3d') ? null : get.call(this, kind, ...rest);
+      };
+    }
     window.__dice = [];
     new MutationObserver(() => {
       const el = document.querySelector('[data-testid="dice-roll"]');
+      // what became of the die (wiz-war-mn0m): each class it shows, and when it left
+      const prev = window.__dice.at(-1);
+      if (prev && prev.el !== el && !prev.goneAt) prev.goneAt = performance.now();
       if (!el) return;
       const last = window.__dice.at(-1);
       const entry =
         last && last.el === el
           ? last
-          : (window.__dice.push({ el, values: el.getAttribute('data-values'), tumbleMs: parseFloat(el.style.getPropertyValue('--die-tumble')), threeD: false, skip: false }), window.__dice.at(-1));
+          : (window.__dice.push({ el, values: el.getAttribute('data-values'), tumbleMs: parseFloat(el.style.getPropertyValue('--die-tumble')), threeD: false, skip: false, history: [] }), window.__dice.at(-1));
+      if (entry.history.at(-1)?.[0] !== el.className) entry.history.push([el.className, Math.round(performance.now())]);
       entry.threeD ||= !!el.querySelector('[data-testid="die-3d"]');
       entry.skip ||= !!el.querySelector('.dice-skip');
       if (el.querySelector('[data-testid="dice-result"]')) {
@@ -52,7 +65,7 @@ const record = (page) =>
       } else entry.tumbledAt ??= performance.now();
       entry.said = document.querySelector('[data-testid="dice-announce"]')?.textContent ?? '';
     }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true });
-  });
+  }, dieGlFail);
 const tick = async (loc, on = true) => {
   if ((await loc.isChecked()) !== on) await loc.click();
   await loc.page().waitForFunction(([el, want]) => el.checked === want, [await loc.elementHandle(), on], { timeout: 10000 });
@@ -161,7 +174,7 @@ async function seesTheRoll(page, who) {
   if (reduced && d.tumbledAt) throw new Error(`${who}: reduced motion still tumbles`);
   if (!reduced && !d.tumbledAt) throw new Error(`${who}: no tumble`);
   if (!/summoning/.test(d.caption ?? '')) throw new Error(`${who}: caption "${d.caption}"`);
-  if (view === '3d' && !d.threeD) throw new Error(`${who}: no 3D die`);
+  if (view === '3d' && !dieGlFail && !d.threeD) throw new Error(`${who}: no 3D die`);
   if (!/rolled 3 for summoning/.test(d.said)) throw new Error(`${who}: announced "${d.said}"`);
   if (!d.box || d.box.x < 0 || d.box.x + d.box.width > w + 1) throw new Error(`${who}: die off screen ${JSON.stringify(d.box)}`);
   // input goes through again within about a second (only the tumble takes taps); the wall clock is loose for busy CI

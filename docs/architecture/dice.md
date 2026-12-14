@@ -1,6 +1,6 @@
 # Dice rolls
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-14
 
 Every die in the game is a d4 rolled by the engine from the seeded PRNG, and every player (and spectator and
 replay) sees the same roll (beads `wiz-war-v0yq`).
@@ -72,4 +72,7 @@ sequenceDiagram
 
 Tests: `packages/engine/test/dieEvents.test.ts`, `packages/client/test/diceRoll.test.ts`, and the e2e
 `packages/client/e2e/dice.mjs` (suites `dice` with the replay, `dicePhone` under reduced motion, `diceMulti` with two
-players seeing the same number, `dice3d`), on `packages/client/e2e/dice-scenario.json` (a summon with the die fixed at 3).
+players seeing the same number, `dice3d`, and `dice3dNoGl`, where the 3D die's canvas gets no WebGL context and
+the painted die stands in), on `packages/client/e2e/dice-scenario.json` (a summon with the die fixed at 3).
+The 3D die has its own canvas; if it fails (no WebGL context to spare beside the board's), an error boundary in
+`DiceRoll.tsx` swaps in the painted die, so the roll still lands (wiz-war-mn0m).
