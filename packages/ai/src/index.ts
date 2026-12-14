@@ -143,7 +143,7 @@ function distances(s: GameState, p: PlayerState): Map<string, number> {
         const e = s.board.edges[k];
         if (!e) continue;
         if (e.kind === 'wall') cost += e.maxCracks === null ? 1000 : 10;
-        else if (e.kind === 'door' && e.homeOf !== p.id) cost += 6;
+        else if (e.kind === 'door' && e.homeOf !== p.id && !e.unlocked) cost += 6;
         if (e.overlay === 'fire') cost += 4;
       }
       if (cost >= 1000) continue;
