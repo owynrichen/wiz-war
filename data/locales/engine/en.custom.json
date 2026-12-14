@@ -7,7 +7,7 @@
   "custom.pushed": "{name} is pushed {n, plural, one {# square} other {# squares}}.",
   "custom.status": "{name} {status, select, strength {grows strong} shatter {can shatter walls and objects} invisible {turns invisible} adrenaline {may attack twice} featherweight {turns light as a feather} homunculus {is warded} shrink {shrinks to a tiny size} other {links their pain to their attackers}}.",
   "custom.text.join": "{a} {b}",
-  "custom.text.range": "{range, select, caster {in your square} adjacent {next to you} los {in line of sight} other {anywhere}}",
+  "custom.text.range": "{range, select, caster {in your square} adjacent {next to you} los {in line of sight} sector {in your sector} other {anywhere}}",
   "custom.text.target.wizard": "{who, select, self {Target yourself} any {Target any wizard} other {Target another wizard}} {range}.",
   "custom.text.target.wizardOrObject": "Target a wizard, creature or object {range}.",
   "custom.text.target.square": "Target a square {range}.",

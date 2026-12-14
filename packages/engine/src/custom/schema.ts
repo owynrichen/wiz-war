@@ -25,7 +25,7 @@ import type { CardData, CardType, Duration, Range } from '../types.js';
 export const CARD_SCHEMA = 'wizwar-card@1';
 export const PACK_SCHEMA = 'wizwar-pack@1';
 /** Behaviour version: a change that alters what an existing card does bumps it and keeps the old path (plan.md §5). */
-export const INTERPRETER = 10;
+export const INTERPRETER = 11;
 
 export const LIMITS = {
   name: 32,
@@ -42,6 +42,8 @@ export const LIMITS = {
   small: 6,
   push: 3,
   statusTokens: 5,
+  /** a random-energy card's printed bonus (a die is added) */
+  randomBonus: 4,
   cardBytes: 4 * 1024,
   packBytes: 64 * 1024,
 } as const;
@@ -104,6 +106,9 @@ export interface CustomCard {
   behavior: Behavior;
   /** v5 (specs/016-workshop-improvements): how it looks and sounds in play; absent plays the defaults */
   fx?: CardFx;
+  /** v11 (wiz-war-bf9s group 5), energy cards: random (a die plus the printed bonus, as Chaos's) or flash (never boosts
+   * speed, as Draconic's); both are Malefic Curses / Bestial Forces rules, on in a match with the pack */
+  energyKind?: 'random' | 'flash';
 }
 
 export interface CustomPack {
@@ -130,6 +135,10 @@ export const CUSTOM_EXTRA_TRAITS = EXTRA_TRAITS;
 /** Types an attack may add (v10, wiz-war-bf9s group 4): creatureAttack - cast through a creature you control as its
  * attack (Bestial Forces' rule, creatures.ts castVia). */
 export const CUSTOM_EXTRA_TYPES = ['creatureAttack'] as const;
+/** Ranges a player-made card may use: the base four and, from v11, the same sector (Malefic Curses' range). */
+export const CUSTOM_RANGES = [...RANGES, 'sector'] as const;
+/** Whether a card uses what interpreter 11 added: random or flash energy, or the same-sector range. */
+const usesV11 = (c: CustomCard | undefined) => !!c && (c.energyKind !== undefined || c.range === 'sector' || (Array.isArray(c.ranges) && c.ranges.includes('sector')));
 const isCreatureAttack = (c: CustomCard | undefined) => Array.isArray(c?.types) && (c.types as string[]).includes('creatureAttack');
 
 export const CUSTOM_ID = /^u-[a-z0-9]{10}$/;
@@ -198,8 +207,10 @@ export function validateCustomCard(c: CustomCard): CustomIssue[] {
   need(isIn(CARD_TYPES, c.type), 'type', 'type');
   need(Array.isArray(c.types) && c.types.length > 0 && c.types.every((t) => isIn(CARD_TYPES, t) || (c.type === 'attack' && isIn(CUSTOM_EXTRA_TYPES, t))) && c.types.includes(c.type), 'types', 'types');
   const energy = c.type === 'energy';
-  need(energy ? c.range === null : isIn(RANGES, c.range), 'range', 'range');
-  need(Array.isArray(c.ranges) && c.ranges.every((r) => isIn(RANGES, r)) && (energy ? c.ranges.length === 0 : c.ranges.includes(c.range as never)), 'ranges', 'range');
+  need(energy ? c.range === null : isIn(CUSTOM_RANGES, c.range), 'range', 'range');
+  need(Array.isArray(c.ranges) && c.ranges.every((r) => isIn(CUSTOM_RANGES, r)) && (energy ? c.ranges.length === 0 : c.ranges.includes(c.range as never)), 'ranges', 'range');
+  need(c.energyKind === undefined || (energy && (c.energyKind === 'random' || c.energyKind === 'flash')), 'energyKind', 'energyKind');
+  need(c.energyKind !== 'random' || (isInt(c.energyValue) && c.energyValue <= LIMITS.randomBonus), 'energyValue', 'between', { min: 1, max: LIMITS.randomBonus });
   need(energy ? c.duration === null : isIn(DURATIONS, c.duration), 'duration', 'duration');
   need(Array.isArray(c.traits) && c.traits.every((t) => isIn(TRAITS, t) || isIn(CUSTOM_EXTRA_TRAITS, t)) && new Set(c.traits).size === c.traits.length, 'traits', 'traits');
   // a relic is an item (one relic or one treasure: Bestial Forces' rule, wiz-war-bf9s)
@@ -299,6 +310,7 @@ export function validatePack(p: CustomPack): CustomIssue[] {
   cards.forEach((c, i) => need(!(p.interpreter < 6 && c?.behavior?.kind === 'blocks' && needsV6(c.behavior)), `cards.${i}.behavior`, 'interpreter'));
   cards.forEach((c, i) => need(!(p.interpreter < 8 && Array.isArray(c?.traits) && c.traits.includes('Relic')), `cards.${i}.traits`, 'interpreter'));
   cards.forEach((c, i) => need(!(p.interpreter < 10 && isCreatureAttack(c)), `cards.${i}.types`, 'interpreter'));
+  cards.forEach((c, i) => need(!(p.interpreter < 11 && usesV11(c)), `cards.${i}`, 'interpreter'));
   // later steps each name the interpreter they came with (STEP_SINCE)
   cards.forEach((c, i) => need(!(c?.behavior?.kind === 'blocks' && requiredInterpreter(c.behavior) > p.interpreter), `cards.${i}.behavior`, 'interpreter'));
   need(new TextEncoder().encode(JSON.stringify(p)).length <= LIMITS.packBytes, 'pack', 'tooBig');
@@ -325,6 +337,7 @@ export function toCardData(c: CustomCard): CardData {
     images: [],
     custom: true,
     ...(c.fx ? { fx: structuredClone(c.fx) } : {}),
+    ...(c.energyKind ? { energyKind: c.energyKind } : {}),
     ...(b.kind === 'builtin' ? { implKey: b.of, variantOf: c.clonedFrom ?? baseDefFor(b.of)?.id, params: { ...b.params } } : {}),
     ...(b.kind === 'blocks' && b.item?.modifiers?.length ? { itemMods: Object.fromEntries(b.item.modifiers.map((x) => [x.stat, x.add])) } : {}),
   };
@@ -355,8 +368,16 @@ export function packUsesSchools(p: { cards?: CustomCard[] } | null | undefined):
   for (const c of p?.cards ?? []) {
     if (c?.behavior?.kind === 'blocks') for (const x of behaviourSchools(c.behavior)) out.add(x);
     if ((Array.isArray(c?.traits) && c.traits.includes('Relic')) || isCreatureAttack(c)) out.add('Mythology');
+    // a random-energy roll is logged with Chaos's message
+    if (c?.energyKind === 'random') out.add('Chaos');
   }
   return [...out];
+}
+
+/** Whether a match with this pack runs the expansion rules (their hooks and checks run only with `expansions` set):
+ * any expansion school other than Hexcraft (hexes run without it, as before), flash energy or the same-sector range. */
+export function packTurnsRulesOn(p: { cards?: CustomCard[] } | null | undefined): boolean {
+  return packUsesSchools(p).some((x) => x !== 'Hexcraft') || (p?.cards ?? []).some((c) => c?.energyKind === 'flash');
 }
 
 /** The expansions whose code a pack's cards need (wiz-war-pjh.5): the client loads it before running them. */
@@ -365,6 +386,8 @@ export function packUsesExpansions(p: { cards?: CustomCard[] } | null | undefine
   for (const c of p?.cards ?? []) {
     if (c?.behavior?.kind === 'blocks') for (const e of behaviourExpansions(c.behavior)) out.add(e);
     if ((Array.isArray(c?.traits) && c.traits.includes('Relic')) || isCreatureAttack(c)) out.add('bestial-forces');
+    if (c?.energyKind === 'random') out.add('malefic-curses');
+    if (c?.energyKind === 'flash') out.add('bestial-forces');
   }
   return [...out];
 }

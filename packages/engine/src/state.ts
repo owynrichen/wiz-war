@@ -2,7 +2,7 @@ import { ENGINE_MESSAGES, both, list, m, type Text } from './msg.js';
 import { buildBoard, layoutOrigins } from './board.js';
 import { ALL_CARDS, BASE_SCHOOLS, CARD_DEFS, COLORS, EXPANSION_CARDS, READY_EXPANSION_SCHOOLS, SECTORS, selectableSchools } from './data.js';
 import { applyScenario } from './scenario.js';
-import { installCustomCards, packUsesSchools } from './custom/schema.js';
+import { installCustomCards, packTurnsRulesOn } from './custom/schema.js';
 import ninthDeck from '../../../data/cards/decks/ninth-edition.json';
 import { hashSeed, randomInt, shuffle } from './rng.js';
 import type { CardData, GameEvent, GameState, MatchConfig, PlayerId, PlayerState, SectorPlacement } from './types.js';
@@ -84,7 +84,7 @@ export function createGame(config: MatchConfig): GameState {
   // a player-made pack whose cards use an expansion's mechanics (summons, Shrink, Heal...) turns the expansion rules on
   // (their hooks run only when `expansions` is set), without adding any expansion school to the deck (wiz-war-hyq5); a
   // pack whose only such step etches hexes keeps the plain rules, as before (hexes run without the expansion flag)
-  if (!config.expansions && config.customCards && packUsesSchools(config.customCards.pack).some((x) => x !== 'Hexcraft')) config = { ...config, expansions: [] };
+  if (!config.expansions && config.customCards && packTurnsRulesOn(config.customCards.pack)) config = { ...config, expansions: [] };
   const n = config.players.length;
   if (n < 2 || n > 4) throw new Error('Wiz-War supports 2-4 players');
   const { rngHolder, colors, rotations } = seatRolls(config);

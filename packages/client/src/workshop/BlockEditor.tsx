@@ -33,7 +33,7 @@ import {
 import { label, t, traitName } from '../i18n';
 import { Button, IconButton } from '../ui';
 
-const RANGES = ['caster', 'adjacent', 'los', 'anywhere'] as const;
+const RANGES = ['caster', 'adjacent', 'los', 'sector', 'anywhere'] as const;
 
 function Select<T extends string>({ label: text, value, options, onChange, name }: { label: string; value: T; options: readonly T[]; onChange: (v: T) => void; name: (v: T) => string }) {
   const id = useId();
