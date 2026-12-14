@@ -5,8 +5,8 @@ import grimoire from '../../../../data/cards/expansions/grimoire.json';
 import grimoireMessages from '../../../../data/locales/engine/en.grimoire.json';
 import { DELTA, edgeKeyOf, manhattan, posKey, samePos, SECTOR_SIZE, step } from '../board.js';
 import { readyExpansionSchool } from '../data.js';
-import { adjustSpeed, checkWin } from '../engine.js';
-import { addHook, AFTER_DAMAGE, AFTER_FRAME, PUNCH_DAMAGE, CARRY_BLOCKED, CREATURE_RULES, FIRE_IN, SPEED, SQUARES_MOVED, type SquareMove } from '../hooks.js';
+import { adjustSpeed, checkWin, respondentsFor } from '../engine.js';
+import { addHook, AFTER_DAMAGE, AFTER_FRAME, BEFORE_HIT, PUNCH_DAMAGE, CARRY_BLOCKED, CREATURE_RULES, FIRE_IN, SPEED, SQUARES_MOVED, type SquareMove } from '../hooks.js';
 import { ENGINE_MESSAGES, m } from '../msg.js';
 import { hasImpl, register, type CastCtx, type Variant } from '../registry.js';
 import { canSee, checkStep, createEffect, damageWizard, dropTreasure, endEffect, enterSquare, healWizard, moveOne } from '../rules.js';
@@ -544,6 +544,91 @@ addHook(AFTER_DAMAGE, 'Grimoire', (s, targetId, dealt, info) => {
   log(s, 'heal', m('grimoire.shadowstone.heal', { name: src.name, n: dealt }), src.id);
 });
 register('shadowstone', { resolve: () => {} });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Counters and self (420k.14): Reflection, Heal, Power Run
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** An attack spell aimed at this wizard alone (not an area, not several targets, not a punch or a creature's). */
+const aimedOnlyAt = (s: GameState, f: Frame, pid: PlayerId) =>
+  f.kind === 'card' &&
+  f.isAttack &&
+  !f.canceled &&
+  !f.params?.via &&
+  cardDef(s, f.cardId).type === 'attack' &&
+  f.target.kind === 'wizard' &&
+  f.target.playerId === pid &&
+  !f.mods.area &&
+  !f.mods.targets &&
+  f.casterId !== pid;
+
+register('reflection', {
+  counterVariants: (ctx, f) => (aimedOnlyAt(ctx.s, f, ctx.casterId) ? [{ target: { kind: 'spell', frameId: f.id }, label: m('grimoire.reflection.counter') }] : []),
+  resolve: (s, f) => {
+    if (f.target.kind !== 'spell') return;
+    const id = f.target.frameId;
+    const atk = s.stack.find((x) => x.id === id);
+    const me = player(s, f.casterId);
+    if (!atk || atk.canceled || atk.target.kind !== 'wizard' || atk.target.playerId !== me.id) return;
+    const caster = player(s, atk.casterId);
+    atk.target = { kind: 'wizard', playerId: caster.id };
+    // the reflector counts as the attacker (a kill scores for them); the caster may now respond to their own spell
+    atk.mods.reflectedBy = me.id;
+    atk.queue = respondentsFor(s, atk).filter((p) => p !== me.id);
+    if (caster.alive && !atk.queue.includes(caster.id)) atk.queue.unshift(caster.id);
+    log(s, 'reflect', m('grimoire.reflection.log', { name: me.name, caster: caster.name }), me.id, { frameId: atk.id });
+  },
+});
+
+register('heal', {
+  counterVariants: (ctx, f) =>
+    f.isSpell &&
+    !f.canceled &&
+    f.casterId !== ctx.casterId &&
+    (attackedBy(ctx.s, f, ctx.casterId) || (f.target.kind === 'wizard' && f.target.playerId === ctx.casterId)) &&
+    !f.mods.healFor?.includes(ctx.casterId)
+      ? [{ target: { kind: 'spell', frameId: f.id }, label: m('grimoire.heal.counter') }]
+      : [],
+  resolve: (s, f) => {
+    if (f.target.kind !== 'spell') return;
+    const id = f.target.frameId;
+    const atk = s.stack.find((x) => x.id === id);
+    if (!atk) return;
+    atk.mods.healFor = [...(atk.mods.healFor ?? []), f.casterId];
+    log(s, 'heal', m('grimoire.heal.log', { name: player(s, f.casterId).name }), f.casterId);
+  },
+});
+// magical damage from a spell answered by Heal heals instead (after Shield's reduction)
+addHook(BEFORE_HIT, 'Grimoire', (s, f, pid, amount, info) => {
+  if (!f.mods.healFor?.includes(pid) || !info?.magical || amount <= 0) return amount;
+  const red = f.reduce[pid] ?? 0;
+  const heal = Math.max(0, amount - red);
+  if (red) f.reduce[pid] = Math.max(0, red - amount);
+  if (heal) {
+    healWizard(s, pid, heal);
+    log(s, 'heal', m('grimoire.heal.healed', { name: player(s, pid).name, n: heal }), pid);
+  }
+  return 0;
+});
+
+register('power-run', {
+  variants: (ctx) => {
+    const me = player(ctx.s, ctx.casterId);
+    if (ctx.s.turn.stunned && ctx.s.turn.attacked) return [];
+    const out: Variant[] = [];
+    for (let n = 1; n <= Math.min(4, me.life - 1); n++) out.push(v(ctx.s, { kind: 'wizard', playerId: me.id }, m('grimoire.powerRun.variant', { n }), { n }));
+    return out;
+  },
+  resolve: (s, f) => {
+    const me = player(s, f.casterId);
+    const n = Math.min(Number(f.params.n) || 0, 4, me.life - 1);
+    if (n <= 0 || !me.alive) return;
+    // losing life, not damage: nothing reduces, evades or turns it back
+    me.life -= n;
+    if (s.players[s.turn.active]?.id === me.id && s.turn.phase === 'moveCast') s.turn.movement += n;
+    log(s, 'powerRun', m('grimoire.powerRun.log', { name: me.name, n }), me.id);
+  },
+});
 
 // the card beads register their rules above this line
 /** The Grimoire cards still without rules code (empty once the school is built). */

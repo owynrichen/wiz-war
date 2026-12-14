@@ -313,7 +313,7 @@ function hasCounters(s: GameState, pid: PlayerId, frame: Frame): boolean {
 // Stack
 // ---------------------------------------------------------------------------
 
-function respondentsFor(s: GameState, f: Frame): PlayerId[] {
+export function respondentsFor(s: GameState, f: Frame): PlayerId[] {
   const n = s.players.length;
   const out: PlayerId[] = [];
   for (let i = 0; i < n; i++) {
@@ -680,7 +680,7 @@ export function hitWizard(s: GameState, f: Frame, pid: PlayerId, amount: number,
     log(s, 'evade', m('log.evades', { name: t.name, spell: frameLabel(s, f) }), pid);
     return 0;
   }
-  if (s.config.expansions) for (const h of BEFORE_HIT) amount = h(s, f, pid, amount);
+  if (s.config.expansions) for (const h of BEFORE_HIT) amount = h(s, f, pid, amount, { magical: opts.magical ?? true });
   const red = opts.exact ? 0 : (f.reduce[pid] ?? 0);
   const dmg = amount - red;
   if (red) f.reduce[pid] = Math.max(0, red - amount);
@@ -692,7 +692,8 @@ export function hitWizard(s: GameState, f: Frame, pid: PlayerId, amount: number,
   const dealt = damageWizard(s, pid, dmg, {
     magical: opts.magical ?? true,
     element: opts.element,
-    sourceId: f.casterId,
+    // Classic Grimoire Reflection: whoever turned the attack back counts as its source
+    sourceId: f.mods.reflectedBy ?? f.casterId,
     isAttack: opts.isAttack ?? f.isAttack,
     sourcePos: opts.sourcePos ?? casterPos,
     exact: opts.exact,

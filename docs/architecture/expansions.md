@@ -69,6 +69,12 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   `checkWin` after a treasure moves, so one pulled into the caster's home scores at once; a Drake's treasure can't be
   pulled) and Shadowstone (the new `AFTER_DAMAGE` hook, called for wizards in `damageWizard` and for creatures in
   `damageCreature`: physical damage its carrier deals heals them).
+- **Built (wiz-war-420k.14)**: Reflection (a counter on an attack spell aimed only at its caster: the frame's target
+  becomes the attacker, `f.mods.reflectedBy` makes the reflector the damage's source, so a kill scores for them, and
+  the frame's respond queue is rebuilt with `respondentsFor` so the attacker may answer), Heal (marks the frame
+  `f.mods.healFor`; a `BEFORE_HIT` hook, which now also gets `{ magical }`, turns magical damage after Shield into
+  life) and Power Run (1-4 life, never the last, for as many movement points; life lost, not damage). With all 16
+  cards built, Grimoire is in `PLAYABLE_EXPANSION_SCHOOLS` and readies itself, so the lobby offers Classic Grimoire.
 - **Planned**: the Bestial Forces Library, rules and tutorial (wiz-war-pjh.1.12); the rules section is a stub.
 
 ## Data and loading

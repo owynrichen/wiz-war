@@ -49,7 +49,7 @@ describe('expansion schools loaded one by one', () => {
   it('keeps expansion cards and hooks in the schools’ fixed order whatever the load order', async () => {
     const { core, exp } = await fresh();
     const hooks = await import('@wizwar/engine/src/hooks.js');
-    for (const x of ['Draconic', 'Chaos', 'Totem', 'Hexcraft', 'Mythology', 'Necromancy']) await exp.ensureSchools([x]);
+    for (const x of ['Draconic', 'Grimoire', 'Chaos', 'Totem', 'Hexcraft', 'Mythology', 'Necromancy']) await exp.ensureSchools([x]);
     const order = [...new Set(core.EXPANSION_CARDS.map((c) => c.school))];
     expect(order).toEqual([...core.PLAYABLE_EXPANSION_SCHOOLS]);
     const reversed = { turnStart: hooks.TURN_START.slice(), beforeHit: hooks.BEFORE_HIT.slice() };

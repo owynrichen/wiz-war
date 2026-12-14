@@ -367,3 +367,61 @@ describe('Classic Grimoire items and attacks (420k.10)', () => {
     expect(P(s, 'p0').life).toBe(11);
   });
 });
+
+describe('Classic Grimoire counters and self (420k.14)', () => {
+  const open = () => {
+    const s = setup();
+    s.config.expansions = ['classic-grimoire'];
+    clearWalls(s);
+    s.board.closedSeams = ['we', 'ns'];
+    place(s, 'p0', { x: 2, y: 2 });
+    place(s, 'p1', { x: 5, y: 2 });
+    return s;
+  };
+
+  it('Reflection turns an attack back on its caster, and the reflector scores the kill', () => {
+    const s = open();
+    P(s, 'p0').life = 4;
+    const fb = give(s, 'p0', 'elemental-fireball');
+    const r = give(s, 'p1', 'grimoire-reflection');
+    act(s, 'p0', { type: 'cast', cardId: fb, target: { kind: 'wizard', playerId: 'p1' } });
+    act(s, 'p1', { type: 'respond', cardId: r, target: { kind: 'spell', frameId: s.stack[0].id } });
+    pass(s);
+    expect(P(s, 'p1').life).toBe(15);
+    expect(P(s, 'p0').alive).toBe(false);
+    expect(P(s, 'p1').killVP).toBe(1);
+  });
+
+  it('Heal turns magical damage into life', () => {
+    const s = open();
+    P(s, 'p1').life = 10;
+    const fb = give(s, 'p0', 'elemental-fireball');
+    const h = give(s, 'p1', 'grimoire-heal');
+    act(s, 'p0', { type: 'cast', cardId: fb, target: { kind: 'wizard', playerId: 'p1' } });
+    act(s, 'p1', { type: 'respond', cardId: h, target: { kind: 'spell', frameId: s.stack[0].id } });
+    pass(s);
+    expect(P(s, 'p1').life).toBe(15);
+  });
+
+  it('Power Run trades life for movement, never the last point', () => {
+    const s = open();
+    const c = give(s, 'p0', 'grimoire-power-run');
+    const mv = s.turn.movement;
+    act(s, 'p0', { type: 'cast', cardId: c, target: { kind: 'wizard', playerId: 'p0' }, params: { n: 3 } });
+    pass(s);
+    expect(P(s, 'p0').life).toBe(12);
+    expect(s.turn.movement).toBe(mv + 3);
+    P(s, 'p0').life = 2;
+    const c2 = give(s, 'p0', 'grimoire-power-run');
+    const ns = listActions(s, 'p0')
+      .filter((a) => a.action.type === 'cast' && (a.action as { cardId: string }).cardId === c2)
+      .map((a) => (a.action as { params: { n: number } }).params.n);
+    expect(ns).toEqual([1]);
+  });
+
+  it('the school is complete and ready', () => {
+    expect(GRIMOIRE_MISSING).toEqual([]);
+    expect(READY_EXPANSION_SCHOOLS.has('Grimoire')).toBe(true);
+    expect(selectableSchools(['classic-grimoire'])).toContain('Grimoire');
+  });
+});

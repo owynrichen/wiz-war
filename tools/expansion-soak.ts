@@ -8,7 +8,7 @@
 //     [--options refillHand,treasuresOnLair]   optional rules on in every game (specs/018 9th edition options)
 import { writeFileSync } from 'node:fs';
 import { monitorEventLoopDelay, PerformanceObserver } from 'node:perf_hooks';
-import { EXPANSIONS, PLAYABLE_EXPANSION_SCHOOLS, SELECTABLE_SCHOOLS, selectableSchools, type ExpansionId } from '../packages/engine/src/index.js';
+import { EXPANSIONS, PLAYABLE_EXPANSION_SCHOOLS, PROTOCOL_VERSION, SELECTABLE_SCHOOLS, selectableSchools, type ExpansionId } from '../packages/engine/src/index.js';
 import { chooseAction, type AIStyle } from '../packages/ai/src/index.js';
 import { MatchManager, type MatchSettings } from '../packages/server/src/match.js';
 
@@ -50,14 +50,14 @@ function setup(seed: number): { players: number; settings: Partial<MatchSettings
   const pick = (n: number, from: string[]) => [...from].sort((a, b) => ((a.length * 7 + seed) % 11) - ((b.length * 7 + seed) % 11) || a.localeCompare(b)).slice(0, n);
   let schools: string[];
   if (base) schools = pick(3 + (seed % 2), pool);
-  else if (kind === 0) schools = [mc[seed % 3], ...pick(2, SELECTABLE_SCHOOLS)];
+  else if (kind === 0) schools = [mc[seed % mc.length], ...pick(2, SELECTABLE_SCHOOLS)];
   else if (kind === 1) schools = mc;
   else
     schools = [
-      mc[seed % 3],
+      mc[seed % mc.length],
       ...pick(
         1 + (seed % 3),
-        pool.filter((x) => x !== mc[seed % 3]),
+        pool.filter((x) => x !== mc[seed % mc.length]),
       ),
     ];
   return { players, settings: { ...exp, optionalRules, schools }, label: kind === 1 ? 'all-three' : kind === 0 ? 'one-school' : 'mix' };
@@ -92,7 +92,7 @@ for (let seed = start; seed < start + games; seed++) {
   try {
     const guests = Array.from({ length: players }, (_, i) => {
       const g = mgr.resolveGuest(undefined, `Soak ${i}`);
-      g.protocol = 4;
+      g.protocol = PROTOCOL_VERSION;
       return g;
     });
     const match = mgr.create(guests[0].id, { maxPlayers: players, aiFill: null, reconnectSeconds: 600 });
