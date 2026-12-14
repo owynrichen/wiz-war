@@ -82,6 +82,47 @@ describe('match persistence', () => {
     expect((restored.seats[0] as any).connected).toBe(true);
   });
 
+  it('keeps Refill to 7 through each setup path and a restart (wiz-war-qwx6)', () => {
+    // the waiting room's "9th edition feel" preset patch (WaitingRoom.tsx), as sent by configure
+    const preset = { heavyItems: true, permanentCreations: true, refillHand: true, treasuresOnLair: true, reattackAfterCounter: true };
+    const paths: [string, (m: MatchManager, gid: string) => string][] = [
+      ['create (vs AI)', (m, gid) => m.create(gid, { maxPlayers: 2, aiFill: 'casual', optionalRules: { refillHand: true } }).id],
+      [
+        'configure preset (waiting room, vs AI)',
+        (m, gid) => {
+          const id = m.create(gid, { maxPlayers: 2, aiFill: 'casual' }).id;
+          m.configure(gid, id, { settings: { optionalRules: preset } });
+          return id;
+        },
+      ],
+      [
+        'configure single box (pass-and-play / online seats)',
+        (m, gid) => {
+          const id = m.create(gid, { maxPlayers: 2, aiFill: null }).id;
+          m.configure(gid, id, { settings: { optionalRules: { refillHand: true } } });
+          m.configure(gid, id, { seats: [{ index: 1, seat: 'casual' }] });
+          return id;
+        },
+      ],
+    ];
+    for (const [name, make] of paths) {
+      const store = new MemoryStore();
+      const a = manager(store);
+      const g = a.m.resolveGuest(undefined, 'Refill');
+      const id = make(a.m, g.id);
+      a.m.start(g.id, id, 'refill-seed');
+      const match = a.m.matches.get(id)!;
+      expect(match.state!.options.refillHand, name).toBe(true);
+      expect(
+        match.state!.players.map((p) => p.hand.length),
+        name,
+      ).toEqual([7, 7]);
+      const restored = manager(store).m.matches.get(id)!;
+      expect(restored.settings.optionalRules.refillHand, name).toBe(true);
+      expect(restored.state!.options.refillHand, name).toBe(true);
+    }
+  });
+
   it('applies the disconnect policy to players who do not return after a restart', () => {
     const store = new MemoryStore();
     const a = manager(store);

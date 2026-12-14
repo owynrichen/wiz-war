@@ -514,7 +514,7 @@ export function Game({
                 <div className="discard-hint">
                   {!view.turn.flags.discarded && (
                     <p className="small">
-                      {hints && t('game.discardHint')}{' '}
+                      {view.options?.refillHand ? t('game.refillHint') : hints && t('game.discardHint')}{' '}
                       {discardSel.length > 0 && <button onClick={() => (api.act({ type: 'discard', cardIds: discardSel }), setDiscardSel([]))}>{t('game.discardN', { n: discardSel.length })}</button>}
                     </p>
                   )}
@@ -799,8 +799,15 @@ export function Game({
       )}
       {myTurn && view.turn.phase === 'discardDraw' && mine?.hand && (
         <div ref={actionBar} className="action-bar discard-draw" role="group" aria-label={t('game.actions')}>
+          {/* marked cards are discarded before the draw is offered: a draw ends the turn, and its count (Refill to 7
+              especially) depends on what was discarded (wiz-war-qwx6) */}
+          {!view.turn.flags.discarded && discardSel.length > 0 && (
+            <Button className="primary" onClick={() => (api.act({ type: 'discard', cardIds: discardSel }), setDiscardSel([]))}>
+              {t('game.discardN', { n: discardSel.length })}
+            </Button>
+          )}
           {actions
-            .filter((a) => a.kind === 'draw')
+            .filter((a) => a.kind === 'draw' && (view.turn.flags.discarded || !discardSel.length))
             .map((a, i) => (
               <Button key={i} size={i === 0 ? 'md' : 'sm'} className={i === 0 ? 'primary' : ''} data-tutorial="draw" onClick={() => run(a.action)}>
                 {engineText(a)}

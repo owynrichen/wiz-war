@@ -116,6 +116,38 @@ describe('optional rules', () => {
       ),
     ).toBe(2);
   });
+  it('Refill to 7 refills on later turns, after a discard, not just the opening deal (wiz-war-qwx6)', () => {
+    const s = newGame({
+      seed: 3,
+      side: 'A',
+      options: { refillHand: true },
+      players: [
+        { id: 'p0', name: 'A' },
+        { id: 'p1', name: 'B' },
+      ],
+    });
+    expect(P(s, 'p0').hand).toHaveLength(7);
+    const maxOffered = (pid: string) =>
+      Math.max(
+        ...listActions(s, pid)
+          .filter((a) => a.kind === 'draw')
+          .map((a) => (a.action as { count: number }).count),
+      );
+    // turn 1: a full opening hand has nothing to draw
+    act(s, 'p0', { type: 'endMoveCast' });
+    expect(maxOffered('p0')).toBe(0);
+    act(s, 'p0', { type: 'draw', count: 0 });
+    // p1's turn, then p0's second turn: discard 3, then refill all 3
+    act(s, 'p1', { type: 'endMoveCast' });
+    act(s, 'p1', { type: 'draw', count: 0 });
+    expect(s.players[s.turn.active].id).toBe('p0');
+    act(s, 'p0', { type: 'endMoveCast' });
+    act(s, 'p0', { type: 'discard', cardIds: P(s, 'p0').hand.slice(0, 3) });
+    expect(P(s, 'p0').hand).toHaveLength(4);
+    expect(maxOffered('p0')).toBe(3);
+    act(s, 'p0', { type: 'draw', count: 3 });
+    expect(P(s, 'p0').hand).toHaveLength(7);
+  });
   it('Treasures on the Lair: both treasures start on the home base (R-08)', () => {
     const cfg = (options: Record<string, boolean>) =>
       newGame({
