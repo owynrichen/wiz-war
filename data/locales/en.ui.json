@@ -193,6 +193,7 @@
   "game.endMoveCast": "End Move & Cast",
   "game.discardHint": "Click cards in your hand to mark them for discard, then draw.",
   "game.discardN": "Discard {n}",
+  "game.refillHint": "Refill to 7: mark cards in your hand and discard them first, then draw back up to your hand limit.",
   "game.castHere": "Cast from here",
   "game.astral": "Astral Projection",
   "game.astralHelp": "Discard Astral Projection to cast from an empty square within 3",

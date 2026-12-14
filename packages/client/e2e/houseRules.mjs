@@ -67,6 +67,24 @@ await check('a match with the preset starts with 7 cards', async () => {
   // the AI may move first: the human's hand is 7 until their own first draw
   await a.waitForFunction(() => document.querySelectorAll('.hand .card').length === 7, null, { timeout: 15000 });
 });
+await check('the hand refills to 7 after a discard on later turns, not just the opening deal (wiz-war-qwx6)', async () => {
+  for (const [turn, k] of [
+    [1, 3],
+    [2, 2],
+  ]) {
+    await a.getByRole('button', { name: 'End Move & Cast' }).click({ timeout: 60000 });
+    const bar = a.locator('.action-bar.discard-draw');
+    await bar.waitFor({ timeout: 15000 });
+    const cards = a.locator('.hand .card');
+    for (let i = 0; i < k; i++) await cards.nth(i).click();
+    await bar.getByRole('button', { name: `Discard ${k}` }).click();
+    await a.waitForFunction((n) => document.querySelectorAll('.hand .card').length === n, 7 - k, { timeout: 10000 });
+    const draw = bar.getByRole('button', { name: new RegExp(`^Draw ${k} card`) });
+    if (!(await draw.isVisible())) throw new Error(`turn ${turn}: no "Draw ${k}" refill offered`);
+    await draw.click();
+    await a.waitForFunction(() => document.querySelectorAll('.hand .card').length === 7, null, { timeout: 10000 });
+  }
+});
 await browser.close();
 if (errors.length) {
   console.error(`houseRules${phone ? ' (phone)' : ''}: FAIL\n- ${errors.join('\n- ')}`);
