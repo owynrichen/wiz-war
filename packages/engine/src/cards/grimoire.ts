@@ -684,6 +684,17 @@ EXPANSION_STEP_RUNNERS.openSeams = (s, f) => {
   log(s, 'global', m('grimoire.renew.log'), f.casterId);
 };
 EXPANSION_STEP_RUNNERS.reflect = (s, f) => reflect(s, f);
+EXPANSION_STEP_RUNNERS.shadowWall = (s, f) => {
+  if (f.target.kind === 'edge') raiseShadow(s, f, f.target.key);
+};
+EXPANSION_STEP_RUNNERS.waterWave = (s, f) => wave(s, f);
+EXPANSION_STEP_RUNNERS.tradeLairs = (s, f) => {
+  if (f.target.kind !== 'wizard') return;
+  const foe = player(s, f.target.playerId);
+  if (!foe.alive || !player(s, f.casterId).alive || foe.id === f.casterId) return;
+  tradeLairs(s, f.casterId, foe.id);
+  log(s, 'tradeLairs', m('grimoire.tradeLairs.log', { name: player(s, f.casterId).name, foe: foe.name }), f.casterId, { with: foe.id });
+};
 EXPANSION_STEP_RUNNERS.healInstead = (s, f) => healInstead(s, f);
 BLOCK_EFFECT_END.push((s, _id, e) => {
   const seam = e?.data?.seam as string | undefined;

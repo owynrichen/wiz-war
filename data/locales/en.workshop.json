@@ -304,5 +304,10 @@
   "workshop.block.creature.grendel": "Grendel",
   "workshop.block.creature.boggart": "Boggart",
   "workshop.block.creature.minotaur": "Minotaur",
-  "workshop.block.creature.drake": "Drake"
+  "workshop.block.creature.drake": "Drake",
+  "workshop.block.do.shadowWall": "Shadow curtain (Classic Grimoire)",
+  "workshop.block.do.waterWave": "Wave of water (Classic Grimoire)",
+  "workshop.block.do.unlockDoor": "Unlock the door",
+  "workshop.block.do.lockDoor": "Lock the door again",
+  "workshop.block.do.tradeLairs": "Trade home bases (Classic Grimoire)"
 }

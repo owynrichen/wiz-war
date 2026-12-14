@@ -115,6 +115,12 @@ function stepText(st: Step): Msg {
       return m('custom.text.reflect');
     case 'healInstead':
       return m('custom.text.healInstead');
+    case 'shadowWall':
+    case 'waterWave':
+    case 'unlockDoor':
+    case 'lockDoor':
+    case 'tradeLairs':
+      return m(`custom.text.${st.do}`);
     case 'rollTable':
       return join([m('custom.text.rollTable'), ...st.rows.map((row, i) => m('custom.text.rollRow', { n: i + 1, then: stepsText(row) }))]);
     case 'if':

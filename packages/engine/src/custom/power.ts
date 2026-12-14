@@ -82,6 +82,16 @@ function stepScore(s: Step): number {
       return 6;
     case 'healInstead':
       return 5;
+    case 'shadowWall':
+      return 2.5;
+    case 'waterWave':
+      return 4;
+    case 'unlockDoor':
+      return 1.5;
+    case 'lockDoor':
+      return 1;
+    case 'tradeLairs':
+      return 6;
     case 'rollTable':
       // each row comes up a quarter of the time
       return s.rows.reduce((n, r) => n + stepsScore(r), 0) / 4;

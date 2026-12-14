@@ -109,6 +109,14 @@ function away(r: Run, pid: string): Dir {
   return Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'E' : 'W') : dy > 0 ? 'S' : 'N';
 }
 
+/** A door step's edges: doors not sealed, unlocked ones for lockDoor, locked ones for unlockDoor. */
+const doorStep = (a: Ability) => a.steps.some((x) => x.do === 'unlockDoor' || x.do === 'lockDoor');
+function doorFits(s: GameState, key: string, a: Ability): boolean {
+  const e = s.board.edges[key];
+  if (!e || e.kind !== 'door' || e.sealed || e.destroyed) return false;
+  return a.steps.some((x) => x.do === 'unlockDoor') ? !e.unlocked : !!e.unlocked;
+}
+
 /** The direction from `from` towards `to` when they share a row or column, else null. */
 function lineDir(from: Pos, to: Pos): Dir | null {
   if (from.x === to.x && from.y !== to.y) return to.y < from.y ? 'N' : 'S';
@@ -318,11 +326,26 @@ function runSteps(r: Run, steps: Step[]) {
       case 'closeSeam':
       case 'openSeams':
       case 'reflect':
-      case 'healInstead': {
+      case 'healInstead':
+      case 'shadowWall':
+      case 'waterWave':
+      case 'tradeLairs': {
         // the expansion's code (loaded on demand in the client): without it the match must not go on
         const run = EXPANSION_STEP_RUNNERS[st.do];
         if (!run) throw new Error(`expansion code not loaded: ${st.do}`);
         run(s, f, st);
+        break;
+      }
+      case 'unlockDoor':
+      case 'lockDoor': {
+        const e = f.target.kind === 'edge' ? s.board.edges[f.target.key] : undefined;
+        if (!e || e.kind !== 'door' || e.sealed) break;
+        if (st.do === 'unlockDoor') e.unlocked = true;
+        else delete e.unlocked;
+        log(s, 'door', m(st.do === 'unlockDoor' ? 'custom.unlocked' : 'custom.locked', { name: player(s, f.casterId).name }), f.casterId, {
+          key: e.key,
+          action: st.do === 'unlockDoor' ? 'unlock' : 'lock',
+        });
         break;
       }
       case 'teleportTarget': {
@@ -382,7 +405,16 @@ function castVariants(ctx: CastCtx, a: Ability, attack: boolean): Variant[] {
     case 'self':
       return [v(s, selfTarget(ctx), m('neutral.yourself'))];
     case 'wizard': {
-      const list = wizardVariants(ctx, t.range, { self: t.self ?? false, others: t.others ?? true, attack });
+      let list = wizardVariants(ctx, t.range, { self: t.self ?? false, others: t.others ?? true, attack });
+      // Trade Lairs: an enemy with a home, either home in the caster's sight
+      if (a.steps.some((x) => x.do === 'tradeLairs')) {
+        const me = player(s, ctx.casterId);
+        const mine = s.board.homes[me.id];
+        list = list.filter((x) => {
+          const h = x.target.kind === 'wizard' && x.target.playerId !== me.id ? s.board.homes[x.target.playerId] : undefined;
+          return !!mine && !!h && (canSee(s, me.pos, mine) || canSee(s, me.pos, h));
+        });
+      }
       const tp = a.steps.find((x) => x.do === 'teleportTarget');
       const drags = a.steps.some((x) => x.do === 'drag');
       const me = player(s, ctx.casterId).pos;
@@ -409,7 +441,7 @@ function castVariants(ctx: CastCtx, a: Ability, attack: boolean): Variant[] {
             return e.kind === 'open' && !e.overlay;
           }).map((x) => v(s, x))
         : objectTargets(ctx, t.range)
-            .filter((x) => x.kind === 'edge')
+            .filter((x) => x.kind === 'edge' && (!doorStep(a) || doorFits(s, x.key, a)))
             .map((x) => v(s, x));
     case 'frame':
       return [];

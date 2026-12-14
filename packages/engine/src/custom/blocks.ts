@@ -93,7 +93,16 @@ export type Step =
   /** v6, counters: turn an attack aimed at the caster alone back on its caster (Reflection) */
   | { do: 'reflect' }
   /** v6, counters: magical damage the answered spell deals the caster heals instead (Heal) */
-  | { do: 'healInstead' };
+  | { do: 'healInstead' }
+  /** v7 (wiz-war-bf9s): a shadow curtain on the target open border line while the card lasts (Wall of Shadow) */
+  | { do: 'shadowWall' }
+  /** v7: everyone else within 2 squares in sight is washed 2 squares away (Wall of Water) */
+  | { do: 'waterWave' }
+  /** v7: the target door opens for anyone from now on (Remove Lock); lockDoor locks it again */
+  | { do: 'unlockDoor' }
+  | { do: 'lockDoor' }
+  /** v7: the caster's home base and the target wizard's change places (Trade Lairs) */
+  | { do: 'tradeLairs' };
 
 export const HEX_KINDS = ['hex-of-pain', 'hex-of-amnesia', 'hex-of-lethargy', 'hex-of-teleportation'] as const;
 /** Steps whose code is an expansion's (loaded on demand in the client), and which expansion. */
@@ -106,7 +115,12 @@ export const EXPANSION_STEPS: Partial<Record<Step['do'], ExpansionStep>> = {
   openSeams: 'classic-grimoire',
   reflect: 'classic-grimoire',
   healInstead: 'classic-grimoire',
+  shadowWall: 'classic-grimoire',
+  waterWave: 'classic-grimoire',
+  tradeLairs: 'classic-grimoire',
 };
+/** The interpreter each step after v6 needs (wiz-war-bf9s): a pack using one must declare at least that. */
+export const STEP_SINCE: Partial<Record<Step['do'], number>> = { shadowWall: 7, waterWave: 7, unlockDoor: 7, lockDoor: 7, tradeLairs: 7 };
 /** Steps interpreter 6 added. */
 export const V6_STEPS = ['teleportTarget', 'drag', 'lifeForMove', 'rotateSector', 'swapSectors', 'closeSeam', 'openSeams', 'summon', 'reflect', 'healInstead'] as const;
 
@@ -168,6 +182,11 @@ export const STEP_KINDS = [
   'summon',
   'reflect',
   'healInstead',
+  'shadowWall',
+  'waterWave',
+  'unlockDoor',
+  'lockDoor',
+  'tradeLairs',
 ] as const;
 /** Steps interpreter 3 added. */
 export const V3_STEPS = ['discard', 'moveTarget', 'drop', 'endPhase', 'rollTable'] as const;
@@ -247,6 +266,14 @@ export function stepFits(step: Step['do'], target: TargetSpec['kind']): boolean 
     case 'reflect':
     case 'healInstead':
       return target === 'frame';
+    case 'shadowWall':
+    case 'unlockDoor':
+    case 'lockDoor':
+      return target === 'edge';
+    case 'waterWave':
+      return target === 'self';
+    case 'tradeLairs':
+      return target === 'wizard';
   }
 }
 
@@ -398,6 +425,13 @@ function stepsIssues(steps: Step[], target: TargetSpec, field: string, depth: nu
         if (!(SUMMON_KINDS as readonly string[]).includes(s.creature)) out.push({ field: f, key: 'object' });
         if (target.kind === 'square' && target.range !== 'adjacent') out.push({ field: f, key: 'summonAdjacent' });
         break;
+      case 'shadowWall':
+        if (target.kind === 'edge' && target.is !== 'open') out.push({ field: f, key: 'stepTarget', params: { step: s.do, target: target.kind } });
+        break;
+      case 'unlockDoor':
+      case 'lockDoor':
+        if (target.kind === 'edge' && target.is !== 'wallOrDoor') out.push({ field: f, key: 'stepTarget', params: { step: s.do, target: target.kind } });
+        break;
       case 'reflect':
         // an attack aimed at the caster alone
         if (target.kind === 'frame' && target.of !== 'targetsMe') out.push({ field: f, key: 'reflectTargetsMe' });
@@ -521,6 +555,13 @@ export function needsV6(b: BlocksBehavior): boolean {
       a.target?.kind === 'seam' ||
       allSteps(a.steps ?? []).some((st) => (V6_STEPS as readonly string[]).includes(st.do) || (st.do === 'status' && !!EXPANSION_STATUSES[st.status])),
   );
+}
+
+/** The lowest interpreter a behaviour runs on (2 to the current one). */
+export function requiredInterpreter(b: BlocksBehavior): number {
+  let n = 1;
+  for (const a of abilitiesOf(b)) for (const st of allSteps(a.steps ?? [])) n = Math.max(n, STEP_SINCE[st.do] ?? 1);
+  return n;
 }
 
 /** The expansions whose code a behaviour's steps run (empty for most cards). */
