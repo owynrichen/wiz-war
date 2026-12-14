@@ -1,4 +1,5 @@
 import { cueEnd, type CueLayer } from './dirCues';
+import { seamPortals } from './seamPortals';
 import { CARD_DEFS, edgeSquares, isColumn, m, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { artFor, artUrl } from './gameArt';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -355,6 +356,19 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
         </g>
       ))}
 
+      {/* seam portals (Classic Grimoire): where the board wraps, dark while closed */}
+      {seamPortals(view).map((sp) => {
+        const d = { N: [0, -0.5], S: [0, 0.5], E: [0.5, 0], W: [-0.5, 0] }[sp.dir];
+        const cx = (sp.pos.x + 0.5 + d[0]) * CELL;
+        const cy = (sp.pos.y + 0.5 + d[1]) * CELL;
+        return (
+          <g key={`seam-${sp.pos.x}-${sp.pos.y}-${sp.dir}`} className={`portal seam ${sp.closed ? 'closed' : ''}`}>
+            <title>{t('board.portal.seam', { seam: sp.seam, state: sp.closed ? 'closed' : 'open' })}</title>
+            <circle cx={cx} cy={cy} r={9} fill="none" stroke={sp.color} strokeWidth={4} />
+            <circle cx={cx} cy={cy} r={3.5} fill={sp.color} />
+          </g>
+        );
+      })}
       {/* portals (3-player layout): matching colours are connected */}
       {(board.portals ?? []).flatMap((pt, i) =>
         [pt.a, pt.b].map((end, j) => {

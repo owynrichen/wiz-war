@@ -394,6 +394,7 @@
   "board.focus.vignette-layer": "vignette (painted background)",
   "board.doorHeld": "Door held open by {name}",
   "board.portal": "Portal: connects to the other {colour} portal",
+  "board.portal.seam": "Portal on the {seam, select, we {west-east} other {north-south}} seam ({state, select, closed {closed} other {open}})",
   "board.treasureOf": "{colour} treasure",
   "board.wizardLife": "{name} — {life} life",
   "edge.open": "border",
