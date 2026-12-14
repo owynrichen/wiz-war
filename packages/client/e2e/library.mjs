@@ -431,8 +431,13 @@ for (const [w, h] of [
     await pg.locator('.library-detail .library-stage, .library-detail canvas').first().waitFor({ timeout: 20000 });
     await pg.goto(`${base}/library/malefic-curses/rule-random-energy`);
     await pg.locator('.library-detail p', { hasText: 'one die of energy' }).first().waitFor({ timeout: 10000 });
+    // the note shows its card's illustration, lazy, with alt text (wiz-war-eqnq)
+    const art = pg.locator('.library-detail img.library-note-art');
+    await art.waitFor({ timeout: 10000 });
+    if ((await art.getAttribute('loading')) !== 'lazy' || !(await art.getAttribute('alt'))) throw new Error('note art needs loading=lazy and alt text');
     await pg.locator('.library-rules-link').click();
     await pg.locator('.rules-body h2', { hasText: 'Malefic Curses expansion' }).waitFor({ timeout: 15000 });
+    if (!new URL(pg.url()).hash.startsWith('#maleficCurses-p')) throw new Error(`rules link should open the note's paragraph: ${pg.url()}`);
     // the base Library is unchanged: the cards section still lists the base schools first
     await pg.goto(`${base}/library/cards`);
     await pg.locator('.library-item', { hasText: 'Fireball' }).first().waitFor({ timeout: 15000 });

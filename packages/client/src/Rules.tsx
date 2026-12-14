@@ -1,16 +1,19 @@
 // In-app rules reference (specs/006-rules-reference): the rules as this app implements them, in sections, with
 // search, cross-links between sections and to the Library. Deep links: /rules/<section>.
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Loading } from './ui';
 import { findEntry } from './libraryData';
 import { label, t, traitName } from './i18n';
-import { iconUrl } from './cardRender';
+import { iconUrl, illustrationUrl } from './cardRender';
 import {
   CARD_DURATIONS,
   CARD_RANGES,
   CARD_TRAITS,
   CARD_TYPES,
   glossaryIcon,
+  headingAlt,
+  headingTitle,
+  RULES_HEADINGS,
   navigate,
   traitIcon,
   paragraphs,
@@ -18,6 +21,7 @@ import {
   rulesSection,
   searchRules,
   sectionTitle,
+  type RulesHeading,
   type RulesSection,
 } from './rulesData';
 import { usePhone } from './usePhone';
@@ -124,14 +128,22 @@ export default function Rules({ onClose, nav }: { onClose: () => void; nav?: Men
 
       <article className="panel rules-body" aria-live="polite">
         <h2>{sectionTitle(section)}</h2>
-        {paragraphs(def).map((p, i) => (
-          <p key={i} id={`${section}-p${i + 1}`} tabIndex={-1}>
-            {p}
-          </p>
-        ))}
-        <Suspense fallback={<Loading variant="inline" />}>
-          <RulesFigures section={section} />
-        </Suspense>
+        {paragraphs(def).map((p, i) => {
+          const h = RULES_HEADINGS[section].find((x) => x.at === i + 1);
+          return (
+            <Fragment key={i}>
+              {h && <RulesHeadingView section={section} heading={h} />}
+              <p id={`${section}-p${i + 1}`} tabIndex={-1}>
+                {p}
+              </p>
+            </Fragment>
+          );
+        })}
+        <div className="rules-after">
+          <Suspense fallback={<Loading variant="inline" />}>
+            <RulesFigures section={section} />
+          </Suspense>
+        </div>
         {section === 'cards' && <CardGlossary />}
         {def.see.length > 0 && (
           <p className="small">
@@ -174,6 +186,29 @@ export default function Rules({ onClose, nav }: { onClose: () => void; nav?: Men
       </article>
       {phone && <SectionsJump target={navRef} label={t('rules.section')} />}
     </main>
+  );
+}
+
+/** A sub-heading (anchor #<section>-<id>) and its pictures, beside the text at the inline end. */
+function RulesHeadingView({ section, heading: h }: { section: RulesSection; heading: RulesHeading }) {
+  const pics = (h.images ?? []).map((img) => ('icon' in img ? { src: iconUrl(img.icon), kind: 'icon' } : { src: illustrationUrl(img.card), kind: 'art' })).filter((x) => x.src);
+  return (
+    <>
+      <h3 id={`${section}-${h.id}`} tabIndex={-1} className="rules-subhead">
+        {headingTitle(section, h)}
+      </h3>
+      {pics.length > 0 && (
+        <span className="rules-pics">
+          {pics.map((x, i) =>
+            x.kind === 'icon' ? (
+              <img key={i} className="rules-pic-icon" src={x.src!} alt={i ? '' : headingAlt(section, h)} width={56} height={56} loading="lazy" decoding="async" />
+            ) : (
+              <img key={i} className="rules-pic-art" src={x.src!} alt={i ? '' : headingAlt(section, h)} width={176} height={100} loading="lazy" decoding="async" />
+            ),
+          )}
+        </span>
+      )}
+    </>
   );
 }
 

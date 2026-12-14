@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { findEntry } from '../src/libraryData';
 import { hasKey, setLocale, t } from '../src/i18n';
-import { CALLOUTS, EXAMPLE_CARD, parseRulesPath, paragraphs, RULES_FIGURES, RULES_SECTIONS, rulesIcons, searchRules, sectionForPhase } from '../src/rulesData';
+import { CALLOUTS, EXAMPLE_CARD, parseRulesPath, paragraphs, RULES_FIGURES, RULES_HEADINGS, RULES_SECTIONS, rulesIcons, searchRules, sectionForPhase } from '../src/rulesData';
 import { CARD_DEFS } from '@wizwar/engine';
 import { existsSync } from 'node:fs';
 import enRules from '../../../data/locales/en.rules.json';
@@ -10,6 +10,7 @@ import enRulesFigures from '../../../data/locales/en.rules-figures.json';
 import tablePoints from '../../../assets/rules/table.json';
 import { CAMERA_CONTROLS, CAMERA_PRESETS, figureIcons, GOAL_STEPS, TABLE_MARKERS, TURN_STEPS } from '../src/rulesFiguresData';
 import { KEY_ACTIONS } from '../src/keyNames';
+import artManifest from '../../../data/art/manifest.json';
 
 describe('rules reference', () => {
   it('every section has a title and all its paragraphs, and no stray paragraph keys', () => {
@@ -23,6 +24,42 @@ describe('rules reference', () => {
       const m = k.match(/^rules\.(\w+)\.(title|p\d+)$/);
       if (m) expect(sections.has(m[1] as never), k).toBe(true);
     }
+  });
+
+  it('sub-headings: text, ordered, unique anchors that never clash with paragraph anchors, alt text and approved pictures only', () => {
+    const slug = (k: string) =>
+      k
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+    const approved = new Set(artManifest.entries.filter((e) => e.kind === 'illustration' && e.status === 'approved').map((e) => e.id));
+    for (const s of RULES_SECTIONS) {
+      const hs = RULES_HEADINGS[s.id];
+      let last = 0;
+      const ids = new Set<string>();
+      for (const h of hs) {
+        expect(h.at, `${s.id}.${h.id} order`).toBeGreaterThan(last);
+        expect(h.at, `${s.id}.${h.id} in range`).toBeLessThanOrEqual(s.paragraphs);
+        last = h.at;
+        expect(ids.has(h.id) || /^p\d+$/.test(h.id), `${s.id}.${h.id} anchor`).toBe(false);
+        ids.add(h.id);
+        expect(hasKey(`rules.${s.id}.h.${h.id}`), `${s.id}.${h.id}`).toBe(true);
+        if (h.images?.length) expect(hasKey(`rules.${s.id}.h.${h.id}.alt`), `${s.id}.${h.id}.alt`).toBe(true);
+        for (const img of h.images ?? []) {
+          if ('icon' in img) expect(existsSync(new URL(`../../../assets/cards/icons/${img.icon}.webp`, import.meta.url)), img.icon).toBe(true);
+          else expect(approved.has(slug(CARD_DEFS[img.card]?.illustration ?? '')), `${img.card} illustration approved`).toBe(true);
+        }
+      }
+    }
+    setLocale('en');
+    expect(searchRules('Seam portals').map((s) => s.id)).toContain('classicGrimoire');
+  });
+
+  it('the match rules list links Custom Spellbook and the 9th edition deck to their own paragraphs', () => {
+    setLocale('en');
+    expect(t('rules.optional.p12')).toMatch(/^Custom Spellbook/);
+    expect(t('rules.optional.p13')).toMatch(/^The 9th edition deck/);
   });
 
   it('cross-links point at real sections and Library entries', () => {

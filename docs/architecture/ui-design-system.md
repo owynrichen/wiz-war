@@ -1,6 +1,6 @@
 # UI design system and the painted kit
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-14
 
 The painterly UI redesign ([specs/007-ui-redesign](../../specs/007-ui-redesign/spec.md), beads `wiz-war-830.7.5`).
 **The redesign is in progress**: the tokens, painted kit, components, style page and the responsive game stage
@@ -287,6 +287,12 @@ each glossary entry with its painted icon from `assets/cards/icons/`. Captions a
 `rules.cards.callout.*` keys; the icons are decorative beside their text. `RulesFigures` is its own lazy chunk
 (`check-bundle`: ≤ 6 KB gzipped) loaded after the text; on phones the figures stack two to a row.
 `packages/client/test/rules.test.ts` checks every referenced icon, card, Library entry and caption exists.
+`RULES_HEADINGS` (`wiz-war-eqnq`) breaks each section into short parts: a sub-heading (`rules.<section>.h.<id>`)
+before paragraph `at`, with its own anchor `#<section>-<id>` beside the stable paragraph anchors `#<section>-p<n>`
+(the match's rules list and Library rules notes link to those), and optional pictures beside it at the inline end: a
+painted icon or a card illustration that is **approved** in the art manifest (the test checks), lazy, alt text
+`rules.<section>.h.<id>.alt`. Headings are part of the search text. The Malefic Curses and Bestial Forces Library
+rules notes show a card illustration (`preview.card`) or icon, and their rules link opens the quoted paragraph.
 
 ### Settings, end of match and the replay viewer
 

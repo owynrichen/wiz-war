@@ -3,7 +3,7 @@
 // status. Deep links: /library/<section>/<id>.
 import { CardFace } from './CardFace';
 import { Loading } from './ui';
-import { hasIcon, iconUrl } from './cardRender';
+import { hasIcon, iconUrl, illustrationUrl } from './cardRender';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { edgeSquares, newGame, viewFor } from '@wizwar/engine';
 import { Board } from './Board';
@@ -12,7 +12,7 @@ import { SoundPreview } from './audio/viz/SoundPreview';
 import { effectSounds, variantsOf } from './sfx';
 import { artProgress, artStatus, findEntry, libraryEntries, matches, SECTIONS, type ArtFilter, type ExpansionFilter, type LibEntry, type LibSection } from './libraryData';
 import { webglAvailable } from './viewMode';
-import { formatDate, lang, languages, t } from './i18n';
+import { cardName, formatDate, lang, languages, t } from './i18n';
 import { DEFAULT_GUIDE } from './audio/voiceLines';
 import { guideName, VoicePreview, voiceStatusText } from './LibraryVoice';
 import { voiceGuides, voiceLocales, voiceRows, type VoiceRow } from './voiceLibrary';
@@ -245,6 +245,8 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
                         <img src={encodeURI(e.preview.src)} alt="" loading="lazy" />
                       ) : e.preview.type === 'card' ? (
                         <CardFace defId={e.preview.defId} width={90} decorative lazy />
+                      ) : e.preview.type === 'note' && noteThumb(e.preview) ? (
+                        <img className="library-note-thumb" src={noteThumb(e.preview)!} alt="" loading="lazy" decoding="async" />
                       ) : (
                         <span className="library-icon" aria-hidden="true">
                           {iconFor(e)}
@@ -274,6 +276,12 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
   );
 }
 
+/** A rules note's or school's picture in the grid: its card illustration or its painted icon (school seal). */
+function noteThumb(p: Extract<LibEntry['preview'], { type: 'note' }>): string | null {
+  if (p.card) return illustrationUrl(p.card);
+  return p.icon && hasIcon(p.icon) ? iconUrl(p.icon) : null;
+}
+
 function iconFor(e: LibEntry): string {
   if (e.section === 'effects') return '✦';
   if (e.section === 'wizards') return '🧙';
@@ -284,6 +292,13 @@ function iconFor(e: LibEntry): string {
   if (e.section === 'voice') return '🗨';
   if (e.preview.type === 'note') return '§';
   return '◆';
+}
+
+/** The rules section an entry belongs to, at the paragraph a rules note quotes (/rules/<section>#<section>-p<n>). */
+function rulesHref(e: LibEntry): string {
+  const d = e.data as { rules?: string; paragraph?: number } | undefined;
+  const section = RULES_FOR[e.section]!;
+  return d?.paragraph && d.rules === section ? `/rules/${section}#${section}-p${d.paragraph}` : `/rules/${section}`;
 }
 
 function Detail({ entry: e, go, voice }: { entry: LibEntry; go: (s: LibSection, id: string) => void; voice: VoiceFilter }) {
@@ -311,10 +326,10 @@ function Detail({ entry: e, go, voice }: { entry: LibEntry; go: (s: LibSection, 
         <p className="small">
           <a
             className="library-rules-link"
-            href={`/rules/${RULES_FOR[e.section]}`}
+            href={rulesHref(e)}
             onClick={(ev) => {
               ev.preventDefault();
-              navigate(`/rules/${RULES_FOR[e.section]}`);
+              navigate(rulesHref(e));
             }}
           >
             {t('rules.libraryLink', { section: rulesTitle(RULES_FOR[e.section]!) })}
@@ -387,7 +402,11 @@ function PreviewView({ entry: e, voice }: { entry: LibEntry; voice: VoiceFilter 
   if (p.type === 'layout') return <Layout players={p.players} />;
   if (p.type === 'sound') return <SoundButtons ids={p.ids} sprites />;
   if (p.type === 'music') return <MusicButtons id={p.id} layered={p.layered} />;
-  if (p.type === 'note') return p.icon && hasIcon(p.icon) ? <img className="library-note-icon" src={iconUrl(p.icon)} alt="" width={96} height={96} /> : null;
+  if (p.type === 'note') {
+    const art = p.card ? illustrationUrl(p.card) : null;
+    if (art) return <img className="library-note-art" src={art} alt={t('library.noteArtAlt', { card: cardName(p.card!) })} width={313} height={179} loading="lazy" decoding="async" />;
+    return p.icon && hasIcon(p.icon) ? <img className="library-note-icon" src={iconUrl(p.icon)} alt="" width={96} height={96} /> : null;
+  }
   if (!webglAvailable()) return <p className="muted small">{t('library.noWebgl')}</p>;
   if (p.type === 'guide') return <GuidePreview name={e.name} model={p.model} />;
   return (
