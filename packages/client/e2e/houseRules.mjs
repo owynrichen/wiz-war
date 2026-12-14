@@ -55,6 +55,13 @@ await check('the preset turns its five rules on and off', async () => {
   await tick(preset, false);
   for (const n of PRESET) if (await box(n).isChecked()) throw new Error(`${n} is still on with the preset off`);
 });
+await check('Classic Grimoire offers its school', async () => {
+  await tick(box(/^Classic Grimoire/));
+  await tick(a.getByRole('radio', { name: 'Choose 3:' }));
+  await a.getByRole('checkbox', { name: 'Grimoire', exact: true }).waitFor({ timeout: 10000 });
+  await tick(a.getByRole('radio', { name: /random schools/ }));
+  await tick(box(/^Classic Grimoire/), false);
+});
 await check('axe on the waiting room', async () => {
   await a.waitForFunction(() => document.activeElement && (document.activeElement.blur(), true));
   const r = await new AxeBuilder({ page: a }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

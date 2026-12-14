@@ -16,7 +16,7 @@ import './rulesText';
 import { voiceRows } from './voiceLibrary';
 import LEFT_OUT from '../../../data/library/left-out.json';
 
-export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects' | 'sounds' | 'music' | 'voice' | 'malefic-curses' | 'bestial-forces' | 'left-out';
+export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects' | 'sounds' | 'music' | 'voice' | 'malefic-curses' | 'bestial-forces' | 'classic-grimoire' | 'left-out';
 
 export const SECTIONS: { id: LibSection; title: string }[] = [
   { id: 'cards', title: 'Cards' },
@@ -31,6 +31,7 @@ export const SECTIONS: { id: LibSection; title: string }[] = [
   // one section per playable expansion (wiz-war-pjh.3): its schools, cards, markers and rules notes
   { id: 'malefic-curses', title: 'Malefic Curses' },
   { id: 'bestial-forces', title: 'Bestial Forces' },
+  { id: 'classic-grimoire', title: 'Classic Grimoire' },
   // 9th and 5th edition cards and rules we chose not to add, with why (wiz-war-420k.15, specs/018-ninth-edition-review)
   { id: 'left-out', title: 'Left out' },
 ];
@@ -480,6 +481,7 @@ export function libraryEntries(): LibEntry[] {
     });
   out.push(...maleficCursesEntries(out));
   out.push(...bestialForcesEntries(out));
+  out.push(...grimoireEntries(out));
   out.push(...leftOutEntries());
   cache = { lang: lang(), entries: out };
   return out;
@@ -691,6 +693,53 @@ function leftOutEntries(): LibEntry[] {
   }));
 }
 
+/** Rules notes: each is a paragraph of the rules reference's Classic Grimoire section (rules.classicGrimoire.pN). */
+const CG_NOTES: { id: string; p: number }[] = [
+  { id: 'seams', p: 2 },
+  { id: 'lairs', p: 3 },
+  { id: 'shadow', p: 4 },
+  { id: 'drag', p: 5 },
+  { id: 'counters', p: 6 },
+];
+
+/** The Classic Grimoire section (specs/019, 420k.13): its school, its cards and rules notes. */
+function grimoireEntries(base: LibEntry[]): LibEntry[] {
+  const section: LibSection = 'classic-grimoire';
+  const cards = playableCards().filter((c) => c.expansion === 'classic-grimoire');
+  if (!cards.length) return [];
+  const out: LibEntry[] = [
+    {
+      section,
+      id: 'school-grimoire',
+      name: t('school.Grimoire'),
+      group: t('library.mc.group.schools'),
+      summary: t('library.cg.school.grimoire', { n: cards.length }),
+      preview: { type: 'note', rules: 'classicGrimoire' },
+      art: [],
+      data: { school: 'Grimoire', expansion: 'classic-grimoire', cards: cards.map((c) => c.id) },
+      related: cards.map((c) => ({ section, id: c.id, label: cardName(c.id) })),
+    },
+  ];
+  for (const c of cards) {
+    const card = base.find((e) => e.section === 'cards' && e.id === c.id);
+    if (!card) continue;
+    out.push({ ...card, section, group: t('school.Grimoire'), related: [{ section: 'cards', id: c.id, label: t('library.mc.related.allCards') }, ...card.related] });
+  }
+  for (const n of CG_NOTES)
+    out.push({
+      section,
+      id: `rule-${n.id}`,
+      name: t(`library.cg.rule.${n.id}`),
+      group: t('library.mc.group.rules'),
+      summary: t(`rules.classicGrimoire.p${n.p}`),
+      preview: { type: 'note', rules: 'classicGrimoire' },
+      art: [],
+      data: { rules: 'classicGrimoire', paragraph: n.p },
+      related: [],
+    });
+  return out;
+}
+
 export type ArtFilter = 'all' | 'needs-art' | 'in-review' | 'approved';
 
 /** Where an entry's art stands, for filters and badges. */
@@ -702,9 +751,9 @@ export function artStatus(e: LibEntry): Exclude<ArtFilter, 'all'> | 'none' {
 }
 
 /** Which product an entry belongs to: 'base', or an expansion id (cards only; other entries are base). */
-export type ExpansionFilter = 'all' | 'base' | 'malefic-curses' | 'bestial-forces';
+export type ExpansionFilter = 'all' | 'base' | 'malefic-curses' | 'bestial-forces' | 'classic-grimoire';
 export const entryExpansion = (e: LibEntry): string =>
-  e.section === 'malefic-curses' || e.section === 'bestial-forces' ? e.section : (e.section === 'cards' && (e.data as { expansion?: string })?.expansion) || 'base';
+  e.section === 'malefic-curses' || e.section === 'bestial-forces' || e.section === 'classic-grimoire' ? e.section : (e.section === 'cards' && (e.data as { expansion?: string })?.expansion) || 'base';
 
 export function matches(e: LibEntry, query: string, filter: ArtFilter, expansion: ExpansionFilter = 'all'): boolean {
   if (filter !== 'all' && artStatus(e) !== filter) return false;

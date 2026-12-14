@@ -32,6 +32,7 @@ const RULES_FOR: Partial<Record<LibSection, RulesSection>> = {
   table: 'attacks',
   'malefic-curses': 'maleficCurses',
   'bestial-forces': 'bestialForces',
+  'classic-grimoire': 'classicGrimoire',
 };
 
 const Preview3D = lazy(() => import('./LibraryPreview3D'));
@@ -213,6 +214,7 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
                     <option value="base">{t('library.expansion.base')}</option>
                     <option value="malefic-curses">{t('expansion.malefic-curses')}</option>
                     <option value="bestial-forces">{t('expansion.bestial-forces')}</option>
+                    <option value="classic-grimoire">{t('expansion.classic-grimoire')}</option>
                   </select>
                 </label>
               )}
