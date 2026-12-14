@@ -10,6 +10,7 @@ const cards = files.flatMap((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')
 const EXPANSIONS: Record<string, string[]> = {
   'malefic-curses': ['Hexcraft', 'Chaos', 'Necromancy'],
   'bestial-forces': ['Draconic', 'Totem', 'Mythology'],
+  'classic-grimoire': ['Grimoire'],
 };
 
 describe('expansion card data', () => {
@@ -28,9 +29,10 @@ describe('expansion card data', () => {
       }
   });
 
-  it('entry counts match the specs (41 Malefic Curses, 47 Bestial Forces)', () => {
+  it('entry counts match the specs (41 Malefic Curses, 47 Bestial Forces, 16 Classic Grimoire)', () => {
     expect(cards.filter((c) => c.expansion === 'malefic-curses').length).toBe(41);
     expect(cards.filter((c) => c.expansion === 'bestial-forces').length).toBe(47);
+    expect(cards.filter((c) => c.expansion === 'classic-grimoire').length).toBe(16);
   });
 
   it('every card has a well-formed id, one image per copy and known icons', () => {

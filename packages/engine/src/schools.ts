@@ -11,6 +11,8 @@ export const SELECTABLE_SCHOOLS = BASE_SCHOOLS.filter((s) => s !== 'White Cantri
 export const EXPANSIONS: Record<ExpansionId, readonly string[]> = {
   'malefic-curses': ['Hexcraft', 'Chaos', 'Necromancy'],
   'bestial-forces': ['Draconic', 'Totem', 'Mythology'],
+  // specs/019-classic-grimoire: one school; offered in the lobby once it is playable (PLAYABLE_EXPANSION_SCHOOLS)
+  'classic-grimoire': ['Grimoire'],
 };
 export const EXPANSION_IDS = Object.keys(EXPANSIONS) as ExpansionId[];
 

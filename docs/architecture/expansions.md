@@ -35,8 +35,16 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   (`FRAME_PUSHED` asks the target before anyone responds), Magic Resistance (the attacker is asked). Creature edge cases
   (wiz-war-pjh.1.22): Big Man Form on a creature fills its square (`CREATURE_RULES.bigAt`), creatures can't enter a Big
   Man's square, slimes hurt what they ooze into, Waterbolt and Screaming Skull push creatures.
-- **Designed (wiz-war-420k.6)**: the Classic Grimoire, a third expansion entry (`classic-grimoire`) with one 16-card
-  school, Grimoire ([019-classic-grimoire](../../specs/019-classic-grimoire/spec.md)); it will add protocol 6.
+- **Designed (wiz-war-420k.6)** and **plumbed (420k.7)**: the Classic Grimoire, a third expansion entry
+  (`classic-grimoire`) with one 16-card school, Grimoire ([019-classic-grimoire](../../specs/019-classic-grimoire/spec.md)).
+  Its data is `data/cards/expansions/grimoire.json` (24 copies, our own wording), its code
+  `packages/engine/src/cards/grimoire.ts` (loaded on demand through `expansions/schools/grimoire.ts`, chunk
+  `engine-grimoire`), its messages `data/locales/engine/en.grimoire.json`. The school marks itself ready only when every
+  card has rules code (`GRIMOIRE_MISSING` empty), so until then the lobby doesn't offer it and a match naming the
+  expansion is the base game. Base hooks it uses, all absent in base games: `board.closedSeams` (checked in `step()`,
+  so movement, LOS and the teleportation rule all stop at a closed seam; `seamOf` names the seam), `Edge.unlocked`
+  (`doorUnlockedFor`) and the `'shadow'` edge overlay (blocks LOS through `edgeBlocksLos`, doesn't burn). Matches
+  with it need protocol 6 (`protocolFor`).
 - **Planned**: the Bestial Forces Library, rules and tutorial (wiz-war-pjh.1.12); the rules section is a stub.
 
 ## Data and loading

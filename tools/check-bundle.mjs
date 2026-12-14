@@ -51,6 +51,8 @@ const budgets = [
   { name: 'Mythology (engine-mythology-*.js, on demand)', match: /^engine-mythology-.*\.js$/, max: 10 * KB },
   { name: 'Totem (engine-totem-*.js, on demand)', match: /^engine-totem-.*\.js$/, max: 5 * KB },
   { name: 'Draconic (engine-draconic-*.js, on demand)', match: /^engine-draconic-.*\.js$/, max: 8 * KB },
+  // the Classic Grimoire (specs/019): its 16 cards grow this as they are built (420k.8-.14)
+  { name: 'Grimoire (engine-grimoire-*.js, on demand)', match: /^engine-grimoire-.*\.js$/, max: 12 * KB },
   // 75 KB: no art manifest (wiz-war-czh.29)
   { name: 'sandbox AI worker (sandbox.worker-*.js, lazy)', match: /^sandbox\.worker-.*\.js$/, max: 75 * KB },
   // the in-browser match host for offline play (specs/017-offline-play): host, engine, AI and every expansion school

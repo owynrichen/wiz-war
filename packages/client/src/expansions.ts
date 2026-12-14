@@ -15,6 +15,7 @@ const SCHOOL_LOADERS: Record<string, () => Promise<Loaded>> = {
   Mythology: () => import('@wizwar/engine/src/expansions/schools/mythology.js'),
   Totem: () => import('@wizwar/engine/src/expansions/schools/totem.js'),
   Draconic: () => import('@wizwar/engine/src/expansions/schools/draconic.js'),
+  Grimoire: () => import('@wizwar/engine/src/expansions/schools/grimoire.js'),
 };
 const loading = new Map<string, Promise<unknown>>();
 

@@ -8,7 +8,7 @@
  */
 
 /** this build's protocol version: clients send it in `auth`, the server in `welcome` */
-export const PROTOCOL_VERSION = 5;
+export const PROTOCOL_VERSION = 6;
 /** the first protocol whose clients take `state` patches (wiz-war-i3m6): older clients keep getting full views */
 export const PATCH_PROTOCOL = 5;
 /** the oldest client protocol the server still serves; a client that sends no version counts as 1 */

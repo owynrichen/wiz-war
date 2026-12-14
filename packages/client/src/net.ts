@@ -47,7 +47,7 @@ export interface MatchSettings {
   /** a custom card pack (specs/012-card-creator): share code and how it enters the deck */
   customCards?: { code: string; mode: 'replaceSchool' | 'addToDeck'; replaces?: string } | null;
   /** expansions on (specs/013-malefic-curses) */
-  expansions?: ('malefic-curses' | 'bestial-forces')[];
+  expansions?: ('malefic-curses' | 'bestial-forces' | 'classic-grimoire')[];
   /** Custom Spellbook (specs/015): each seat's group and the schools drafted so far */
   spellbook?: { groups: (0 | 1)[]; picks: { group: 0 | 1; school: string }[] } | null;
 }

@@ -370,6 +370,7 @@ export function autoDraft(settings: MatchSettings, seats: Seat[], seed: number, 
 
 /** The protocol a match's clients need: 4 with Bestial Forces' creatures, 3 with Custom Spellbook, 2 with expansions. */
 export function protocolFor(s: Pick<MatchSettings, 'expansions' | 'spellbook'>): number {
+  if (s.expansions?.includes('classic-grimoire')) return 6;
   if (s.expansions?.includes('bestial-forces')) return 4;
   if (s.spellbook) return 3;
   return s.expansions?.length ? 2 : 1;
