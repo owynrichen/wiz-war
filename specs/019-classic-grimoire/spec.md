@@ -1,10 +1,28 @@
 # Spec: Classic Grimoire
 
-**Bead**: `wiz-war-420k.6` (epic `wiz-war-420k`) · **Status**: design for review, not built · **Plan**: [plan.md](plan.md)
+**Bead**: `wiz-war-420k.6` (epic `wiz-war-420k`) · **Status**: design approved by Owyn Richen on 2026-12-13 (answers below), being built · **Plan**: [plan.md](plan.md)
 · **Source**: [018 §3.2 and §3.3](../018-ninth-edition-review/spec.md#32-assumed-9th-edition-text-re-assessing-every-9th-only-card)
 (the 16-card list Owyn approved on 2026-12-13, PR #224)
 
-## Questions for Owyn
+## Owyn's answers
+
+Recorded from Owyn Richen, 2026-12-13. The spec below follows them.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | One school | **Approved**: Grimoire is its own school |
+| 2 | Copies | **Approved** as proposed |
+| 3 | Portals | **Approved**: each wrap seam is a portal colour. He added: "if it's easier, we could start putting portals on every seam". **Choice**: visible portal markers on the seams (§2.3) |
+| 4 | Trade Lairs | **Approved** |
+| 5 | Drag on treasures | **Changed**: Drag **may** pull a treasure lying on the ground (§2.12) |
+| 6 | Shrink | **Approved** |
+| 7 | Power Run | **Approved** |
+| 8 | How Wall of Shadow ends | **Approved** |
+| 9 | Names | **Approved** as proposed |
+
+He also asked for a **9th edition deck** match option, designed in §7.
+
+## Questions for Owyn (answered, kept for the record)
 
 Each question has a **proposal**, which is what this spec uses. If you agree, say nothing. If you don't, change the
 proposal and the card section that follows it.
@@ -167,7 +185,15 @@ messages go in a new `data/locales/engine/en.grimoire.json` under `grimoire.*`. 
   from home.
 - **Art and sound**: illustration. In 3D, a dark rune band along the closed seam on the table edge. The sound is a
   door slam with reverb.
-- **Keys**: `grimoire.seam.we`, `grimoire.seam.ns`, `grimoire.seam.portal`, `grimoire.abolish.log`.
+- **Seam portals (Owyn's answer 3)**: every wrap seam gets **visible portal markers**, a coloured arch where each
+  row or column wraps. West-east is blue and north-south is gold, and each L-layout pair keeps its own colour. This is
+  simpler for players than invisible wraps: they can see what Abolish Portals closes and Renew Portals opens. The
+  markers are drawing only, and the engine already wraps there. To keep base games and their visual-regression
+  snapshots the same, the markers show only in matches whose deck can hold Abolish Portals (the Grimoire school or
+  the 9th edition deck, §7). A closed seam's markers turn dark, with the rune band. Showing them in every match is a
+  later choice, with its own snapshot update.
+- **Keys**: `grimoire.seam.we`, `grimoire.seam.ns`, `grimoire.seam.portal`, `grimoire.abolish.log`,
+  `board.portal.seam` (the marker's accessible label: "Portal: {colour} seam, {state}").
 
 ### 2.4 Renew Portals
 
@@ -326,19 +352,37 @@ messages go in a new `data/locales/engine/en.grimoire.json` under `grimoire.*`. 
 
 ### 2.12 Drag
 
-> Pull 1 target wizard, creature or item in a straight line of LOS (not diagonally) up to a number of squares equal to
-> this spell's energy towards you, until it reaches your square or is blocked. This spell is an attack only when it
-> targets a wizard or creature.
+> Pull 1 target wizard, creature, item or treasure lying on the ground in a straight line of LOS (not diagonally) up to
+> a number of squares equal to this spell's energy towards you, until it reaches your square or is blocked. This spell
+> is an attack only when it targets a wizard or creature.
 
 - **Rules**: the pull stops at walls, closed doors, square-filling objects, Big Man squares and closed seams, and it
-  deals no damage when stopped. An item pulled into your square can be picked up normally. Treasures can't be targeted
-  (Owyn's question 5).
+  deals no damage when stopped. An item or treasure pulled into your square can be picked up normally (a pick-up, with
+  its own counter window, and under *Heavy Items* it ends Move & Cast).
+- **Treasures (Owyn's answer 5)**: any treasure lying on the ground can be pulled, enemy or your own, but not one
+  being carried (target the carrier instead). Scoring is checked when the pull ends: a treasure pulled out of a home
+  base stops scoring there at once, and one pulled into a home base (because the caster stands in their own home)
+  scores at once, as if dropped there. So a wizard at home with LOS down a corridor can pull an enemy treasure home in
+  one spell. That's the card's big play, and it's limited by the straight line, LOS and the energy. Under *Treasures
+  on the Lair* both of a foe's treasures start in their home base, behind its doors: the pull needs LOS through an open
+  door (or one opened by Remove Lock or Pick Lock), and it moves one treasure per cast. A treasure in a Drake's square
+  can't be pulled (the Drake guards it, `CARRY_BLOCKED`). *Deadly Treasures* is checked after the pull as after a
+  drop. Fool's Gold answers a pull as it answers a pick-up of a treasure in your sector, because the pull counts as
+  grabbing it.
 - **Edge cases**: as an attack it uses your attack and can be evaded. On an item it's neutral. Pulling a wizard through
   a Wall of Fire burns them (crossing an edge counts as passing through it). Pulling into a hex sets it off. A Shrunk
   wizard is still pulled once the evade roll fails.
 - **Engine**: blocks: `moveTarget` towards the caster, with an `isAttack(f)` hook (as Waterbolt's) that's true for
   wizard and creature targets. Item targets reuse the object-move code from Yank!.
-- **AI**: scored by simulation. It pulls an enemy thief away from their home, or a dropped item to itself.
+- **AI**: scored by simulation. It pulls an enemy thief away from their home, a dropped item to itself, or a treasure.
+  The variant list adds lying treasures in straight-line LOS. `evaluate` already rewards a treasure scoring at home
+  (VP) and a shorter `goalDistance` to a treasure. A pull that ends in the caster's home and scores is found by the
+  one-step simulation. The AI also guards against it: a lying own treasure in a straight line from an enemy holding
+  Drag isn't counted as safe (a small threat term).
+- **Tests**: pulling a wizard, a creature, an item, an enemy treasure (it stops at a closed door, scores when pulled
+  into the caster's home, and unscores when pulled out of an enemy's home), not a carried treasure, not a Drake's
+  treasure; Heavy Items on the pick-up after; Treasures on the Lair through a Remove Lock door; the AI pulling a
+  scoring treasure home.
 - **Art and sound**: illustration. A spectral chain VFX from the caster to the target. A chain rattle.
 - **Keys**: `grimoire.drag.log`.
 
@@ -415,7 +459,7 @@ messages go in a new `data/locales/engine/en.grimoire.json` under `grimoire.*`. 
 | Option | Effect on the Grimoire |
 |---|---|
 | Refill to 7 | none |
-| Treasures on the Lair | Trade Lairs relocates both sides' treasures and scores for nobody (§2.2). Remove Lock on home doors becomes the main way in |
+| Treasures on the Lair | Trade Lairs relocates both sides' treasures and scores for nobody (§2.2). Remove Lock on home doors becomes the main way in, and with an open door Drag can pull a treasure out of a home, one per cast (§2.12) |
 | Attack again after a counter | given back after Wall of Water's or Wall of Shadow's counter (canceled or evaded in full); not after Reflection or Heal (§2.14, §2.15) |
 | Heavy Items | picking up the Dagger or Shadowstone ends Move & Cast |
 | Permanent Creations | Wall of Shadow isn't maintained and ends only by fire |
@@ -455,12 +499,127 @@ messages go in a new `data/locales/engine/en.grimoire.json` under `grimoire.*`. 
 ## 6. Art and sound summary (`.11`)
 
 - **Illustrations**: 16 cards (the `wizwar-2d-render` and card illustration workflow).
-- **New 3D models**: `edge-shadow` (veil), `item-dagger`, `item-shadowstone`. The rest are VFX: a seam rune band, the
+- **New 3D models**: `edge-shadow` (veil), `item-dagger`, `item-shadowstone`. Seam portal markers (§2.3): a small arch per wrapping row and column end, `portal-seam`, reusing the L-layout portal's look in two new colours, plus a 2D marker. The rest are VFX: a seam rune band, the
   sector slide, the lair swirl, the wave ring, the hasp decal, the chain, the mirror flash, the face flash and the speed
   trail.
 - **Sounds**: about 10 new cues. Rotate Sector, Teleport and heal are reused.
 
-## 7. Out of scope
+## 7. The 9th edition deck (match option)
+
+Owyn's request (2026-12-13): a way to play like the 9th edition, with **one big shared magic deck**: the Grimoire
+cards plus our 8th edition cards that are equivalent to 9th edition cards. It's off by default.
+
+### 7.1 The card list
+
+It's built from [018 §3.1](../018-ninth-edition-review/spec.md#31-every-9th-edition-card): every 9th edition card that
+"matches" or is "already in 8th" maps to our card, with the **9th edition's copy count** where §3.1 gives one (×N),
+otherwise 1. Where the same card exists in several schools, the deck uses the White Cantrip copy, or else the first
+school listed. Values stay the 8th edition's (018 §3.1 summary).
+
+| 9th edition card | Our card (id) | Copies |
+|---|---|---|
+| Big Rock | `cantrip-large-rock` | 1 |
+| Drop Object | `cantrip-drop-object` | 2 |
+| Fireball | `elemental-fireball` | 3 |
+| Lightning Blast | `elemental-lightning-bolt` | 3 |
+| Power Thrust | `mentalism-powerthrust` | 3 |
+| Stone Dead | `alchemy-stone-dead` | 1 |
+| Switcheroo | `conjuring-swap` | 1 |
+| Thought Steal | `mentalism-thought-steal` | 1 |
+| Universal Solvent | `alchemy-universal-solvent` | 1 |
+| Waterbolt | `elemental-waterbolt` | 3 |
+| Anti-Anti | `thaumaturgy-anti-anti` | 1 |
+| Featherweight | `mutation-featherweight` | 1 |
+| Full Shield | `cantrip-full-shield` | 2 |
+| Absorb Spell | `mentalism-absorb-spell` | 1 |
+| Invisible | `thaumaturgy-invisible` | 1 |
+| Teleport | `mentalism-teleport` | 1 |
+| Wall of Fire | `elemental-wall-of-fire` | 1 |
+| Windrider | `elemental-windrider` | 1 |
+| Add | `alchemy-add` | 1 |
+| Around the Corner | `cantrip-around-the-corner` | 1 |
+| Astral Projection | `mentalism-astral-projection` | 1 |
+| Mist-Body | `elemental-mist-body` | 1 |
+| Create Door | `conjuring-create-door` | 2 |
+| Create Wall | `cantrip-create-wall` | 2 |
+| Destroy Wall | `cantrip-destroy-wall` | 2 |
+| Dispel Creation | `cantrip-dispel` | 1 |
+| Sucker! | `alchemy-fools-gold` | 1 |
+| Fill Square with Stone | `elemental-stone-block` | 2 |
+| Jam Lock | `thaumaturgy-seal-door` | 1 |
+| Pass Through Wall | `thaumaturgy-pass-through-wall` | 3 |
+| Pick Lock | `cantrip-pick-lock` | 5 |
+| Rotate Sector | `cantrip-rotate-sector` | 2 |
+| Stretch | `mutation-stretch` | 1 |
+| Thornbush | `conjuring-thornbush` | 2 |
+| Treasure Ward | `conjuring-ward` | 1 |
+| Brainstone | `alchemy-brainstone` | 1 |
+| Bloodstone | `alchemy-bloodshard` | 1 |
+| Master Key | `thaumaturgy-master-key` | 1 |
+| Powerstone | `alchemy-powerstone` | 1 |
+| Speedstone | `alchemy-speedstone` | 1 |
+| Visionstone | `alchemy-visionstone` | 1 |
+| Wizardblade | `thaumaturgy-wizardblade` | 1 |
+| Number 4 | `elemental-energy-4` | 2 |
+| Number 5 | `elemental-energy-5`, `thaumaturgy-energy-5` | 1 + 1 |
+| Number 6 | `cantrip-energy-6` | 1 |
+| **8th edition subtotal** | | **70** |
+| Swap Sectors, Abolish Portals | `grimoire-swap-sectors`, `grimoire-abolish-portals` | 2 each (the 9th's ×2) |
+| The other 14 Grimoire cards | `grimoire-*` | 1 each |
+| **Grimoire subtotal** | | **18** |
+| **Deck** | | **88** |
+
+That's about the size of a 3-school game with the White Cantrip (3 × 24 + 12 = 84). The list is data,
+`data/cards/decks/ninth-edition.json` (`{ "id": "ninth-edition", "cards": [{ "id", "copies" }] }`), checked by a test
+that every id exists and the total is 88.
+
+### 7.2 How it's drawn
+
+- `MatchConfig.deck?: 'ninth-edition'` (absent: the school decks, as today). When it's set, `newGame` builds the deck
+  from the list instead of `chooseSchools`: one shared deck, shuffled once with the match RNG, dealt and drawn as
+  normal, with discards reshuffled as normal. `s.schools` is set to the schools the list uses (so `ensureSchools`
+  loads Grimoire, and the setup log names the deck: "9th edition deck").
+- Cards keep their own school on the card face. Card instances use the normal ids, so replays, views and the Library
+  need nothing new.
+- `RULES_VERSION` stays 2 (the field is absent otherwise). The protocol needs no change beyond 6: the settings gain one
+  field, which an older server ignores.
+
+### 7.3 Combining it with other things
+
+- **The "9th edition feel" preset**: **recommendation: a separate switch, not part of the preset.** The preset changes
+  *rules*, the deck changes *cards*. Keeping them apart lets players try 9th edition rules with their favourite
+  schools, or the 9th edition deck with 8th edition rules. To make "play like the 9th edition" one decision, the
+  waiting room shows a hint by the deck choice when the preset is off: "For the full 9th edition feel, also turn on the
+  preset." Both together are the closest thing to the 9th edition.
+- **Expansions**: the deck replaces school choice, so expansion schools aren't added. The Malefic Curses and Bestial
+  Forces checkboxes are disabled while the deck is chosen, with the reason in the help text. Grimoire is part of the
+  deck, so the `classic-grimoire` entry is implied.
+- **Custom Spellbook**: incompatible, because Spellbook *is* a way of building decks. Choosing one turns the other off.
+- **Player-made card packs**: "add to the deck" mode adds the pack to the 88 cards. "Replace a school" mode is disabled
+  (there's no school to replace).
+- **Victory points and the other options**: unchanged and independent.
+
+### 7.4 Waiting room, Library, AI and localization
+
+- **Waiting room**: the schools fieldset gains a fourth mode next to "Choose 3", random and Giant Book of Spells: a
+  radio "9th edition deck", with help text "One shared 88-card deck: the 9th edition's cards from our schools plus the
+  Grimoire". It uses the same shared radio control, and the school checkboxes hide while it's chosen. The lobby list
+  shows a badge, "9th edition deck", like the expansion badges.
+- **Library**: a "9th edition deck" filter in the Cards section showing the 46 cards with their deck copy counts, and
+  each such card's entry gets a "In the 9th edition deck (×N)" line. The rules reference gains a paragraph in the
+  optional section.
+- **AI**: no new scoring. The AI already plays any card it holds, and the Grimoire's scoring (§2) covers the rest. A
+  soak (`tools/expansion-soak.ts --deck ninth-edition`) must show no stuck or crashed games, and decision time within
+  15 % of a 3-school base soak.
+- **Localization**: `wait.deck.ninth`, `wait.deck.ninth.help`, `wait.deck.ninthPresetHint`, `wait.deck.noExpansions`,
+  `lobby.badge.ninthDeck`, `library.filter.ninthDeck`, `library.ninthDeck.copies` (plural), `log.setup.ninthDeck` (engine),
+  and `rules.optional.pN`. All of them go through `t()` and `m()`, with the pseudo and RTL soaks.
+- **Tests**: the deck list test; `newGame` with the deck (88 cards, the same with any seed, schools set); a golden game
+  with the deck and one with the deck and the preset; the server settings whitelist; an e2e choosing the deck (the
+  `houseRules` suite).
+- **Bead**: `wiz-war-420k.16`, after `.8`, `.9`, `.10` and `.14` (it needs every Grimoire card), estimated 2.5 days.
+
+## 8. Out of scope
 
 Illusion Wall, Throwing Star and the other cards §3.2 dropped. A Grimoire tutorial lesson. Exposing the new steps to
 player-made packs.
