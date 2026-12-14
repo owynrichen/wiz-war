@@ -243,7 +243,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       # change-safety.md G18: a load and soak test against staging on risky promotes, compared with the stored
-      # baseline (docs/perf/load-baseline.json); a regression refuses the promote (rerun with load_test=false to skip)
+      # baseline (docs/perf/load-baseline.json); errors, restarts, too few actions or a server-side regression refuse the
+      # promote (the runner's round trip is informational; rerun with load_test=false to skip)
       - name: Load test decision
         id: risk
         env:

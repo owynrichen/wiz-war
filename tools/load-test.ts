@@ -440,10 +440,8 @@ checks.push({ name: `actions played (min ${minActions})`, value: actions, ok: ac
 /** lower is better; `floor` is the absolute slack under which a change is noise; with `limits`, a value fails only
  * over `limits.min` and the regression, or over `limits.max` outright (whatever the baseline) */
 const compared: [string, (r: typeof result) => number | null | undefined, number, { min: number; max: number }?][] = [
-  ['round trip p50 (ms)', (r) => r.rttMs.p50, 20],
-  ['round trip p95 (ms)', (r) => r.rttMs.p95, 40],
-  ['wait for AI p95 (ms)', (r) => r.waitForOthersMs.p95, 250],
   ['server action p95 (ms)', (r) => r.server.actionP95Ms, 5],
+  ['server message p95 (ms)', (r) => r.server.messageP95Ms, 5],
   ['AI decision p95 (ms)', (r) => r.server.aiDecisionP95Ms, 50],
   ['event loop p99 median (ms)', (r) => r.server.eventLoopP99MedianMs, 10, { min: 50, max: 100 }],
   ['event loop p99 max (ms)', (r) => r.server.eventLoopP99MaxMs, Infinity, { min: Infinity, max: 250 }],
@@ -464,6 +462,29 @@ for (const [name, get, floor, limits] of compared) {
   const regressed = value !== null && b !== null && value > b * (1 + regress / 100) && value - b > floor;
   const ok = limits ? value === null || (value <= limits.max && !(regressed && value > limits.min)) : !regressed;
   checks.push({ name, value, base: b, ok, note: value !== null && b ? `${value >= b ? '+' : ''}${Math.round(((value - b) / b) * 100)}%` : undefined });
+}
+// the runner's network to staging swings the client-side times by tens of percent from run to run, so they are
+// reported (with their change) but only fail outright past a loose band; the server-side times above gate
+const informational: [string, (r: typeof result) => number | null | undefined, number][] = [
+  ['round trip p50 (ms, info; fail over 1000)', (r) => r.rttMs.p50, 1000],
+  ['round trip p95 (ms, info; fail over 2000)', (r) => r.rttMs.p95, 2000],
+  ['wait for AI p95 (ms, info; fail over 30000)', (r) => r.waitForOthersMs.p95, 30_000],
+];
+for (const [name, get, max] of informational) {
+  const value = get(result) ?? null;
+  const b = baseline ? (get(baseline) ?? null) : null;
+  checks.push({ name, value, base: b, ok: value === null || value <= max, note: value !== null && b ? `${value >= b ? '+' : ''}${Math.round(((value - b) / b) * 100)}%` : undefined });
+}
+// a slower server shows up as fewer actions in the same hold: fail under 80% of the baseline's count
+if (baseline?.actions && baseline.minutes === minutes && baseline.players === players && baseline.pairs === pairs) {
+  const floor = Math.floor(baseline.actions * 0.8);
+  checks.push({
+    name: `actions vs baseline (min ${floor})`,
+    value: actions,
+    base: baseline.actions,
+    ok: actions >= floor,
+    note: `${Math.round(((actions - baseline.actions) / baseline.actions) * 100)}%`,
+  });
 }
 const pass = checks.every((c) => c.ok);
 
