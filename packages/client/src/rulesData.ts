@@ -188,11 +188,11 @@ export const RULES_HEADINGS: Record<RulesSection, RulesHeading[]> = {
   ],
   classicGrimoire: [
     { at: 1, id: 'school' },
-    { at: 2, id: 'portals' },
-    { at: 3, id: 'sectors' },
-    { at: 4, id: 'walls' },
-    { at: 5, id: 'drag' },
-    { at: 6, id: 'reflection' },
+    { at: 2, id: 'portals', images: [{ card: 'grimoire-abolish-portals' }] },
+    { at: 3, id: 'sectors', images: [{ card: 'grimoire-trade-lairs' }] },
+    { at: 4, id: 'walls', images: [{ card: 'grimoire-wall-of-water' }] },
+    { at: 5, id: 'drag', images: [{ card: 'grimoire-drag' }] },
+    { at: 6, id: 'reflection', images: [{ card: 'grimoire-reflection' }] },
   ],
 };
 export const headingTitle = (s: RulesSection, h: RulesHeading) => t(`rules.${s}.h.${h.id}`);
