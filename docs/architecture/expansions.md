@@ -70,12 +70,11 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   pulled) and Shadowstone (the new `AFTER_DAMAGE` hook, called for wizards in `damageWizard` and for creatures in
   `damageCreature`: physical damage its carrier deals heals them).
 - **Art (wiz-war-420k.11, in review)**: Grimoire's card colour is `#6b6a2e` and effect colour `#e8d48a`
-  (`SCHOOL_COLOUR`, `SCHOOL_FX`); its seal is `school-grimoire` in `data/art/card-icons.json`. A first pass of effects:
+  (`SCHOOL_COLOUR`, `SCHOOL_FX`); its seal is `school-grimoire` in `data/art/card-icons.json` (approved). A first pass of effects:
   `cardSlug` (`packages/client/src/spellFxData.ts`) strips `grimoire-`, so a Grimoire card plays the base effect its
   name is listed under in `SPELL_EFFECTS` (Wall of Water `flood`, Wall of Shadow `wall-rise`, Remove Lock `pick-lock`,
   Shrink `featherweight`, Drag `heave-ho`, Reflection `backlash`, Power Run `mad-dash`, Dagger `rock-throw`, Shadowstone
-  `gem-pulse`). The bespoke effects of spec 019 §6 are wiz-war-420k.18. The sound prompts are in
-  `tools/audio/sfx-batch2.mjs` (`GRIMOIRE`), for the `sfx-grimoire` sheet once they're picked.
+  `gem-pulse`). The bespoke effects of spec 019 §6 are wiz-war-420k.18. Its sounds are the `sfx-grimoire` sheet (`docs/architecture/audio.md`).
 - **Built (wiz-war-420k.14)**: Reflection (a counter on an attack spell aimed only at its caster: the frame's target
   becomes the attacker, `f.mods.reflectedBy` makes the reflector the damage's source, so a kill scores for them, and
   the frame's respond queue is rebuilt with `respondentsFor` so the attacker may answer), Heal (marks the frame

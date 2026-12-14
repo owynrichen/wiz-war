@@ -86,3 +86,17 @@ describe('Mythology creature and relic sounds (wiz-war-pjh.1.21)', () => {
     expect(soundsFor(view, ev('summon', { creatureId: 'c2', kind: 'drake' }), null)).toEqual([]);
   });
 });
+
+describe('Classic Grimoire and relic sounds (wiz-war-420k.11)', () => {
+  const view = { players: [{ id: 'p0', pos: { x: 1, y: 1 } }], creatures: [] } as never;
+  const ev = (type: string, data: object, msg?: object) => ({ seq: 1, turn: 1, type, text: '', playerId: 'p0', data, ...(msg ? { msg } : {}) }) as never;
+  it('casts with the Grimoire swell and each card adds its own sound', () => {
+    expect(castSound('grimoire-drag')).toBe('cast-grimoire');
+    expect(soundsFor(view, ev('cast', { defId: 'grimoire-drag' }), 'p0').map((c) => c.id)).toContain('chain-rattle');
+    expect(soundsFor(view, ev('use', { defId: 'grimoire-dagger' }), 'p0').map((c) => c.id)).toContain('dagger-throw');
+  });
+  it('plays the relic sounds by their card ids', () => {
+    expect(soundsFor(view, ev('use', { defId: 'mythology-thors-hammer' }), 'p0').map((c) => c.id)).toContain('hammer-throw');
+    expect(soundsFor(view, ev('pickup', {}, { key: 'log.pickUp', params: { card: { key: 'card', params: { id: 'mythology-eye-of-horus' } } } }), 'p0')[0].id).toBe('relic-pickup');
+  });
+});

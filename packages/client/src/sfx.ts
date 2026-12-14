@@ -161,6 +161,7 @@ const SCHOOL_SOUND: Record<string, string> = {
   Chaos: 'cast-chaos',
   Necromancy: 'cast-necromancy',
   Mythology: 'cast-mythology',
+  Grimoire: 'cast-grimoire',
 };
 
 /** Chaos and Necromancy spells' own sounds after the cast swell (Malefic Curses, sheet sfx-curses). */
@@ -180,6 +181,21 @@ const CARD_SOUND: Record<string, string> = {
   'necromancy-drain-life': 'life-drain',
   'necromancy-enervate': 'life-drain',
   'necromancy-delay-death': 'life-drain',
+  // Classic Grimoire (spec 019 §2, sheet sfx-grimoire); Swap Sectors, Teleport Foe and Heal reuse the base sounds
+  'grimoire-swap-sectors': 'rotate',
+  'grimoire-trade-lairs': 'lair-whoosh',
+  'grimoire-abolish-portals': 'seam-slam',
+  'grimoire-renew-portals': 'portal-chime',
+  'grimoire-wall-of-water': 'wave-crash',
+  'grimoire-wall-of-shadow': 'shadow-hiss',
+  'grimoire-remove-lock': 'lock-clank',
+  'grimoire-shrink': 'shrink-zip',
+  'grimoire-ugly': 'ugly-shriek',
+  'grimoire-teleport-foe': 'teleport',
+  'grimoire-drag': 'chain-rattle',
+  'grimoire-reflection': 'mirror-chime',
+  'grimoire-heal': 'heal',
+  'grimoire-power-run': 'power-run',
 };
 
 /** The cast swell for a card's school. */
@@ -221,7 +237,7 @@ const sq = (p: Pos, h = 0.3): V3 => [p.x + 0.5, h, p.y + 0.5];
 /** Creatures with their own sounds (sheet sfx-creatures, Mythology); the others are silent until theirs are made. */
 const VOICED = new Set(['grendel', 'genie', 'boggart', 'minotaur']);
 /** The Mythology relics (pick-up chime, sheet sfx-creatures). */
-const RELICS = new Set(['eye-of-horus', 'hermes-sandals', 'ilmarinen-s-astrolabe', 'thor-s-hammer']);
+const RELICS = new Set(['mythology-eye-of-horus', 'mythology-hermes-sandals', 'mythology-ilmarinens-astrolabe', 'mythology-thors-hammer']);
 
 /** A creature's own sound for a creature event: `<kind>-summon`, `-attack`, `-hit` or `-death`. */
 function creatureCue(view: GameView, ev: GameEvent, act: string): Cue[] {
@@ -263,7 +279,13 @@ export function soundsFor(view: GameView, ev: GameEvent, me: string | null): Cue
       return [{ id: 'card-play', volume: mine ? 1 : 0.6 }, ...(defId ? [{ id: castSound(defId), at, delay: 0.05 }] : []), ...(own ? [{ id: own, at, delay: 0.3 }] : [])];
     }
     case 'use':
-      if (ev.data?.defId === 'thor-s-hammer')
+      // the Dagger thrown (Classic Grimoire): a blade swish and thunk
+      if (ev.data?.defId === 'grimoire-dagger')
+        return [
+          { id: 'card-play', volume: mine ? 1 : 0.6 },
+          { id: 'dagger-throw', at, delay: 0.05 },
+        ];
+      if (ev.data?.defId === 'mythology-thors-hammer')
         return [
           { id: 'card-play', volume: mine ? 1 : 0.6 },
           { id: 'hammer-throw', at, delay: 0.05 },

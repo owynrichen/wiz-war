@@ -7230,6 +7230,22 @@
       "rev": "46df84283d"
     },
     {
+      "id": "sfx-grimoire",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/sfx-grimoire.webm",
+      "source": "original",
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): cast-grimoire (seed 8808), lair-whoosh (seed 7707), seam-slam (seed 8808), portal-chime (seed 8808), wave-crash (seed 8808), shadow-hiss (seed 7707), lock-clank (seed 8808), shrink-zip (seed 8808), ugly-shriek (seed 9909), dagger-throw (seed 7707), chain-rattle (seed 9909), mirror-chime (seed 9909), power-run (seed 8808); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Classic Grimoire cast swell and card sounds (wiz-war-420k.11)."
+      },
+      "rev": "3e05fc5ed5"
+    },
+    {
       "id": "music-menu",
       "kind": "audio",
       "image": null,
