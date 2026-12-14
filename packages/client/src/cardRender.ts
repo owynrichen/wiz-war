@@ -29,6 +29,7 @@ export const SCHOOL_COLOUR: Record<string, string> = {
   Chaos: '#4a4f9c',
   Necromancy: '#3f5f55',
   Mythology: '#2c6e8f',
+  Grimoire: '#6b6a2e',
 };
 
 // ---------------------------------------------------------------------------------------------- text layout

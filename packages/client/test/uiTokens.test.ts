@@ -22,7 +22,7 @@ const SCENE: Record<string, number> = {
   'FocusLight.tsx': 1,
   'Board3D.tsx': 44, // +3: the creature stand-in's body, horns and acting ring (Bestial Forces); +1 the Genie's attack flash
   'Cues3D.tsx': 3,
-  'cardRender.ts': 48, // +5: the Custom and Variant badges and the variant frame (specs/012-card-creator); +3: the Malefic Curses schools' colours; +1: Mythology's colour
+  'cardRender.ts': 49, // +5: the Custom and Variant badges and the variant frame (specs/012-card-creator); +3: the Malefic Curses schools' colours; +1: Mythology's colour; +1: Grimoire's
   'FeedbackFx.tsx': 13,
   'Fx2D.tsx': 8,
   'Fx3D.tsx': 7,
@@ -38,7 +38,7 @@ const SCENE: Record<string, number> = {
   'seamPortals.ts': 3, // the Classic Grimoire's seam portal colours (blue, gold, closed)
   'SectorSpin3D.tsx': 1,
   'SpellFx.tsx': 66,
-  'spellFxData.ts': 88, // +3: the Malefic Curses schools' effect colours; +1: Mythology's
+  'spellFxData.ts': 90, // +3: the Malefic Curses schools' effect colours; +1: Mythology's; +1: Grimoire's, and the Shadowstone's glow
   'Spells3D.tsx': 17,
   'TableDressing.tsx': 1,
   'TablePiles.tsx': 6,

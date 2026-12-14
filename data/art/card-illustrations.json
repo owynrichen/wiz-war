@@ -10465,6 +10465,1142 @@
    ],
    "pick": "v1-1089127490594",
    "imported": "v1-1089127490594"
+  },
+  "Swap Sectors": {
+   "ids": [
+    "grimoire-swap-sectors"
+   ],
+   "name": "Swap Sectors",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#6b6a2e",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "cast"
+   },
+   "props": [
+    [
+     "wall.blend",
+     "wall",
+     0.9,
+     0.6,
+     20,
+     1
+    ]
+   ],
+   "setting": "board",
+   "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in olive raises his staff and two huge square stone floor sections of the dungeon tear loose, lift into the air and slide past each other to trade places, dust and pebbles falling from their edges. Setting: a vast tabletop game board of stone sector tiles floating in a starry void.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "high",
+      "az": 30,
+      "el": 38,
+      "dist": 2.4,
+      "lens": 24,
+      "roll": 4,
+      "focus": "caster"
+     },
+     "setting": "board",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in olive raises his staff and two huge square stone floor sections of the dungeon tear loose, lift into the air and slide past each other to trade places, dust and pebbles falling from their edges. Setting: a vast tabletop game board of stone sector tiles floating in a starry void."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "worms-eye",
+      "az": 15,
+      "el": -4,
+      "dist": 1.3,
+      "lens": 18,
+      "roll": -6,
+      "focus": "caster"
+     },
+     "setting": "labyrinth",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in olive raises his staff and two huge square stone floor sections of the dungeon tear loose, lift into the air and slide past each other to trade places, dust and pebbles falling from their edges. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ]
+  },
+  "Trade Lairs": {
+   "ids": [
+    "grimoire-trade-lairs"
+   ],
+   "name": "Trade Lairs",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#9b59b6",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "book"
+    },
+    "clip": "cast"
+   },
+   "target": {
+    "colour": "#e67e22",
+    "look": {
+     "body": "male",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "lantern"
+    },
+    "clip": "stunned"
+   },
+   "props": [],
+   "setting": "tower",
+   "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in violet opens her book and two swirling portal vortexes open on the floor, one under her and one far away under a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange's home base banner, the two lairs trading places in a rush of violet light. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "wide",
+      "az": 20,
+      "el": 22,
+      "dist": 2.4,
+      "lens": 24,
+      "roll": -3,
+      "focus": "center"
+     },
+     "setting": "tower",
+     "rings": [
+      {
+       "at": [
+        0,
+        0,
+        0.05
+       ],
+       "radius": 0.4,
+       "colour": "#c9a0ff",
+       "turn": 0,
+       "flat": true
+      },
+      {
+       "at": [
+        0.1,
+        1.0,
+        0.05
+       ],
+       "radius": 0.4,
+       "colour": "#c9a0ff",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in violet opens her book and two swirling portal vortexes open on the floor, one under her and one far away under a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange's home base banner, the two lairs trading places in a rush of violet light. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": -50,
+      "el": 16,
+      "dist": 1.7,
+      "lens": 24,
+      "roll": -12,
+      "focus": "center"
+     },
+     "setting": "ruins",
+     "rings": [
+      {
+       "at": [
+        0,
+        0,
+        0.05
+       ],
+       "radius": 0.4,
+       "colour": "#c9a0ff",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in violet opens her book and two swirling portal vortexes open on the floor, one under her and one far away under a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange's home base banner, the two lairs trading places in a rush of violet light. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ]
+  },
+  "Abolish Portals": {
+   "ids": [
+    "grimoire-abolish-portals"
+   ],
+   "name": "Abolish Portals",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#34495e",
+    "look": {
+     "body": "male",
+     "hat": "mushroom",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "counterspell"
+   },
+   "props": [],
+   "setting": "board",
+   "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and robes and a cloak in slate slams his staff down and a glowing blue portal arch at the edge of the world shuts with a boom, a band of dark sealing runes wrapping around it. Setting: a vast tabletop game board of stone sector tiles floating in a starry void.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 20,
+      "el": 8,
+      "dist": 1.4,
+      "lens": 22,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "board",
+     "rings": [
+      {
+       "at": [
+        0.3,
+        0.7,
+        0.45
+       ],
+       "radius": 0.35,
+       "colour": "#4a5aff",
+       "turn": 90,
+       "flat": false
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and robes and a cloak in slate slams his staff down and a glowing blue portal arch at the edge of the world shuts with a boom, a band of dark sealing runes wrapping around it. Setting: a vast tabletop game board of stone sector tiles floating in a starry void."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -25,
+      "el": 14,
+      "dist": 1.6,
+      "lens": 26,
+      "roll": 4,
+      "focus": "center"
+     },
+     "setting": "skybridge",
+     "rings": [
+      {
+       "at": [
+        0.3,
+        0.7,
+        0.45
+       ],
+       "radius": 0.35,
+       "colour": "#4a5aff",
+       "turn": 90,
+       "flat": false
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and robes and a cloak in slate slams his staff down and a glowing blue portal arch at the edge of the world shuts with a boom, a band of dark sealing runes wrapping around it. Setting: a stone bridge between two towers above the clouds."
+    }
+   ]
+  },
+  "Renew Portals": {
+   "ids": [
+    "grimoire-renew-portals"
+   ],
+   "name": "Renew Portals",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#f1c40f",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "belted",
+     "prop": "book"
+    },
+    "clip": "cast"
+   },
+   "props": [],
+   "setting": "ruins",
+   "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow reads from her glowing book and dark sealing runes on a great stone portal arch crumble away as it bursts open again with swirling gold and blue light. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": -15,
+      "el": 8,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": 4,
+      "focus": "center"
+     },
+     "setting": "ruins",
+     "rings": [
+      {
+       "at": [
+        0.3,
+        0.7,
+        0.45
+       ],
+       "radius": 0.35,
+       "colour": "#ffd54f",
+       "turn": 90,
+       "flat": false
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow reads from her glowing book and dark sealing runes on a great stone portal arch crumble away as it bursts open again with swirling gold and blue light. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "wide",
+      "az": 25,
+      "el": 18,
+      "dist": 2.3,
+      "lens": 24,
+      "roll": 3,
+      "focus": "center"
+     },
+     "setting": "board",
+     "rings": [
+      {
+       "at": [
+        0.3,
+        0.7,
+        0.45
+       ],
+       "radius": 0.35,
+       "colour": "#ffd54f",
+       "turn": 90,
+       "flat": false
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow reads from her glowing book and dark sealing runes on a great stone portal arch crumble away as it bursts open again with swirling gold and blue light. Setting: a vast tabletop game board of stone sector tiles floating in a starry void."
+    }
+   ]
+  },
+  "Wall of Water": {
+   "ids": [
+    "grimoire-wall-of-water"
+   ],
+   "name": "Wall of Water",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#2e86c1",
+    "look": {
+     "body": "male",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "staff"
+    },
+    "clip": "cast"
+   },
+   "props": [],
+   "setting": "seaside",
+   "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in blue sweeps his staff in a circle and a huge ring-shaped wave of foaming blue water rises around him and crashes outward in every direction. Setting: a rocky shore in a storm, huge waves breaking.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 6,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": -4,
+      "focus": "caster"
+     },
+     "setting": "seaside",
+     "rings": [
+      {
+       "at": [
+        0,
+        0,
+        0.15
+       ],
+       "radius": 0.6,
+       "colour": "#7fd0ff",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in blue sweeps his staff in a circle and a huge ring-shaped wave of foaming blue water rises around him and crashes outward in every direction. Setting: a rocky shore in a storm, huge waves breaking."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "birds-eye",
+      "az": 80,
+      "el": 58,
+      "dist": 2.2,
+      "lens": 28,
+      "roll": 6,
+      "focus": "caster"
+     },
+     "setting": "dungeon",
+     "rings": [
+      {
+       "at": [
+        0,
+        0,
+        0.15
+       ],
+       "radius": 0.6,
+       "colour": "#7fd0ff",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in blue sweeps his staff in a circle and a huge ring-shaped wave of foaming blue water rises around him and crashes outward in every direction. Setting: a torchlit dungeon of heavy iron-bound doors and chains."
+    }
+   ]
+  },
+  "Wall of Shadow": {
+   "ids": [
+    "grimoire-wall-of-shadow"
+   ],
+   "name": "Wall of Shadow",
+   "layout": "wall",
+   "camera": "low",
+   "caster": {
+    "colour": "#8e44ad",
+    "look": {
+     "body": "female",
+     "hat": "mushroom",
+     "robe": "cloak",
+     "prop": "lantern"
+    },
+    "clip": "cast-target"
+   },
+   "props": [
+    [
+     "wall.blend",
+     "wall",
+     0,
+     0.4,
+     0,
+     1
+    ]
+   ],
+   "setting": "cathedral",
+   "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in purple raises her lantern and a tall rippling curtain of violet-black shadow pours down like a veil, blotting out everything beyond it. Setting: a shadowy ruined cathedral with shafts of moonlight.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -30,
+      "el": 12,
+      "dist": 1.5,
+      "lens": 26,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "cathedral",
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in purple raises her lantern and a tall rippling curtain of violet-black shadow pours down like a veil, blotting out everything beyond it. Setting: a shadowy ruined cathedral with shafts of moonlight."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "low-hero",
+      "az": 20,
+      "el": 8,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": 4,
+      "focus": "center"
+     },
+     "setting": "labyrinth",
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in purple raises her lantern and a tall rippling curtain of violet-black shadow pours down like a veil, blotting out everything beyond it. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+    }
+   ]
+  },
+  "Remove Lock": {
+   "ids": [
+    "grimoire-remove-lock"
+   ],
+   "name": "Remove Lock",
+   "layout": "wall",
+   "camera": "low",
+   "caster": {
+    "colour": "#d68910",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "belted",
+     "prop": "staff"
+    },
+    "clip": "use-item"
+   },
+   "props": [
+    [
+     "door.blend",
+     "door",
+     0,
+     0.4,
+     0,
+     1
+    ]
+   ],
+   "setting": "dungeon",
+   "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in orange taps a heavy iron padlock on a dungeon door with his staff and it springs open and falls away with a clank, the door creaking ajar. Setting: a torchlit dungeon of heavy iron-bound doors and chains.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "close-up",
+      "az": -25,
+      "el": 12,
+      "dist": 1.2,
+      "lens": 32,
+      "roll": 3,
+      "focus": "center"
+     },
+     "setting": "dungeon",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in orange taps a heavy iron padlock on a dungeon door with his staff and it springs open and falls away with a clank, the door creaking ajar. Setting: a torchlit dungeon of heavy iron-bound doors and chains."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "low-hero",
+      "az": 20,
+      "el": 8,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "library",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in orange taps a heavy iron padlock on a dungeon door with his staff and it springs open and falls away with a clank, the door creaking ajar. Setting: a dusty forbidden library with chained books and floating candles."
+    }
+   ]
+  },
+  "Shrink": {
+   "ids": [
+    "grimoire-shrink"
+   ],
+   "name": "Shrink",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#27ae60",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "belted",
+     "prop": "book"
+    },
+    "clip": "stunned"
+   },
+   "props": [],
+   "setting": "library",
+   "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and a belted tunic in green shrinks down to half her size in a swirl of green sparkles, her hat suddenly far too big for her, standing beside a giant mushroom and a huge fallen book. Setting: a dusty forbidden library with chained books and floating candles.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "high",
+      "az": 30,
+      "el": 35,
+      "dist": 1.4,
+      "lens": 26,
+      "roll": 4,
+      "focus": "caster"
+     },
+     "setting": "library",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and a belted tunic in green shrinks down to half her size in a swirl of green sparkles, her hat suddenly far too big for her, standing beside a giant mushroom and a huge fallen book. Setting: a dusty forbidden library with chained books and floating candles."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "worms-eye",
+      "az": 15,
+      "el": -4,
+      "dist": 1.0,
+      "lens": 18,
+      "roll": 6,
+      "focus": "caster"
+     },
+     "setting": "mushroom",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and a belted tunic in green shrinks down to half her size in a swirl of green sparkles, her hat suddenly far too big for her, standing beside a giant mushroom and a huge fallen book. Setting: a giant mushroom forest glowing softly. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ]
+  },
+  "Ugly": {
+   "ids": [
+    "grimoire-ugly"
+   ],
+   "name": "Ugly",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#c0392b",
+    "look": {
+     "body": "male",
+     "hat": "mushroom",
+     "robe": "long",
+     "prop": "flame"
+    },
+    "clip": "cast"
+   },
+   "target": {
+    "colour": "#2e86c1",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "belted",
+     "prop": "book"
+    },
+    "clip": "knockback"
+   },
+   "props": [],
+   "setting": "crypt",
+   "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and long robes in red's face twists into a hideous grotesque glowing mask for a moment, and a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue recoils in horror, stumbling backwards. Setting: a candlelit crypt full of cobwebs and old bones.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": 160,
+      "el": 14,
+      "dist": 1.4,
+      "lens": 26,
+      "roll": 5,
+      "focus": "caster"
+     },
+     "setting": "crypt",
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and long robes in red's face twists into a hideous grotesque glowing mask for a moment, and a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue recoils in horror, stumbling backwards. Setting: a candlelit crypt full of cobwebs and old bones."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": 55,
+      "el": 16,
+      "dist": 1.6,
+      "lens": 24,
+      "roll": 12,
+      "focus": "center"
+     },
+     "setting": "swamp",
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and long robes in red's face twists into a hideous grotesque glowing mask for a moment, and a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue recoils in horror, stumbling backwards. Setting: a witch's hut in a swamp, a bubbling cauldron and hanging charms. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ]
+  },
+  "Dagger": {
+   "ids": [
+    "grimoire-dagger"
+   ],
+   "name": "Dagger",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#34495e",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "throw"
+   },
+   "target": {
+    "colour": "#d68910",
+    "look": {
+     "body": "male",
+     "hat": "floppy",
+     "robe": "belted",
+     "prop": "lantern"
+    },
+    "clip": "hit"
+   },
+   "props": [
+    [
+     "items.blend",
+     "item-wizardblade",
+     0.15,
+     0.55,
+     40,
+     1.0
+    ]
+   ],
+   "setting": "rooftops",
+   "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in slate flicks a slim silver dagger end over end through the air; it streaks toward a white-bearded chibi wizard in a floppy wide-brimmed hat and a belted tunic in orange, who flinches. Setting: crooked rooftops of a wizard town at dusk, chimneys and washing lines.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "side",
+      "az": -80,
+      "el": 10,
+      "dist": 1.6,
+      "lens": 26,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "rooftops",
+     "arc": {
+      "colour": "#e0e0e0",
+      "height": 0.15,
+      "radius": 0.006,
+      "strength": 2,
+      "tube": true,
+      "beads": 6
+     },
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in slate flicks a slim silver dagger end over end through the air; it streaks toward a white-bearded chibi wizard in a floppy wide-brimmed hat and a belted tunic in orange, who flinches. Setting: crooked rooftops of a wizard town at dusk, chimneys and washing lines."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -25,
+      "el": 14,
+      "dist": 1.4,
+      "lens": 26,
+      "roll": -5,
+      "focus": "center"
+     },
+     "setting": "market",
+     "arc": {
+      "colour": "#e0e0e0",
+      "height": 0.15,
+      "radius": 0.006,
+      "strength": 2,
+      "tube": true,
+      "beads": 6
+     },
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in slate flicks a slim silver dagger end over end through the air; it streaks toward a white-bearded chibi wizard in a floppy wide-brimmed hat and a belted tunic in orange, who flinches. Setting: a crooked night market of a goblin town, lanterns and stalls."
+    }
+   ]
+  },
+  "Teleport Foe": {
+   "ids": [
+    "grimoire-teleport-foe"
+   ],
+   "name": "Teleport Foe",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#9b59b6",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "long",
+     "prop": "book"
+    },
+    "clip": "cast-target"
+   },
+   "target": {
+    "colour": "#27ae60",
+    "look": {
+     "body": "female",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "lantern"
+    },
+    "clip": "teleport-out"
+   },
+   "props": [],
+   "setting": "courtyard",
+   "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and long robes in violet points and a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in green vanishes in a crackling swirl of red light, reappearing far across the room in a matching red flash. Setting: a sunny castle courtyard with banners and a fountain.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "wide",
+      "az": 20,
+      "el": 20,
+      "dist": 2.2,
+      "lens": 24,
+      "roll": -3,
+      "focus": "center"
+     },
+     "setting": "courtyard",
+     "rings": [
+      {
+       "at": [
+        0.1,
+        0.9,
+        0.4
+       ],
+       "radius": 0.25,
+       "colour": "#ff5a5a",
+       "turn": 0,
+       "flat": false
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and long robes in violet points and a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in green vanishes in a crackling swirl of red light, reappearing far across the room in a matching red flash. Setting: a sunny castle courtyard with banners and a fountain."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "reverse",
+      "az": 160,
+      "el": 14,
+      "dist": 1.5,
+      "lens": 26,
+      "roll": 5,
+      "focus": "target"
+     },
+     "setting": "tower",
+     "rings": [
+      {
+       "at": [
+        0.1,
+        0.9,
+        0.4
+       ],
+       "radius": 0.25,
+       "colour": "#ff5a5a",
+       "turn": 0,
+       "flat": false
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and long robes in violet points and a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in green vanishes in a crackling swirl of red light, reappearing far across the room in a matching red flash. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky."
+    }
+   ]
+  },
+  "Drag": {
+   "ids": [
+    "grimoire-drag"
+   ],
+   "name": "Drag",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#7f8c8d",
+    "look": {
+     "body": "male",
+     "hat": "mushroom",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "cast-target"
+   },
+   "target": {
+    "colour": "#c0392b",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "book"
+    },
+    "clip": "knockback"
+   },
+   "props": [],
+   "setting": "dungeon",
+   "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and robes and a cloak in grey hurls a ghostly glowing chain from his staff that wraps around a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red and drags her across the floor toward him. Setting: a torchlit dungeon of heavy iron-bound doors and chains.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -20,
+      "el": 12,
+      "dist": 1.4,
+      "lens": 26,
+      "roll": -5,
+      "focus": "center"
+     },
+     "setting": "dungeon",
+     "arc": {
+      "colour": "#bfefff",
+      "height": 0.08,
+      "radius": 0.012,
+      "strength": 4,
+      "tube": true,
+      "beads": 16
+     },
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and robes and a cloak in grey hurls a ghostly glowing chain from his staff that wraps around a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red and drags her across the floor toward him. Setting: a torchlit dungeon of heavy iron-bound doors and chains."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": -55,
+      "el": 16,
+      "dist": 1.6,
+      "lens": 24,
+      "roll": -12,
+      "focus": "center"
+     },
+     "setting": "crypt",
+     "arc": {
+      "colour": "#bfefff",
+      "height": 0.08,
+      "radius": 0.012,
+      "strength": 4,
+      "tube": true,
+      "beads": 16
+     },
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and robes and a cloak in grey hurls a ghostly glowing chain from his staff that wraps around a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red and drags her across the floor toward him. Setting: a candlelit crypt full of cobwebs and old bones. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ]
+  },
+  "Shadowstone": {
+   "ids": [
+    "grimoire-shadowstone"
+   ],
+   "name": "Shadowstone",
+   "layout": "item",
+   "camera": "overhead",
+   "caster": {
+    "colour": "#34495e",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "cloak",
+     "prop": "lantern"
+    },
+    "clip": "use-item"
+   },
+   "props": [
+    [
+     "items.blend",
+     "item-visionstone",
+     0.2,
+     -0.2,
+     0,
+     1.6
+    ]
+   ],
+   "setting": "crypt",
+   "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in slate holds up a dark faceted shadowstone gem glowing with a soft violet-black light, and a gentle dark pulse washes over her as her wounds close. Setting: a candlelit crypt full of cobwebs and old bones.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "close-up",
+      "az": -25,
+      "el": 12,
+      "dist": 1.3,
+      "lens": 32,
+      "roll": 3,
+      "focus": "center"
+     },
+     "setting": "crypt",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in slate holds up a dark faceted shadowstone gem glowing with a soft violet-black light, and a gentle dark pulse washes over her as her wounds close. Setting: a candlelit crypt full of cobwebs and old bones."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 8,
+      "dist": 1.2,
+      "lens": 24,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "cathedral",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in slate holds up a dark faceted shadowstone gem glowing with a soft violet-black light, and a gentle dark pulse washes over her as her wounds close. Setting: a shadowy ruined cathedral with shafts of moonlight."
+    }
+   ]
+  },
+  "Reflection": {
+   "ids": [
+    "grimoire-reflection"
+   ],
+   "name": "Reflection",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#1abc9c",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "long",
+     "prop": "book"
+    },
+    "clip": "counterspell"
+   },
+   "target": {
+    "colour": "#8e44ad",
+    "look": {
+     "body": "male",
+     "hat": "floppy",
+     "robe": "cloak",
+     "prop": "flame"
+    },
+    "clip": "hit"
+   },
+   "props": [],
+   "setting": "mirrorhall",
+   "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and long robes in turquoise conjures a gleaming silver mirror of light in front of her; a white-bearded chibi wizard in a floppy wide-brimmed hat and robes and a cloak in purple's fire spell strikes it and bounces straight back at him. Setting: a hall of tall ornate mirrors lit by candles.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "side",
+      "az": -85,
+      "el": 10,
+      "dist": 1.7,
+      "lens": 26,
+      "roll": -3,
+      "focus": "center"
+     },
+     "setting": "mirrorhall",
+     "arc": {
+      "colour": "#ff8a3d",
+      "height": 0.15,
+      "radius": 0.015,
+      "strength": 5,
+      "tube": true,
+      "beads": 10
+     },
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and long robes in turquoise conjures a gleaming silver mirror of light in front of her; a white-bearded chibi wizard in a floppy wide-brimmed hat and robes and a cloak in purple's fire spell strikes it and bounces straight back at him. Setting: a hall of tall ornate mirrors lit by candles."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": 160,
+      "el": 14,
+      "dist": 1.5,
+      "lens": 26,
+      "roll": 5,
+      "focus": "caster"
+     },
+     "setting": "mirrorhall",
+     "arc": {
+      "colour": "#ff8a3d",
+      "height": 0.15,
+      "radius": 0.015,
+      "strength": 5,
+      "tube": true,
+      "beads": 10
+     },
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and long robes in turquoise conjures a gleaming silver mirror of light in front of her; a white-bearded chibi wizard in a floppy wide-brimmed hat and robes and a cloak in purple's fire spell strikes it and bounces straight back at him. Setting: a hall of tall ornate mirrors lit by candles."
+    }
+   ]
+  },
+  "Heal": {
+   "ids": [
+    "grimoire-heal"
+   ],
+   "name": "Heal",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#f1c40f",
+    "look": {
+     "body": "male",
+     "hat": "floppy",
+     "robe": "belted",
+     "prop": "staff"
+    },
+    "clip": "heal"
+   },
+   "props": [],
+   "setting": "orchard",
+   "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and a belted tunic in yellow is struck by an incoming spell but its fire turns into soft green-gold healing light as it touches him, closing his wounds. Setting: a moonlit apple orchard with fireflies.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 8,
+      "dist": 1.2,
+      "lens": 24,
+      "roll": -4,
+      "focus": "caster"
+     },
+     "setting": "orchard",
+     "rings": [
+      {
+       "at": [
+        0,
+        0,
+        0.35
+       ],
+       "radius": 0.3,
+       "colour": "#c8ff8a",
+       "turn": 0,
+       "flat": false
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and a belted tunic in yellow is struck by an incoming spell but its fire turns into soft green-gold healing light as it touches him, closing his wounds. Setting: a moonlit apple orchard with fireflies."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "close-up",
+      "az": -25,
+      "el": 12,
+      "dist": 1.3,
+      "lens": 32,
+      "roll": 3,
+      "focus": "caster"
+     },
+     "setting": "courtyard",
+     "rings": [
+      {
+       "at": [
+        0,
+        0,
+        0.35
+       ],
+       "radius": 0.3,
+       "colour": "#c8ff8a",
+       "turn": 0,
+       "flat": false
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and a belted tunic in yellow is struck by an incoming spell but its fire turns into soft green-gold healing light as it touches him, closing his wounds. Setting: a sunny castle courtyard with banners and a fountain."
+    }
+   ]
+  },
+  "Power Run": {
+   "ids": [
+    "grimoire-power-run"
+   ],
+   "name": "Power Run",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#e67e22",
+    "look": {
+     "body": "female",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "staff"
+    },
+    "clip": "walk"
+   },
+   "props": [],
+   "setting": "track",
+   "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange sprints flat out down a long corridor, a blazing red speed trail streaming behind her, robes flying. Setting: a long torchlit stone corridor stretching into the distance.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "side",
+      "az": -80,
+      "el": 8,
+      "dist": 1.6,
+      "lens": 26,
+      "roll": -6,
+      "focus": "caster"
+     },
+     "setting": "track",
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange sprints flat out down a long corridor, a blazing red speed trail streaming behind her, robes flying. Setting: a long torchlit stone corridor stretching into the distance."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "worms-eye",
+      "az": 20,
+      "el": -4,
+      "dist": 1.1,
+      "lens": 20,
+      "roll": 8,
+      "focus": "caster"
+     },
+     "setting": "rooftops",
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange sprints flat out down a long corridor, a blazing red speed trail streaming behind her, robes flying. Setting: crooked rooftops of a wizard town at dusk, chimneys and washing lines. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ]
   }
  }
 }
