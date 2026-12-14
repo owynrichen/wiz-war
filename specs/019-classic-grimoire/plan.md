@@ -2,7 +2,7 @@
 
 **Spec**: [spec.md](spec.md) · **Epic**: `wiz-war-420k` · **Design bead**: `wiz-war-420k.6`
 
-Building starts only after Owyn has reviewed the questions at the top of the spec.
+Owyn answered the spec's questions on 2026-12-13, and building has started.
 
 | Bead | Work | Estimate | Depends on |
 |---|---|---|---|
@@ -13,9 +13,10 @@ Building starts only after Owyn has reviewed the questions at the top of the spe
 | `wiz-war-420k.14` | Counters and self: Reflection, Heal, Power Run | 3.5 days | .7 |
 | `wiz-war-420k.11` | Art and sound: 16 illustrations, `edge-shadow`, `item-dagger`, `item-shadowstone`, the VFX and about 10 sound cues | 4.5 days | .6 |
 | `wiz-war-420k.12` | AI: per-card scoring (spec §2), Grimoire golden games (alone, mixed, both expansions, Custom Spellbook, the 9th edition preset), an expansion soak within 15 % | 3 days | .8, .9, .10, .14 |
+| `wiz-war-420k.16` | The 9th edition deck match option (spec §7): the deck list, `MatchConfig.deck`, the waiting room, the Library filter, the AI soak, golden games, the e2e | 2.5 days | .8, .9, .10, .14 |
 | `wiz-war-420k.13` | Library (`library.cg.*`), the rules reference section (`rules.grimoire.*`), localization, pseudo and RTL soaks, and an expansions e2e with the Grimoire | 2 days | .8, .9, .10, .14 |
 
-The total is about 27 days of build time after this design (it was about 4.5 weeks before). Each card bead ships its
+The total is about 29.5 days of build time after this design (it was about 4.5 weeks before). Each card bead ships its
 engine rule tests, its data, and its card text in English.
 
 ## Rules for every bead
