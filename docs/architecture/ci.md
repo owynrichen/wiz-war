@@ -319,7 +319,9 @@ shipped after green Chromium-only CI.
   WebKit can't emulate it) and Safari's user agent. `E2E_PHONE=440x796` (an iPhone 17 Pro Max with Safari's toolbars)
   sets every suite's `VIEWPORT` except the short-phone ones (under 700 px tall); `TOUCH=1` taps. `SAFE` insets and
   display sleep only matter on a Mac and are off. `report`'s filing flow stays in Chromium until WebKit's page capture
-  is fixed (`wiz-war-05j`); its iPhone part (composition, the description's size) runs in WebKit.
+  is fixed (`wiz-war-05j`); its iPhone part (composition, the description's size) runs in WebKit. On a cache miss the
+  WebKit libraries come from apt with a 30-second download timeout and 5 retries, so one stalled mirror download
+  doesn't hang the install step to its 15-minute limit (`wiz-war-pttf`).
   Quarantined in WebKit only (they still run and report): `tutorialPhone` (taps in the advanced tutorial miss about one
   run in three, `wiz-war-3cm`) and `audio` (the music stays at 0 after looping on Linux, `wiz-war-wb9`).
 - **`frameTiming`** (`e2e/frame-timing.mjs`, wiz-war-klv): drives the page's `requestAnimationFrame` at 30, 60 and

@@ -31,15 +31,33 @@ export type CountOf = (typeof COUNTS)[number];
 export type Expr = number | { energy: true; add?: number; mul?: 1 | 2 } | { count: CountOf; trait?: string; add?: number; max?: number } | { roll: 1 | 2; add?: number; half?: true };
 
 export const ELEMENTS = ['fire', 'water', 'lightning'] as const;
-export const OBJECTS = ['rosebush', 'thornbush', 'stone-block', 'dust-cloud', 'boneyard', 'skull-servant'] as const;
-/** Objects whose rules are an expansion school's code (v9, wiz-war-bf9s group 3): Necromancy's. */
-export const EXPANSION_OBJECTS: Partial<Record<(typeof OBJECTS)[number], string>> = { boneyard: 'Necromancy', 'skull-servant': 'Necromancy' };
+export const SPIRIT_OBJECTS = ['spirit-of-the-bear', 'spirit-of-the-cat', 'spirit-of-the-owl', 'spirit-of-the-raven', 'spirit-of-the-serpent', 'spirit-of-the-wolf'] as const;
+export const OBJECTS = ['rosebush', 'thornbush', 'stone-block', 'dust-cloud', 'boneyard', 'skull-servant', ...SPIRIT_OBJECTS] as const;
+/** Objects whose rules are an expansion school's code: Necromancy's (v9, wiz-war-bf9s group 3), the Totem spirits (v10,
+ * group 4: placed next to the caster). */
+export const EXPANSION_OBJECTS: Partial<Record<(typeof OBJECTS)[number], string>> = {
+  boneyard: 'Necromancy',
+  'skull-servant': 'Necromancy',
+  ...Object.fromEntries(SPIRIT_OBJECTS.map((k) => [k, 'Totem'])),
+};
+/** The expansion each expansion school belongs to. */
+const EXPANSION_OF_SCHOOL: Record<string, ExpansionStep> = {
+  Hexcraft: 'malefic-curses',
+  Chaos: 'malefic-curses',
+  Necromancy: 'malefic-curses',
+  Mythology: 'bestial-forces',
+  Totem: 'bestial-forces',
+  Draconic: 'bestial-forces',
+  Grimoire: 'classic-grimoire',
+};
 /** Statuses a block may put on the caster (statuses.ts): v1 had the first three. */
 export const STATUSES = ['strength', 'shatter', 'invisible', 'extraAttack', 'featherweight', 'ward', 'painLink', 'shrunk'] as const;
 /** Statuses whose rules are an expansion's code (v6). */
 export const EXPANSION_STATUSES: Partial<Record<(typeof STATUSES)[number], ExpansionStep>> = { shrunk: 'classic-grimoire' };
 /** Creatures a summon step may bring (Bestial Forces, v6): the plain fighters, not the Genie or Totem Spirit. */
-export const SUMMON_KINDS = ['grendel', 'boggart', 'minotaur', 'drake'] as const;
+export const SUMMON_KINDS = ['grendel', 'boggart', 'minotaur', 'drake', 'totem-spirit'] as const;
+/** The school whose code brings each creature (the Totem Spirit, v10, strikes for the Totems in play). */
+const CREATURE_SCHOOL: Record<(typeof SUMMON_KINDS)[number], string> = { grendel: 'Mythology', boggart: 'Mythology', minotaur: 'Mythology', drake: 'Draconic', 'totem-spirit': 'Totem' };
 export const V1_STATUSES = ['strength', 'shatter', 'invisible'] as const;
 /** Stats a custom item may change while carried (modifiers.ts), and how far. */
 export const ITEM_STATS = { speed: [-1, 2], handLimit: [-2, 2], damageTaken: [-2, 1], spellEnergy: [0, 1], draw: [0, 1], lifesteal: [0, 1] } as const;
@@ -384,6 +402,8 @@ function stepsIssues(steps: Step[], target: TargetSpec, field: string, depth: nu
         break;
       case 'createObject':
         if (!(OBJECTS as readonly string[]).includes(s.object)) out.push({ field: f, key: 'object' });
+        // a Totem spirit is placed next to its caster
+        if ((SPIRIT_OBJECTS as readonly string[]).includes(s.object) && target.kind === 'square' && target.range !== 'adjacent') out.push({ field: f, key: 'summonAdjacent' });
         break;
       case 'status':
         if (!(STATUSES as readonly string[]).includes(s.status)) out.push({ field: f, key: 'status' });
@@ -586,7 +606,12 @@ export function requiredInterpreter(b: BlocksBehavior): number {
   let n = 1;
   for (const a of abilitiesOf(b)) for (const st of allSteps(a.steps ?? [])) n = Math.max(n, STEP_SINCE[st.do] ?? 1);
   // v9: Necromancy's objects
-  for (const a of abilitiesOf(b)) for (const st of allSteps(a.steps ?? [])) if (st.do === 'createObject' && EXPANSION_OBJECTS[st.object]) n = Math.max(n, 9);
+  for (const a of abilitiesOf(b))
+    for (const st of allSteps(a.steps ?? [])) {
+      if (st.do === 'createObject' && EXPANSION_OBJECTS[st.object]) n = Math.max(n, EXPANSION_OBJECTS[st.object] === 'Totem' ? 10 : 9);
+      // v10: the Totem Spirit
+      if (st.do === 'summon' && st.creature === 'totem-spirit') n = Math.max(n, 10);
+    }
   // v8: the lifesteal item modifier (as Shadowstone)
   if (b.item?.modifiers?.some((x) => x.stat === 'lifesteal')) n = Math.max(n, 8);
   return n;
@@ -597,7 +622,9 @@ export function behaviourExpansions(b: BlocksBehavior): ExpansionStep[] {
   const out = new Set<ExpansionStep>();
   for (const a of abilitiesOf(b))
     for (const st of allSteps(a.steps ?? [])) {
-      const e = EXPANSION_STEPS[st.do] ?? (st.do === 'status' ? EXPANSION_STATUSES[st.status] : st.do === 'createObject' && EXPANSION_OBJECTS[st.object] ? 'malefic-curses' : undefined);
+      const e =
+        EXPANSION_STEPS[st.do] ??
+        (st.do === 'status' ? EXPANSION_STATUSES[st.status] : st.do === 'createObject' && EXPANSION_OBJECTS[st.object] ? EXPANSION_OF_SCHOOL[EXPANSION_OBJECTS[st.object]!] : undefined);
       if (e) out.add(e);
     }
   return [...out];
@@ -608,7 +635,7 @@ export function behaviourSchools(b: BlocksBehavior): string[] {
   const out = new Set<string>();
   for (const a of abilitiesOf(b))
     for (const st of allSteps(a.steps ?? [])) {
-      if (st.do === 'summon') out.add(st.creature === 'drake' ? 'Draconic' : 'Mythology');
+      if (st.do === 'summon') out.add(CREATURE_SCHOOL[st.creature] ?? 'Mythology');
       else if (st.do === 'createObject' && EXPANSION_OBJECTS[st.object]) out.add(EXPANSION_OBJECTS[st.object]!);
       else if (st.do === 'status' && EXPANSION_STATUSES[st.status]) out.add(SCHOOL_OF[EXPANSION_STATUSES[st.status]!]);
       else if (EXPANSION_STEPS[st.do]) out.add(STEP_SCHOOL[st.do] ?? SCHOOL_OF[EXPANSION_STEPS[st.do]!]);

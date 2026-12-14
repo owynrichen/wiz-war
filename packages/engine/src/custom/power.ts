@@ -34,7 +34,8 @@ function stepScore(s: Step): number {
     case 'destroyEdge':
       return 2 + 0.5 * s.splash;
     case 'createObject':
-      return 2.5;
+      // a Totem spirit helps its caster in its whole sector; Necromancy's objects hurt or extend sight
+      return s.object.startsWith('spirit-of-the-') ? 4 : s.object === 'boneyard' || s.object === 'skull-servant' ? 3 : 2.5;
     case 'cancelFrame':
       return 4;
     case 'global':
@@ -103,7 +104,7 @@ function stepScore(s: Step): number {
       return s.rows.reduce((n, r) => n + stepsScore(r), 0) / 4;
   }
 }
-const SUMMON_VALUE = { grendel: 7, boggart: 4, minotaur: 7, drake: 8 } as const;
+const SUMMON_VALUE = { grendel: 7, boggart: 4, minotaur: 7, drake: 8, 'totem-spirit': 6 } as const;
 const stepsScore = (steps: Step[]) => steps.reduce((n, s) => n + stepScore(s), 0);
 // an area hits every wizard in it: count it as about two targets
 const abilityScore = (a: Ability) => stepsScore(a.steps) * RANGE_FACTOR[rangeOf(a.target)] * (a.target.kind === 'area' ? 2 : 1);

@@ -54,8 +54,10 @@ const budgets = [
   { name: 'Draconic (engine-draconic-*.js, on demand)', match: /^engine-draconic-.*\.js$/, max: 8 * KB },
   // the Classic Grimoire (specs/019): its 16 cards grow this as they are built (420k.8-.14)
   { name: 'Grimoire (engine-grimoire-*.js, on demand)', match: /^engine-grimoire-.*\.js$/, max: 12 * KB },
-  // 75 KB: no art manifest (wiz-war-czh.29); 80 KB (wiz-war-czh.30): the Classic Grimoire's core share
-  { name: 'sandbox AI worker (sandbox.worker-*.js, lazy)', match: /^sandbox\.worker-.*\.js$/, max: 80 * KB },
+  // 75 KB: no art manifest (wiz-war-czh.29); 80 KB (wiz-war-czh.30): the Classic Grimoire's core share; 84 KB
+  // (wiz-war-bf9s): the worker carries the whole rules engine, and each Workshop block group (interpreter 6-12: the
+  // expansions' mechanics as blocks, their validation, power score and text) adds about 0.3 KB to its custom-card code
+  { name: 'sandbox AI worker (sandbox.worker-*.js, lazy)', match: /^sandbox\.worker-.*\.js$/, max: 84 * KB },
   // the in-browser match host for offline play (specs/017-offline-play): host, engine, AI and every expansion school
   { name: 'offline match host (host.worker-*.js, lazy)', match: /^host\.worker-.*\.js$/, max: 105 * KB },
   // the art manifest's views (wiz-war-czh.29, packages/client/src/artManifestView.ts): the game's asset index (loaded

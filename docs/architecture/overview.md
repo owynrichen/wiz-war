@@ -1,6 +1,6 @@
 # Architecture overview
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-14
 
 ## System context
 
@@ -192,7 +192,7 @@ painted main menu, and the board, game, Library, rules, settings and picker styl
 | `Totem (engine-totem-*.js, on demand)` | 5 KB |
 | `Draconic (engine-draconic-*.js, on demand)` | 8 KB |
 | `Grimoire (engine-grimoire-*.js, on demand)` | 12 KB |
-| `sandbox AI worker (sandbox.worker-*.js, lazy)` | 80 KB |
+| `sandbox AI worker (sandbox.worker-*.js, lazy)` | 84 KB |
 | `offline match host (host.worker-*.js, lazy)` | 105 KB |
 | `game art index (art-index-*.js, lazy)` | 12 KB |
 | `Library art manifest (art-library-*.js, lazy)` | 16 KB |
