@@ -330,5 +330,8 @@
   "workshop.energyKind.plain": "Plain",
   "workshop.energyKind.random": "Random: a die plus this bonus (Malefic Curses)",
   "workshop.energyKind.flash": "Flash: can't boost speed (Bestial Forces)",
-  "workshop.issue.energyKind": "only an energy card can be random or flash energy"
+  "workshop.issue.energyKind": "only an energy card can be random or flash energy",
+  "workshop.block.do.throwSelf": "Throw this item (it lands there)",
+  "workshop.block.stat.punchDamage": "Punch damage (at least)",
+  "workshop.issue.throwItemOnly": "only a carried item can be thrown: use this step in an item's use"
 }

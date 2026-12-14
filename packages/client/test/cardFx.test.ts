@@ -122,6 +122,32 @@ describe('board markers (WS-4)', () => {
     const view = { effects: [{ id: 'g', defId: c.id, target: { kind: 'none' }, data: { global: { rules: [] } } }], objects: [] } as never;
     expect(cardMarkers(view, () => '#ff8a3d')).toEqual([{ key: 'g', cell: 14, color: '#ff8a3d', wash: '#123456', defId: c.id }]);
   });
+  it('marks what the expansion blocks leave: a mist, a curtain, a creature, a status, a closed seam (wiz-war-bf9s)', () => {
+    const c = blocksCard({ marker: 'rune-mark', color: { tint: 'gold' } }, { do: 'createMist' }, { kind: 'square', range: 'los' });
+    const a = { x: 1, y: 1 };
+    const b = { x: 2, y: 1 };
+    const view = {
+      effects: [
+        { id: 'm', defId: c.id, target: { kind: 'square', pos: a }, data: { mist: 'prismatic-mist', squares: [a, b] } },
+        { id: 'w', defId: c.id, target: { kind: 'edge', key: 'v:5,6' }, data: {} },
+        { id: 'k', defId: c.id, target: { kind: 'creature', creatureId: 'c1' }, data: {} },
+        { id: 's', defId: c.id, target: { kind: 'wizard', playerId: 'p0' }, data: { reduce: 2 } },
+        { id: 'z', defId: c.id, target: { kind: 'none' }, data: { seam: 'we' } },
+      ],
+      objects: [],
+      creatures: [{ id: 'c1', pos: { x: 7, y: 7 } }],
+      players: [{ id: 'p0', pos: { x: 3, y: 3 } }],
+    } as never;
+    const out = cardMarkers(view, () => undefined).map((x) => [x.key, x.pos ?? null]);
+    expect(out).toEqual([
+      ['m-m0', a],
+      ['m-m1', b],
+      ['w', { x: 5, y: 6 }],
+      ['k', { x: 7, y: 7 }],
+      ['s', { x: 3, y: 3 }],
+      ['z', null],
+    ]);
+  });
 });
 
 describe('another player and a replay (WS-5)', () => {

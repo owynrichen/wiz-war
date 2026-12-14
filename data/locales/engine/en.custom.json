@@ -89,5 +89,8 @@
   "custom.text.ugly": "Every other wizard who sees you and whom you see flees up to 4 squares, by the shortest way out of your sight.",
   "custom.text.toughen": "You take {n} less damage from each hit for {turns, plural, one {# turn} other {# turns}}.",
   "custom.text.lifesteal": "While carried: physical damage you deal to a wizard heals you as much.",
-  "custom.text.createMist": "A cloud of Prismatic Mist fills the target square and the open squares next to it: a wizard entering it rolls on the mist's table."
+  "custom.text.createMist": "A cloud of Prismatic Mist fills the target square and the open squares next to it: a wizard entering it rolls on the mist's table.",
+  "custom.thrown": "{card} is thrown and lands there.",
+  "custom.text.throwSelf": "The item is thrown: it lands in the target's square.",
+  "custom.text.punchDamage": "While carried: your punches do at least {n} damage."
 }

@@ -25,7 +25,7 @@ import type { CardData, CardType, Duration, Range } from '../types.js';
 export const CARD_SCHEMA = 'wizwar-card@1';
 export const PACK_SCHEMA = 'wizwar-pack@1';
 /** Behaviour version: a change that alters what an existing card does bumps it and keeps the old path (plan.md §5). */
-export const INTERPRETER = 11;
+export const INTERPRETER = 12;
 
 export const LIMITS = {
   name: 32,
@@ -270,9 +270,12 @@ export function fxLeaves(c: CustomCard): FxLeaves {
     const abilities = abilitiesOf(b);
     const steps = abilities.flatMap((a) => allSteps(a.steps ?? []));
     return {
-      object: steps.some((x) => x.do === 'createObject' || x.do === 'createEdge'),
-      hex: steps.some((x) => x.do === 'createHex'),
-      global: steps.some((x) => x.do === 'global'),
+      // what lasts on the board: objects, walls and curtains, creatures, and lasting statuses on a wizard (wiz-war-bf9s)
+      object: steps.some(
+        (x) => x.do === 'createObject' || x.do === 'createEdge' || x.do === 'shadowWall' || x.do === 'summon' || x.do === 'toughen' || x.do === 'dot' || (x.do === 'status' && !!x.tokens),
+      ),
+      hex: steps.some((x) => x.do === 'createHex' || x.do === 'createMist'),
+      global: steps.some((x) => x.do === 'global' || x.do === 'closeSeam'),
       targeted: abilities.some((a) => !!a.target && a.target.kind !== 'self' && a.target.kind !== 'board'),
     };
   }

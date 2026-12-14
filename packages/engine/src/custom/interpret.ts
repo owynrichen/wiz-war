@@ -28,10 +28,10 @@ import {
 import { rollDie } from '../rng.js';
 import { cardDef, log, newId, player } from '../state.js';
 import { card, m } from '../msg.js';
-import { borderTargets, frameLabel, objectTargets, squareTargets, wizardTargets } from '../targeting.js';
+import { borderTargets, frameLabel, objectTargets, squareTargets, targetPos, wizardTargets } from '../targeting.js';
 import { EFFECT_STATUS, hasStatus } from '../statuses.js';
 import type { Dir, Effect, Frame, GameState, Pos, Target } from '../types.js';
-import { damageTarget, lands, owcTargets, selfTarget, threatens, v, wizardVariants } from '../cards/common.js';
+import { damageTarget, edgesBordering, lands, owcTargets, selfTarget, threatens, v, wizardVariants } from '../cards/common.js';
 import { queueMove } from '../moves.js';
 import { canHexAt, discardRandom } from '../hexes.js';
 import { BLOCK_EFFECT_END, CREATURE_RULES, EXPANSION_STEP_RUNNERS, EXPANSION_STEP_SQUARES } from '../hooks.js';
@@ -338,6 +338,17 @@ function runSteps(r: Run, steps: Step[]) {
         run(s, f, st);
         break;
       }
+      case 'throwSelf': {
+        // an item use: the item leaves its carrier and lands on the target's square (as Dagger)
+        const me = player(s, f.casterId);
+        const i = f.kind === 'use' ? me.items.indexOf(f.cardId) : -1;
+        if (i < 0) break;
+        const land = targetPos(s, f.target) ?? me.pos;
+        me.items.splice(i, 1);
+        s.objects.push({ id: newId(s, 'o'), kind: 'item', pos: { ...land }, cardId: f.cardId, cracks: 0 });
+        log(s, 'throw', m('custom.thrown', { card: card(cardDef(s, f.cardId).id) }), me.id, { defId: s.cards[f.cardId]?.defId, target: f.target, land: { ...land } });
+        break;
+      }
       case 'toughen': {
         // read by rules.ts damageWizard (effect.data.reduce)
         createEffect(s, f, { target: { kind: 'wizard', playerId: f.casterId }, data: { reduce: st.amount }, tokens: st.tokens });
@@ -448,9 +459,14 @@ function castVariants(ctx: CastCtx, a: Ability, attack: boolean): Variant[] {
             const e = s.board.edges[k];
             return e.kind === 'open' && !e.overlay;
           }).map((x) => v(s, x))
-        : objectTargets(ctx, t.range)
-            .filter((x) => x.kind === 'edge' && (!doorStep(a) || doorFits(s, x.key, a)))
-            .map((x) => v(s, x));
+        : doorStep(a) && t.range === 'adjacent'
+          ? // a door on the caster's own square's sides (as Remove Lock)
+            edgesBordering(s, ctx.origin)
+              .filter((k) => doorFits(s, k, a))
+              .map((key) => v(s, { kind: 'edge', key }))
+          : objectTargets(ctx, t.range)
+              .filter((x) => x.kind === 'edge' && (!doorStep(a) || doorFits(s, x.key, a)))
+              .map((x) => v(s, x));
     case 'frame':
       return [];
     case 'sector': {

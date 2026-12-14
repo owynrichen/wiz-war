@@ -94,7 +94,7 @@ export interface CardMarker {
  * The author-chosen markers on the board (WS-4): on each object and hex a player-made card left, and over the board
  * for its global effect. Cards without a choice keep the game's own look (none here).
  */
-export function cardMarkers(view: Pick<GameView, 'effects' | 'objects'>, schoolColor: (school: string) => string | undefined): CardMarker[] {
+export function cardMarkers(view: Pick<GameView, 'effects' | 'objects'> & Partial<Pick<GameView, 'players' | 'creatures'>>, schoolColor: (school: string) => string | undefined): CardMarker[] {
   const out: CardMarker[] = [];
   for (const e of view.effects) {
     const d = CARD_DEFS[e.defId];
@@ -102,12 +102,30 @@ export function cardMarkers(view: Pick<GameView, 'effects' | 'objects'>, schoolC
     if (!fx || (!fx.marker && !fx.wash)) continue;
     const cell = fx.marker && fx.marker !== 'default' ? (MARKER_CELL[fx.marker] ?? null) : null;
     const color = fxColorHex(fx.color, schoolColor) ?? schoolColor(d.school) ?? schoolColor('White Cantrip') ?? FX_PALETTE.gold;
-    if (e.data?.global) {
+    // a closed seam covers the board's edge, as a global effect does
+    if (e.data?.global || e.data?.seam) {
       out.push({ key: e.id, cell, color, defId: e.defId, ...(fx.wash ? { wash: fxColorHex(fx.wash, schoolColor) ?? color } : {}) });
       continue;
     }
     if (cell === null) continue;
     if (e.data?.hex && e.target.kind === 'square') out.push({ key: e.id, pos: e.target.pos, cell, color, defId: e.defId });
+    // the v6-v10 blocks (wiz-war-bf9s): each square of a mist, a curtain's border line, a summoned creature, a lasting
+    // status on a wizard
+    if (e.data?.mist && Array.isArray(e.data.squares)) (e.data.squares as Pos[]).forEach((q, i) => out.push({ key: `${e.id}-m${i}`, pos: q, cell, color, defId: e.defId }));
+    if (e.target.kind === 'edge') {
+      const [x, y] = e.target.key.slice(2).split(',').map(Number);
+      out.push({ key: e.id, pos: { x, y }, cell, color, defId: e.defId });
+    }
+    if (e.target.kind === 'creature') {
+      const id = e.target.creatureId;
+      const c = view.creatures?.find((k) => k.id === id);
+      if (c) out.push({ key: e.id, pos: c.pos, cell, color, defId: e.defId });
+    }
+    if (e.target.kind === 'wizard' && (e.data?.status || e.data?.reduce || e.data?.dot)) {
+      const id = e.target.playerId;
+      const p = view.players?.find((w) => w.id === id);
+      if (p?.pos) out.push({ key: e.id, pos: p.pos, cell, color, defId: e.defId });
+    }
     for (const o of view.objects) if (o.effectId === e.id) out.push({ key: `${e.id}-${o.id}`, pos: o.pos, cell, color, defId: e.defId });
   }
   return out;

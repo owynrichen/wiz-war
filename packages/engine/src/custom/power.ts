@@ -97,6 +97,9 @@ function stepScore(s: Step): number {
       return 3.5;
     case 'ugly':
       return 3.5;
+    case 'throwSelf':
+      // the item is gone until picked up again
+      return -1;
     case 'toughen':
       return 1.5 * s.amount * s.tokens;
     case 'rollTable':
@@ -109,7 +112,7 @@ const stepsScore = (steps: Step[]) => steps.reduce((n, s) => n + stepScore(s), 0
 // an area hits every wizard in it: count it as about two targets
 const abilityScore = (a: Ability) => stepsScore(a.steps) * RANGE_FACTOR[rangeOf(a.target)] * (a.target.kind === 'area' ? 2 : 1);
 /** stats an item changes while carried: a point of each is worth this much */
-const STAT_VALUE = { speed: 2.5, handLimit: 1, damageTaken: 2.5, spellEnergy: 2, draw: 2, lifesteal: 5 } as const;
+const STAT_VALUE = { speed: 2.5, handLimit: 1, damageTaken: 2.5, spellEnergy: 2, draw: 2, lifesteal: 5, punchDamage: 1.5 } as const;
 
 export function powerScore(b: BlocksBehavior): number {
   // item uses come back every turn the item is carried: worth more than one cast; damage taken counts down
