@@ -55,6 +55,9 @@ export const ROOTED: ((s: GameState, p: PlayerState) => boolean)[] = [];
 /** A wizard at 0 life: return true when his death is put off (Phoenix Flames may still save him). */
 export const DYING: ((s: GameState, p: PlayerState, killerId: PlayerId | null) => boolean)[] = [];
 /** May the wizard take this treasure or relic (one relic or one treasure, BF-R17)? */
+/** Fire damage dealt to a wizard or object in this square (Classic Grimoire: it burns away Wall of Shadow). */
+export const FIRE_IN: ((s: GameState, pos: Pos) => void)[] = [];
+
 export const CARRY_BLOCKED: ((s: GameState, p: PlayerState, what: 'treasure' | 'relic') => boolean)[] = [];
 
 /** How a sector move (Rotate Sector; later Swap Sectors and Trade Lairs, specs/019) carries squares: which squares
@@ -93,6 +96,8 @@ export const CREATURE_RULES: {
   label?: (s: GameState, creatureId: string) => Text;
   pos?: (s: GameState, creatureId: string) => Pos | null;
   damage?: (s: GameState, creatureId: string, amount: number, info: { magical: boolean; element?: string; sourceId: PlayerId | null }) => number;
+  /** push a creature one square (Classic Grimoire's Wall of Water); false when it can't move */
+  push?: (s: GameState, creatureId: string, dir: import('./types.js').Dir, opts: { noDoors?: boolean }) => boolean;
   squareFree?: (s: GameState, pos: Pos) => boolean;
   /** the frame is a creature's (its attack, or a spell cast through it) and the creature has Strength */
   strong?: (s: GameState, f: Frame) => boolean;
@@ -106,7 +111,7 @@ export const CREATURE_RULES: {
 
 /** The order the expansion code's hooks run in: the order Node loads it (expansions/index.ts), whichever order the
  * client loads the schools in (wiz-war-pjh.5), so a client and the server always run a match's hooks alike. */
-const HOOK_ORDER = ['Hexcraft', 'Chaos', 'Necromancy', 'creatures', 'Mythology', 'Totem', 'Draconic'];
+const HOOK_ORDER = ['Hexcraft', 'Chaos', 'Necromancy', 'creatures', 'Mythology', 'Totem', 'Draconic', 'Grimoire'];
 const HOOK_RANK = new WeakMap<object, number>();
 /** Add an expansion school's hook to a list, in the schools' fixed order. */
 export function addHook<T extends object>(list: T[], school: (typeof HOOK_ORDER)[number], fn: T): void {

@@ -179,7 +179,8 @@ register('wall-of-fire', {
   variants: (ctx) =>
     borderTargets(ctx, 'los', (k) => {
       const e = ctx.s.board.edges[k];
-      return e.kind === 'open' && !e.overlay;
+      // a Wall of Fire burns away a Classic Grimoire Wall of Shadow on its line
+      return e.kind === 'open' && (!e.overlay || e.overlay === 'shadow');
     }).map((t) => v(ctx.s, t, m('neutral.wallOfFireAt', { key: (t as any).key }))),
   counterVariants: (ctx, f) =>
     !f.canceled && f.isSpell && f.casterId !== ctx.casterId && cardDef(ctx.s, f.cardId).traits.includes('Water') ? [{ target: { kind: 'spell', frameId: f.id }, label: m('neutral.cancelWater') }] : [],
@@ -193,6 +194,7 @@ register('wall-of-fire', {
     }
     if (f.target.kind !== 'edge') return;
     const e = s.board.edges[f.target.key];
+    if (e?.overlay === 'shadow' && e.overlayBy) endEffect(s, e.overlayBy, 'destroyed');
     if (!e || e.kind !== 'open' || e.overlay) return;
     const eff = createEffect(s, f, { tokens: null });
     e.overlay = 'fire';

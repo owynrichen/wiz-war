@@ -5,7 +5,7 @@
 import { effectKey } from './rules.js';
 import type { Effect, GameState, PlayerId } from './types.js';
 
-export type Status = 'strength' | 'shatter' | 'invisible' | 'extraAttack' | 'featherweight' | 'ward' | 'painLink';
+export type Status = 'strength' | 'shatter' | 'invisible' | 'extraAttack' | 'featherweight' | 'ward' | 'painLink' | 'shrunk';
 
 /** Behaviour key of an effect -> the status it gives the wizard it is on. */
 export const EFFECT_STATUS: Record<string, Status> = {
@@ -16,6 +16,8 @@ export const EFFECT_STATUS: Record<string, Status> = {
   featherweight: 'featherweight',
   homunculus: 'ward',
   'pain-link': 'painLink',
+  // Classic Grimoire
+  shrink: 'shrunk',
 };
 
 const gives = (e: Effect, pid: PlayerId, st: Status) => e.target.kind === 'wizard' && e.target.playerId === pid && EFFECT_STATUS[effectKey(e)] === st;

@@ -12,5 +12,20 @@
   "grimoire.renew.variant": "Reopen every closed portal",
   "grimoire.renew.counter": "Stop the portals closing",
   "grimoire.renew.countered": "The portals stay open.",
-  "grimoire.renew.log": "Every portal opens again."
+  "grimoire.renew.log": "Every portal opens again.",
+  "grimoire.wave.variant": "A wave all around you",
+  "grimoire.wave.counter": "Quench the fire with a wave",
+  "grimoire.wave.quenched": "A wave quenches the fire.",
+  "grimoire.wave.log": "A wave bursts out from {name}.",
+  "grimoire.wave.crush": "{name} is crushed against the wall for {n}.",
+  "grimoire.shadow.variant": "Curtain of shadow on {key}",
+  "grimoire.shadow.counter": "Hide behind a curtain of shadow on {key}",
+  "grimoire.shadow.log": "A curtain of shadow falls.",
+  "grimoire.shadow.burned": "Fire burns a curtain of shadow away.",
+  "grimoire.removeLock.variant": "Remove the lock on {key}",
+  "grimoire.removeLock.log": "{name} removes a door's lock for good.",
+  "grimoire.shrink.counter": "Shrink out of the way",
+  "grimoire.shrink.log": "{name} shrinks to the size of a mouse.",
+  "grimoire.ugly.log": "{name} becomes too hideous to look at!",
+  "grimoire.ugly.flee": "{name} flees out of sight."
 }
