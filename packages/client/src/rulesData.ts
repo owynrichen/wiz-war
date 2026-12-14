@@ -51,7 +51,7 @@ export const RULES_SECTIONS: RulesSectionDef[] = [
   { id: 'energy', paragraphs: 2, see: ['movement', 'spells'], library: [{ section: 'cards', id: 'alchemy-energy-4' }] },
   { id: 'durations', paragraphs: 3, see: ['turn', 'optional'], library: [{ section: 'cards', id: 'cantrip-dispel' }] },
   { id: 'treasures', paragraphs: 3, see: ['overview', 'optional'], library: [{ section: 'objects', id: 'treasure' }] },
-  { id: 'optional', paragraphs: 11, see: ['treasures', 'durations'], library: [] },
+  { id: 'optional', paragraphs: 13, see: ['treasures', 'durations'], library: [] },
   { id: 'cards', paragraphs: 1, see: ['spells', 'energy'], library: [{ section: 'cards', id: 'elemental-fireball' }] },
   { id: 'board3d', paragraphs: 3, see: ['attacks', 'durations'], library: [] },
   {
@@ -87,6 +87,116 @@ export const RULES_SECTIONS: RulesSectionDef[] = [
     ],
   },
 ];
+
+/** A picture beside a heading: a painted card icon (school seal, type, range...) or an approved card illustration. */
+export type RulesImage = { icon: string } | { card: string };
+export interface RulesHeading {
+  /** the paragraph it comes before (1-based; paragraph anchors stay #<section>-p<n>) */
+  at: number;
+  /** text rules.<section>.h.<id>, anchor #<section>-<id>; a picture's alt text is rules.<section>.h.<id>.alt */
+  id: string;
+  images?: RulesImage[];
+}
+
+/** Sub-headings that break each section into short parts, with pictures where they help (wiz-war-eqnq). */
+export const RULES_HEADINGS: Record<RulesSection, RulesHeading[]> = {
+  overview: [
+    { at: 1, id: 'setup' },
+    { at: 2, id: 'start' },
+    { at: 3, id: 'scoring' },
+  ],
+  turn: [
+    { at: 1, id: 'steps' },
+    { at: 2, id: 'time' },
+    { at: 3, id: 'moveCast' },
+    { at: 4, id: 'discardDraw' },
+    { at: 5, id: 'firstTurn' },
+  ],
+  movement: [
+    { at: 1, id: 'speed' },
+    { at: 2, id: 'boosting', images: [{ icon: 'energy-badge' }] },
+    { at: 3, id: 'blocking' },
+    { at: 4, id: 'stunned' },
+  ],
+  walls: [
+    { at: 1, id: 'walls', images: [{ card: 'cantrip-destroy-wall' }] },
+    { at: 2, id: 'doors', images: [{ card: 'cantrip-pick-lock' }] },
+    { at: 3, id: 'holding' },
+    { at: 4, id: 'portals' },
+  ],
+  attacks: [
+    { at: 1, id: 'oneAttack', images: [{ icon: 'type-attack' }] },
+    { at: 2, id: 'damage', images: [{ card: 'elemental-fireball' }] },
+    { at: 3, id: 'stun' },
+    { at: 4, id: 'los', images: [{ icon: 'range-los' }] },
+  ],
+  spells: [
+    { at: 1, id: 'casting', images: [{ icon: 'type-neutral' }] },
+    { at: 2, id: 'counters', images: [{ icon: 'type-counter' }] },
+  ],
+  energy: [
+    { at: 1, id: 'boosting', images: [{ icon: 'type-energy' }] },
+    { at: 2, id: 'energyCards', images: [{ icon: 'energy-badge' }] },
+  ],
+  durations: [
+    { at: 1, id: 'instant', images: [{ icon: 'duration-instant' }, { icon: 'duration-permanent' }] },
+    { at: 2, id: 'temporary', images: [{ icon: 'duration-temporary' }] },
+    { at: 3, id: 'maintaining' },
+  ],
+  treasures: [
+    { at: 1, id: 'carrying' },
+    { at: 2, id: 'scoring' },
+    { at: 3, id: 'end' },
+  ],
+  optional: [
+    { at: 2, id: 'classic' },
+    { at: 8, id: 'ninth' },
+    { at: 12, id: 'spellbook', images: [{ icon: 'school-white-cantrip' }] },
+    { at: 13, id: 'deck' },
+  ],
+  cards: [],
+  board3d: [
+    { at: 1, id: 'views' },
+    { at: 2, id: 'controls' },
+    { at: 3, id: 'replay' },
+  ],
+  maleficCurses: [
+    { at: 1, id: 'schools', images: [{ icon: 'school-hexcraft' }, { icon: 'school-chaos' }, { icon: 'school-necromancy' }] },
+    { at: 2, id: 'hexes', images: [{ card: 'hexcraft-hex-of-pain' }] },
+    { at: 5, id: 'sameSector', images: [{ icon: 'range-sector' }] },
+    { at: 6, id: 'energy', images: [{ card: 'hexcraft-flash-energy-6' }] },
+    { at: 7, id: 'dice', images: [{ card: 'chaos-random-energy-2' }] },
+    { at: 9, id: 'teleporting', images: [{ card: 'hexcraft-hex-of-teleportation' }] },
+    { at: 11, id: 'targets', images: [{ icon: 'type-attack' }] },
+    { at: 12, id: 'creations', images: [{ card: 'necromancy-boneyard' }, { card: 'necromancy-skull-servant' }] },
+    { at: 14, id: 'mist', images: [{ card: 'chaos-prismatic-mist' }] },
+    { at: 15, id: 'notes' },
+  ],
+  bestialForces: [
+    { at: 1, id: 'schools', images: [{ icon: 'school-mythology' }] },
+    { at: 2, id: 'summoning', images: [{ card: 'mythology-summon-grendel' }] },
+    { at: 3, id: 'activating' },
+    { at: 5, id: 'attacks', images: [{ card: 'mythology-summon-minotaur' }] },
+    { at: 6, id: 'targeting' },
+    { at: 7, id: 'lifeDeath' },
+    { at: 9, id: 'carrying', images: [{ card: 'mythology-summon-boggart' }] },
+    { at: 10, id: 'transforming', images: [{ icon: 'trait-transformation' }] },
+    { at: 11, id: 'spirits' },
+    { at: 13, id: 'relics', images: [{ card: 'mythology-eye-of-horus' }] },
+    { at: 14, id: 'drake' },
+    { at: 15, id: 'notes' },
+  ],
+  classicGrimoire: [
+    { at: 1, id: 'school' },
+    { at: 2, id: 'portals' },
+    { at: 3, id: 'sectors' },
+    { at: 4, id: 'walls' },
+    { at: 5, id: 'drag' },
+    { at: 6, id: 'reflection' },
+  ],
+};
+export const headingTitle = (s: RulesSection, h: RulesHeading) => t(`rules.${s}.h.${h.id}`);
+export const headingAlt = (s: RulesSection, h: RulesHeading) => t(`rules.${s}.h.${h.id}.alt`);
 
 /** Board snippets drawn from a real game: 2D tokens in context (RulesFigures.tsx). */
 export type BoardSnippet = 'movement' | 'los' | 'walls' | 'portals' | 'home' | 'hexes' | 'teleport' | 'creatures' | 'spirits';
@@ -159,7 +269,7 @@ export const paragraphs = (s: RulesSectionDef): string[] => Array.from({ length:
 
 /** All the text of a section in the active language (the card glossary included), for search. */
 export function sectionText(s: RulesSectionDef): string {
-  const parts = [sectionTitle(s.id), ...paragraphs(s)];
+  const parts = [sectionTitle(s.id), ...RULES_HEADINGS[s.id].map((h) => headingTitle(s.id, h)), ...paragraphs(s)];
   const figs = RULES_FIGURES[s.id];
   if (figs) parts.push(...figs.cards.map((c) => t(`rules.fig.card.${c}`)), ...figs.boards.map((b) => t(`rules.fig.board.${b}`)));
   parts.push(...(FIGURE_TEXT[s.id]?.() ?? []));

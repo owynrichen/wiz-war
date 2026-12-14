@@ -50,9 +50,9 @@ export function matchRuleEntries(info: MatchRulesInfo): Entry[] {
     if (o[k] && !(ninth && (NINTH_EDITION as readonly string[]).includes(k))) out.push({ key: k, name: t(`rule.${k}`), help: t(`rule.${k}.help`), href: `/rules/optional#optional-p${p}` });
   if (typeof o.minotaurCharge === 'string')
     out.push({ key: 'minotaurCharge', name: `${t('rule.minotaurCharge')}: ${t(`rule.minotaurCharge.${o.minotaurCharge}`)}`, help: t('rule.minotaurCharge.help'), href: '/rules/bestialForces' });
-  if (info.deck) out.push({ key: 'deck', name: t('wait.deck.ninth'), help: t('wait.deck.ninth.help'), href: '/rules/classicGrimoire' });
+  if (info.deck) out.push({ key: 'deck', name: t('wait.deck.ninth'), help: t('wait.deck.ninth.help'), href: '/rules/optional#optional-p13' });
   for (const e of info.expansions ?? []) out.push({ key: `expansion-${e}`, name: t(`expansion.${e}`), help: t(`expansion.${e}.help`), href: `/rules/${EXPANSION_SECTION[e]}` });
-  if (info.spellbook) out.push({ key: 'spellbook', name: t('wait.spellbook'), help: t('wait.spellbook.help'), href: '/rules/optional' });
+  if (info.spellbook) out.push({ key: 'spellbook', name: t('wait.spellbook'), help: t('wait.spellbook.help'), href: '/rules/optional#optional-p12' });
   return out;
 }
 

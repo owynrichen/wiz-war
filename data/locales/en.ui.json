@@ -363,6 +363,7 @@
   "library.noAsset": "Drawn by the game; no separate asset.",
   "library.gameData": "Game data",
   "library.artAlt": "{name} art",
+  "library.noteArtAlt": "Illustration from the {card} card",
   "library.noWebgl": "3D previews need WebGL, which this browser doesn’t support.",
   "library.loading3d": "Loading 3D preview…",
   "library.player": "Player {n}",

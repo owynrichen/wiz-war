@@ -170,6 +170,42 @@
 .library-rules-link {
   color: var(--accent);
 }
+.rules-body h3.rules-subhead {
+  clear: both;
+  margin-block: 1.1em 0.3em;
+}
+.rules-pics {
+  float: inline-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 45%;
+  margin-block: 0 8px;
+  margin-inline: 12px 0;
+}
+.rules-pic-art {
+  width: 176px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 626 / 357;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.2));
+}
+.rules-pic-icon {
+  width: 56px;
+  height: 56px;
+}
+.phone .rules-pic-art {
+  width: 128px;
+}
+.phone .rules-pic-icon {
+  width: 40px;
+  height: 40px;
+}
+.rules-after {
+  clear: both;
+}
 .rules-glossary div {
   display: grid;
   grid-template-columns: minmax(8em, max-content) 1fr;
@@ -525,6 +561,19 @@
 .library-note-icon {
   display: block;
   margin-block: 0.5rem;
+}
+/* a rules note's card illustration (wiz-war-eqnq) */
+.library-note-art {
+  display: block;
+  inline-size: min(100%, 313px);
+  block-size: auto;
+  margin-block: 0.5rem;
+  border-radius: 6px;
+}
+.library-item img.library-note-thumb {
+  aspect-ratio: 1;
+  object-fit: contain;
+  max-block-size: 72px;
 }
 /* a piece's 2D (top-down) render beside its 3D preview (LibraryPreview3D.tsx); here, not with the look picker, so
    it's styled however the Library is reached (wiz-war-pr6b) */

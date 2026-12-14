@@ -60,6 +60,29 @@ await check('deep link', async () => {
   await heading('Optional rules');
   await page.getByText(/Treasure Hunters/).waitFor({ timeout: 5000 });
 });
+// sub-headings (wiz-war-eqnq): their own anchors, the old paragraph anchors still work, pictures are lazy with
+// alt text, and the new Custom Spellbook and 9th edition deck paragraphs
+await check('sub-headings and anchors', async () => {
+  await page.goto(`${base}/rules/optional#optional-p8`);
+  await page.locator('#optional-p8', { hasText: 'Refill to 7' }).waitFor({ timeout: 15000 });
+  for (const [id, text] of [
+    ['optional-classic', 'Classic optional rules'],
+    ['optional-ninth', '9th edition rules'],
+    ['optional-spellbook', 'Custom Spellbook'],
+    ['optional-deck', 'The 9th edition deck'],
+  ])
+    await page.locator(`h3#${id}`, { hasText: text }).waitFor({ timeout: 5000 });
+  await page.locator('#optional-p12', { hasText: 'Custom Spellbook' }).waitFor({ timeout: 5000 });
+  await page.locator('#optional-p13', { hasText: '9th edition deck' }).waitFor({ timeout: 5000 });
+  await page.goto(`${base}/rules/maleficCurses#maleficCurses-hexes`);
+  await page.locator('h3#maleficCurses-hexes', { hasText: 'Hexes' }).waitFor({ timeout: 15000 });
+  const pics = await page.locator('.rules-pics img').evaluateAll((imgs) => imgs.map((i) => ({ lazy: i.loading, alt: i.alt })));
+  if (pics.length < 8 || pics.some((p) => p.lazy !== 'lazy')) throw new Error(`pictures ${JSON.stringify(pics)}`);
+  if ((await page.locator('.rules-pics').count()) !== (await page.locator('.rules-pics img:first-child[alt]:not([alt=""])').count())) throw new Error('every picture group needs alt text');
+  await page.getByLabel('Search the rules').fill('seam portals');
+  if (!(await page.locator('.library-nav ul a').allInnerTexts()).includes('Classic Grimoire expansion')) throw new Error('heading search');
+  await page.getByLabel('Search the rules').fill('');
+});
 await check('back to lobby', async () => {
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 15000 });
@@ -172,7 +195,7 @@ for (const [w, h] of [
     await phone.getByRole('combobox', { name: /^Section/ }).selectOption('walls');
     await phone.locator('.rules-body h2', { hasText: 'Walls, doors and portals' }).waitFor({ timeout: 5000 });
     const top = await phone
-      .locator('.rules-body p')
+      .locator('.rules-body h3, .rules-body p')
       .first()
       .evaluate((el) => el.getBoundingClientRect().top);
     if (top > h * 0.6) throw new Error(`rules text starts at ${top}px`);
@@ -206,7 +229,7 @@ for (const [w, h] of [
     await tab.goto(`${base}/rules/walls`);
     await tab.locator('.rules-body h2', { hasText: 'Walls, doors and portals' }).waitFor({ timeout: 15000 });
     const top = await tab
-      .locator('.rules-body p')
+      .locator('.rules-body h3, .rules-body p')
       .first()
       .evaluate((el) => el.getBoundingClientRect().top);
     if (top > h * 0.6) throw new Error(`rules text starts at ${top}px`);

@@ -56,7 +56,7 @@ export type Preview =
   /** a spoken tutorial line: the guide saying it, its caption, waveform and spectrum (wiz-war-nzy.11) */
   | { type: 'voice'; key: string }
   /** an expansion's school or rule: its painted icon (if any) and a link to the rules section that explains it */
-  | { type: 'note'; icon?: string; rules?: string };
+  | { type: 'note'; icon?: string; rules?: string; /** an approved card illustration shown with the note */ card?: string };
 
 export interface LibEntry {
   section: LibSection;
@@ -500,17 +500,17 @@ const MC_MARKERS: { id: string; card: string; object?: string }[] = [
   { id: 'skull-servant', card: 'necromancy-skull-servant' },
 ];
 /** Rules notes: each is a paragraph of the rules reference's Malefic Curses section (rules.maleficCurses.pN). */
-const MC_NOTES: { id: string; p: number }[] = [
-  { id: 'hex-placing', p: 2 },
-  { id: 'hex-triggering', p: 3 },
-  { id: 'hex-removal', p: 4 },
-  { id: 'same-sector', p: 5 },
-  { id: 'flash-energy', p: 6 },
-  { id: 'random-energy', p: 7 },
-  { id: 'random-magic', p: 8 },
-  { id: 'teleporting', p: 9 },
+const MC_NOTES: { id: string; p: number; card?: string; icon?: string }[] = [
+  { id: 'hex-placing', p: 2, card: 'hexcraft-hex-of-pain' },
+  { id: 'hex-triggering', p: 3, card: 'hexcraft-hex-of-lethargy' },
+  { id: 'hex-removal', p: 4, card: 'cantrip-dispel' },
+  { id: 'same-sector', p: 5, icon: 'range-sector' },
+  { id: 'flash-energy', p: 6, card: 'hexcraft-flash-energy-6' },
+  { id: 'random-energy', p: 7, card: 'chaos-random-energy-2' },
+  { id: 'random-magic', p: 8, card: 'chaos-random-energy-3' },
+  { id: 'teleporting', p: 9, card: 'hexcraft-hex-of-teleportation' },
   { id: 'teleport-edges', p: 10 },
-  { id: 'several-targets', p: 11 },
+  { id: 'several-targets', p: 11, icon: 'type-attack' },
 ];
 
 /** The Malefic Curses section (wiz-war-pjh.3): schools, cards by school, board markers and rules notes. */
@@ -566,10 +566,10 @@ function maleficCursesEntries(base: LibEntry[]): LibEntry[] {
       name: t(`library.mc.rule.${n.id}`),
       group: t('library.mc.group.rules'),
       summary: t(`rules.maleficCurses.p${n.p}`),
-      preview: { type: 'note', rules: 'maleficCurses' },
+      preview: { type: 'note', rules: 'maleficCurses', card: n.card, icon: n.icon },
       art: [],
       data: { rules: 'maleficCurses', paragraph: n.p },
-      related: [],
+      related: n.card ? [{ section: 'cards', id: n.card, label: cardName(n.card) }] : [],
     });
   return out;
 }
@@ -586,16 +586,16 @@ const BF_CREATURES: { kind: string; card: string; speed: number | null; life: nu
 ];
 const BF_SPIRITS = ['bear', 'cat', 'owl', 'raven', 'serpent', 'wolf'];
 /** Rules notes: each is a paragraph of the rules reference's Bestial Forces section (rules.bestialForces.pN). */
-const BF_NOTES: { id: string; p: number }[] = [
-  { id: 'summoning', p: 2 },
-  { id: 'activating', p: 3 },
-  { id: 'creature-moves', p: 4 },
-  { id: 'creature-attacks', p: 5 },
+const BF_NOTES: { id: string; p: number; card?: string; icon?: string }[] = [
+  { id: 'summoning', p: 2, card: 'mythology-summon-grendel' },
+  { id: 'activating', p: 3, card: 'mythology-summon-genie' },
+  { id: 'creature-moves', p: 4, card: 'mythology-summon-boggart' },
+  { id: 'creature-attacks', p: 5, card: 'mythology-summon-minotaur' },
   { id: 'targeting-creatures', p: 6 },
   { id: 'creature-death', p: 7 },
-  { id: 'transforming', p: 10 },
+  { id: 'transforming', p: 10, icon: 'trait-transformation' },
   { id: 'counting-totems', p: 12 },
-  { id: 'relics', p: 13 },
+  { id: 'relics', p: 13, card: 'mythology-eye-of-horus' },
 ];
 
 /** The Bestial Forces section (wiz-war-pjh.1.12): schools, cards, creatures (3D), Totem spirits, relics, rules notes. */
@@ -673,10 +673,10 @@ function bestialForcesEntries(base: LibEntry[]): LibEntry[] {
       name: t(`library.bf.rule.${n.id}`),
       group: t('library.mc.group.rules'),
       summary: t(`rules.bestialForces.p${n.p}`),
-      preview: { type: 'note', rules: 'bestialForces' },
+      preview: { type: 'note', rules: 'bestialForces', card: n.card, icon: n.icon },
       art: [],
       data: { rules: 'bestialForces', paragraph: n.p },
-      related: [],
+      related: n.card ? [{ section: 'cards', id: n.card, label: cardName(n.card) }] : [],
     });
   return out;
 }
