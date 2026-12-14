@@ -6142,6 +6142,134 @@
       "rev": "64bf169bb9"
     },
     {
+      "id": "swap-sectors",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "trade-lairs",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "abolish-portals",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "renew-portals",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "wall-of-water",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "wall-of-shadow",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "remove-lock",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "shrink",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "ugly",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "dagger",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "teleport-foe",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "drag",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "shadowstone",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "reflection",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "heal",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "power-run",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
       "id": "frame",
       "kind": "ui",
       "image": "assets/ui/frame.webp",
@@ -6703,11 +6831,11 @@
       "status": "approved",
       "approval": {
         "by": "Owyn Richen",
-        "date": "2026-12-13",
-        "notes": "Mythology creature and relic sounds approved (wiz-war-pjh.1.21).",
-        "checklist": "docs/architecture/audio.md"
+        "date": "2026-12-14",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Mythology creature and relic sounds approved 2026-12-13; the Astrolabe reroll chime (astrolabe-reroll, seed 8808) approved 2026-12-14 (wiz-war-pjh.1.21, wiz-war-ca86)."
       },
-      "rev": "2679faec6c"
+      "rev": "46df84283d"
     },
     {
       "id": "music-menu",

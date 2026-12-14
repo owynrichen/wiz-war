@@ -1,6 +1,6 @@
 # Audio engine (wiz-war-nzy.1)
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-14
 
 `packages/client/src/audio/`:
 
@@ -136,7 +136,8 @@ went to 24 MB for it, Owyn 2026-12-13): the school's cast swell `cast-mythology`
 `-attack`, `-hit` and `-death` (played by `soundsFor` on `summon`, `creatureAttack`, `creatureDamage` and
 `creatureDeath`, the kind from the event or the creature in view; kinds without sounds stay silent), `relic-pickup`
 (picking up a relic), `hammer-throw` (using Thor's Hammer) and `sandals-whoosh` (Hermes' Sandals' extra move). The
-Astrolabe's reroll has no event yet (wiz-war-ca86). Review page: `review/art/mythology/sounds.html`.
+Astrolabe's reroll plays the die's tumble and then `astrolabe-reroll`, its gears whirring into a chime (a `die` event
+with `rerolled`, wiz-war-ca86). Review page: `review/art/mythology/sounds.html`.
 
 Player-made cards (specs/016-workshop-improvements WS-2) pick their sounds by id from the library: a cast sound from
 `CAST_SOUNDS` (`castSound` plays it instead of the school's swell) and an impact sound from `IMPACT_SOUNDS` or `none`
