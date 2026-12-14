@@ -187,6 +187,8 @@ export function newStep(kind: Step['do']): Step {
       return { do: 'rotateSector', turns: 1 };
     case 'summon':
       return { do: 'summon', creature: 'boggart' };
+    case 'toughen':
+      return { do: 'toughen', amount: 1, tokens: 2 };
     default:
       return { do: kind } as Step;
   }
@@ -314,6 +316,13 @@ function StepFields({ step, onChange }: { step: Step; onChange: (s: Step) => voi
       return <ExprEditor label={t('workshop.block.teleport.distance')} value={step.distance} max={BLOCK_LIMITS.teleport} onChange={(distance) => onChange({ ...step, distance })} />;
     case 'lifeForMove':
       return <ExprEditor label={t('workshop.block.lifeForMove.amount')} value={step.amount} max={BLOCK_LIMITS.lifeForMove} onChange={(amount) => onChange({ ...step, amount })} />;
+    case 'toughen':
+      return (
+        <div className="block-row">
+          <NumberIn label={t('workshop.block.toughen.amount')} value={step.amount} min={1} max={2} onChange={(n) => onChange({ ...step, amount: n as 1 | 2 })} />
+          <NumberIn label={t('workshop.block.turns')} value={step.tokens} min={1} max={BLOCK_LIMITS.tokens} onChange={(tokens) => onChange({ ...step, tokens })} />
+        </div>
+      );
     case 'rotateSector':
       return <NumberIn label={t('workshop.block.turnsRotate')} value={step.turns} min={1} max={3} onChange={(n) => onChange({ ...step, turns: n as 1 | 2 | 3 })} />;
     case 'summon':

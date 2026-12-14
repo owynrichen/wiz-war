@@ -40,7 +40,7 @@ export const EXPANSION_STATUSES: Partial<Record<(typeof STATUSES)[number], Expan
 export const SUMMON_KINDS = ['grendel', 'boggart', 'minotaur', 'drake'] as const;
 export const V1_STATUSES = ['strength', 'shatter', 'invisible'] as const;
 /** Stats a custom item may change while carried (modifiers.ts), and how far. */
-export const ITEM_STATS = { speed: [-1, 2], handLimit: [-2, 2], damageTaken: [-2, 1], spellEnergy: [0, 1], draw: [0, 1] } as const;
+export const ITEM_STATS = { speed: [-1, 2], handLimit: [-2, 2], damageTaken: [-2, 1], spellEnergy: [0, 1], draw: [0, 1], lifesteal: [0, 1] } as const;
 export type ItemStat = keyof typeof ITEM_STATS;
 
 export type Step =
@@ -102,7 +102,11 @@ export type Step =
   | { do: 'unlockDoor' }
   | { do: 'lockDoor' }
   /** v7: the caster's home base and the target wizard's change places (Trade Lairs) */
-  | { do: 'tradeLairs' };
+  | { do: 'tradeLairs' }
+  /** v8 (wiz-war-bf9s group 2): foes who see the caster flee up to 4 squares out of sight (Ugly) */
+  | { do: 'ugly' }
+  /** v8: the caster takes `amount` less damage from each hit while it lasts (as the Bear spirit) */
+  | { do: 'toughen'; amount: 1 | 2; tokens: number };
 
 export const HEX_KINDS = ['hex-of-pain', 'hex-of-amnesia', 'hex-of-lethargy', 'hex-of-teleportation'] as const;
 /** Steps whose code is an expansion's (loaded on demand in the client), and which expansion. */
@@ -118,9 +122,10 @@ export const EXPANSION_STEPS: Partial<Record<Step['do'], ExpansionStep>> = {
   shadowWall: 'classic-grimoire',
   waterWave: 'classic-grimoire',
   tradeLairs: 'classic-grimoire',
+  ugly: 'classic-grimoire',
 };
 /** The interpreter each step after v6 needs (wiz-war-bf9s): a pack using one must declare at least that. */
-export const STEP_SINCE: Partial<Record<Step['do'], number>> = { shadowWall: 7, waterWave: 7, unlockDoor: 7, lockDoor: 7, tradeLairs: 7 };
+export const STEP_SINCE: Partial<Record<Step['do'], number>> = { shadowWall: 7, waterWave: 7, unlockDoor: 7, lockDoor: 7, tradeLairs: 7, ugly: 8, toughen: 8 };
 /** Steps interpreter 6 added. */
 export const V6_STEPS = ['teleportTarget', 'drag', 'lifeForMove', 'rotateSector', 'swapSectors', 'closeSeam', 'openSeams', 'summon', 'reflect', 'healInstead'] as const;
 
@@ -187,6 +192,8 @@ export const STEP_KINDS = [
   'unlockDoor',
   'lockDoor',
   'tradeLairs',
+  'ugly',
+  'toughen',
 ] as const;
 /** Steps interpreter 3 added. */
 export const V3_STEPS = ['discard', 'moveTarget', 'drop', 'endPhase', 'rollTable'] as const;
@@ -274,6 +281,9 @@ export function stepFits(step: Step['do'], target: TargetSpec['kind']): boolean 
       return target === 'self';
     case 'tradeLairs':
       return target === 'wizard';
+    case 'ugly':
+    case 'toughen':
+      return target === 'self';
   }
 }
 
@@ -432,6 +442,10 @@ function stepsIssues(steps: Step[], target: TargetSpec, field: string, depth: nu
       case 'lockDoor':
         if (target.kind === 'edge' && target.is !== 'wallOrDoor') out.push({ field: f, key: 'stepTarget', params: { step: s.do, target: target.kind } });
         break;
+      case 'toughen':
+        if (s.amount !== 1 && s.amount !== 2) out.push({ field: `${f}.amount`, key: 'between', params: { min: 1, max: 2 } });
+        if (!isInt(s.tokens) || s.tokens < 1 || s.tokens > BLOCK_LIMITS.tokens) out.push({ field: `${f}.tokens`, key: 'between', params: { min: 1, max: BLOCK_LIMITS.tokens } });
+        break;
       case 'reflect':
         // an attack aimed at the caster alone
         if (target.kind === 'frame' && target.of !== 'targetsMe') out.push({ field: f, key: 'reflectTargetsMe' });
@@ -561,6 +575,8 @@ export function needsV6(b: BlocksBehavior): boolean {
 export function requiredInterpreter(b: BlocksBehavior): number {
   let n = 1;
   for (const a of abilitiesOf(b)) for (const st of allSteps(a.steps ?? [])) n = Math.max(n, STEP_SINCE[st.do] ?? 1);
+  // v8: the lifesteal item modifier (as Shadowstone)
+  if (b.item?.modifiers?.some((x) => x.stat === 'lifesteal')) n = Math.max(n, 8);
   return n;
 }
 

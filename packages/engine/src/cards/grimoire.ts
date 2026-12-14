@@ -396,7 +396,12 @@ register('ugly', {
   energyless: true,
   variants: (ctx) => (hasStatus(ctx.s, ctx.casterId, 'invisible') ? [] : [v(ctx.s, { kind: 'wizard', playerId: ctx.casterId }, m('neutral.yourself'))]),
   isAttack: () => false,
-  resolve: (s, f) => {
+  resolve: (s, f) => ugly(s, f),
+});
+
+/** Foes who see the caster flee out of sight (Ugly, and a player-made card's ugly step). */
+function ugly(s: GameState, f: Frame) {
+  {
     const me = player(s, f.casterId);
     if (!me.alive || hasStatus(s, me.id, 'invisible')) return;
     log(s, 'ugly', m('grimoire.ugly.log', { name: me.name }), me.id);
@@ -407,8 +412,8 @@ register('ugly', {
       for (const d of route) if (!w.alive || !moveOne(s, w, d, { forced: true })) break;
       log(s, 'move', m('grimoire.ugly.flee', { name: w.name }), w.id);
     }
-  },
-});
+  }
+}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Items and attacks (420k.10): Dagger, Teleport Foe, Drag, Shadowstone
@@ -688,6 +693,7 @@ EXPANSION_STEP_RUNNERS.shadowWall = (s, f) => {
   if (f.target.kind === 'edge') raiseShadow(s, f, f.target.key);
 };
 EXPANSION_STEP_RUNNERS.waterWave = (s, f) => wave(s, f);
+EXPANSION_STEP_RUNNERS.ugly = (s, f) => ugly(s, f);
 EXPANSION_STEP_RUNNERS.tradeLairs = (s, f) => {
   if (f.target.kind !== 'wizard') return;
   const foe = player(s, f.target.playerId);

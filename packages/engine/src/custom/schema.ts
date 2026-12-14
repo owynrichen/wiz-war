@@ -1,7 +1,7 @@
 // Player-made cards (specs/012-card-creator, data-model.md): the versioned schema, its hard limits, validation, and
 // installing a pack's cards so the engine (and the client's card renderer) can look them up by id.
 import { CARD_DEFS } from '../data.js';
-import { CARD_TYPES, DURATIONS, INLINE_ICONS, RANGES, SCHOOLS, TRAITS } from '../cardSchema.js';
+import { CARD_TYPES, DURATIONS, EXTRA_TRAITS, INLINE_ICONS, RANGES, SCHOOLS, TRAITS } from '../cardSchema.js';
 import { customImpl, IMPLS, slug } from '../registry.js';
 import { abilitiesOf, allSteps, behaviourExpansions, needsV2, needsV3, needsV4, needsV6, rangeOf, requiredInterpreter, type ExpansionStep, validateBlocks, type BlocksBehavior } from './blocks.js';
 import { noteCustomGlobals } from '../globals.js';
@@ -11,7 +11,7 @@ import type { CardData, CardType, Duration, Range } from '../types.js';
 export const CARD_SCHEMA = 'wizwar-card@1';
 export const PACK_SCHEMA = 'wizwar-pack@1';
 /** Behaviour version: a change that alters what an existing card does bumps it and keeps the old path (plan.md §5). */
-export const INTERPRETER = 7;
+export const INTERPRETER = 8;
 
 export const LIMITS = {
   name: 32,
@@ -111,6 +111,9 @@ export interface CustomIssue {
   params?: Record<string, string | number>;
 }
 
+/** Traits a player-made card may take beyond the base list: Relic (v8; the one-relic rule is Bestial Forces' code). */
+export const CUSTOM_EXTRA_TRAITS = EXTRA_TRAITS;
+
 export const CUSTOM_ID = /^u-[a-z0-9]{10}$/;
 
 /** A new card id from 10 random values in [0, 1) (Math.random in the editor; never used inside a match). */
@@ -180,7 +183,9 @@ export function validateCustomCard(c: CustomCard): CustomIssue[] {
   need(energy ? c.range === null : isIn(RANGES, c.range), 'range', 'range');
   need(Array.isArray(c.ranges) && c.ranges.every((r) => isIn(RANGES, r)) && (energy ? c.ranges.length === 0 : c.ranges.includes(c.range as never)), 'ranges', 'range');
   need(energy ? c.duration === null : isIn(DURATIONS, c.duration), 'duration', 'duration');
-  need(Array.isArray(c.traits) && c.traits.every((t) => isIn(TRAITS, t)) && new Set(c.traits).size === c.traits.length, 'traits', 'traits');
+  need(Array.isArray(c.traits) && c.traits.every((t) => isIn(TRAITS, t) || isIn(CUSTOM_EXTRA_TRAITS, t)) && new Set(c.traits).size === c.traits.length, 'traits', 'traits');
+  // a relic is an item (one relic or one treasure: Bestial Forces' rule, wiz-war-bf9s)
+  need(!(Array.isArray(c.traits) && c.traits.includes('Relic')) || c.type === 'item', 'traits', 'relicItem');
   need(c.energyValue === null || (isInt(c.energyValue) && c.energyValue > 0 && c.energyValue <= LIMITS.energyValue), 'energyValue', 'between', { min: 1, max: LIMITS.energyValue });
   need(!energy || c.energyValue !== null, 'energyValue', 'energyNeeded');
   need(isInt(c.copies) && c.copies >= 1 && c.copies <= LIMITS.copies, 'copies', 'between', { min: 1, max: LIMITS.copies });
@@ -274,6 +279,7 @@ export function validatePack(p: CustomPack): CustomIssue[] {
   cards.forEach((c, i) => need(!(p.interpreter < 5 && c?.fx !== undefined), `cards.${i}.fx`, 'interpreter'));
   // and one written for interpreter 5 can't use the expansion and Classic Grimoire steps of interpreter 6 (wiz-war-hyq5)
   cards.forEach((c, i) => need(!(p.interpreter < 6 && c?.behavior?.kind === 'blocks' && needsV6(c.behavior)), `cards.${i}.behavior`, 'interpreter'));
+  cards.forEach((c, i) => need(!(p.interpreter < 8 && Array.isArray(c?.traits) && c.traits.includes('Relic')), `cards.${i}.traits`, 'interpreter'));
   // later steps each name the interpreter they came with (STEP_SINCE)
   cards.forEach((c, i) => need(!(c?.behavior?.kind === 'blocks' && requiredInterpreter(c.behavior) > p.interpreter), `cards.${i}.behavior`, 'interpreter'));
   need(new TextEncoder().encode(JSON.stringify(p)).length <= LIMITS.packBytes, 'pack', 'tooBig');
@@ -327,6 +333,9 @@ export function installCustomCards(cards: CustomCard[]): CardData[] {
 /** The expansions whose code a pack's cards need (wiz-war-pjh.5): the client loads it before running them. */
 export function packUsesExpansions(p: { cards?: CustomCard[] } | null | undefined): ExpansionStep[] {
   const out = new Set<ExpansionStep>();
-  for (const c of p?.cards ?? []) if (c?.behavior?.kind === 'blocks') for (const e of behaviourExpansions(c.behavior)) out.add(e);
+  for (const c of p?.cards ?? []) {
+    if (c?.behavior?.kind === 'blocks') for (const e of behaviourExpansions(c.behavior)) out.add(e);
+    if (Array.isArray(c?.traits) && c.traits.includes('Relic')) out.add('bestial-forces');
+  }
   return [...out];
 }

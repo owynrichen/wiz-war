@@ -6,7 +6,7 @@ import { customGlobals, globalStat } from './globals.js';
 import { form, keyOfCard } from './rules.js';
 import type { GameState, PlayerState } from './types.js';
 
-export type Stat = 'speed' | 'handLimit' | 'damageTaken' | 'spellEnergy' | 'draw' | 'punchDice' | 'seeThroughWalls';
+export type Stat = 'speed' | 'handLimit' | 'damageTaken' | 'spellEnergy' | 'draw' | 'punchDice' | 'seeThroughWalls' | 'lifesteal';
 
 /** Per behaviour key: what each carried copy adds. */
 export const ITEM_MODS: Record<string, Partial<Record<Stat, number>>> = {
