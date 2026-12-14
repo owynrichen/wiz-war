@@ -29,12 +29,14 @@ export interface Edge {
   homeOf?: PlayerId;
   /** door forced open / sealed etc. */
   sealed?: boolean;
+  /** Classic Grimoire Remove Lock (specs/019 §2.7): anyone opens this door as their own; absent in base games */
+  unlocked?: boolean;
   /** created wall flavour: 'stone' | 'fire' | 'earth' */
   material?: string;
   outer?: boolean;
   destroyed?: boolean;
   /** non-blocking overlay on an open edge, e.g. Wall of Fire */
-  overlay?: 'fire';
+  overlay?: 'fire' | 'shadow';
   overlayBy?: string;
   sealedBy?: string;
   /** door held open by this wizard (FAQ): open for everyone until their next turn or until they leave it */
@@ -347,7 +349,7 @@ export interface MatchConfig {
   expansions?: ExpansionId[];
 }
 
-export type ExpansionId = 'malefic-curses' | 'bestial-forces';
+export type ExpansionId = 'malefic-curses' | 'bestial-forces' | 'classic-grimoire';
 
 export interface SpellbookConfig {
   groups: [SpellbookGroup, SpellbookGroup];
@@ -428,6 +430,9 @@ export interface BoardState {
   homes: Record<PlayerId, Pos>;
   /** portal pairs (3-player layout): stepping off `a` in `a.dir` arrives at `b`, and vice versa */
   portals?: Portal[];
+  /** Classic Grimoire Abolish Portals (specs/019 §2.3): closed seams ('we', 'ns') and portal pairs ('portal:<color>');
+   * nothing crosses them. Absent in base games */
+  closedSeams?: string[];
 }
 
 export interface GameState {

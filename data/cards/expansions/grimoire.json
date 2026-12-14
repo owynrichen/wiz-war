@@ -1,0 +1,414 @@
+[
+ {
+  "id": "grimoire-swap-sectors",
+  "name": "Swap Sectors",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "neutral",
+  "types": [
+   "neutral"
+  ],
+  "range": "anywhere",
+  "ranges": [
+   "anywhere"
+  ],
+  "traits": [],
+  "duration": "instant",
+  "energyValue": null,
+  "text": "Exchange 2 target sector boards. Each keeps its facing, and everything on it moves with it. Walls created on their borders are destroyed, and damaged border walls are repaired.",
+  "copies": 1,
+  "images": [
+   "assets/cards/Grimoire/Swap Sectors.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Swap Sectors"
+ },
+ {
+  "id": "grimoire-trade-lairs",
+  "name": "Trade Lairs",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "neutral",
+  "types": [
+   "neutral"
+  ],
+  "range": "los",
+  "ranges": [
+   "los"
+  ],
+  "traits": [],
+  "duration": "instant",
+  "energyValue": null,
+  "text": "Your home base and 1 target enemy home base change places. You need LOS to one of the two. Everything lying in the two home bases goes with them, and wizards and creatures stay where they are.",
+  "copies": 1,
+  "images": [
+   "assets/cards/Grimoire/Trade Lairs.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Trade Lairs"
+ },
+ {
+  "id": "grimoire-abolish-portals",
+  "name": "Abolish Portals",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "neutral",
+  "types": [
+   "neutral"
+  ],
+  "range": "anywhere",
+  "ranges": [
+   "anywhere"
+  ],
+  "traits": [
+   "Global"
+  ],
+  "duration": "permanent",
+  "energyValue": null,
+  "text": "Close 1 portal of your choice: a wrap-around seam of the board (west-east or north-south) or, on a 3-player board, one portal pair. Nothing moves or traces LOS through it while this spell lasts.\nAll wizards have LOS to Global spells for purposes of dispelling or countering them.",
+  "copies": 1,
+  "images": [
+   "assets/cards/Grimoire/Abolish Portals.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Abolish Portals"
+ },
+ {
+  "id": "grimoire-renew-portals",
+  "name": "Renew Portals",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "neutral",
+  "types": [
+   "neutral",
+   "counter"
+  ],
+  "range": "anywhere",
+  "ranges": [
+   "anywhere"
+  ],
+  "traits": [
+   "Global"
+  ],
+  "duration": "instant",
+  "energyValue": 2,
+  "text": "End every Abolish Portals.\n-or-\nCounter 1 Abolish Portals as it is cast.\nAll wizards have LOS to Global spells for purposes of dispelling or countering them.",
+  "copies": 1,
+  "images": [
+   "assets/cards/Grimoire/Renew Portals.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Renew Portals"
+ },
+ {
+  "id": "grimoire-wall-of-water",
+  "name": "Wall of Water",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "neutral",
+  "types": [
+   "neutral",
+   "counter"
+  ],
+  "range": "caster",
+  "ranges": [
+   "caster"
+  ],
+  "traits": [
+   "Water"
+  ],
+  "duration": "instant",
+  "energyValue": 2,
+  "text": "A wave bursts out from you. Each other wizard and creature within 2 squares that you have LOS to is washed 2 squares straight away from you, and suffers 1 physical damage for each square it can't move. This spell is not an attack and cannot be evaded.\n-or-\nCounter 1 Fire attack targeting you as it is cast.",
+  "copies": 2,
+  "images": [
+   "assets/cards/Grimoire/Wall of Water.png",
+   "assets/cards/Grimoire/Wall of Water 2.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Wall of Water"
+ },
+ {
+  "id": "grimoire-wall-of-shadow",
+  "name": "Wall of Shadow",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "neutral",
+  "types": [
+   "neutral",
+   "counter"
+  ],
+  "range": "los",
+  "ranges": [
+   "los"
+  ],
+  "traits": [
+   "Creation"
+  ],
+  "duration": "permanent",
+  "energyValue": null,
+  "text": "Create a 1-square-long curtain of shadow on 1 target border line between 2 squares that has no wall or door. It blocks LOS, and wizards and creatures pass through it freely. Any fire damage in either of its squares, or a Wall of Fire on its border line, burns it away.\n-or-\nWhen attacked by an LOS attack, you may cast this spell as a counter on a border line the attack's LOS crosses. The attack is evaded.",
+  "copies": 2,
+  "images": [
+   "assets/cards/Grimoire/Wall of Shadow.png",
+   "assets/cards/Grimoire/Wall of Shadow 2.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Wall of Shadow"
+ },
+ {
+  "id": "grimoire-remove-lock",
+  "name": "Remove Lock",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "neutral",
+  "types": [
+   "neutral"
+  ],
+  "range": "adjacent",
+  "ranges": [
+   "adjacent"
+  ],
+  "traits": [],
+  "duration": "instant",
+  "energyValue": 2,
+  "text": "Remove the lock from 1 target adjacent door for good. Anyone may open and pass through it as if it were their own door. A closed door still blocks LOS.",
+  "copies": 2,
+  "images": [
+   "assets/cards/Grimoire/Remove Lock.png",
+   "assets/cards/Grimoire/Remove Lock 2.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Remove Lock"
+ },
+ {
+  "id": "grimoire-shrink",
+  "name": "Shrink",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "neutral",
+  "types": [
+   "neutral",
+   "counter"
+  ],
+  "range": "caster",
+  "ranges": [
+   "caster"
+  ],
+  "traits": [],
+  "duration": "temporary",
+  "energyValue": null,
+  "text": "You shrink to the size of a mouse. While this spell lasts your base move is 2, you can't carry a treasure, and you roll a die each time you are attacked: you evade the attack on 3-4.\nWhen attacked, you may cast this spell as a counter.",
+  "copies": 2,
+  "images": [
+   "assets/cards/Grimoire/Shrink.png",
+   "assets/cards/Grimoire/Shrink 2.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Shrink"
+ },
+ {
+  "id": "grimoire-ugly",
+  "name": "Ugly",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "neutral",
+  "types": [
+   "neutral"
+  ],
+  "range": "caster",
+  "ranges": [
+   "caster"
+  ],
+  "traits": [
+   "Curse"
+  ],
+  "duration": "instant",
+  "energyValue": null,
+  "text": "Your face becomes too hideous to look at. Each enemy wizard you have LOS to moves, by the shortest route, until they no longer have LOS to you, up to 4 squares. This has no effect while you are Invisible.",
+  "copies": 1,
+  "images": [
+   "assets/cards/Grimoire/Ugly.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Ugly"
+ },
+ {
+  "id": "grimoire-dagger",
+  "name": "Dagger",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "item",
+  "types": [
+   "item"
+  ],
+  "range": "caster",
+  "ranges": [
+   "caster"
+  ],
+  "traits": [
+   "Weapon",
+   "Thrown Weapon"
+  ],
+  "duration": "permanent",
+  "energyValue": 2,
+  "text": "While carrying this item, your punches deal 3 physical damage to wizards and creatures.\nYou may also throw the Dagger as an attack at 1 target wizard or creature in LOS for 3 physical damage. It then falls in the target's square, where anyone can pick it up.",
+  "copies": 2,
+  "images": [
+   "assets/cards/Grimoire/Dagger.png",
+   "assets/cards/Grimoire/Dagger 2.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Dagger"
+ },
+ {
+  "id": "grimoire-teleport-foe",
+  "name": "Teleport Foe",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "attack",
+  "types": [
+   "attack"
+  ],
+  "range": "los",
+  "ranges": [
+   "los"
+  ],
+  "traits": [],
+  "duration": "instant",
+  "energyValue": null,
+  "text": "Teleport 1 target wizard or creature you have LOS to: move it up to a number of squares equal to this spell's energy (not diagonally), ignoring walls, doors and objects, to a square it could stand in.",
+  "copies": 2,
+  "images": [
+   "assets/cards/Grimoire/Teleport Foe.png",
+   "assets/cards/Grimoire/Teleport Foe 2.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Teleport Foe"
+ },
+ {
+  "id": "grimoire-drag",
+  "name": "Drag",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "attack",
+  "types": [
+   "attack",
+   "neutral"
+  ],
+  "range": "los",
+  "ranges": [
+   "los"
+  ],
+  "traits": [],
+  "duration": "instant",
+  "energyValue": 2,
+  "text": "Pull 1 target wizard, creature, item or treasure lying on the ground in a straight line of LOS (not diagonally) up to a number of squares equal to this spell's energy towards you, until it reaches your square or is blocked. This spell is an attack only when it targets a wizard or creature.",
+  "copies": 1,
+  "images": [
+   "assets/cards/Grimoire/Drag.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Drag"
+ },
+ {
+  "id": "grimoire-shadowstone",
+  "name": "Shadowstone",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "item",
+  "types": [
+   "item"
+  ],
+  "range": "caster",
+  "ranges": [
+   "caster"
+  ],
+  "traits": [
+   "Magic Stone"
+  ],
+  "duration": "permanent",
+  "energyValue": 3,
+  "text": "While carrying this item, each time you deal physical damage to a wizard or creature, you gain that much life.\nIf you suffer any fire damage, all Magic Stones you are carrying are destroyed.",
+  "copies": 1,
+  "images": [
+   "assets/cards/Grimoire/Shadowstone.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Shadowstone"
+ },
+ {
+  "id": "grimoire-reflection",
+  "name": "Reflection",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "counter",
+  "types": [
+   "counter"
+  ],
+  "range": "anywhere",
+  "ranges": [
+   "anywhere"
+  ],
+  "traits": [],
+  "duration": "instant",
+  "energyValue": null,
+  "text": "Turn 1 attack spell that targets only you back on its caster as it is cast. It targets the caster instead, with the same energy and choices, and the caster may respond to it as usual.",
+  "copies": 1,
+  "images": [
+   "assets/cards/Grimoire/Reflection.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Reflection"
+ },
+ {
+  "id": "grimoire-heal",
+  "name": "Heal",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "counter",
+  "types": [
+   "counter"
+  ],
+  "range": "caster",
+  "ranges": [
+   "caster"
+  ],
+  "traits": [],
+  "duration": "instant",
+  "energyValue": 2,
+  "text": "When a spell that would deal magical damage to you is cast, you gain that much life instead of suffering it. Its other effects still happen.",
+  "copies": 2,
+  "images": [
+   "assets/cards/Grimoire/Heal.png",
+   "assets/cards/Grimoire/Heal 2.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Heal"
+ },
+ {
+  "id": "grimoire-power-run",
+  "name": "Power Run",
+  "school": "Grimoire",
+  "expansion": "classic-grimoire",
+  "type": "neutral",
+  "types": [
+   "neutral"
+  ],
+  "range": "caster",
+  "ranges": [
+   "caster"
+  ],
+  "traits": [],
+  "duration": "instant",
+  "energyValue": 1,
+  "text": "Lose up to 4 life (but not your last life point) and gain that many movement points this turn.",
+  "copies": 2,
+  "images": [
+   "assets/cards/Grimoire/Power Run.png",
+   "assets/cards/Grimoire/Power Run 2.png"
+  ],
+  "notes": "Our own design and wording (specs/019-classic-grimoire); no scan.",
+  "illustration": "Power Run"
+ }
+]

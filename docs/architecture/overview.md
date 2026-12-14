@@ -1,6 +1,6 @@
 # Architecture overview
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 ## System context
 
@@ -147,7 +147,7 @@ dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in tw
 |---|---|---|
 | entry + `engine-core` (school names, look data, the menu's art index, the protocol, the server's messages) | first screen | `main.tsx`, `App.tsx`, `Lobby.tsx` |
 | `engine-text` (card, board data and the engine's messages: `ensureEngineText`, `engineText.ts`) | after the page's load event, when idle; awaited by every screen with cards (game, waiting room, replay, Library, rules, Workshop, tutorial) | `i18n.ts`, `App.tsx` |
-| `engine-hexcraft` ... `engine-draconic` (one per expansion school) with `engine-malefic` or `engine-bestial` (its expansion's shared code) | a match, replay, pack or sandbox using that school; the Library and rules (all) | `expansions.ts` ([expansions.md](expansions.md)) |
+| `engine-hexcraft` ... `engine-draconic`, `engine-grimoire` (one per expansion school) with `engine-malefic` or `engine-bestial` (its expansion's shared code) | a match, replay, pack or sandbox using that school; the Library and rules (all) | `expansions.ts` ([expansions.md](expansions.md)) |
 | `art-index` (the game's art index: cards, illustrations, boards, tokens, models, fx, voice lines) | the game, board, 3D view or voice lines load | `gameArt.ts` |
 | `art-library` (every art manifest entry, for art status and approvals) | the Library or rules open | `artLibrary.ts` |
 | `engine-rules` (rules engine and the base cards' behaviour) | a match, replay or Library opens; prefetched in the waiting room | `packages/engine/src/*` |
@@ -191,6 +191,7 @@ painted main menu, and the board, game, Library, rules, settings and picker styl
 | `Mythology (engine-mythology-*.js, on demand)` | 10 KB |
 | `Totem (engine-totem-*.js, on demand)` | 5 KB |
 | `Draconic (engine-draconic-*.js, on demand)` | 8 KB |
+| `Grimoire (engine-grimoire-*.js, on demand)` | 12 KB |
 | `sandbox AI worker (sandbox.worker-*.js, lazy)` | 75 KB |
 | `offline match host (host.worker-*.js, lazy)` | 100 KB |
 | `game art index (art-index-*.js, lazy)` | 12 KB |

@@ -290,6 +290,13 @@ function portalExit(board: BoardState, p: Pos, dir: Dir) {
   return null;
 }
 
+/** The seam a step off the board crosses: a portal pair ('portal:<color>'), or the west-east ('we') or north-south
+ * ('ns') wrap (Classic Grimoire Abolish Portals, specs/019 §2.3). */
+export function seamOf(board: BoardState, p: Pos, dir: Dir): string {
+  for (const pt of board.portals ?? []) if ((samePos(pt.a.pos, p) && pt.a.dir === dir) || (samePos(pt.b.pos, p) && pt.b.dir === dir)) return `portal:${pt.color}`;
+  return dir === 'E' || dir === 'W' ? 'we' : 'ns';
+}
+
 /** Geometric step from p in dir, following wrap-around. Does not check passability. */
 export function step(board: BoardState, p: Pos, dir: Dir): Step | null {
   const d = DELTA[dir];
@@ -298,6 +305,7 @@ export function step(board: BoardState, p: Pos, dir: Dir): Step | null {
   if (onBoard(board, n)) return { to: n, edges: [exit], wrapped: false, dir };
   // through a portal: arrive at the matching portal, travelling away from it
   const far = portalExit(board, p, dir);
+  if (board.closedSeams && board.closedSeams.includes(seamOf(board, p, dir))) return null;
   if (far) return { to: { ...far.pos }, edges: [exit, edgeKeyOf(far.pos, far.dir)], wrapped: true, dir: OPPOSITE[far.dir] };
   // wrap: walk the opposite way to the far end of the row/column
   let q = { ...p };

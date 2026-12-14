@@ -126,10 +126,10 @@ export default defineConfig({
           // code in one more: the hexes (engine-malefic), the creature system (engine-bestial) (wiz-war-pjh.5:
           // packages/client/src/expansions.ts)
           const school =
-            /packages\/engine\/src\/(?:cards|expansions\/schools)\/(hexcraft|chaos|necromancy|mythology|totem|draconic)\.ts$|data\/cards\/expansions\/(hexcraft|chaos|necromancy|mythology|totem|draconic)\.json/.exec(
+            /packages\/engine\/src\/(?:cards|expansions\/schools)\/(hexcraft|chaos|necromancy|mythology|totem|draconic|grimoire)\.ts$|data\/cards\/expansions\/(hexcraft|chaos|necromancy|mythology|totem|draconic|grimoire)\.json|data\/locales\/engine\/en\.(grimoire)\.json/.exec(
               id,
             );
-          if (school) return `engine-${school[1] ?? school[2]}`;
+          if (school) return `engine-${school[1] ?? school[2] ?? school[3]}`;
           if (/packages\/engine\/src\/(creatures|creatureCards|expansions\/(bestial|bestialCore))\.ts$|data\/locales\/engine\/en\.creatures\.json/.test(id)) return 'engine-bestial';
           if (/packages\/engine\/src\/expansions\//.test(id)) return 'engine-malefic';
           if (/packages\/engine\/src\/(msgFormat|schools|look|art|protocol|viewPatch|locale|cardSchema)\.ts$|data\/art\/|data\/locales\/engine\/en\.server\.json/.test(id)) return 'engine-core';

@@ -105,6 +105,9 @@ export function extendImpl(key: string, f: (impl: CardImpl) => CardImpl) {
   if (IMPLS[key]) IMPLS[key] = f(IMPLS[key]);
 }
 
+/** Whether a card name's rules code is registered (an expansion school checks this before it marks itself ready). */
+export const hasImpl = (name: string): boolean => !!IMPLS[slug(name)];
+
 export function implFor(defId: string): CardImpl | undefined {
   return IMPLS[implKey(defId)];
 }

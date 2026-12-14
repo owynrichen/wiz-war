@@ -193,7 +193,7 @@ function crossesEdge(from: Pos, to: Pos, key: string): boolean {
 
 export function doorUnlockedFor(s: GameState, e: Edge, pid: PlayerId): boolean {
   if (e.sealed) return false;
-  if (e.heldBy) return true;
+  if (e.heldBy || e.unlocked) return true;
   if (e.homeOf === pid) return true;
   const unlocked: string[] = s.turn.flags.unlocked ?? [];
   return unlocked.includes(e.key);

@@ -274,6 +274,10 @@ flowchart TB
   `creatureAttack`, `creatureTreasure`, `endActivation`), `cast.via` and the `creature` target; matches with Bestial
   Forces refuse older clients (`protocolFor`, `server.update-for-rules`). Fixture
   `packages/server/test/fixtures/protocol/client-v4.json`.
+- **Protocol 6** (specs/019-classic-grimoire) adds the Classic Grimoire's view fields: `board.closedSeams`,
+  `Edge.unlocked` and the `'shadow'` edge overlay (more come with its cards). No client message changes; matches with
+  `classic-grimoire` refuse older clients (`protocolFor`, `server.update-for-rules`). Fixture
+  `packages/server/test/fixtures/protocol/client-v6.json` (the same messages as v5).
 
 **Contract tests**: `packages/server/test/protocol.test.ts` sends every golden client message
 (`packages/server/test/fixtures/protocol/client-v<N>.json`, one file per protocol still served) to a real server

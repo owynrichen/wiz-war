@@ -2,6 +2,7 @@
 // demand instead (malefic.ts, bestial.ts; packages/client/src/expansions.ts).
 import './malefic.js';
 import './bestial.js';
+import './grimoire.js';
 
 export const EXPANSIONS_LOADED = true;
 export { EXPANSION_MESSAGES } from './bestial.js';
