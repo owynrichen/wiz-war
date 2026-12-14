@@ -80,6 +80,13 @@ flowchart TD
   (`packages/ai/test/ai-options.test.ts`). The 100-game soak with the option had no stuck or crashed game; its
   decision times sat within the run-to-run spread of the base soak on a loaded machine (p95 52.9 ms, base 40.1 to
   60.9 ms).
+- **Classic Grimoire** (specs/019, 420k.12): its cards are scored by the same one-step simulation; the only special case
+  is pathing, where `distances()` no longer charges the door cost for a door Remove Lock has unlocked. Golden games:
+  `cg-*` in `packages/engine/test/golden.test.ts` (Grimoire with base schools, four schools, with both other
+  expansions, under Custom Spellbook, and with the 9th edition preset's options). Soaks (`tools/expansion-soak.ts
+  --expansion classic-grimoire`, 30 games each, seeds 1-30 and 31-60, on a loaded machine): no stuck or crashed game;
+  decision p50 3.4-3.5 ms against Malefic Curses' 2.8-3.5 ms, p95 50-55 ms against 39-42 ms. The p95 gap is above the
+  15 % target and is followed up in its own bead (profiling the slow decisions).
 - `cardValue` is the energy value, plus 4 for attacks, 3 for counters and items, and 1 for energy cards.
 
 ## Creatures (Bestial Forces)

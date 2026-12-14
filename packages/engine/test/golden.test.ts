@@ -61,6 +61,43 @@ const BF: [string, number, number, AIStyle, number, Extra][] = [
   ['with-malefic', 34, 2, 'casual', 400, { schools: ['Mythology', 'Hexcraft', 'Draconic'], expansions: ['bestial-forces', 'malefic-curses'] }],
 ];
 
+/** Classic Grimoire (specs/019, 420k.12): alone with base schools, all-Grimoire-heavy mixes, with both expansions,
+ * under Custom Spellbook, and with the 9th edition preset's options. */
+const CG: [string, number, number, AIStyle, number, Extra][] = [
+  ['mix', 50, 2, 'casual', 400, { schools: ['Grimoire', 'Elemental', 'Mentalism'], expansions: ['classic-grimoire'] }],
+  ['mix', 51, 3, 'tactical', 200, { schools: ['Grimoire', 'Conjuring', 'Thaumaturgy'], expansions: ['classic-grimoire'] }],
+  ['four', 52, 4, 'casual', 400, { schools: ['Grimoire', 'Alchemy', 'Mutation', 'Elemental'], expansions: ['classic-grimoire'] }],
+  ['with-both', 53, 3, 'casual', 400, { schools: ['Grimoire', 'Hexcraft', 'Mythology'], expansions: ['classic-grimoire', 'malefic-curses', 'bestial-forces'] }],
+  [
+    'spellbook',
+    54,
+    2,
+    'casual',
+    400,
+    {
+      expansions: ['classic-grimoire'],
+      spellbooks: {
+        groups: [
+          { players: ['s0'], cantrip: 'White Cantrip', schools: ['Grimoire', 'Elemental', 'Mentalism'] },
+          { players: ['s1'], cantrip: 'White Cantrip', schools: ['Conjuring', 'Mutation', 'Thaumaturgy'] },
+        ],
+      },
+    },
+  ],
+  [
+    'preset',
+    55,
+    2,
+    'casual',
+    400,
+    {
+      schools: ['Grimoire', 'Elemental', 'Conjuring'],
+      expansions: ['classic-grimoire'],
+      options: { heavyItems: true, permanentCreations: true, refillHand: true, treasuresOnLair: true, reattackAfterCounter: true },
+    },
+  ],
+];
+
 /** 9th edition options (specs/018, wiz-war-420k): base games with one option on, then all of them together. */
 const NINTH: [string, number, number, AIStyle, number, MatchConfig['options']][] = [
   ['refill', 40, 2, 'casual', 400, { refillHand: true }],
@@ -141,6 +178,7 @@ describe('golden seeded AI games', () => {
     ...GAMES.map(([seed, players, style, max]) => [`${seed}-${players}p-${style}`, seed, players, style, max, undefined] as [string, number, number, AIStyle, number, undefined]),
     ...MC.map(([name, seed, players, style, max, extra]) => [`mc-${name}-${seed}-${players}p-${style}`, seed, players, style, max, extra] as [string, number, number, AIStyle, number, Extra]),
     ...BF.map(([name, seed, players, style, max, extra]) => [`bf-${name}-${seed}-${players}p-${style}`, seed, players, style, max, extra] as [string, number, number, AIStyle, number, Extra]),
+    ...CG.map(([name, seed, players, style, max, extra]) => [`cg-${name}-${seed}-${players}p-${style}`, seed, players, style, max, extra] as [string, number, number, AIStyle, number, Extra]),
     ...NINTH.map(
       ([name, seed, players, style, max, options]) =>
         [`9e-${name}-${seed}-${players}p-${style}`, seed, players, style, max, undefined, options] as [string, number, number, AIStyle, number, undefined, MatchConfig['options']],

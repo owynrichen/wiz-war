@@ -174,5 +174,35 @@
     "seq": 16,
     "final": "d58050d3f76efb874ddc16e4c628e9b9",
     "marks": []
+  },
+  "cg-mix-50-2p-casual": {
+    "seq": 188,
+    "final": "6aff28f99bd745d7e7edc5a14f48e0c5",
+    "marks": ["384b123b43930e079e49cf05aedf97ed", "04c98dced23666e07c0d392d5f79f0cf", "ea54cd84bf50476b2cea08c2586bca0c"]
+  },
+  "cg-mix-51-3p-tactical": {
+    "seq": 113,
+    "final": "86a735c646e8ba8cf63143479069cb33",
+    "marks": ["f023221250fb41776599c812b75cd0e9", "9a4971524335b99c64afb8999476f5ea"]
+  },
+  "cg-four-52-4p-casual": {
+    "seq": 251,
+    "final": "e38a54c035539edf7db18d454eca97e7",
+    "marks": ["4e53743ae01910fe75fc10fb005cdf9e", "ba25c9add2b782c2a765d246de01b482", "702ed6cbadc8b2ac1cdc743623b00049", "1359f824d28f29c4557da0f01030b717"]
+  },
+  "cg-with-both-53-3p-casual": {
+    "seq": 221,
+    "final": "03b8b61c9d7d5b3ba4ddad0e4dfde1b7",
+    "marks": ["c19eec8f436d5ac45982f2ca324005e8", "2c5586af7ce73894ebcdfd9602972a18", "f6230732cb926467e06b60ee76acdf66", "7d7affc0e84722e9e43c58fd7a10f54a", "1beacfc8ec81802e770e253e2f78f433"]
+  },
+  "cg-spellbook-54-2p-casual": {
+    "seq": 287,
+    "final": "4ae5a1952edc618e1cd61a113b883a7a",
+    "marks": ["a861ca26a23d7ffe10d164b8a3267ada", "924c55fada4d6799a6bdc0eadeba91a1", "8c3ee77cec0be12d70b3e1846718b376", "163a4cee12e8471d8e33b3734e77a78e", "e224bab3876037350576a1e96f769de5"]
+  },
+  "cg-preset-55-2p-casual": {
+    "seq": 94,
+    "final": "30f09c67a89085def4c8d187a828a390",
+    "marks": ["bb8db20a5f681814b1bfa6737920ba34"]
   }
 }
