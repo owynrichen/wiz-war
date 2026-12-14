@@ -22,7 +22,7 @@ export const hexesPossible = (s: GameState) => {
   const pack = s.config.customCards?.pack;
   if (!pack) return false;
   let v = PACK_HEXES.get(pack);
-  if (v === undefined) PACK_HEXES.set(pack, (v = packUsesExpansions(pack).length > 0));
+  if (v === undefined) PACK_HEXES.set(pack, (v = packUsesExpansions(pack).includes('malefic-curses')));
   return v;
 };
 

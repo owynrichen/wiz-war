@@ -11,7 +11,10 @@ const SCHOOLS: Record<string, () => Promise<unknown>> = {
   Mythology: () => import('@wizwar/engine/src/expansions/schools/mythology.js'),
   Totem: () => import('@wizwar/engine/src/expansions/schools/totem.js'),
   Draconic: () => import('@wizwar/engine/src/expansions/schools/draconic.js'),
+  Grimoire: () => import('@wizwar/engine/src/expansions/schools/grimoire.js'),
 };
+// the schools a player-made card's expansion steps need (as packSchools in ../expansions.ts)
+const PACK_SCHOOLS: Record<string, string[]> = { 'malefic-curses': ['Hexcraft'], 'bestial-forces': ['Mythology', 'Draconic'], 'classic-grimoire': ['Grimoire'] };
 const loaded = new Map<string, Promise<unknown>>();
 const load = (x: string) => (loaded.get(x) ?? loaded.set(x, SCHOOLS[x]()).get(x))!;
 
@@ -19,7 +22,7 @@ self.onmessage = async (e: MessageEvent<{ id: number; config: MatchConfig; actio
   const { id, config, actions, playerId, seed } = e.data;
   try {
     // a card using an expansion's mechanics: its code loads here too, once (wiz-war-pjh.5)
-    const schools = [...(config.expansions?.length ? matchSchools(config) : []), ...(packUsesExpansions(config.customCards?.pack).length ? ['Hexcraft'] : [])];
+    const schools = [...(config.expansions?.length ? matchSchools(config) : []), ...packUsesExpansions(config.customCards?.pack).flatMap((x) => PACK_SCHOOLS[x] ?? [])];
     await Promise.all(schools.filter((x) => x in SCHOOLS).map(load));
     const s = newGame(config);
     for (const a of actions) applyActionMut(s, a);

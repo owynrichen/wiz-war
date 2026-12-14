@@ -59,11 +59,35 @@ function stepScore(s: Step): number {
       return 2;
     case 'createHex':
       return 3;
+    case 'teleportTarget':
+      // the caster picks where the foe lands (Teleport Foe)
+      return 1 + value(s.distance);
+    case 'drag':
+      return 0.8 * value(s.distance);
+    case 'lifeForMove':
+      // movement bought with life (Power Run): worth a little less than it costs
+      return 0.6 * value(s.amount);
+    case 'rotateSector':
+      return 3;
+    case 'swapSectors':
+      return 5;
+    case 'closeSeam':
+      return 3;
+    case 'openSeams':
+      return 2;
+    case 'summon':
+      // a creature that fights on, less the summoner's roll
+      return SUMMON_VALUE[s.creature] - 1.5;
+    case 'reflect':
+      return 6;
+    case 'healInstead':
+      return 5;
     case 'rollTable':
       // each row comes up a quarter of the time
       return s.rows.reduce((n, r) => n + stepsScore(r), 0) / 4;
   }
 }
+const SUMMON_VALUE = { grendel: 7, boggart: 4, minotaur: 7, drake: 8 } as const;
 const stepsScore = (steps: Step[]) => steps.reduce((n, s) => n + stepScore(s), 0);
 // an area hits every wizard in it: count it as about two targets
 const abilityScore = (a: Ability) => stepsScore(a.steps) * RANGE_FACTOR[rangeOf(a.target)] * (a.target.kind === 'area' ? 2 : 1);

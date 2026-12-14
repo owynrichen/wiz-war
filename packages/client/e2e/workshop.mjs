@@ -356,6 +356,22 @@ await check('blocks: a new card from blank', async () => {
   await tab('Edit');
 });
 await check('blocks: accessible', axe);
+await check('v6: expansion and Grimoire blocks', async () => {
+  await tab('Cards');
+  await page.getByRole('button', { name: 'New card' }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.value === 'New spell'), null, { timeout: 5000 });
+  await page.getByLabel('Name', { exact: true }).fill('Sector Twist');
+  await page.getByLabel('Type', { exact: true }).selectOption('neutral');
+  await page.getByLabel('What it targets').selectOption({ label: 'A sector board' });
+  await page.getByLabel('Step 1', { exact: true }).selectOption({ label: 'Swap with another sector (Classic Grimoire)' });
+  const text = await page.getByLabel('Rules text').getAttribute('placeholder');
+  if (!/Swap it with another sector/.test(text ?? '')) throw new Error(`v6 text ${text}`);
+  await tab('Preview');
+  await page.getByText(/Uses Classic Grimoire/).waitFor({ timeout: 5000 });
+  await shot('v6-swap');
+  await tab('Edit');
+});
+await check('v6: accessible', axe);
 await check('v2: an item, an area attack and a global effect', async () => {
   await tab('Cards');
   await page.getByRole('button', { name: 'New card' }).click();

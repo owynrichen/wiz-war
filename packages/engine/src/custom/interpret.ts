@@ -1,8 +1,8 @@
 // The building-block interpreter (specs/012-card-creator phase 2): turns a card's blocks (custom/blocks.ts) into the
 // engine's CardImpl, using the same helpers as the hand-written cards so targeting, counters, evasion, Strength and
 // Shatter, logs and cues behave alike. Deterministic: dice come from the state's RNG; nothing else is random.
-import { posKey, samePos } from '../board.js';
-import { drawCards } from '../engine.js';
+import { posKey, samePos, step } from '../board.js';
+import { adjustSpeed, drawCards } from '../engine.js';
 import { setBlockImpl, type CardImpl, type CastCtx, type Variant } from '../registry.js';
 import {
   canCreateAt,
@@ -22,17 +22,20 @@ import {
   dropTreasure,
   endEffect,
   loseItemToDiscard,
+  canSee,
+  MOVE_BLOCKING_OBJECTS,
 } from '../rules.js';
 import { rollDie } from '../rng.js';
 import { cardDef, log, newId, player } from '../state.js';
 import { card, m } from '../msg.js';
 import { borderTargets, frameLabel, objectTargets, squareTargets, wizardTargets } from '../targeting.js';
-import { EFFECT_STATUS } from '../statuses.js';
-import type { Dir, Frame, GameState, Target } from '../types.js';
+import { EFFECT_STATUS, hasStatus } from '../statuses.js';
+import type { Dir, Effect, Frame, GameState, Pos, Target } from '../types.js';
 import { damageTarget, lands, owcTargets, selfTarget, threatens, v, wizardVariants } from '../cards/common.js';
 import { queueMove } from '../moves.js';
 import { canHexAt, discardRandom } from '../hexes.js';
-import { EXPANSION_STEP_RUNNERS } from '../hooks.js';
+import { BLOCK_EFFECT_END, CREATURE_RULES, EXPANSION_STEP_RUNNERS, EXPANSION_STEP_SQUARES } from '../hooks.js';
+import { rotateSector } from '../cards/neutral.js';
 import { allSteps, BLOCK_LIMITS, type Ability, type BlocksBehavior, type Cond, type Expr, type Step, type TargetSpec } from './blocks.js';
 
 /** Executed steps per resolve at most (an `if` counts too): a card can never loop or run away. */
@@ -105,6 +108,38 @@ function away(r: Run, pid: string): Dir {
   const dy = to.y - from.y;
   return Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'E' : 'W') : dy > 0 ? 'S' : 'N';
 }
+
+/** The direction from `from` towards `to` when they share a row or column, else null. */
+function lineDir(from: Pos, to: Pos): Dir | null {
+  if (from.x === to.x && from.y !== to.y) return to.y < from.y ? 'N' : 'S';
+  if (from.y === to.y && from.x !== to.x) return to.x < from.x ? 'W' : 'E';
+  return null;
+}
+
+/** Squares a teleport of up to n steps reaches from `from`: through walls and doors, not closed seams; never onto a
+ * wizard, a blocking object or a big creature. */
+export function teleportSquares(s: GameState, from: Pos, n: number): Pos[] {
+  const seen = new Set([posKey(from)]);
+  let frontier = [from];
+  const out: Pos[] = [];
+  for (let i = 0; i < n; i++) {
+    const next: Pos[] = [];
+    for (const p of frontier)
+      for (const d of ['N', 'E', 'S', 'W'] as Dir[]) {
+        const st = step(s.board, p, d);
+        if (!st || seen.has(posKey(st.to))) continue;
+        seen.add(posKey(st.to));
+        next.push(st.to);
+        if (!wizardsAt(s, st.to).length && !s.objects.some((o) => samePos(o.pos, st.to) && MOVE_BLOCKING_OBJECTS.has(o.kind)) && !CREATURE_RULES.bigAt?.(s, st.to)) out.push(st.to);
+      }
+    frontier = next;
+  }
+  return out;
+}
+
+/** The seams a board has (west-east, north-south, and each portal pair). */
+export const boardSeams = (s: GameState): string[] => ['we', 'ns', ...(s.board.portals ?? []).map((p) => `portal:${p.color}`)];
+const seamLabel = (seam: string) => (seam.startsWith('portal:') ? m('grimoire.seam.portal', { c: m('colour', { c: seam.slice(7) }) }) : m(`grimoire.seam.${seam}`));
 
 function runSteps(r: Run, steps: Step[]) {
   for (const st of steps) {
@@ -209,7 +244,14 @@ function runSteps(r: Run, steps: Step[]) {
       }
       case 'status': {
         // the effect names the base effect whose rules it takes (statuses.ts EFFECT_STATUS), for as many turns as given
+        const me = player(s, f.casterId);
+        // one body change at a time: a transformed wizard can't shrink (Shrink)
+        if (st.status === 'shrunk' && (me.transformation || hasStatus(s, me.id, 'shrunk'))) break;
         createEffect(s, f, { target: { kind: 'wizard', playerId: f.casterId }, data: { status: STATUS_EFFECT[st.status] }, ...(st.tokens ? { tokens: st.tokens } : {}) });
+        if (st.status === 'shrunk') {
+          dropTreasure(s, me);
+          adjustSpeed(s, me);
+        }
         log(s, 'buff', m('custom.status', { name: player(s, f.casterId).name, status: STATUS_EFFECT[st.status] }), f.casterId);
         break;
       }
@@ -270,11 +312,57 @@ function runSteps(r: Run, steps: Step[]) {
         if (pid && s.players[s.turn.active].id === pid && s.turn.phase === 'moveCast') s.turn.flags.endMoveCast = true;
         break;
       }
-      case 'createHex': {
+      case 'createHex':
+      case 'summon':
+      case 'swapSectors':
+      case 'closeSeam':
+      case 'openSeams':
+      case 'reflect':
+      case 'healInstead': {
         // the expansion's code (loaded on demand in the client): without it the match must not go on
         const run = EXPANSION_STEP_RUNNERS[st.do];
-        if (!run) throw new Error('expansion code not loaded: createHex');
+        if (!run) throw new Error(`expansion code not loaded: ${st.do}`);
         run(s, f, st);
+        break;
+      }
+      case 'teleportTarget': {
+        const pid = landedWizard(r);
+        const to = f.params?.to as Pos | undefined;
+        if (!pid || !to || wizardsAt(s, to).length) break;
+        const t = player(s, pid);
+        const from = { ...t.pos };
+        t.pos = { ...to };
+        log(s, 'move', m('custom.teleported', { name: t.name }), t.id, { teleport: true, from, to: { ...to } });
+        enterSquare(s, t, from);
+        break;
+      }
+      case 'drag': {
+        const pid = landedWizard(r);
+        if (!pid || pid === f.casterId) break;
+        const me = player(s, f.casterId);
+        const t = player(s, pid);
+        const d = lineDir(t.pos, me.pos);
+        const n = evalExpr(r, st.distance, BLOCK_LIMITS.teleport);
+        if (!d) break;
+        let moved = 0;
+        for (let i = 0; i < n && t.alive && !samePos(t.pos, me.pos) && moveOne(s, t, d, { forced: true, noDoors: true }); i++) moved++;
+        if (moved) log(s, 'move', m('custom.dragged', { name: t.name, n: moved }), t.id);
+        break;
+      }
+      case 'lifeForMove': {
+        const me = player(s, f.casterId);
+        // losing life, not damage: nothing reduces, evades or turns it back; never down to 0
+        const n = Math.min(evalExpr(r, st.amount, BLOCK_LIMITS.lifeForMove), me.life - 1);
+        if (n <= 0 || !me.alive) break;
+        me.life -= n;
+        if (s.players[s.turn.active]?.id === me.id && s.turn.phase === 'moveCast') s.turn.movement += n;
+        log(s, 'powerRun', m('custom.lifeForMove', { name: me.name, n }), me.id);
+        break;
+      }
+      case 'rotateSector': {
+        if (f.target.kind !== 'sector') break;
+        rotateSector(s, f.target.index, st.turns);
+        log(s, 'rotate', m('neutral.rotated'), f.casterId, { sector: f.target.index, rot: st.turns });
         break;
       }
       case 'rollTable': {
@@ -293,13 +381,25 @@ function castVariants(ctx: CastCtx, a: Ability, attack: boolean): Variant[] {
   switch (t.kind) {
     case 'self':
       return [v(s, selfTarget(ctx), m('neutral.yourself'))];
-    case 'wizard':
-      return wizardVariants(ctx, t.range, { self: t.self ?? false, others: t.others ?? true, attack });
+    case 'wizard': {
+      const list = wizardVariants(ctx, t.range, { self: t.self ?? false, others: t.others ?? true, attack });
+      const tp = a.steps.find((x) => x.do === 'teleportTarget');
+      const drags = a.steps.some((x) => x.do === 'drag');
+      const me = player(s, ctx.casterId).pos;
+      const posOf = (x: Variant) => (x.target.kind === 'wizard' ? player(s, x.target.playerId).pos : null);
+      // Drag: a wizard in a straight line in sight
+      const inLine = drags ? list.filter((x) => x.target.kind === 'wizard' && x.target.playerId !== ctx.casterId && lineDir(posOf(x)!, me) && canSee(s, me, posOf(x)!)) : list;
+      if (!tp || tp.do !== 'teleportTarget') return inLine;
+      // the landing is picked as the card is cast (params.to: the board's destination picker)
+      const n = evalExpr({ s, f: { energy: ctx.energy, casterId: ctx.casterId, target: { kind: 'none' } } as unknown as Frame }, tp.distance, BLOCK_LIMITS.teleport);
+      return inLine.flatMap((x) => teleportSquares(s, posOf(x)!, n).map((to) => ({ ...x, params: { ...(x.params ?? {}), to }, label: m('custom.teleportTo', { target: x.label, pos: posKey(to) }) })));
+    }
     case 'wizardOrObject':
       return owcTargets(ctx, t.range, attack);
     case 'square': {
       const builds = a.steps.some((x) => x.do === 'createObject');
       const hexes = a.steps.some((x) => x.do === 'createHex');
+      if (a.steps.some((x) => x.do === 'summon')) return (EXPANSION_STEP_SQUARES.summon?.(s, ctx.origin) ?? []).map((pos) => v(s, { kind: 'square', pos }));
       return squareTargets(ctx, t.range, (p) => (hexes ? canHexAt(s, p) : builds ? canCreateAt(s, p) : !samePos(p, ctx.origin) && wizardsAt(s, p).length === 0)).map((x) => v(s, x));
     }
     case 'edge':
@@ -313,7 +413,24 @@ function castVariants(ctx: CastCtx, a: Ability, attack: boolean): Variant[] {
             .map((x) => v(s, x));
     case 'frame':
       return [];
+    case 'sector': {
+      const swap = a.steps.some((x) => x.do === 'swapSectors');
+      const secs = s.board.sectors;
+      const colour = (i: number) => m('colour', { c: player(s, secs[i].ownerId).color });
+      return secs.flatMap((_, i) =>
+        swap
+          ? secs.flatMap((__, j) => (j > i ? [v(s, { kind: 'sector', index: i }, m('custom.swapSectors', { a: colour(i), b: colour(j) }), { with: j })] : []))
+          : [v(s, { kind: 'sector', index: i }, m('custom.sector', { colour: colour(i) }))],
+      );
+    }
+    case 'seam': {
+      const closed = s.board.closedSeams ?? [];
+      return boardSeams(s)
+        .filter((x) => !closed.includes(x))
+        .map((seam) => v(s, { kind: 'none' }, m('grimoire.abolish.variant', { seam: seamLabel(seam) }), { seam }));
+    }
     case 'board':
+      if (a.steps[0]?.do === 'openSeams') return s.board.closedSeams?.length ? [v(s, { kind: 'none' }, m('neutral.entireBoard'))] : [];
       // one global effect of a card at a time (as Flood, Fog and Gravity)
       return s.effects.some((e) => e.defId === ctx.def?.id && e.data?.global) ? [] : [v(s, { kind: 'none' }, m('neutral.entireBoard'))];
     case 'area':
@@ -338,6 +455,21 @@ function counterTargets(ctx: CastCtx, a: Ability, f: Frame): Variant[] {
   const t = a.target;
   // as the hand-written counters: a live spell by someone else, never Anti-Anti
   if (t.kind !== 'frame' || f.canceled || f.casterId === ctx.casterId || !f.isSpell || f.defId.endsWith('anti-anti')) return [];
+  // Reflection: an attack card aimed at the caster alone (not an area, not several targets)
+  if (
+    a.steps.some((x) => x.do === 'reflect') &&
+    !(
+      f.kind === 'card' &&
+      f.isAttack &&
+      !f.params?.via &&
+      cardDef(ctx.s, f.cardId).type === 'attack' &&
+      f.target.kind === 'wizard' &&
+      f.target.playerId === ctx.casterId &&
+      !f.mods.area &&
+      !f.mods.targets
+    )
+  )
+    return [];
   const ok = t.of === 'any' || (t.of === 'attack' ? f.isAttack : t.of === 'neutral' ? cardDef(ctx.s, f.cardId).type === 'neutral' : threatens(ctx.s, f, ctx.casterId) && !f.mods.area);
   return ok ? [{ target: { kind: 'spell', frameId: f.id } as Target, label: m('counters.counter', { frame: frameLabel(ctx.s, f) }) }] : [];
 }
@@ -370,7 +502,19 @@ function fixArea(s: GameState, f: Frame, a: Ability | undefined) {
 const attacks = (a: Ability) =>
   a.target.kind !== 'self' &&
   a.target.kind !== 'frame' &&
-  allSteps(a.steps).some((x) => x.do === 'damage' || x.do === 'stun' || x.do === 'push' || x.do === 'dot' || x.do === 'discard' || x.do === 'moveTarget' || x.do === 'drop' || x.do === 'endPhase');
+  allSteps(a.steps).some(
+    (x) =>
+      x.do === 'damage' ||
+      x.do === 'stun' ||
+      x.do === 'push' ||
+      x.do === 'teleportTarget' ||
+      x.do === 'drag' ||
+      x.do === 'dot' ||
+      x.do === 'discard' ||
+      x.do === 'moveTarget' ||
+      x.do === 'drop' ||
+      x.do === 'endPhase',
+  );
 
 /** A building-block card's behaviour. */
 export function blocksImpl(b: BlocksBehavior): CardImpl {
@@ -385,6 +529,10 @@ export function blocksImpl(b: BlocksBehavior): CardImpl {
     counterVariants: b.counter ? (ctx, f) => counterTargets(ctx, b.counter!, f) : undefined,
     ...(area ? { area: true, onCast: (s: GameState, f: Frame) => fixArea(s, f, f.kind === 'use' ? uses[f.params.use ?? 0] : b.cast) } : {}),
     resolve,
+    // what expansion steps leave (a summoned creature, a closed seam) goes when the card's effect ends
+    onEnd: (s: GameState, id: string, e?: Effect) => {
+      for (const h of BLOCK_EFFECT_END) h(s, id, e);
+    },
     // an item's uses while carried (frames from them have kind 'use' and params.use)
     ...(uses.length
       ? {

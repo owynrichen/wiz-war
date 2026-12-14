@@ -32,6 +32,10 @@ function targetText(t: TargetSpec): Msg | null {
       return m('custom.text.target.frame', { of: t.of });
     case 'board':
       return m('custom.text.target.board');
+    case 'sector':
+      return m('custom.text.target.sector');
+    case 'seam':
+      return m('custom.text.target.seam');
     case 'area':
       return m('custom.text.target.area', { shape: t.shape, you: t.others === false ? 'yes' : 'no' });
   }
@@ -91,6 +95,26 @@ function stepText(st: Step): Msg {
       return m('custom.text.endPhase');
     case 'createHex':
       return m('custom.text.createHex', { hex: m('card', { id: `hexcraft-${st.hex}` }) });
+    case 'teleportTarget':
+      return m('custom.text.teleportTarget', { amount: exprText(st.distance), n: n(st.distance) });
+    case 'drag':
+      return m('custom.text.drag', { amount: exprText(st.distance), n: n(st.distance) });
+    case 'lifeForMove':
+      return m('custom.text.lifeForMove', { amount: exprText(st.amount) });
+    case 'rotateSector':
+      return m('custom.text.rotateSector', { n: st.turns });
+    case 'swapSectors':
+      return m('custom.text.swapSectors');
+    case 'closeSeam':
+      return m('custom.text.closeSeam');
+    case 'openSeams':
+      return m('custom.text.openSeams');
+    case 'summon':
+      return m('custom.text.summon', { creature: m('creature.name', { kind: st.creature }) });
+    case 'reflect':
+      return m('custom.text.reflect');
+    case 'healInstead':
+      return m('custom.text.healInstead');
     case 'rollTable':
       return join([m('custom.text.rollTable'), ...st.rows.map((row, i) => m('custom.text.rollRow', { n: i + 1, then: stepsText(row) }))]);
     case 'if':

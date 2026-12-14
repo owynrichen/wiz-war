@@ -16,6 +16,7 @@ import {
   HEX_KINDS,
   OBJECTS,
   STEP_KINDS,
+  SUMMON_KINDS,
   TARGET_KINDS,
   TRAITS,
   stepFits,
@@ -176,6 +177,18 @@ export function newStep(kind: Step['do']): Step {
       return { do: 'rollTable', rows: [[{ do: 'damage', amount: 2 }], [{ do: 'stun', amount: 1 }]] };
     case 'createHex':
       return { do: 'createHex', hex: 'hex-of-pain' };
+    case 'teleportTarget':
+      return { do: 'teleportTarget', distance: { energy: true } };
+    case 'drag':
+      return { do: 'drag', distance: { energy: true } };
+    case 'lifeForMove':
+      return { do: 'lifeForMove', amount: 2 };
+    case 'rotateSector':
+      return { do: 'rotateSector', turns: 1 };
+    case 'summon':
+      return { do: 'summon', creature: 'boggart' };
+    default:
+      return { do: kind } as Step;
   }
 }
 
@@ -296,6 +309,23 @@ function StepFields({ step, onChange }: { step: Step; onChange: (s: Step) => voi
       return <ExprEditor label={t('workshop.block.discard.amount')} value={step.amount} max={BLOCK_LIMITS.small} onChange={(amount) => onChange({ ...step, amount })} />;
     case 'moveTarget':
       return <ExprEditor label={t('workshop.block.push.distance')} value={step.distance} max={BLOCK_LIMITS.push} onChange={(distance) => onChange({ ...step, distance })} />;
+    case 'teleportTarget':
+    case 'drag':
+      return <ExprEditor label={t('workshop.block.teleport.distance')} value={step.distance} max={BLOCK_LIMITS.teleport} onChange={(distance) => onChange({ ...step, distance })} />;
+    case 'lifeForMove':
+      return <ExprEditor label={t('workshop.block.lifeForMove.amount')} value={step.amount} max={BLOCK_LIMITS.lifeForMove} onChange={(amount) => onChange({ ...step, amount })} />;
+    case 'rotateSector':
+      return <NumberIn label={t('workshop.block.turnsRotate')} value={step.turns} min={1} max={3} onChange={(n) => onChange({ ...step, turns: n as 1 | 2 | 3 })} />;
+    case 'summon':
+      return (
+        <Select
+          label={t('workshop.block.creature')}
+          value={step.creature}
+          options={SUMMON_KINDS}
+          name={(k) => t(`workshop.block.creature.${k}`)}
+          onChange={(creature) => onChange({ ...step, creature })}
+        />
+      );
     default:
       return null;
   }
@@ -373,7 +403,11 @@ function StepsEditor({ steps, target, counter, depth, onChange, label: text }: {
           </li>
         ))}
       </ol>
-      <Button size="sm" onClick={() => onChange([...steps, newStep(kinds.find((k) => k !== 'if') ?? 'heal')])} disabled={steps.length >= BLOCK_LIMITS.steps || target.kind === 'board'}>
+      <Button
+        size="sm"
+        onClick={() => onChange([...steps, newStep(kinds.find((k) => k !== 'if') ?? 'heal')])}
+        disabled={steps.length >= BLOCK_LIMITS.steps || target.kind === 'board' || target.kind === 'sector' || target.kind === 'seam'}
+      >
         {t('workshop.block.add')}
       </Button>
     </fieldset>
@@ -382,7 +416,7 @@ function StepsEditor({ steps, target, counter, depth, onChange, label: text }: {
 
 /** A default target of a kind. */
 function newTarget(kind: TargetSpec['kind']): TargetSpec {
-  return kind === 'self' || kind === 'board'
+  return kind === 'self' || kind === 'board' || kind === 'sector' || kind === 'seam'
     ? { kind }
     : kind === 'frame'
       ? { kind, of: 'any' }
@@ -394,7 +428,7 @@ function newTarget(kind: TargetSpec['kind']): TargetSpec {
 }
 
 function TargetEditor({ value, counter, board, onChange }: { value: TargetSpec; counter: boolean; board: boolean; onChange: (t: TargetSpec) => void }) {
-  const kinds = TARGET_KINDS.filter((k) => (k !== 'board' || board) && (k === 'frame') === counter);
+  const kinds = TARGET_KINDS.filter((k) => ((k !== 'board' && k !== 'sector' && k !== 'seam') || board) && (k === 'frame') === counter);
   return (
     <fieldset className="block-target">
       <legend>{t('workshop.block.target')}</legend>
@@ -464,7 +498,11 @@ function refit(steps: Step[], target: TargetSpec, counter: boolean): Step[] {
                   ? 'draw'
                   : target.kind === 'board'
                     ? 'global'
-                    : 'damage',
+                    : target.kind === 'sector'
+                      ? 'rotateSector'
+                      : target.kind === 'seam'
+                        ? 'closeSeam'
+                        : 'damage',
         ),
       ];
 }
