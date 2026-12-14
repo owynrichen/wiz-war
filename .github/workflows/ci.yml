@@ -612,7 +612,8 @@ jobs:
     needs: [plan, build]
     if: needs.plan.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # WebKit shards: up to 30 more minutes when a slow apt mirror refills the package cache (wiz-war-pttf)
+    timeout-minutes: ${{ matrix.browser == 'webkit' && 45 || 30 }}
     strategy:
       fail-fast: false
       matrix:
@@ -640,11 +641,21 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ matrix.browser == 'webkit' && 'webkit' || 'shell' }}-${{ runner.os }}-${{ steps.pw.outputs.version }}
 
+      # WebKit's system libraries as .deb files: the runner's apt mirror can crawl (wiz-war-pttf: ~30 kB/s, past the
+      # install step's 15-minute limit), so the downloaded packages are kept between runs
+      - name: Cache WebKit's apt packages
+        if: matrix.browser == 'webkit'
+        uses: actions/cache@v6
+        with:
+          path: ~/apt-archives
+          key: apt-webkit-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
       - name: Install browser and its system libraries
         # Chromium: the headless shell only (all the suites run headless). WebKit (the webkit-phone shard): WebKit and
         # its libraries, plus the Chromium shell for report's filing flow. The download is skipped on a cache hit, and
         # apt only runs when the cached browser can't start on this runner image. A hung download fails fast and retries.
-        timeout-minutes: 15
+        # 30 minutes for WebKit: a slow mirror's first download fills the apt cache above, later runs skip it
+        timeout-minutes: ${{ matrix.browser == 'webkit' && 30 || 15 }}
         env:
           ENGINE: ${{ matrix.browser }}
         run: |
@@ -655,9 +666,12 @@ jobs:
           # retry then failed with exit code 100. A stalled mirror download times out after 30 s and retries (wiz-war-pttf:
           # one package hung until the step's 15-minute limit)
           if [ "$ENGINE" = webkit ]; then
-            printf 'Acquire::http::Timeout "30";\nAcquire::https::Timeout "30";\nAcquire::Retries "5";\n' | sudo tee /etc/apt/apt.conf.d/99wizwar-timeouts >/dev/null
+            mkdir -p ~/apt-archives/partial
+            printf 'Acquire::http::Timeout "30";\nAcquire::https::Timeout "30";\nAcquire::Retries "5";\nDir::Cache::Archives "%s/apt-archives";\n' "$HOME" | sudo tee /etc/apt/apt.conf.d/99wizwar-timeouts >/dev/null
             sudo dpkg --configure -a || true
             npx playwright install-deps webkit chromium
+            # readable by the cache step (apt wrote them as root)
+            sudo chown -R "$USER" ~/apt-archives
           fi
           for i in 1 2 3; do
             if timeout 300 npx playwright install $([ "$ENGINE" = webkit ] || echo --with-deps) $what && launches; then exit 0; fi
