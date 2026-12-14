@@ -652,8 +652,13 @@ jobs:
           if [ "$ENGINE" = webkit ]; then what="--only-shell chromium webkit"; else what="--only-shell chromium"; fi
           if [ "${{ steps.pw-cache.outputs.cache-hit }}" = true ] && launches; then echo "cached browser starts"; exit 0; fi
           # the system libraries once, outside the retry timeout: killing apt mid-install left its lock behind, and every
-          # retry then failed with exit code 100
-          if [ "$ENGINE" = webkit ]; then sudo dpkg --configure -a || true; npx playwright install-deps webkit chromium; fi
+          # retry then failed with exit code 100. A stalled mirror download times out after 30 s and retries (wiz-war-pttf:
+          # one package hung until the step's 15-minute limit)
+          if [ "$ENGINE" = webkit ]; then
+            printf 'Acquire::http::Timeout "30";\nAcquire::https::Timeout "30";\nAcquire::Retries "5";\n' | sudo tee /etc/apt/apt.conf.d/99wizwar-timeouts >/dev/null
+            sudo dpkg --configure -a || true
+            npx playwright install-deps webkit chromium
+          fi
           for i in 1 2 3; do
             if timeout 300 npx playwright install $([ "$ENGINE" = webkit ] || echo --with-deps) $what && launches; then exit 0; fi
             echo "playwright install attempt $i failed or hung, retrying"; sleep 10
