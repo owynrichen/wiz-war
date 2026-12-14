@@ -368,7 +368,7 @@
   padding: 2px;
   border: 2px solid var(--ui-ctl-rim);
   border-radius: var(--ui-radius-md);
-  background: var(--ui-parchment-2);
+  background: var(--ui-ctl-well);
   box-shadow: var(--ui-ctl-inset);
 }
 :where(.ui-segmented) > :where(label) {

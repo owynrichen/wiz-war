@@ -339,6 +339,21 @@ label.file input {
   padding: 2px 10px;
   font-size: 13px;
 }
+/* off chips sit on the same well as the text boxes and dropdowns beside them (wiz-war-eybg); :root outranks the
+   screens' plain button rules, the in-game panel tabs (controls.css) outrank this */
+:root .chip:not(.on, [aria-pressed='true']) {
+  background: var(--ui-ctl-well, var(--ui-parchment-2));
+  border: 1px solid var(--ui-ctl-rim, var(--ui-gold-dark));
+  color: var(--ui-ink);
+}
+:root .chip:not(.on, [aria-pressed='true']):hover:not(:disabled) {
+  border-color: var(--ui-emerald);
+}
+:root .chip:not(.on, [aria-pressed='true']):disabled {
+  background: var(--ui-parchment-2);
+  border-color: var(--ui-gem-disabled);
+  color: var(--ui-ink-muted);
+}
 .chip.on {
   border-color: var(--accent);
   background: var(--ui-emerald);
