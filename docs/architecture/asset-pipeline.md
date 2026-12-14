@@ -1,6 +1,6 @@
 # Asset pipeline
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 How every non-code asset gets into the game: 3D models, effects, board floors, card art, the UI kit and audio.
 All of it is build-time only. Generation runs on the art PC (Blender with the `blendermcp` MCP server, ComfyUI on
@@ -175,7 +175,7 @@ Details in [audio.md](audio.md); in short:
 - `tools/audio/music-process.mjs` finds tempo and a seamless whole-bar loop, crossfades the seam, cuts each tension
   layer to its base's length, normalises to -18 LUFS and encodes both formats.
 - `tools/check-audio.mjs` (CI): every sheet and track exists with an offsets file and a manifest entry, real sounds
-  have both formats, and budgets hold (512 KB a sheet, 3 MB a track, 22 MB in total).
+  have both formats, and budgets hold (512 KB a sheet, 3 MB a track, 24 MB in total).
 - `tools/voice-gen.mjs` trims each voice line, de-esses, normalises to -16 LUFS, encodes both formats and writes a
   lip-sync JSON ([audio-voice.md](audio-voice.md)).
 - Licences: Kenney CC0; Chatterbox, Whisper (MIT) and Parler-TTS (Apache-2.0); Stable Audio Open (Stability AI Community License) and MusicGen weights (CC-BY-NC 4.0) are

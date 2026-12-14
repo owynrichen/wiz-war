@@ -1,0 +1,84 @@
+{
+  "sprites": {
+    "grendel-summon": [
+      0.05,
+      1.4333
+    ],
+    "grendel-attack": [
+      1.6333,
+      1.191
+    ],
+    "grendel-hit": [
+      2.9743,
+      0.5897
+    ],
+    "grendel-death": [
+      3.714,
+      2.037
+    ],
+    "genie-summon": [
+      5.901,
+      2.0366
+    ],
+    "genie-attack": [
+      8.0876,
+      1.2002
+    ],
+    "genie-hit": [
+      9.4378,
+      1.0178
+    ],
+    "genie-death": [
+      10.6056,
+      2.0234
+    ],
+    "boggart-summon": [
+      12.779,
+      1.4735
+    ],
+    "boggart-attack": [
+      14.4025,
+      0.9552
+    ],
+    "boggart-hit": [
+      15.5077,
+      1.0049
+    ],
+    "boggart-death": [
+      16.6626,
+      1.4708
+    ],
+    "minotaur-summon": [
+      18.2835,
+      2.0014
+    ],
+    "minotaur-attack": [
+      20.4349,
+      1.1988
+    ],
+    "minotaur-hit": [
+      21.7836,
+      0.9502
+    ],
+    "minotaur-death": [
+      22.8839,
+      1.7562
+    ],
+    "relic-pickup": [
+      24.7901,
+      1.1989
+    ],
+    "hammer-throw": [
+      26.139,
+      1.7349
+    ],
+    "sandals-whoosh": [
+      28.0239,
+      1.0134
+    ],
+    "cast-mythology": [
+      29.1873,
+      2.4991
+    ]
+  }
+}

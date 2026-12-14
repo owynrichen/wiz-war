@@ -66,7 +66,8 @@
    "kind": "school",
    "key": "Mythology",
    "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a golden laurel wreath circling a lightning bolt and a single all-seeing eye, on deep sea blue.",
-   "pick": "858381014757"
+   "pick": "858381014757",
+   "approval": { "by": "Owyn Richen", "date": "2026-12-13", "notes": "Mythology school seal (wiz-war-pjh.1.21)." }
   },
   "type-attack": {
    "kind": "type",
