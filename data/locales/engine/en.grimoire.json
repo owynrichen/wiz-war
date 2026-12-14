@@ -1,3 +1,16 @@
 {
-  "_note": "Classic Grimoire messages (specs/019-classic-grimoire): grimoire.* keys, added by each card bead"
+  "_note": "Classic Grimoire messages (specs/019-classic-grimoire): grimoire.* keys, added by each card bead",
+  "grimoire.swapSectors.variant": "Swap the {a} and {b} sectors",
+  "grimoire.swapSectors.log": "Two sectors swap places.",
+  "grimoire.tradeLairs.variant": "Trade home bases with {name}",
+  "grimoire.tradeLairs.log": "{name} and {foe} trade home bases.",
+  "grimoire.seam.we": "the west-east seam",
+  "grimoire.seam.ns": "the north-south seam",
+  "grimoire.seam.portal": "the {c} portals",
+  "grimoire.abolish.variant": "Close {seam}",
+  "grimoire.abolish.log": "{seam} closes: nothing passes through.",
+  "grimoire.renew.variant": "Reopen every closed portal",
+  "grimoire.renew.counter": "Stop the portals closing",
+  "grimoire.renew.countered": "The portals stay open.",
+  "grimoire.renew.log": "Every portal opens again."
 }

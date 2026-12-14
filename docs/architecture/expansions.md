@@ -45,6 +45,14 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   so movement, LOS and the teleportation rule all stop at a closed seam; `seamOf` names the seam), `Edge.unlocked`
   (`doorUnlockedFor`) and the `'shadow'` edge overlay (blocks LOS through `edgeBlocksLos`, doesn't burn). Matches
   with it need protocol 6 (`protocolFor`).
+- **Built (wiz-war-420k.8)**: the Grimoire's board cards in `cards/grimoire.ts`. Swap Sectors (`swapSectors`: interior
+  edges and contents move, borders reset through `resetSectorBorders` shared with Rotate Sector, then `SQUARES_MOVED`
+  for creatures and hexes; the placements trade origins and the squares their sector index), Trade Lairs
+  (`tradeLairs`: homes and door owners swap, what lies on the two squares goes along, `checkWin`), Abolish Portals (a
+  permanent, unmaintained Global effect holding one seam in `board.closedSeams`; ending it, by Dispel or Renew,
+  reopens the seam) and Renew Portals (ends them all, or counters an Abolish). Seam portals: in matches with the
+  Grimoire school, every open wrap edge shows a portal marker (`packages/client/src/seamPortals.ts`, 2D and 3D),
+  blue for west-east and gold for north-south, dark while closed.
 - **Planned**: the Bestial Forces Library, rules and tutorial (wiz-war-pjh.1.12); the rules section is a stub.
 
 ## Data and loading

@@ -692,7 +692,26 @@ function rotatePos(p: Pos, origin: Pos, rot: number): Pos {
   return { x: origin.x + x, y: origin.y + y };
 }
 
-function inSector(p: Pos, o: Pos) {
+/** A moved sector's border edges (Rotate Sector, Swap Sectors): created walls and overlays end, destroyed walls come
+ * back, cracks are cleared. `skip`: edges that moved with the sector. */
+export function resetSectorBorders(s: GameState, o: Pos, skip: (key: string) => boolean) {
+  for (const e of Object.values(s.board.edges)) {
+    if (skip(e.key)) continue;
+    const [x, y] = e.key.slice(2).split(',').map(Number);
+    const touches = e.key.startsWith('h:') ? inSector({ x, y }, o) || inSector({ x, y: y - 1 }, o) : inSector({ x, y }, o) || inSector({ x: x - 1, y }, o);
+    if (!touches) continue;
+    if (e.createdBy) endEffect(s, e.createdBy, 'destroyed');
+    if (e.overlayBy) endEffect(s, e.overlayBy, 'destroyed');
+    const cur = s.board.edges[e.key];
+    if (cur.destroyed) {
+      cur.kind = 'wall';
+      cur.destroyed = false;
+    }
+    cur.cracks = 0;
+  }
+}
+
+export function inSector(p: Pos, o: Pos) {
   return p.x >= o.x && p.x < o.x + SECTOR_SIZE && p.y >= o.y && p.y < o.y + SECTOR_SIZE;
 }
 
@@ -721,28 +740,7 @@ export function rotateSector(s: GameState, index: number, rot: number) {
       }
   for (const k of interior) delete old[k];
   Object.assign(old, moved);
-  // border edges of the sector: created walls are destroyed, damaged walls repaired
-  for (const e of Object.values(old)) {
-    if (interior.has(e.key) && moved[e.key]) continue;
-    const touches = e.key.startsWith('h:')
-      ? (() => {
-          const [x, y] = e.key.slice(2).split(',').map(Number);
-          return inSector({ x, y }, o) || inSector({ x, y: y - 1 }, o);
-        })()
-      : (() => {
-          const [x, y] = e.key.slice(2).split(',').map(Number);
-          return inSector({ x, y }, o) || inSector({ x: x - 1, y }, o);
-        })();
-    if (!touches || moved[e.key]) continue;
-    if (e.createdBy) endEffect(s, e.createdBy, 'destroyed');
-    if (e.overlayBy) endEffect(s, e.overlayBy, 'destroyed');
-    const cur = s.board.edges[e.key];
-    if (cur.destroyed) {
-      cur.kind = 'wall';
-      cur.destroyed = false;
-    }
-    cur.cracks = 0;
-  }
+  resetSectorBorders(s, o, (k) => !!moved[k]);
   // contents rotate with the sector
   for (const p of s.players) if (inSector(p.pos, o)) p.pos = rotatePos(p.pos, o, rot);
   for (const ob of s.objects) if (inSector(ob.pos, o)) ob.pos = rotatePos(ob.pos, o, rot);

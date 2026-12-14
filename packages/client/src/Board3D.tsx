@@ -1,5 +1,6 @@
 // 3D game board (wiz-war-7cc.4, 7cc.6, 7cc.7). Same props as the 2D <Board>; interaction is shared
 // via useGameInteraction. World axes: board x -> world x, board y -> world z, up = +y; 1 square = 1 unit.
+import { seamPortals } from './seamPortals';
 import { TeamRing } from './TeamRing3D';
 import { usePatternsOn } from './teamPatterns';
 import { PerformanceMonitor } from '@react-three/drei';
@@ -346,6 +347,15 @@ function Portals({ view }: { view: GameView }) {
           );
         }),
       )}
+      {seamPortals(view).map((sp) => {
+        const d = { N: [0, -0.5], S: [0, 0.5], E: [0.5, 0], W: [-0.5, 0] }[sp.dir];
+        const vertical = sp.dir === 'N' || sp.dir === 'S';
+        return (
+          <group key={`seam-${sp.pos.x}-${sp.pos.y}-${sp.dir}`} position={[sp.pos.x + 0.5 + d[0], 0, sp.pos.y + 0.5 + d[1]]} rotation={[0, vertical ? 0 : Math.PI / 2, 0]} scale={0.8}>
+            <Portal color={sp.color} />
+          </group>
+        );
+      })}
     </group>
   );
 }

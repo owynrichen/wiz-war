@@ -3,12 +3,183 @@
 // decks and the lobby, only once every card in data/cards/expansions/grimoire.json is implemented.
 import grimoire from '../../../../data/cards/expansions/grimoire.json';
 import grimoireMessages from '../../../../data/locales/engine/en.grimoire.json';
+import { DELTA, edgeKeyOf, samePos, SECTOR_SIZE } from '../board.js';
 import { readyExpansionSchool } from '../data.js';
-import { ENGINE_MESSAGES } from '../msg.js';
-import { hasImpl } from '../registry.js';
+import { checkWin } from '../engine.js';
+import { SQUARES_MOVED, type SquareMove } from '../hooks.js';
+import { ENGINE_MESSAGES, m } from '../msg.js';
+import { hasImpl, register, type CastCtx, type Variant } from '../registry.js';
+import { canSee, createEffect, endEffect } from '../rules.js';
+import { log, player } from '../state.js';
+import type { Dir, Edge, Frame, GameState, PlayerId, Pos } from '../types.js';
+import { v } from './common.js';
+import { inSector, resetSectorBorders } from './neutral.js';
 
 export const GRIMOIRE_MESSAGES: Record<string, string> = Object.fromEntries(Object.entries(grimoireMessages as Record<string, string>).filter(([k]) => !k.startsWith('_')));
 Object.assign(ENGINE_MESSAGES, GRIMOIRE_MESSAGES);
+
+const colourOf = (s: GameState, pid: PlayerId) => m('colour', { c: player(s, pid).color });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Board (420k.8): Swap Sectors, Trade Lairs, Abolish Portals, Renew Portals
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Exchange two sector boards without turning them (spec §2.1): interior walls and doors move, borders are reset as
+ * Rotate Sector does, and everything on them moves (wizards, objects, treasures, homes, then creatures and hexes). */
+export function swapSectors(s: GameState, a: number, b: number) {
+  const A = s.board.sectors[a];
+  const B = s.board.sectors[b];
+  const oa = { ...A.origin };
+  const ob = { ...B.origin };
+  const shift = (p: Pos): Pos => (inSector(p, oa) ? { x: p.x - oa.x + ob.x, y: p.y - oa.y + ob.y } : inSector(p, ob) ? { x: p.x - ob.x + oa.x, y: p.y - ob.y + oa.y } : p);
+  const moves = (p: Pos) => inSector(p, oa) || inSector(p, ob);
+  // interior edges (both sides in one sector) move with it
+  const old = s.board.edges;
+  const moved: Record<string, Edge> = {};
+  const interior = new Set<string>();
+  for (const o of [oa, ob])
+    for (let y = o.y; y < o.y + SECTOR_SIZE; y++)
+      for (let x = o.x; x < o.x + SECTOR_SIZE; x++)
+        for (const d of ['N', 'E', 'S', 'W'] as Dir[]) {
+          const k = edgeKeyOf({ x, y }, d);
+          const n = { x: x + DELTA[d].x, y: y + DELTA[d].y };
+          if (!inSector(n, o) || interior.has(k)) continue;
+          interior.add(k);
+          const nk = edgeKeyOf(shift({ x, y }), d);
+          moved[nk] = { ...old[k], key: nk };
+        }
+  for (const k of interior) delete old[k];
+  Object.assign(old, moved);
+  for (const o of [oa, ob]) resetSectorBorders(s, o, (k) => !!moved[k]);
+  for (const p of s.players) if (moves(p.pos)) p.pos = shift(p.pos);
+  for (const ob2 of s.objects) if (moves(ob2.pos)) ob2.pos = shift(ob2.pos);
+  for (const t of s.treasures) if (t.pos && moves(t.pos)) t.pos = shift(t.pos);
+  for (const [pid, h] of Object.entries(s.board.homes)) if (moves(h)) s.board.homes[pid] = shift(h);
+  if (SQUARES_MOVED.length) {
+    const mv: SquareMove = { moves, to: shift, dir: (d) => d };
+    for (const h of SQUARES_MOVED) h(s, mv);
+  }
+  A.origin = ob;
+  B.origin = oa;
+  for (const [k, sq] of Object.entries(s.board.squares)) {
+    const [x, y] = k.split(',').map(Number);
+    if (inSector({ x, y }, ob)) sq.sector = a;
+    else if (inSector({ x, y }, oa)) sq.sector = b;
+  }
+}
+
+register('swap-sectors', {
+  variants: (ctx) => {
+    const out: Variant[] = [];
+    const secs = ctx.s.board.sectors;
+    for (let a = 0; a < secs.length; a++)
+      for (let b = a + 1; b < secs.length; b++)
+        out.push(v(ctx.s, { kind: 'sector', index: a }, m('grimoire.swapSectors.variant', { a: colourOf(ctx.s, secs[a].ownerId), b: colourOf(ctx.s, secs[b].ownerId) }), { with: b }));
+    return out;
+  },
+  resolve: (s, f) => {
+    if (f.target.kind !== 'sector') return;
+    const b = f.params.with as number;
+    if (typeof b !== 'number' || !s.board.sectors[b] || b === f.target.index) return;
+    swapSectors(s, f.target.index, b);
+    log(s, 'swapSectors', m('grimoire.swapSectors.log'), f.casterId, { a: f.target.index, b });
+  },
+});
+
+/** Your home base and an enemy's change places (spec §2.2): owners and doors swap, everything lying on the two squares
+ * goes with its home, wizards and creatures stay. */
+export function tradeLairs(s: GameState, me: PlayerId, foe: PlayerId) {
+  const hm = { ...s.board.homes[me] };
+  const hf = { ...s.board.homes[foe] };
+  s.board.homes[me] = hf;
+  s.board.homes[foe] = hm;
+  for (const e of Object.values(s.board.edges)) {
+    if (e.homeOf === me) e.homeOf = foe;
+    else if (e.homeOf === foe) e.homeOf = me;
+  }
+  const other = (p: Pos): Pos | null => (samePos(p, hm) ? hf : samePos(p, hf) ? hm : null);
+  for (const o of s.objects) {
+    const to = other(o.pos);
+    if (to) o.pos = { ...to };
+  }
+  for (const t of s.treasures) {
+    const to = t.pos && !t.carriedBy ? other(t.pos) : null;
+    if (to) t.pos = { ...to };
+  }
+  // hexes lie on the squares too (not creatures, not Prismatic Mist clouds)
+  for (const e of s.effects) {
+    const to = e.data?.hex && e.target.kind === 'square' ? other(e.target.pos) : null;
+    if (to) e.target = { kind: 'square', pos: { ...to } };
+  }
+  checkWin(s);
+}
+
+register('trade-lairs', {
+  variants: (ctx) => {
+    const me = player(ctx.s, ctx.casterId);
+    const mine = ctx.s.board.homes[me.id];
+    if (!mine) return [];
+    return ctx.s.players
+      .filter((p) => p.alive && p.id !== me.id && ctx.s.board.homes[p.id])
+      .filter((p) => canSee(ctx.s, me.pos, mine) || canSee(ctx.s, me.pos, ctx.s.board.homes[p.id]))
+      .map((p) => v(ctx.s, { kind: 'wizard', playerId: p.id }, m('grimoire.tradeLairs.variant', { name: p.name })));
+  },
+  isAttack: () => false,
+  resolve: (s, f) => {
+    if (f.target.kind !== 'wizard') return;
+    const foe = player(s, f.target.playerId);
+    if (!foe.alive || !player(s, f.casterId).alive) return;
+    tradeLairs(s, f.casterId, foe.id);
+    log(s, 'tradeLairs', m('grimoire.tradeLairs.log', { name: player(s, f.casterId).name, foe: foe.name }), f.casterId, { with: foe.id });
+  },
+});
+
+/** Every seam a board has: the two wraps and its portal pairs. */
+export function seams(s: GameState): string[] {
+  return ['we', 'ns', ...(s.board.portals ?? []).map((p) => `portal:${p.color}`)];
+}
+const seamMsg = (seam: string) => (seam.startsWith('portal:') ? m('grimoire.seam.portal', { c: m('colour', { c: seam.slice(7) }) }) : m(`grimoire.seam.${seam}`));
+
+register('abolish-portals', {
+  variants: (ctx) => {
+    const closed = ctx.s.board.closedSeams ?? [];
+    return seams(ctx.s)
+      .filter((x) => !closed.includes(x))
+      .map((seam) => v(ctx.s, { kind: 'none' }, m('grimoire.abolish.variant', { seam: seamMsg(seam) }), { seam }));
+  },
+  resolve: (s, f) => {
+    const seam = f.params.seam as string;
+    if (!seams(s).includes(seam) || s.board.closedSeams?.includes(seam)) return;
+    createEffect(s, f, { target: { kind: 'none' }, tokens: null, maintained: false, data: { seam } });
+    s.board.closedSeams = [...(s.board.closedSeams ?? []), seam];
+    log(s, 'global', m('grimoire.abolish.log', { seam: seamMsg(seam) }), f.casterId, { seam });
+  },
+  onEnd: (s, _id, e) => {
+    const seam = e?.data?.seam as string | undefined;
+    if (!seam || !s.board.closedSeams) return;
+    s.board.closedSeams = s.board.closedSeams.filter((x) => x !== seam);
+    if (!s.board.closedSeams.length) delete s.board.closedSeams;
+  },
+});
+
+const implKeyIs = (defId: string, name: string) => (grimoire as { id: string; name: string }[]).some((c) => c.id === defId && c.name === name);
+
+register('renew-portals', {
+  variants: (ctx: CastCtx) => (ctx.s.effects.some((e) => implKeyIs(e.defId, 'Abolish Portals')) ? [v(ctx.s, { kind: 'none' }, m('grimoire.renew.variant'))] : []),
+  counterVariants: (ctx: CastCtx, f: Frame) =>
+    !f.canceled && f.casterId !== ctx.casterId && f.kind === 'card' && implKeyIs(f.defId, 'Abolish Portals') ? [{ target: { kind: 'spell', frameId: f.id }, label: m('grimoire.renew.counter') }] : [],
+  resolve: (s, f) => {
+    if (f.target.kind === 'spell') {
+      const id = f.target.frameId;
+      const t = s.stack.find((x) => x.id === id);
+      if (t) t.canceled = true;
+      log(s, 'cancel', m('grimoire.renew.countered'), f.casterId);
+      return;
+    }
+    for (const e of [...s.effects]) if (implKeyIs(e.defId, 'Abolish Portals')) endEffect(s, e.id, 'dispelled');
+    log(s, 'global', m('grimoire.renew.log'), f.casterId);
+  },
+});
 
 // the card beads register their rules above this line
 /** The Grimoire cards still without rules code (empty once the school is built). */
