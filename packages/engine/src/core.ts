@@ -98,6 +98,8 @@ export {
   needsV3,
   needsV4,
   needsV6,
+  requiredInterpreter,
+  STEP_SINCE,
   HEX_KINDS,
   SUMMON_KINDS,
   EXPANSION_STEPS,

@@ -76,5 +76,12 @@
   "custom.text.openSeams": "Every closed seam opens again.",
   "custom.text.summon": "Summon a {creature} on the target square (you roll a die and take the roll minus 1 damage).",
   "custom.text.reflect": "The attack goes back to its caster instead of you.",
-  "custom.text.healInstead": "Magical damage that spell would do to you heals you instead."
+  "custom.text.healInstead": "Magical damage that spell would do to you heals you instead.",
+  "custom.unlocked": "{name} removes the door's lock.",
+  "custom.locked": "{name} locks the door again.",
+  "custom.text.shadowWall": "Raise a curtain of shadow on that line: no one can see through it. Fire next to it burns it away.",
+  "custom.text.waterWave": "A wave washes every other wizard and creature within 2 squares in your line of sight 2 squares away; each square they can't move costs them 1 physical damage.",
+  "custom.text.unlockDoor": "The door's lock is gone: anyone may open it.",
+  "custom.text.lockDoor": "The door locks again.",
+  "custom.text.tradeLairs": "Your home base and the target's change places, with everything lying on them. You must see one of the two."
 }
