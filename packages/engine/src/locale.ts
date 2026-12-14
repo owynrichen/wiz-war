@@ -1,7 +1,7 @@
 // Display text by language (specs/004-card-system, FR-004). Card names, rules text and traits, and the labels a
 // card shows, keyed by card id and label kind; rules text marks inline icons as {icon:<name>}. English is built
 // from the card data (the source text), into data/locales/en.json; other languages are translations of it.
-import { TRAITS, CARD_TYPES, DURATIONS, RANGES } from './cardSchema.js';
+import { TRAITS, EXTRA_TRAITS, CARD_TYPES, DURATIONS, RANGES } from './cardSchema.js';
 import type { CardData } from './types.js';
 
 export interface Locale {
@@ -42,7 +42,7 @@ export function englishLocale(cards: CardData[]): Locale {
       duration: Object.fromEntries(DURATIONS.map((d) => [d, title(d)])),
       energy: 'Energy',
     },
-    traits: Object.fromEntries(TRAITS.map((t) => [t, t])),
+    traits: Object.fromEntries([...TRAITS, ...EXTRA_TRAITS].map((t) => [t, t])),
     cards: Object.fromEntries(cards.map((c) => [c.id, { name: c.name, text: toLocaleText(c.text) }])),
   };
 }

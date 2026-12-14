@@ -1,7 +1,7 @@
 // Player-made cards (specs/012-card-creator, data-model.md): the versioned schema, its hard limits, validation, and
 // installing a pack's cards so the engine (and the client's card renderer) can look them up by id.
 import { CARD_DEFS } from '../data.js';
-import { CARD_TYPES, DURATIONS, INLINE_ICONS, RANGES, SCHOOLS, TRAITS } from '../cardSchema.js';
+import { CARD_TYPES, DURATIONS, EXTRA_TRAITS, INLINE_ICONS, RANGES, SCHOOLS, TRAITS } from '../cardSchema.js';
 import { customImpl, IMPLS, slug } from '../registry.js';
 import { abilitiesOf, allSteps, behaviourExpansions, needsV2, needsV3, needsV4, needsV6, rangeOf, requiredInterpreter, type ExpansionStep, validateBlocks, type BlocksBehavior } from './blocks.js';
 import { noteCustomGlobals } from '../globals.js';
@@ -112,7 +112,7 @@ export interface CustomIssue {
 }
 
 /** Traits a player-made card may take beyond the base list: Relic (v8; the one-relic rule is Bestial Forces' code). */
-export const CUSTOM_EXTRA_TRAITS = ['Relic'] as const;
+export const CUSTOM_EXTRA_TRAITS = EXTRA_TRAITS;
 
 export const CUSTOM_ID = /^u-[a-z0-9]{10}$/;
 
