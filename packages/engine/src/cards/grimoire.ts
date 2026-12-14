@@ -6,7 +6,21 @@ import grimoireMessages from '../../../../data/locales/engine/en.grimoire.json';
 import { DELTA, edgeKeyOf, manhattan, posKey, samePos, SECTOR_SIZE, step } from '../board.js';
 import { readyExpansionSchool } from '../data.js';
 import { adjustSpeed, checkWin, respondentsFor } from '../engine.js';
-import { addHook, AFTER_DAMAGE, AFTER_FRAME, BEFORE_HIT, PUNCH_DAMAGE, CARRY_BLOCKED, CREATURE_RULES, FIRE_IN, SPEED, SQUARES_MOVED, type SquareMove } from '../hooks.js';
+import {
+  addHook,
+  AFTER_DAMAGE,
+  AFTER_FRAME,
+  BEFORE_HIT,
+  BLOCK_EFFECT_END,
+  EXPANSION_STEP_RUNNERS,
+  PUNCH_DAMAGE,
+  CARRY_BLOCKED,
+  CREATURE_RULES,
+  FIRE_IN,
+  SPEED,
+  SQUARES_MOVED,
+  type SquareMove,
+} from '../hooks.js';
 import { ENGINE_MESSAGES, m } from '../msg.js';
 import { hasImpl, register, type CastCtx, type Variant } from '../registry.js';
 import { canSee, checkStep, createEffect, damageWizard, dropTreasure, endEffect, enterSquare, healWizard, moveOne } from '../rules.js';
@@ -572,7 +586,12 @@ const aimedOnlyAt = (s: GameState, f: Frame, pid: PlayerId) =>
 
 register('reflection', {
   counterVariants: (ctx, f) => (aimedOnlyAt(ctx.s, f, ctx.casterId) ? [{ target: { kind: 'spell', frameId: f.id }, label: m('grimoire.reflection.counter') }] : []),
-  resolve: (s, f) => {
+  resolve: (s, f) => reflect(s, f),
+});
+
+/** Turn the answered attack back on its caster (Reflection, and a player-made card's reflect step). */
+function reflect(s: GameState, f: Frame) {
+  {
     if (f.target.kind !== 'spell') return;
     const id = f.target.frameId;
     const atk = s.stack.find((x) => x.id === id);
@@ -585,8 +604,8 @@ register('reflection', {
     atk.queue = respondentsFor(s, atk).filter((p) => p !== me.id);
     if (caster.alive && !atk.queue.includes(caster.id)) atk.queue.unshift(caster.id);
     log(s, 'reflect', m('grimoire.reflection.log', { name: me.name, caster: caster.name }), me.id, { frameId: atk.id });
-  },
-});
+  }
+}
 
 register('heal', {
   counterVariants: (ctx, f) =>
@@ -597,15 +616,19 @@ register('heal', {
     !f.mods.healFor?.includes(ctx.casterId)
       ? [{ target: { kind: 'spell', frameId: f.id }, label: m('grimoire.heal.counter') }]
       : [],
-  resolve: (s, f) => {
+  resolve: (s, f) => healInstead(s, f),
+});
+/** Magical damage the answered spell deals the caster heals instead (Heal, and a player-made card's healInstead). */
+function healInstead(s: GameState, f: Frame) {
+  {
     if (f.target.kind !== 'spell') return;
     const id = f.target.frameId;
     const atk = s.stack.find((x) => x.id === id);
     if (!atk) return;
     atk.mods.healFor = [...(atk.mods.healFor ?? []), f.casterId];
     log(s, 'heal', m('grimoire.heal.log', { name: player(s, f.casterId).name }), f.casterId);
-  },
-});
+  }
+}
 // magical damage from a spell answered by Heal heals instead (after Shield's reduction)
 addHook(BEFORE_HIT, 'Grimoire', (s, f, pid, amount, info) => {
   if (!f.mods.healFor?.includes(pid) || !info?.magical || amount <= 0) return amount;
@@ -637,6 +660,38 @@ register('power-run', {
     if (s.players[s.turn.active]?.id === me.id && s.turn.phase === 'moveCast') s.turn.movement += n;
     log(s, 'powerRun', m('grimoire.powerRun.log', { name: me.name, n }), me.id);
   },
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Player-made cards' Grimoire steps (custom/blocks.ts interpreter 6, wiz-war-hyq5): the same rules as the cards above
+// ---------------------------------------------------------------------------------------------------------------------
+
+EXPANSION_STEP_RUNNERS.swapSectors = (s, f) => {
+  const b = f.params.with as number;
+  if (f.target.kind !== 'sector' || typeof b !== 'number' || !s.board.sectors[b] || b === f.target.index) return;
+  swapSectors(s, f.target.index, b);
+  log(s, 'swapSectors', m('grimoire.swapSectors.log'), f.casterId, { a: f.target.index, b });
+};
+EXPANSION_STEP_RUNNERS.closeSeam = (s, f) => {
+  const seam = f.params.seam as string;
+  if (!seams(s).includes(seam) || s.board.closedSeams?.includes(seam)) return;
+  createEffect(s, f, { target: { kind: 'none' }, data: { seam } });
+  s.board.closedSeams = [...(s.board.closedSeams ?? []), seam];
+  log(s, 'global', m('grimoire.abolish.log', { seam: seamMsg(seam) }), f.casterId, { seam });
+};
+EXPANSION_STEP_RUNNERS.openSeams = (s, f) => {
+  for (const e of [...s.effects]) if (typeof e.data?.seam === 'string') endEffect(s, e.id, 'dispelled');
+  log(s, 'global', m('grimoire.renew.log'), f.casterId);
+};
+EXPANSION_STEP_RUNNERS.reflect = (s, f) => reflect(s, f);
+EXPANSION_STEP_RUNNERS.healInstead = (s, f) => healInstead(s, f);
+BLOCK_EFFECT_END.push((s, _id, e) => {
+  const seam = e?.data?.seam as string | undefined;
+  if (seam && s.board.closedSeams) {
+    s.board.closedSeams = s.board.closedSeams.filter((x) => x !== seam);
+    if (!s.board.closedSeams.length) delete s.board.closedSeams;
+  }
+  if (e?.data?.status === 'shrink' && e.target.kind === 'wizard') adjustSpeed(s, player(s, e.target.playerId));
 });
 
 // the card beads register their rules above this line

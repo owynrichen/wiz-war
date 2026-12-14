@@ -25,7 +25,7 @@ const pack = (cards: CustomCard[], interpreter = INTERPRETER): CustomPack => ({ 
 const keys = (c: CustomCard) => validateCustomCard(c).map((i) => `${i.field}:${i.key}`);
 
 describe('pack interpreter 5: a card look in play', () => {
-  it('is interpreter 5', () => expect(INTERPRETER).toBe(5));
+  it('is interpreter 5 or later', () => expect(INTERPRETER).toBeGreaterThanOrEqual(5));
 
   it('takes every choice from the lists, a palette tint or a #rrggbb colour', () => {
     expect(keys(fireball({ effect: 'projectile-bolt', color: { tint: 'sky' }, castSound: 'fire-whoosh', impactSound: 'none' }))).toEqual([]);

@@ -3,7 +3,7 @@
 import { CARD_DEFS } from '../data.js';
 import { CARD_TYPES, DURATIONS, INLINE_ICONS, RANGES, SCHOOLS, TRAITS } from '../cardSchema.js';
 import { customImpl, IMPLS, slug } from '../registry.js';
-import { abilitiesOf, allSteps, behaviourExpansions, needsV2, needsV3, needsV4, rangeOf, validateBlocks, type BlocksBehavior } from './blocks.js';
+import { abilitiesOf, allSteps, behaviourExpansions, needsV2, needsV3, needsV4, needsV6, rangeOf, type ExpansionStep, validateBlocks, type BlocksBehavior } from './blocks.js';
 import { noteCustomGlobals } from '../globals.js';
 import { validateFx, type CardFx, type FxLeaves } from './fx.js';
 import type { CardData, CardType, Duration, Range } from '../types.js';
@@ -11,7 +11,7 @@ import type { CardData, CardType, Duration, Range } from '../types.js';
 export const CARD_SCHEMA = 'wizwar-card@1';
 export const PACK_SCHEMA = 'wizwar-pack@1';
 /** Behaviour version: a change that alters what an existing card does bumps it and keeps the old path (plan.md §5). */
-export const INTERPRETER = 5;
+export const INTERPRETER = 6;
 
 export const LIMITS = {
   name: 32,
@@ -272,6 +272,8 @@ export function validatePack(p: CustomPack): CustomIssue[] {
   cards.forEach((c, i) => need(!(p.interpreter < 4 && c?.behavior?.kind === 'blocks' && needsV4(c.behavior)), `cards.${i}.behavior`, 'interpreter'));
   // and one written for interpreter 4 can't carry the in-play look of interpreter 5 (specs/016-workshop-improvements)
   cards.forEach((c, i) => need(!(p.interpreter < 5 && c?.fx !== undefined), `cards.${i}.fx`, 'interpreter'));
+  // and one written for interpreter 5 can't use the expansion and Classic Grimoire steps of interpreter 6 (wiz-war-hyq5)
+  cards.forEach((c, i) => need(!(p.interpreter < 6 && c?.behavior?.kind === 'blocks' && needsV6(c.behavior)), `cards.${i}.behavior`, 'interpreter'));
   need(new TextEncoder().encode(JSON.stringify(p)).length <= LIMITS.packBytes, 'pack', 'tooBig');
   return out;
 }
@@ -321,8 +323,8 @@ export function installCustomCards(cards: CustomCard[]): CardData[] {
 }
 
 /** The expansions whose code a pack's cards need (wiz-war-pjh.5): the client loads it before running them. */
-export function packUsesExpansions(p: { cards?: CustomCard[] } | null | undefined): 'malefic-curses'[] {
-  const out = new Set<'malefic-curses'>();
+export function packUsesExpansions(p: { cards?: CustomCard[] } | null | undefined): ExpansionStep[] {
+  const out = new Set<ExpansionStep>();
   for (const c of p?.cards ?? []) if (c?.behavior?.kind === 'blocks') for (const e of behaviourExpansions(c.behavior)) out.add(e);
   return [...out];
 }

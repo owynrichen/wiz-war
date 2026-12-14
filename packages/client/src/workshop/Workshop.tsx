@@ -9,6 +9,7 @@ import {
   LIMITS,
   newCustomId,
   powerWarning,
+  behaviourExpansions,
   rangeOf,
   SCHOOLS,
   TRAITS,
@@ -19,7 +20,7 @@ import {
 } from '@wizwar/engine';
 import { blankBehavior } from './blankBehavior';
 import { CardFace } from '../CardFace';
-import { cardName, label, registerMessages, t, traitName } from '../i18n';
+import { cardName, formatList, label, registerMessages, t, traitName } from '../i18n';
 import { Loading, Button, Panel, Tabs } from '../ui';
 import { usePhone } from '../usePhone';
 import { deleteDraft, listDrafts, saveDraft, type Draft } from './drafts';
@@ -482,6 +483,7 @@ function Preview({ card, issues, version }: { card: CustomCard; issues: CustomIs
   const phone = usePhone();
   const text = card.text.trim() ? card.text : plain(generatedText(card));
   const power = card.behavior.kind === 'blocks' ? powerWarning(card.behavior) : null;
+  const needs = card.behavior.kind === 'blocks' ? behaviourExpansions(card.behavior) : [];
   return (
     <Panel as="section" className="workshop-preview" aria-labelledby="workshop-preview-title">
       <h2 id="workshop-preview-title">{t('workshop.preview')}</h2>
@@ -492,6 +494,11 @@ function Preview({ card, issues, version }: { card: CustomCard; issues: CustomIs
       {power && (
         <p className="workshop-power" role="note">
           {t(`workshop.power.${power.level}`, { score: power.score })}
+        </p>
+      )}
+      {needs.length > 0 && (
+        <p className="workshop-power" role="note">
+          {t('workshop.needsExpansion', { list: formatList(needs.map((e) => t(`expansion.${e}`))) })}
         </p>
       )}
       <div role="status" aria-live="polite" className="workshop-issues">

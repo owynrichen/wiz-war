@@ -1,7 +1,7 @@
 // Expansion hooks (specs/013-malefic-curses): moments where expansion cards act inside base rules paths. Every caller
 // checks `s.config.expansions` first, so base matches never run them. Each list is filled by an expansion school's
 // card module when it loads.
-import type { Action, BoardObject, Edge, Frame, GameState, PlayerId, PlayerState, Pos, Range, Target } from './types.js';
+import type { Action, BoardObject, Edge, Effect, Frame, GameState, PlayerId, PlayerState, Pos, Range, Target } from './types.js';
 import type { CastCtx } from './registry.js';
 import type { Text } from './msg.js';
 
@@ -27,6 +27,10 @@ export const STEP_THROUGH: ((s: GameState, p: PlayerState, e: Edge) => boolean)[
 export const CAST_ORIGINS: ((s: GameState, pid: PlayerId) => Pos[])[] = [];
 /** Building-block steps whose code is an expansion's (createHex): the interpreter calls them (wiz-war-pjh.5). */
 export const EXPANSION_STEP_RUNNERS: Record<string, (s: GameState, f: Frame, step: { do: string } & Record<string, unknown>) => void> = {};
+/** Squares an expansion step may target from a square (summon: Bestial Forces' summonSquares), wiz-war-hyq5. */
+export const EXPANSION_STEP_SQUARES: Record<string, (s: GameState, origin: Pos) => Pos[]> = {};
+/** A building-block card's effect ended: expansion code tidies what its steps left (a summoned creature, a seam). */
+export const BLOCK_EFFECT_END: ((s: GameState, effectId: string, effect?: Effect) => void)[] = [];
 
 /** Energy of an energy card whose value is computed (`energyKind` 'totem': Spiritual Infusion). */
 export const ENERGY_OF: Record<string, (s: GameState) => number> = {};

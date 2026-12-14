@@ -15,7 +15,11 @@ export type TargetSpec =
    * run once per wizard; `others: false` includes the caster */
   | { kind: 'area'; shape: (typeof AREA_SHAPES)[number]; others?: boolean }
   /** v2 (4.7g): the whole board, for a global effect */
-  | { kind: 'board' };
+  | { kind: 'board' }
+  /** v6: one sector board (each sector is a variant), for Rotate Sector and Swap Sectors steps */
+  | { kind: 'sector' }
+  /** v6: one open seam (a wrap or a portal pair, each a variant), for the Classic Grimoire's closeSeam step */
+  | { kind: 'seam' };
 
 export const AREA_SHAPES = ['losWizards', 'adjacentWizards', 'sectorWizards'] as const;
 
@@ -29,7 +33,11 @@ export type Expr = number | { energy: true; add?: number; mul?: 1 | 2 } | { coun
 export const ELEMENTS = ['fire', 'water', 'lightning'] as const;
 export const OBJECTS = ['rosebush', 'thornbush', 'stone-block', 'dust-cloud'] as const;
 /** Statuses a block may put on the caster (statuses.ts): v1 had the first three. */
-export const STATUSES = ['strength', 'shatter', 'invisible', 'extraAttack', 'featherweight', 'ward', 'painLink'] as const;
+export const STATUSES = ['strength', 'shatter', 'invisible', 'extraAttack', 'featherweight', 'ward', 'painLink', 'shrunk'] as const;
+/** Statuses whose rules are an expansion's code (v6). */
+export const EXPANSION_STATUSES: Partial<Record<(typeof STATUSES)[number], ExpansionStep>> = { shrunk: 'classic-grimoire' };
+/** Creatures a summon step may bring (Bestial Forces, v6): the plain fighters, not the Genie or Totem Spirit. */
+export const SUMMON_KINDS = ['grendel', 'boggart', 'minotaur', 'drake'] as const;
 export const V1_STATUSES = ['strength', 'shatter', 'invisible'] as const;
 /** Stats a custom item may change while carried (modifiers.ts), and how far. */
 export const ITEM_STATS = { speed: [-1, 2], handLimit: [-2, 2], damageTaken: [-2, 1], spellEnergy: [0, 1], draw: [0, 1] } as const;
@@ -64,11 +72,43 @@ export type Step =
   | { do: 'rollTable'; rows: Step[][] }
   /** v4 (wiz-war-pjh.5): etch one of Hexcraft's hexes on the target square; its code is the expansion's, loaded on
    * demand (packUsesExpansions) */
-  | { do: 'createHex'; hex: (typeof HEX_KINDS)[number] };
+  | { do: 'createHex'; hex: (typeof HEX_KINDS)[number] }
+  /** v6 (wiz-war-hyq5): teleport the target wizard up to `distance` squares; the caster picks the landing square on
+   * the board (params.to, the destination picker) */
+  | { do: 'teleportTarget'; distance: Expr }
+  /** v6: pull the target wizard (in a straight line in sight) up to `distance` squares towards the caster */
+  | { do: 'drag'; distance: Expr }
+  /** v6: the caster loses up to 4 life (never down to 0) for as many movement points this turn (Power Run) */
+  | { do: 'lifeForMove'; amount: Expr }
+  /** v6: turn the target sector a quarter turn clockwise `turns` times (Rotate Sector) */
+  | { do: 'rotateSector'; turns: 1 | 2 | 3 }
+  /** v6: exchange the target sector with another (each other sector a variant; Classic Grimoire's Swap Sectors) */
+  | { do: 'swapSectors' }
+  /** v6: close the target seam while the card lasts (Abolish Portals) */
+  | { do: 'closeSeam' }
+  /** v6: reopen every closed seam (Renew Portals) */
+  | { do: 'openSeams' }
+  /** v6: summon a Bestial Forces creature on an adjacent square (the summoner's roll, as the expansion's cards) */
+  | { do: 'summon'; creature: (typeof SUMMON_KINDS)[number] }
+  /** v6, counters: turn an attack aimed at the caster alone back on its caster (Reflection) */
+  | { do: 'reflect' }
+  /** v6, counters: magical damage the answered spell deals the caster heals instead (Heal) */
+  | { do: 'healInstead' };
 
 export const HEX_KINDS = ['hex-of-pain', 'hex-of-amnesia', 'hex-of-lethargy', 'hex-of-teleportation'] as const;
 /** Steps whose code is an expansion's (loaded on demand in the client), and which expansion. */
-export const EXPANSION_STEPS: Partial<Record<Step['do'], 'malefic-curses'>> = { createHex: 'malefic-curses' };
+export type ExpansionStep = 'malefic-curses' | 'bestial-forces' | 'classic-grimoire';
+export const EXPANSION_STEPS: Partial<Record<Step['do'], ExpansionStep>> = {
+  createHex: 'malefic-curses',
+  summon: 'bestial-forces',
+  swapSectors: 'classic-grimoire',
+  closeSeam: 'classic-grimoire',
+  openSeams: 'classic-grimoire',
+  reflect: 'classic-grimoire',
+  healInstead: 'classic-grimoire',
+};
+/** Steps interpreter 6 added. */
+export const V6_STEPS = ['teleportTarget', 'drag', 'lifeForMove', 'rotateSector', 'swapSectors', 'closeSeam', 'openSeams', 'summon', 'reflect', 'healInstead'] as const;
 
 export type Cond = { targetHasTrait: string } | { targetLifeAtMost: number } | { casterInHome: true } | { rollAtLeast: number } | { energySpentAtLeast: number };
 
@@ -118,10 +158,20 @@ export const STEP_KINDS = [
   'endPhase',
   'rollTable',
   'createHex',
+  'teleportTarget',
+  'drag',
+  'lifeForMove',
+  'rotateSector',
+  'swapSectors',
+  'closeSeam',
+  'openSeams',
+  'summon',
+  'reflect',
+  'healInstead',
 ] as const;
 /** Steps interpreter 3 added. */
 export const V3_STEPS = ['discard', 'moveTarget', 'drop', 'endPhase', 'rollTable'] as const;
-export const TARGET_KINDS = ['self', 'wizard', 'wizardOrObject', 'square', 'edge', 'frame', 'area', 'board'] as const;
+export const TARGET_KINDS = ['self', 'wizard', 'wizardOrObject', 'square', 'edge', 'frame', 'area', 'board', 'sector', 'seam'] as const;
 export const COND_KINDS = ['targetHasTrait', 'targetLifeAtMost', 'casterInHome', 'rollAtLeast', 'energySpentAtLeast'] as const;
 
 export const BLOCK_LIMITS = {
@@ -141,6 +191,8 @@ export const BLOCK_LIMITS = {
   modifiers: 3,
   globalRules: 2,
   rollRows: 4,
+  teleport: 6,
+  lifeForMove: 4,
 } as const;
 
 /** Which steps fit which target: everything else is refused. */
@@ -157,7 +209,7 @@ export function stepFits(step: Step['do'], target: TargetSpec['kind']): boolean 
       return target === 'board';
     case 'heal':
     case 'draw':
-      return target !== 'board';
+      return target !== 'board' && target !== 'sector' && target !== 'seam';
     case 'teleport':
     case 'createObject':
       return target === 'square';
@@ -170,7 +222,7 @@ export function stepFits(step: Step['do'], target: TargetSpec['kind']): boolean 
       return target === 'self';
     case 'if':
     case 'rollTable':
-      return target !== 'board';
+      return target !== 'board' && target !== 'sector' && target !== 'seam';
     case 'discard':
     case 'drop':
     case 'endPhase':
@@ -178,7 +230,23 @@ export function stepFits(step: Step['do'], target: TargetSpec['kind']): boolean 
     case 'moveTarget':
       return target === 'wizard';
     case 'createHex':
+    case 'summon':
       return target === 'square';
+    case 'teleportTarget':
+    case 'drag':
+      return target === 'wizard';
+    case 'lifeForMove':
+      return target === 'self';
+    case 'rotateSector':
+    case 'swapSectors':
+      return target === 'sector';
+    case 'closeSeam':
+      return target === 'seam';
+    case 'openSeams':
+      return target === 'board';
+    case 'reflect':
+    case 'healInstead':
+      return target === 'frame';
   }
 }
 
@@ -240,7 +308,7 @@ function stepsIssues(steps: Step[], target: TargetSpec, field: string, depth: nu
     const f = `${field}.${i}`;
     if (!s || !(STEP_KINDS as readonly string[]).includes(s.do)) return void out.push({ field: f, key: 'step' });
     if (!stepFits(s.do, target.kind)) out.push({ field: f, key: 'stepTarget', params: { step: s.do, target: target.kind } });
-    if (s.do === 'cancelFrame' && !counter) out.push({ field: f, key: 'stepTarget', params: { step: s.do, target: target.kind } });
+    if ((s.do === 'cancelFrame' || s.do === 'reflect' || s.do === 'healInstead') && !counter) out.push({ field: f, key: 'stepTarget', params: { step: s.do, target: target.kind } });
     switch (s.do) {
       case 'damage':
         exprIssues(s.amount, `${f}.amount`, BLOCK_LIMITS.damage, out);
@@ -312,6 +380,28 @@ function stepsIssues(steps: Step[], target: TargetSpec, field: string, depth: nu
       case 'createHex':
         if (!(HEX_KINDS as readonly string[]).includes(s.hex)) out.push({ field: f, key: 'object' });
         break;
+      case 'teleportTarget':
+        // the landings are listed as the card is cast: no dice in the distance
+        if (usesRoll(s.distance)) out.push({ field: `${f}.distance`, key: 'expr' });
+        exprIssues(s.distance, `${f}.distance`, BLOCK_LIMITS.teleport, out);
+        break;
+      case 'drag':
+        exprIssues(s.distance, `${f}.distance`, BLOCK_LIMITS.teleport, out);
+        break;
+      case 'lifeForMove':
+        exprIssues(s.amount, `${f}.amount`, BLOCK_LIMITS.lifeForMove, out);
+        break;
+      case 'rotateSector':
+        if (![1, 2, 3].includes(s.turns)) out.push({ field: f, key: 'between', params: { min: 1, max: 3 } });
+        break;
+      case 'summon':
+        if (!(SUMMON_KINDS as readonly string[]).includes(s.creature)) out.push({ field: f, key: 'object' });
+        if (target.kind === 'square' && target.range !== 'adjacent') out.push({ field: f, key: 'summonAdjacent' });
+        break;
+      case 'reflect':
+        // an attack aimed at the caster alone
+        if (target.kind === 'frame' && target.of !== 'targetsMe') out.push({ field: f, key: 'reflectTargetsMe' });
+        break;
       case 'rollTable': {
         if (depth >= BLOCK_LIMITS.ifDepth) out.push({ field: f, key: 'depth', params: { max: BLOCK_LIMITS.ifDepth } });
         const rows = Array.isArray(s.rows) ? s.rows : [];
@@ -342,11 +432,12 @@ function targetIssues(t: TargetSpec, field: string, counter: boolean, out: Block
   if (t.kind === 'area' && !(AREA_SHAPES as readonly string[]).includes(t.shape)) out.push({ field, key: 'target' });
 }
 
-/** A board target holds exactly one global step and nothing else. */
+/** A board target holds exactly one global (or openSeams) step and nothing else; a sector or seam target one step. */
 function boardIssues(a: Ability, field: string, out: BlockIssue[]) {
-  if (a.target?.kind !== 'board') return;
+  const k = a.target?.kind;
+  if (k !== 'board' && k !== 'sector' && k !== 'seam') return;
   const steps = Array.isArray(a.steps) ? a.steps : [];
-  if (steps.length !== 1 || steps[0]?.do !== 'global') out.push({ field, key: 'boardOnlyGlobal' });
+  if (steps.length !== 1 || (k === 'board' && steps[0]?.do !== 'global' && steps[0]?.do !== 'openSeams')) out.push({ field, key: 'boardOnlyGlobal' });
 }
 
 /** Problems with a building-block behaviour for a card of `type` (empty when valid). */
@@ -370,7 +461,7 @@ export function validateBlocks(b: BlocksBehavior, type: CardType): BlockIssue[] 
     });
     if (uses.length > BLOCK_LIMITS.uses) out.push({ field: 'behavior.item.uses', key: 'between', params: { min: 0, max: BLOCK_LIMITS.uses } });
     uses.forEach((a, i) => {
-      if (a?.target?.kind === 'board') out.push({ field: `behavior.item.uses.${i}.target`, key: 'target' });
+      if (a?.target?.kind === 'board' || a?.target?.kind === 'sector' || a?.target?.kind === 'seam') out.push({ field: `behavior.item.uses.${i}.target`, key: 'target' });
       targetIssues(a?.target, `behavior.item.uses.${i}.target`, false, out);
       if (a?.target) stepsIssues(a.steps, a.target, `behavior.item.uses.${i}.steps`, 0, out, false);
     });
@@ -419,13 +510,27 @@ export function needsV3(b: BlocksBehavior): boolean {
 
 /** Whether a behaviour needs interpreter 4 (expansion mechanics: createHex). */
 export function needsV4(b: BlocksBehavior): boolean {
-  return abilitiesOf(b).some((a) => allSteps(a.steps ?? []).some((st) => !!EXPANSION_STEPS[st.do]));
+  return abilitiesOf(b).some((a) => allSteps(a.steps ?? []).some((st) => st.do === 'createHex'));
+}
+
+/** Whether a behaviour needs interpreter 6 (wiz-war-hyq5: the expansions' and Classic Grimoire's mechanics). */
+export function needsV6(b: BlocksBehavior): boolean {
+  return abilitiesOf(b).some(
+    (a) =>
+      a.target?.kind === 'sector' ||
+      a.target?.kind === 'seam' ||
+      allSteps(a.steps ?? []).some((st) => (V6_STEPS as readonly string[]).includes(st.do) || (st.do === 'status' && !!EXPANSION_STATUSES[st.status])),
+  );
 }
 
 /** The expansions whose code a behaviour's steps run (empty for most cards). */
-export function behaviourExpansions(b: BlocksBehavior): 'malefic-curses'[] {
-  const out = new Set<'malefic-curses'>();
-  for (const a of abilitiesOf(b)) for (const st of allSteps(a.steps ?? [])) if (EXPANSION_STEPS[st.do]) out.add(EXPANSION_STEPS[st.do]!);
+export function behaviourExpansions(b: BlocksBehavior): ExpansionStep[] {
+  const out = new Set<ExpansionStep>();
+  for (const a of abilitiesOf(b))
+    for (const st of allSteps(a.steps ?? [])) {
+      const e = EXPANSION_STEPS[st.do] ?? (st.do === 'status' ? EXPANSION_STATUSES[st.status] : undefined);
+      if (e) out.add(e);
+    }
   return [...out];
 }
 
@@ -437,7 +542,7 @@ export function abilitiesOf(b: BlocksBehavior): Ability[] {
 /** The card's range icon for a target. */
 export function rangeOf(t: TargetSpec): NonNullable<Range> {
   if (t.kind === 'area') return t.shape === 'losWizards' ? 'los' : t.shape === 'adjacentWizards' ? 'adjacent' : 'anywhere';
-  if (t.kind === 'board') return 'anywhere';
+  if (t.kind === 'board' || t.kind === 'sector' || t.kind === 'seam') return 'anywhere';
   return t.kind === 'self' ? 'caster' : t.kind === 'frame' ? 'anywhere' : t.range;
 }
 

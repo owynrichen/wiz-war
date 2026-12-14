@@ -532,7 +532,9 @@ function capShadowLines(s: GameState, me: PlayerId, acts: LegalAction[]): LegalA
 function capSelfSpells(s: GameState, me: PlayerId, acts: LegalAction[]): LegalAction[] {
   const def = (a: LegalAction) => (a.kind === 'cast' && a.cardId ? s.cards[a.cardId]?.defId : undefined);
   const runs = acts.filter((a) => def(a) === 'grimoire-power-run');
-  const swaps = acts.filter((a) => def(a) === 'grimoire-swap-sectors');
+  // a player-made card's swapSectors step counts as Swap Sectors (wiz-war-hyq5)
+  const isSwap = (a: LegalAction) => def(a) === 'grimoire-swap-sectors' || (!!CARD_DEFS[def(a) ?? '']?.custom && typeof (a.action as { params?: { with?: number } }).params?.with === 'number');
+  const swaps = acts.filter(isSwap);
   if (!runs.length && swaps.length <= 2) return acts;
   const life = s.players.find((p) => p.id === me)?.life ?? 0;
   const n = (a: LegalAction) => Number((a.action as { params?: { n?: number } }).params?.n ?? 0);
@@ -540,13 +542,17 @@ function capSelfSpells(s: GameState, me: PlayerId, acts: LegalAction[]): LegalAc
   const mySector = s.board.sectors.findIndex((x) => x.ownerId === me);
   const sector = (a: LegalAction) => [(a.action as { target: { index?: number } }).target.index, (a.action as { params?: { with?: number } }).params?.with];
   const okSwap = (a: LegalAction) => sector(a).includes(mySector);
-  return acts.filter((a) => (def(a) === 'grimoire-power-run' ? a === best : def(a) === 'grimoire-swap-sectors' ? okSwap(a) : true));
+  return acts.filter((a) => (def(a) === 'grimoire-power-run' ? a === best : isSwap(a) ? okSwap(a) : true));
 }
 
 /** Teleport Foe offers every square within its energy: per target, only the farthest few landings are simulated. */
 const FOE_LANDINGS = 6;
 function capTeleportFoe(s: GameState, acts: LegalAction[]): LegalAction[] {
-  const isTf = (a: LegalAction) => a.kind === 'cast' && !!a.cardId && s.cards[a.cardId]?.defId === 'grimoire-teleport-foe';
+  // and a player-made card's teleportTarget step (wiz-war-hyq5): its landings come the same way (params.to)
+  const isTf = (a: LegalAction) => {
+    const id = a.kind === 'cast' && a.cardId ? s.cards[a.cardId]?.defId : undefined;
+    return !!id && (id === 'grimoire-teleport-foe' || (!!CARD_DEFS[id]?.custom && !!(a.action as { params?: { to?: Pos } }).params?.to));
+  };
   if (acts.filter(isTf).length <= FOE_LANDINGS) return acts;
   const groups = new Map<string, LegalAction[]>();
   for (const a of acts.filter(isTf)) {

@@ -4,7 +4,7 @@
 // when its summon card leaves play. This module is expansion code: it plugs into the core through CREATURE_RULES.
 import { DELTA, getEdge, isAdjacentSquare, onBoard, posKey, samePos, step } from './board.js';
 import { castVariants, hitWizard, newFrame, pushFrame, RuleError } from './engine.js';
-import { addHook, AFTER_DAMAGE, CREATURE_RULES, SQUARES_MOVED } from './hooks.js';
+import { addHook, AFTER_DAMAGE, BLOCK_EFFECT_END, CREATURE_RULES, EXPANSION_STEP_RUNNERS, EXPANSION_STEP_SQUARES, SQUARES_MOVED } from './hooks.js';
 import creatureMessages from '../../../data/locales/engine/en.creatures.json';
 import { card, ENGINE_MESSAGES, m, type Msg, type Text } from './msg.js';
 import type { CardImpl, CastCtx, Variant } from './registry.js';
@@ -718,3 +718,16 @@ CREATURE_HOOKS.evade.push((s, f, c) => {
   return rollDie(s, { roller: c.controller, purpose: 'evade-gnome' }) <= 2;
 });
 CREATURE_HOOKS.damage.push((s, c, n) => (creatureForm(s, c) === 'golem-form' ? n - 2 : n));
+
+// a player-made card's summon step (custom/blocks.ts interpreter 6, wiz-war-hyq5): the same summoning as the cards
+EXPANSION_STEP_SQUARES.summon = summonSquares;
+EXPANSION_STEP_RUNNERS.summon = (s, f, st) => {
+  if (f.target.kind !== 'square' || !CREATURES[st.creature as string]) return;
+  const pos = f.target.pos;
+  if (!summonSquares(s, f.origin).some((q) => samePos(q, pos))) return void log(s, 'fizzle', m('creature.noRoom'), f.casterId);
+  summonCreature(s, f, st.creature as string, pos);
+};
+BLOCK_EFFECT_END.push((s, effectId) => {
+  const c = creatures(s).find((x) => x.effectId === effectId);
+  if (c) killCreature(s, c, null);
+});
