@@ -7,10 +7,11 @@
 //     [--expansion malefic-curses|bestial-forces] [--schools A,B,C]   which expansion's schools, or a fixed school list
 //     [--options refillHand,treasuresOnLair]   optional rules on in every game (specs/018 9th edition options)
 //     [--deck ninth-edition]   every game uses the 9th edition deck (specs/019 §7)
+//     [--breakdown]   decision time, simulations and legal actions by context, chosen action and card held
 import { writeFileSync } from 'node:fs';
 import { monitorEventLoopDelay, PerformanceObserver } from 'node:perf_hooks';
-import { EXPANSIONS, PLAYABLE_EXPANSION_SCHOOLS, PROTOCOL_VERSION, SELECTABLE_SCHOOLS, selectableSchools, type ExpansionId } from '../packages/engine/src/index.js';
-import { chooseAction, type AIStyle } from '../packages/ai/src/index.js';
+import { EXPANSIONS, listActions, PLAYABLE_EXPANSION_SCHOOLS, PROTOCOL_VERSION, SELECTABLE_SCHOOLS, selectableSchools, type ExpansionId } from '../packages/engine/src/index.js';
+import { chooseAction, lastSearch, type AIStyle } from '../packages/ai/src/index.js';
 import { MatchManager, type MatchSettings } from '../packages/server/src/match.js';
 
 process.env.LOG_LEVEL ??= 'error';
@@ -33,6 +34,10 @@ const OPTIONS = Object.fromEntries(
     .map((k) => [k, true]),
 );
 const DECK = arg('deck') === 'ninth-edition' ? ('ninth-edition' as const) : undefined;
+const BREAKDOWN = process.argv.includes('--breakdown');
+/** --breakdown: decision time by context, chosen action and each card held (which cards make decisions slow) */
+const breakdown = new Map<string, number[]>();
+const note = (k: string, ms: number) => (breakdown.get(k) ?? breakdown.set(k, []).get(k)!).push(ms);
 const MAX_ACTIONS = 4000;
 const STYLES: AIStyle[] = ['casual', 'tactical', 'casual', 'competitive'];
 
@@ -110,7 +115,29 @@ for (let seed = start; seed < start + games; seed++) {
       const i = Number(who.slice(1));
       const d0 = performance.now();
       const a = chooseAction(match.state!, who, { style: STYLES[(seed + i) % STYLES.length], seed: seed * 31 + n });
-      decision.push(performance.now() - d0);
+      const dms = performance.now() - d0;
+      decision.push(dms);
+      if (BREAKDOWN) {
+        const st = match.state!;
+        const pend = st.pending[0];
+        const ctx = pend ? `pending:${pend.kind}` : `phase:${st.turn.phase}`;
+        const act = a ? `${a.type}${'cardId' in a && a.cardId ? `:${st.cards[a.cardId as string]?.defId}` : ''}` : 'none';
+        const held = st.players.find((p) => p.id === who)?.hand.map((c) => st.cards[c]?.defId) ?? [];
+        note(`ctx ${ctx}`, dms);
+        note(`sims ${ctx}`, lastSearch.sims ?? 0);
+        const legal = listActions(st, who);
+        note(`legal ${ctx}`, legal.length);
+        if (!pend) {
+          const per = new Map<string, number>();
+          for (const l of legal) {
+            const k = l.cardId ? (st.cards[l.cardId]?.defId ?? '?') : l.kind;
+            per.set(k, (per.get(k) ?? 0) + 1);
+          }
+          for (const [k, n] of per) note(`legalby ${k}`, n);
+        }
+        note(`act ${act}`, dms);
+        for (const d of new Set(held)) note(`hand ${d}`, dms);
+      }
       if (!a) throw new Error(`no action for ${who}`);
       const s0 = performance.now();
       mgr.action(guests[i].id, match.id, a);
@@ -171,5 +198,15 @@ const report = {
   problems,
 };
 console.log(JSON.stringify(report, null, 1));
+if (BREAKDOWN) {
+  const rows = [...breakdown]
+    .map(([k, v]) => {
+      const s = [...v].sort((x, y) => x - y);
+      return { k, n: s.length, mean: s.reduce((a, b) => a + b, 0) / s.length, p95: s[Math.floor(s.length * 0.95)] ?? 0, total: s.reduce((a, b) => a + b, 0) };
+    })
+    .filter((r) => r.n >= 20)
+    .sort((x, y) => y.mean - x.mean);
+  for (const r of rows) console.log(`${r.k.padEnd(50)} n=${String(r.n).padStart(5)} mean=${r.mean.toFixed(1).padStart(6)} p95=${r.p95.toFixed(1).padStart(6)} total=${(r.total / 1000).toFixed(1)}s`);
+}
 if (arg('json')) writeFileSync(arg('json')!, JSON.stringify(report, null, 1) + '\n');
 process.exit(report.crashed ? 1 : 0);

@@ -12,6 +12,7 @@ import {
   type LegalAction,
   type PlayerId,
   type Pos,
+  type Target,
   type PlayerState,
 } from '@wizwar/engine';
 import { rulesSeq, step } from '@wizwar/engine';
@@ -374,7 +375,16 @@ interface Ctx {
   /** deepest line searched (actions), and whether the budget cut the search short */
   depth: number;
   cut: boolean;
+  /** simulations and first-ply candidates this decision may use (less in Grimoire matches, see below) */
+  simBudget: number;
+  candidates: number;
+  follow: number;
 }
+
+/** Classic Grimoire matches offer more actions per turn (counters and conditional cards sit in bigger hands), at the
+ * same cost per simulation; the search gets 80 % of the usual budget there, so a decision costs about what it does
+ * in other matches (wiz-war-420k.17). Other matches keep the full budget, so their decisions don't change. */
+const budgetFor = (s: GameState) => (s.schools.includes('Grimoire') ? 0.8 : 1);
 
 /** Work done by the last decision that searched (for profiling: tools/ai-tournament.ts and the server's metrics). */
 export const lastSearch = { sims: 0, depth: 0, cut: false };
@@ -418,7 +428,19 @@ export function chooseAction(real: GameState, meId: PlayerId, ai: AIContext): Ac
   }
 
   const s = w.honest ? beliefState(real, meId, rs) : real;
-  const ctx: Ctx = { me: meId, w, rs, counterRate: w.counterModel ? counterRate(s, meId) : 0, sims: 0, depth: 0, cut: false, deadline: ai.budgetMs ? performance.now() + ai.budgetMs : Infinity };
+  const ctx: Ctx = {
+    me: meId,
+    w,
+    rs,
+    counterRate: w.counterModel ? counterRate(s, meId) : 0,
+    sims: 0,
+    depth: 0,
+    cut: false,
+    simBudget: Math.round(SIM_BUDGET * budgetFor(s)),
+    candidates: Math.round(MAX_CANDIDATES * budgetFor(s)),
+    follow: Math.round(FOLLOW_CANDIDATES * budgetFor(s)),
+    deadline: ai.budgetMs ? performance.now() + ai.budgetMs : Infinity,
+  };
   if (pend?.kind === 'choice') return bestBySim(s, ctx, acts, -Infinity, 0) ?? acts[0].action;
   if (pend?.kind === 'respond') return bestBySim(s, ctx, acts, -Infinity, 0) ?? { type: 'respond', cardId: null };
   // a creature acting: its greedy plan, unless a simulated creature attack spell (cast through it) does better
@@ -460,13 +482,77 @@ function counterRate(s: GameState, meId: PlayerId): number {
 }
 
 const out = (ctx: Ctx) => {
-  if (ctx.sims < SIM_BUDGET && performance.now() <= ctx.deadline) return false;
+  if (ctx.sims < ctx.simBudget && performance.now() <= ctx.deadline) return false;
   ctx.cut = true;
   return true;
 };
 
 /** Keep every move, punch, pickup and pass, and sample the rest down to `max` (with `perCard`, at most that many
  * targets per card, wizard targets first). */
+/** Classic Grimoire curtains (Wall of Shadow) can go on any border line in sight: only the few nearest an enemy are
+ * worth simulating (wiz-war-420k.17). Other cards' casts are untouched, so base games decide as before. */
+function capShadowLines(s: GameState, me: PlayerId, acts: LegalAction[]): LegalAction[] {
+  const isShadow = (a: LegalAction) => a.kind === 'cast' && !!a.cardId && (a.action as { target?: { kind: string } }).target?.kind === 'edge' && s.cards[a.cardId]?.defId === 'grimoire-wall-of-shadow';
+  const shadows = acts.filter(isShadow);
+  if (shadows.length <= EDGE_TARGETS) return acts;
+  const foes = s.players.filter((p) => p.alive && p.id !== me).map((p) => p.pos);
+  const near = (a: LegalAction) => {
+    const [kx, xy] = (a.action as { target: { key: string } }).target.key.split(':');
+    const [x, y] = xy.split(',').map(Number);
+    void kx;
+    return Math.min(...foes.map((f) => Math.abs(f.x - x) + Math.abs(f.y - y)));
+  };
+  const keep = new Set(shadows.sort((a, b) => near(a) - near(b)).slice(0, EDGE_TARGETS));
+  return capTeleportFoe(
+    s,
+    capSelfSpells(
+      s,
+      me,
+      acts.filter((a) => !isShadow(a) || keep.has(a)),
+    ),
+  );
+}
+
+/** Power Run: only the biggest run that keeps 5 life; Swap Sectors: only swaps that move the AI's own sector or the
+ * leader's (wiz-war-420k.17). */
+function capSelfSpells(s: GameState, me: PlayerId, acts: LegalAction[]): LegalAction[] {
+  const def = (a: LegalAction) => (a.kind === 'cast' && a.cardId ? s.cards[a.cardId]?.defId : undefined);
+  const runs = acts.filter((a) => def(a) === 'grimoire-power-run');
+  const swaps = acts.filter((a) => def(a) === 'grimoire-swap-sectors');
+  if (!runs.length && swaps.length <= 2) return acts;
+  const life = s.players.find((p) => p.id === me)?.life ?? 0;
+  const n = (a: LegalAction) => Number((a.action as { params?: { n?: number } }).params?.n ?? 0);
+  const best = runs.filter((a) => life - n(a) >= 5 && !(a.action as { energyCardIds?: string[] }).energyCardIds?.length).sort((x, y) => n(y) - n(x))[0];
+  const mySector = s.board.sectors.findIndex((x) => x.ownerId === me);
+  const sector = (a: LegalAction) => [(a.action as { target: { index?: number } }).target.index, (a.action as { params?: { with?: number } }).params?.with];
+  const okSwap = (a: LegalAction) => sector(a).includes(mySector);
+  return acts.filter((a) => (def(a) === 'grimoire-power-run' ? a === best : def(a) === 'grimoire-swap-sectors' ? okSwap(a) : true));
+}
+
+/** Teleport Foe offers every square within its energy: per target, only the farthest few landings are simulated. */
+const FOE_LANDINGS = 6;
+function capTeleportFoe(s: GameState, acts: LegalAction[]): LegalAction[] {
+  const isTf = (a: LegalAction) => a.kind === 'cast' && !!a.cardId && s.cards[a.cardId]?.defId === 'grimoire-teleport-foe';
+  if (acts.filter(isTf).length <= FOE_LANDINGS) return acts;
+  const groups = new Map<string, LegalAction[]>();
+  for (const a of acts.filter(isTf)) {
+    const c = a.action as { target: Target; energyCardIds?: string[] };
+    const k = JSON.stringify(c.target) + (c.energyCardIds ?? []).join(',');
+    (groups.get(k) ?? groups.set(k, []).get(k)!).push(a);
+  }
+  const keep = new Set<LegalAction>();
+  for (const list of groups.values()) {
+    const t = (list[0].action as { target: Target }).target;
+    const at = t.kind === 'wizard' ? s.players.find((p) => p.id === t.playerId)?.pos : t.kind === 'creature' ? s.creatures?.find((c) => c.id === t.creatureId)?.pos : null;
+    const far = (a: LegalAction) => {
+      const to = (a.action as { params?: { to?: Pos } }).params?.to;
+      return at && to ? Math.abs(to.x - at.x) + Math.abs(to.y - at.y) : 0;
+    };
+    for (const a of [...list].sort((x, y) => far(y) - far(x)).slice(0, FOE_LANDINGS)) keep.add(a);
+  }
+  return acts.filter((a) => !isTf(a) || keep.has(a));
+}
+
 function prune(acts: LegalAction[], max: number, rs: { r: number }, perCard = Infinity): LegalAction[] {
   if (acts.length <= max && perCard === Infinity) return acts;
   const core = acts.filter((a) => ['move', 'punch', 'pickup', 'pass', 'creature'].includes(a.kind));
@@ -515,7 +601,7 @@ function scoreSim(base: number, r: SimResult, a: Action, ctx: Ctx): number {
 function bestBySim(s: GameState, ctx: Ctx, acts: LegalAction[], threshold: number, beam: number): Action | null {
   const base = evaluate(s, ctx.me, ctx.w);
   const scored: { a: Action; sc: number; st: GameState }[] = [];
-  for (const a of prune(acts, MAX_CANDIDATES, ctx.rs, ctx.w.beam ? PER_CARD : Infinity)) {
+  for (const a of prune(capShadowLines(s, ctx.me, acts), ctx.candidates, ctx.rs, ctx.w.beam ? PER_CARD : Infinity)) {
     if (performance.now() > ctx.deadline && scored.length) {
       ctx.cut = true;
       break;
@@ -548,7 +634,7 @@ function extend(s: GameState, ctx: Ctx, here: number, depth: number): number {
   const acts = listActions(s, ctx.me).filter((a) => a.kind !== 'endPhase' && a.kind !== 'end' && a.kind !== 'creature');
   let best = -Infinity;
   let bestState: GameState | null = null;
-  for (const a of prune(acts, FOLLOW_CANDIDATES, ctx.rs, PER_CARD)) {
+  for (const a of prune(capShadowLines(s, ctx.me, acts), ctx.follow, ctx.rs, PER_CARD)) {
     if (out(ctx)) break;
     const r = simulate(s, ctx.me, a.action);
     ctx.sims++;

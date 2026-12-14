@@ -72,6 +72,7 @@ export function swapSectors(s: GameState, a: number, b: number) {
 }
 
 register('swap-sectors', {
+  energyless: true,
   variants: (ctx) => {
     const out: Variant[] = [];
     const secs = ctx.s.board.sectors;
@@ -118,6 +119,7 @@ export function tradeLairs(s: GameState, me: PlayerId, foe: PlayerId) {
 }
 
 register('trade-lairs', {
+  energyless: true,
   variants: (ctx) => {
     const me = player(ctx.s, ctx.casterId);
     const mine = ctx.s.board.homes[me.id];
@@ -144,6 +146,7 @@ export function seams(s: GameState): string[] {
 const seamMsg = (seam: string) => (seam.startsWith('portal:') ? m('grimoire.seam.portal', { c: m('colour', { c: seam.slice(7) }) }) : m(`grimoire.seam.${seam}`));
 
 register('abolish-portals', {
+  energyless: true,
   variants: (ctx) => {
     const closed = ctx.s.board.closedSeams ?? [];
     return seams(ctx.s)
@@ -168,6 +171,7 @@ register('abolish-portals', {
 const implKeyIs = (defId: string, name: string) => (grimoire as { id: string; name: string }[]).some((c) => c.id === defId && c.name === name);
 
 register('renew-portals', {
+  energyless: true,
   variants: (ctx: CastCtx) => (ctx.s.effects.some((e) => implKeyIs(e.defId, 'Abolish Portals')) ? [v(ctx.s, { kind: 'none' }, m('grimoire.renew.variant'))] : []),
   counterVariants: (ctx: CastCtx, f: Frame) =>
     !f.canceled && f.casterId !== ctx.casterId && f.kind === 'card' && implKeyIs(f.defId, 'Abolish Portals') ? [{ target: { kind: 'spell', frameId: f.id }, label: m('grimoire.renew.counter') }] : [],
@@ -233,6 +237,7 @@ function wave(s: GameState, f: Frame) {
 }
 
 register('wall-of-water', {
+  energyless: true,
   variants: (ctx) => [v(ctx.s, { kind: 'wizard', playerId: ctx.casterId }, m('grimoire.wave.variant'))],
   counterVariants: (ctx, f) =>
     attackedBy(ctx.s, f, ctx.casterId) && !f.canceled && f.kind === 'card' && cardDef(ctx.s, f.cardId).traits.includes('Fire')
@@ -263,6 +268,7 @@ function raiseShadow(s: GameState, f: Frame, key: string) {
 }
 
 register('wall-of-shadow', {
+  energyless: true,
   variants: (ctx) =>
     borderTargets(ctx, 'los', (k) => {
       const e = ctx.s.board.edges[k];
@@ -303,6 +309,7 @@ addHook(FIRE_IN, 'Grimoire', (s, pos) => {
 });
 
 register('remove-lock', {
+  energyless: true,
   variants: (ctx) => {
     const me = player(ctx.s, ctx.casterId);
     return edgesBordering(ctx.s, me.pos)
@@ -372,6 +379,7 @@ export function uglyRoute(s: GameState, caster: Pos, w: PlayerState): Dir[] | nu
 }
 
 register('ugly', {
+  energyless: true,
   variants: (ctx) => (hasStatus(ctx.s, ctx.casterId, 'invisible') ? [] : [v(ctx.s, { kind: 'wizard', playerId: ctx.casterId }, m('neutral.yourself'))]),
   isAttack: () => false,
   resolve: (s, f) => {
@@ -612,6 +620,7 @@ addHook(BEFORE_HIT, 'Grimoire', (s, f, pid, amount, info) => {
 });
 
 register('power-run', {
+  energyless: true,
   variants: (ctx) => {
     const me = player(ctx.s, ctx.casterId);
     if (ctx.s.turn.stunned && ctx.s.turn.attacked) return [];

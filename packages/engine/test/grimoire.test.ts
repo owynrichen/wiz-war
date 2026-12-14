@@ -446,3 +446,15 @@ describe('the 9th edition deck (420k.16)', () => {
     expect(t.deck).toEqual(s.deck);
   });
 });
+
+describe('Classic Grimoire legal actions (420k.17)', () => {
+  it('spells whose energy changes nothing are offered without energy cards', () => {
+    const s = setup();
+    s.config.expansions = ['classic-grimoire'];
+    const c = give(s, 'p0', 'grimoire-power-run');
+    give(s, 'p0', 'elemental-energy-4');
+    const runs = listActions(s, 'p0').filter((a) => a.action.type === 'cast' && (a.action as { cardId: string }).cardId === c);
+    expect(runs).toHaveLength(4);
+    for (const a of runs) expect((a.action as { energyCardIds?: string[] }).energyCardIds ?? []).toEqual([]);
+  });
+});
