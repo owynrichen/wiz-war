@@ -86,7 +86,18 @@ flowchart TD
   expansions, under Custom Spellbook, and with the 9th edition preset's options). Soaks (`tools/expansion-soak.ts
   --expansion classic-grimoire`, 30 games each, seeds 1-30 and 31-60, on a loaded machine): no stuck or crashed game;
   decision p50 3.4-3.5 ms against Malefic Curses' 2.8-3.5 ms, p95 50-55 ms against 39-42 ms. The p95 gap is above the
-  15 % target and is followed up in its own bead (profiling the slow decisions). The 9th edition deck
+  15 % target and was followed up in wiz-war-420k.17 (below).
+- **Grimoire decision cost** (wiz-war-420k.17). Profiling (`node --cpu-prof` on the soak, and the soak's
+  `--breakdown`: decision time, simulations and legal actions by context, by chosen action and by each card held)
+  showed a simulation costs the same in Grimoire and Malefic Curses matches; Grimoire decisions simply had about 17 %
+  more simulations, from about 10 % more legal actions (Wall of Shadow's border lines, Teleport Foe's landings, Power
+  Run's amounts, each repeated per energy choice, and bigger hands of counters and conditional cards). Fixes, none of
+  which touch other matches: Grimoire spells whose energy changes nothing are `energyless` and offered without energy
+  cards (engine); the search keeps only the 3 shadow lines nearest an enemy, the 6 farthest landings per Teleport Foe
+  target, the biggest Power Run that keeps 5 life and Swap Sectors that move the AI's own sector
+  (`capShadowLines`, `capTeleportFoe`, `capSelfSpells`); and Grimoire matches search with 80 % of the candidates
+  (`budgetFor`). Only the `cg-*` golden games changed. 30-game soaks after: seeds 1-30 p95 39.9 ms against Malefic
+  Curses' 37.9 ms (+5 %), seeds 31-60 41.4 ms against 34.7 ms (+19 %), about +12 % over both. The 9th edition deck
   (`--deck ninth-edition`, 30 games): no stuck or crashed game, p50 3.6 ms, p95 48 ms.
 - `cardValue` is the energy value, plus 4 for attacks, 3 for counters and items, and 1 for energy cards.
 

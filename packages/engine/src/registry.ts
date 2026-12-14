@@ -37,6 +37,9 @@ export interface CardImpl {
   los?(frame: Frame): boolean;
   /** Area attack without a single wizard target (Shield may still respond). */
   area?: boolean;
+  /** The spell's energy changes nothing (no amount, no duration): its casts aren't offered with energy cards, which
+   * would only repeat every target (Classic Grimoire, wiz-war-420k.17). */
+  energyless?: boolean;
   /** Mundane actions cannot be countered. */
   mundane?: boolean;
   /** Cannot be canceled by counters (Anti-Anti). */

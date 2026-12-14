@@ -1,3 +1,4 @@
+import { implFor } from './registry.js';
 import { noPickUp, traitBlocked } from './globals.js';
 import { hasStatus } from './statuses.js';
 import {
@@ -213,8 +214,9 @@ function listActionsUncached(s: GameState, pid: PlayerId): LegalAction[] {
         );
       }
     };
-    for (const e of energyChoices(s, pid, [c])) add(e, []);
-    const addCard = p.hand.find((x) => keyOfCard(s, x) === 'add');
+    const energyless = !!implFor(cardDef(s, c).id)?.energyless;
+    for (const e of energyless ? [[]] : energyChoices(s, pid, [c])) add(e, []);
+    const addCard = energyless ? undefined : p.hand.find((x) => keyOfCard(s, x) === 'add');
     if (addCard) {
       const pair = bestPair(s, pid, [c, addCard]);
       if (pair) add(pair, [{ cardId: addCard }]);
