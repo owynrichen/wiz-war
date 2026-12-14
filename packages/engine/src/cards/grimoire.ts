@@ -3,16 +3,19 @@
 // decks and the lobby, only once every card in data/cards/expansions/grimoire.json is implemented.
 import grimoire from '../../../../data/cards/expansions/grimoire.json';
 import grimoireMessages from '../../../../data/locales/engine/en.grimoire.json';
-import { DELTA, edgeKeyOf, samePos, SECTOR_SIZE } from '../board.js';
+import { DELTA, edgeKeyOf, manhattan, posKey, samePos, SECTOR_SIZE, step } from '../board.js';
 import { readyExpansionSchool } from '../data.js';
-import { checkWin } from '../engine.js';
-import { SQUARES_MOVED, type SquareMove } from '../hooks.js';
+import { adjustSpeed, checkWin } from '../engine.js';
+import { addHook, AFTER_FRAME, CARRY_BLOCKED, CREATURE_RULES, FIRE_IN, SPEED, SQUARES_MOVED, type SquareMove } from '../hooks.js';
 import { ENGINE_MESSAGES, m } from '../msg.js';
 import { hasImpl, register, type CastCtx, type Variant } from '../registry.js';
-import { canSee, createEffect, endEffect } from '../rules.js';
-import { log, player } from '../state.js';
-import type { Dir, Edge, Frame, GameState, PlayerId, Pos } from '../types.js';
-import { v } from './common.js';
+import { canSee, checkStep, createEffect, damageWizard, dropTreasure, endEffect, moveOne } from '../rules.js';
+import { hasStatus, statusEffects } from '../statuses.js';
+import { borderTargets, frameIsLos } from '../targeting.js';
+import { cardDef, log, player } from '../state.js';
+import type { Dir, Edge, Frame, GameState, PlayerId, PlayerState, Pos, Target } from '../types.js';
+import { attackedBy, edgesBordering, v } from './common.js';
+import { whenAttacked } from './counters.js';
 import { inSector, resetSectorBorders } from './neutral.js';
 
 export const GRIMOIRE_MESSAGES: Record<string, string> = Object.fromEntries(Object.entries(grimoireMessages as Record<string, string>).filter(([k]) => !k.startsWith('_')));
@@ -178,6 +181,210 @@ register('renew-portals', {
     }
     for (const e of [...s.effects]) if (implKeyIs(e.defId, 'Abolish Portals')) endEffect(s, e.id, 'dispelled');
     log(s, 'global', m('grimoire.renew.log'), f.casterId);
+  },
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Walls, doors and statuses (420k.9): Wall of Water, Wall of Shadow, Remove Lock, Shrink, Ugly
+// ---------------------------------------------------------------------------------------------------------------------
+
+const DIR4: Dir[] = ['N', 'E', 'S', 'W'];
+/** Straight away from `from`, along the larger offset (ties: west-east). */
+function awayDir(from: Pos, to: Pos): Dir {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  return Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'E' : 'W') : dy > 0 ? 'S' : 'N';
+}
+
+/** Wall of Water (spec §2.5): everyone else within 2 squares in LOS is washed 2 squares away; each square they
+ * can't move costs 1 physical damage. Not an attack. */
+function wave(s: GameState, f: Frame) {
+  const me = player(s, f.casterId);
+  const near = (p: Pos) => !samePos(p, me.pos) && manhattan(p, me.pos) <= 2 && canSee(s, me.pos, p);
+  const wizards = s.players.filter((p) => p.alive && p.id !== me.id && near(p.pos));
+  const creatures = (s.creatures ?? []).filter((c) => near(c.pos));
+  log(s, 'wave', m('grimoire.wave.log', { name: me.name }), me.id);
+  for (const w of wizards) {
+    let d = awayDir(me.pos, w.pos);
+    let stuck = 0;
+    for (let i = 0; i < 2; i++) {
+      const st = w.alive ? step(s.board, w.pos, d) : null;
+      if (!st || !moveOne(s, w, d, { forced: true, noDoors: true })) {
+        stuck = 2 - i;
+        break;
+      }
+      d = st.dir;
+    }
+    if (stuck && w.alive) {
+      log(s, 'wave', m('grimoire.wave.crush', { name: w.name, n: stuck }), w.id);
+      damageWizard(s, w.id, stuck, { magical: false, sourceId: me.id, isAttack: false, sourcePos: me.pos });
+    }
+  }
+  for (const c of creatures) {
+    const d = awayDir(me.pos, c.pos);
+    let stuck = 0;
+    for (let i = 0; i < 2; i++)
+      if (!CREATURE_RULES.push?.(s, c.id, d, { noDoors: true })) {
+        stuck = 2 - i;
+        break;
+      }
+    if (stuck && CREATURE_RULES.pos?.(s, c.id)) CREATURE_RULES.damage?.(s, c.id, stuck, { magical: false, sourceId: me.id });
+  }
+}
+
+register('wall-of-water', {
+  variants: (ctx) => [v(ctx.s, { kind: 'wizard', playerId: ctx.casterId }, m('grimoire.wave.variant'))],
+  counterVariants: (ctx, f) =>
+    attackedBy(ctx.s, f, ctx.casterId) && !f.canceled && f.kind === 'card' && cardDef(ctx.s, f.cardId).traits.includes('Fire')
+      ? [{ target: { kind: 'spell', frameId: f.id }, label: m('grimoire.wave.counter') }]
+      : [],
+  isAttack: () => false,
+  resolve: (s, f) => {
+    if (f.target.kind === 'spell') {
+      const id = f.target.frameId;
+      const t = s.stack.find((x) => x.id === id);
+      if (t) t.canceled = true;
+      log(s, 'cancel', m('grimoire.wave.quenched'), f.casterId);
+      return;
+    }
+    wave(s, f);
+  },
+});
+
+/** Raise a shadow curtain on an open border line (spec §2.6). */
+function raiseShadow(s: GameState, f: Frame, key: string) {
+  const e = s.board.edges[key];
+  if (!e || e.kind !== 'open' || e.overlay) return false;
+  const eff = createEffect(s, f, { target: { kind: 'edge', key } });
+  e.overlay = 'shadow';
+  e.overlayBy = eff.id;
+  log(s, 'create', m('grimoire.shadow.log'), f.casterId, { key });
+  return true;
+}
+
+register('wall-of-shadow', {
+  variants: (ctx) =>
+    borderTargets(ctx, 'los', (k) => {
+      const e = ctx.s.board.edges[k];
+      return e.kind === 'open' && !e.overlay;
+    }).map((t) => v(ctx.s, t, m('grimoire.shadow.variant', { key: (t as { key: string }).key }))),
+  counterVariants: (ctx, f) => {
+    if (!attackedBy(ctx.s, f, ctx.casterId) || f.canceled || !frameIsLos(ctx.s, f)) return [];
+    const me = player(ctx.s, ctx.casterId);
+    // a border line of the wizard's square that, shadowed, breaks the attacker's LOS
+    return edgesBordering(ctx.s, me.pos)
+      .filter((k) => {
+        const e = ctx.s.board.edges[k];
+        if (e.kind !== 'open' || e.overlay) return false;
+        e.overlay = 'shadow';
+        const blocked = !canSee(ctx.s, f.origin, me.pos);
+        delete e.overlay;
+        return blocked;
+      })
+      .map((k) => ({ target: { kind: 'edge', key: k } as Target, label: m('grimoire.shadow.counter', { key: k }), params: { evade: f.id } }));
+  },
+  isAttack: () => false,
+  resolve: (s, f) => {
+    if (f.target.kind !== 'edge' || !raiseShadow(s, f, f.target.key)) return;
+    const atk = s.stack.find((x) => x.id === f.params.evade);
+    if (atk) (atk.mods.evaded ??= []).push(f.casterId);
+  },
+});
+
+// fire in either square of a shadow curtain burns it away
+addHook(FIRE_IN, 'Grimoire', (s, pos) => {
+  for (const k of edgesBordering(s, pos)) {
+    const e = s.board.edges[k];
+    if (e?.overlay === 'shadow' && e.overlayBy) {
+      endEffect(s, e.overlayBy, 'destroyed');
+      log(s, 'end', m('grimoire.shadow.burned'), undefined, { key: k });
+    }
+  }
+});
+
+register('remove-lock', {
+  variants: (ctx) => {
+    const me = player(ctx.s, ctx.casterId);
+    return edgesBordering(ctx.s, me.pos)
+      .filter((k) => {
+        const e = ctx.s.board.edges[k];
+        return e.kind === 'door' && !e.sealed && !e.unlocked && !e.destroyed;
+      })
+      .map((k) => v(ctx.s, { kind: 'edge', key: k }, m('grimoire.removeLock.variant', { key: k })));
+  },
+  resolve: (s, f) => {
+    if (f.target.kind !== 'edge') return;
+    const e = s.board.edges[f.target.key];
+    if (!e || e.kind !== 'door' || e.sealed) return;
+    e.unlocked = true;
+    log(s, 'door', m('grimoire.removeLock.log', { name: player(s, f.casterId).name }), f.casterId, { key: e.key, action: 'unlock' });
+  },
+});
+
+const shrunk = (s: GameState, pid: PlayerId) => hasStatus(s, pid, 'shrunk');
+register('shrink', {
+  variants: (ctx) => (player(ctx.s, ctx.casterId).transformation ? [] : [v(ctx.s, { kind: 'wizard', playerId: ctx.casterId }, m('neutral.yourself'))]),
+  counterVariants: (ctx, f) => (player(ctx.s, ctx.casterId).transformation ? [] : whenAttacked(ctx, f, m('grimoire.shrink.counter'))),
+  resolve: (s, f) => {
+    const p = player(s, f.casterId);
+    if (p.transformation || shrunk(s, p.id)) return;
+    createEffect(s, f, { target: { kind: 'wizard', playerId: p.id } });
+    dropTreasure(s, p);
+    adjustSpeed(s, p);
+    log(s, 'shrink', m('grimoire.shrink.log', { name: p.name }), p.id);
+  },
+  onEnd: (s, _id, e) => {
+    if (e?.target.kind === 'wizard') adjustSpeed(s, player(s, e.target.playerId));
+  },
+});
+addHook(SPEED, 'Grimoire', (s, p) => (shrunk(s, p.id) ? -1 : 0));
+addHook(CARRY_BLOCKED, 'Grimoire', (s, p, what) => what === 'treasure' && shrunk(s, p.id));
+// one body change at a time: a Transformation ends Shrink
+addHook(AFTER_FRAME, 'Grimoire', (s, f) => {
+  if (f.kind !== 'card' || f.canceled || !f.cardId || !cardDef(s, f.cardId).traits.includes('Transformation')) return;
+  for (const e of statusEffects(s, f.casterId, 'shrunk')) endEffect(s, e.id, 'replaced');
+});
+
+/** Ugly (spec §2.9): the first shortest route (N, E, S, W order) of up to 4 steps that ends out of the caster's LOS. */
+export function uglyRoute(s: GameState, caster: Pos, w: PlayerState): Dir[] | null {
+  const home = w.pos;
+  const seen = new Set([posKey(home)]);
+  let frontier: { pos: Pos; path: Dir[] }[] = [{ pos: home, path: [] }];
+  try {
+    for (let n = 0; n < 4; n++) {
+      const next: typeof frontier = [];
+      for (const cur of frontier)
+        for (const d of DIR4) {
+          w.pos = cur.pos;
+          const chk = checkStep(s, w, d);
+          if (!chk.ok || !chk.to || seen.has(posKey(chk.to))) continue;
+          seen.add(posKey(chk.to));
+          const path = [...cur.path, d];
+          if (!canSee(s, caster, chk.to)) return path;
+          next.push({ pos: chk.to, path });
+        }
+      frontier = next;
+    }
+    return null;
+  } finally {
+    w.pos = home;
+  }
+}
+
+register('ugly', {
+  variants: (ctx) => (hasStatus(ctx.s, ctx.casterId, 'invisible') ? [] : [v(ctx.s, { kind: 'wizard', playerId: ctx.casterId }, m('neutral.yourself'))]),
+  isAttack: () => false,
+  resolve: (s, f) => {
+    const me = player(s, f.casterId);
+    if (!me.alive || hasStatus(s, me.id, 'invisible')) return;
+    log(s, 'ugly', m('grimoire.ugly.log', { name: me.name }), me.id);
+    const foes = s.players.filter((p) => p.alive && p.id !== me.id && canSee(s, me.pos, p.pos) && canSee(s, p.pos, me.pos));
+    for (const w of foes) {
+      const route = uglyRoute(s, me.pos, w);
+      if (!route) continue;
+      for (const d of route) if (!w.alive || !moveOne(s, w, d, { forced: true })) break;
+      log(s, 'move', m('grimoire.ugly.flee', { name: w.name }), w.id);
+    }
   },
 });
 

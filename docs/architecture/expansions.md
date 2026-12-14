@@ -53,6 +53,14 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   reopens the seam) and Renew Portals (ends them all, or counters an Abolish). Seam portals: in matches with the
   Grimoire school, every open wrap edge shows a portal marker (`packages/client/src/seamPortals.ts`, 2D and 3D),
   blue for west-east and gold for north-south, dark while closed.
+- **Built (wiz-war-420k.9)**: Wall of Water (`wave`: forced pushes through `moveOne` and, for creatures,
+  `CREATURE_RULES.push`; crush damage per square not moved; a counter to Fire attacks), Wall of Shadow (the `'shadow'`
+  overlay as a Creation; its counter form shadows a border of the wizard's square that breaks the attacker's LOS and
+  marks the attack evaded; the new `FIRE_IN` hook, called for fire damage to wizards and objects, burns it away, and a
+  Wall of Fire cast on its line replaces it), Remove Lock (`Edge.unlocked`), Shrink (the `'shrunk'` status: `SPEED`
+  -1, `CARRY_BLOCKED` for treasures, an evade roll on 3-4 in `evades`, ended by a Transformation through
+  `AFTER_FRAME`) and Ugly (`uglyRoute`: a breadth-first search of up to 4 legal steps to the first square out of the
+  caster's LOS, then forced moves). Grimoire hooks run last (`HOOK_ORDER`).
 - **Planned**: the Bestial Forces Library, rules and tutorial (wiz-war-pjh.1.12); the rules section is a stub.
 
 ## Data and loading

@@ -497,6 +497,10 @@ addHook(SQUARES_MOVED, 'creatures', (s, mv) => {
 });
 
 Object.assign(CREATURE_RULES, {
+  push: (s: GameState, id: string, dir: Dir, opts: { noDoors?: boolean }) => {
+    const c = creatureById(s, id);
+    return !!c && forceCreatureStep(s, c, dir, opts);
+  },
   act,
   legal,
   startTurn,

@@ -11,7 +11,7 @@
   "log.turnBegins": "{name}'s turn begins.",
   "log.acidBurns": "Acid burns {name}.",
   "log.stunned": "{name} is stunned this turn.",
-  "log.evadeRoll": "{name} ({form, select, gnome {gnome} invisible {invisible} other {{form}}}) rolls {r}{ev, select, yes { and evades!} other {.}}",
+  "log.evadeRoll": "{name} ({form, select, gnome {gnome} invisible {invisible} shrunk {shrunk} other {{form}}}) rolls {r}{ev, select, yes { and evades!} other {.}}",
   "log.mist": "The attack passes harmlessly through {name}'s mist.",
   "log.homunculus": "{name}'s Homunculus leaps into the path!",
   "log.evades": "{name} evades {spell}.",

@@ -640,6 +640,12 @@ export function evades(s: GameState, f: Frame, pid: PlayerId, unevadable = false
       ev = r >= 2;
       log(s, 'roll', m('log.evadeRoll', { name: t.name, form: 'invisible', r, ev: ev ? 'yes' : 'no' }), pid, { value: r });
     }
+    // Classic Grimoire Shrink: evade on 3-4
+    if (!ev && hasStatus(s, pid, 'shrunk')) {
+      const r = rollDie(s, { roller: t.id, purpose: 'evade-shrunk' });
+      ev = r >= 3;
+      log(s, 'roll', m('log.evadeRoll', { name: t.name, form: 'shrunk', r, ev: ev ? 'yes' : 'no' }), pid, { value: r });
+    }
   }
   f.mods.evade[pid] = ev;
   return ev;

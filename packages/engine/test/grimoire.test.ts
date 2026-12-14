@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import grimoire from '../../../data/cards/expansions/grimoire.json';
 import { CARD_DEFS, EXPANSIONS, newGame, PLAYABLE_EXPANSION_SCHOOLS, READY_EXPANSION_SCHOOLS, selectableSchools } from '../src/index.js';
 import { edgeBlocksLos, edgeKeyOf, hasLos, seamOf, step } from '../src/board.js';
-import { checkStep } from '../src/rules.js';
+import { baseSpeed, checkStep } from '../src/rules.js';
+import { listActions } from '../src/legal.js';
+import { hasStatus } from '../src/statuses.js';
 import { GRIMOIRE_MISSING, swapSectors } from '../src/cards/grimoire.js';
 import { act, clearWalls, give, P, pass, place, setup } from './helpers.js';
 
@@ -154,5 +156,114 @@ describe('Classic Grimoire board cards (420k.8)', () => {
     act(s, 'p1', { type: 'respond', cardId: r2, target: { kind: 'spell', frameId: s.stack[0].id } });
     pass(s);
     expect(s.board.closedSeams).toBeUndefined();
+  });
+});
+
+describe('Classic Grimoire walls, doors and statuses (420k.9)', () => {
+  const open = () => {
+    const s = setup();
+    s.config.expansions = ['classic-grimoire'];
+    clearWalls(s);
+    // no wrap-around: lines of sight only across the open floor
+    s.board.closedSeams = ['we', 'ns'];
+    return s;
+  };
+
+  it('Wall of Water washes foes 2 squares away, with crush damage against a wall', () => {
+    const s = open();
+    place(s, 'p0', { x: 3, y: 3 });
+    place(s, 'p1', { x: 4, y: 3 });
+    s.board.edges[edgeKeyOf({ x: 5, y: 3 }, 'E')].kind = 'wall';
+    const c = give(s, 'p0', 'grimoire-wall-of-water');
+    act(s, 'p0', { type: 'cast', cardId: c, target: { kind: 'wizard', playerId: 'p0' } });
+    pass(s);
+    expect(P(s, 'p1').pos).toEqual({ x: 5, y: 3 });
+    expect(P(s, 'p1').life).toBe(14);
+  });
+
+  it('Wall of Water counters a Fire attack', () => {
+    const s = open();
+    place(s, 'p0', { x: 2, y: 2 });
+    place(s, 'p1', { x: 5, y: 2 });
+    const fb = give(s, 'p0', 'elemental-fireball');
+    const w = give(s, 'p1', 'grimoire-wall-of-water');
+    act(s, 'p0', { type: 'cast', cardId: fb, target: { kind: 'wizard', playerId: 'p1' } });
+    act(s, 'p1', { type: 'respond', cardId: w, target: { kind: 'spell', frameId: s.stack[0].id } });
+    pass(s);
+    expect(P(s, 'p1').life).toBe(15);
+  });
+
+  it('Wall of Shadow blocks LOS; fire burns it; as a counter it makes an LOS attack miss', () => {
+    const s = open();
+    place(s, 'p0', { x: 2, y: 2 });
+    place(s, 'p1', { x: 5, y: 2 });
+    const key = edgeKeyOf({ x: 3, y: 2 }, 'E');
+    const c = give(s, 'p0', 'grimoire-wall-of-shadow');
+    act(s, 'p0', { type: 'cast', cardId: c, target: { kind: 'edge', key } });
+    pass(s);
+    expect(s.board.edges[key].overlay).toBe('shadow');
+    expect(hasLos(s.board, { x: 2, y: 2 }, { x: 5, y: 2 })).toBe(false);
+    // a Wall of Fire on its line replaces it
+    const wf = give(s, 'p0', 'elemental-wall-of-fire');
+    act(s, 'p0', { type: 'cast', cardId: wf, target: { kind: 'edge', key } });
+    pass(s);
+    expect(s.board.edges[key].overlay).toBe('fire');
+
+    const t = open();
+    place(t, 'p0', { x: 2, y: 2 });
+    place(t, 'p1', { x: 5, y: 2 });
+    const fb = give(t, 'p0', 'elemental-fireball');
+    const ws = give(t, 'p1', 'grimoire-wall-of-shadow');
+    act(t, 'p0', { type: 'cast', cardId: fb, target: { kind: 'wizard', playerId: 'p1' } });
+    const opts = listActions(t, 'p1').filter((a) => a.action.type === 'respond' && (a.action as { cardId?: string }).cardId === ws);
+    expect(opts.length).toBeGreaterThan(0);
+    act(t, 'p1', opts[0].action);
+    pass(t);
+    expect(P(t, 'p1').life).toBe(15);
+  });
+
+  it('Remove Lock opens a door for good', () => {
+    const s = setup();
+    const door = Object.values(s.board.edges).find((e) => e.kind === 'door' && e.homeOf === 'p1')!;
+    const [kind, xy] = door.key.split(':');
+    const [x, y] = xy.split(',').map(Number);
+    place(s, 'p0', { x, y });
+    const c = give(s, 'p0', 'grimoire-remove-lock');
+    act(s, 'p0', { type: 'cast', cardId: c, target: { kind: 'edge', key: door.key } });
+    pass(s);
+    expect(door.unlocked).toBe(true);
+    expect(checkStep(s, P(s, 'p0'), kind === 'h' ? 'N' : 'W').ok).toBe(true);
+  });
+
+  it('Shrink: base move 2, drops the treasure, evades on 3-4, ended by a Transformation', () => {
+    const s = open();
+    const t = s.treasures.find((x) => x.ownerId === 'p1')!;
+    P(s, 'p0').treasure = t.id;
+    t.carriedBy = 'p0';
+    t.pos = null;
+    const c = give(s, 'p0', 'grimoire-shrink');
+    act(s, 'p0', { type: 'cast', cardId: c, target: { kind: 'wizard', playerId: 'p0' } });
+    pass(s);
+    expect(hasStatus(s, 'p0', 'shrunk')).toBe(true);
+    expect(P(s, 'p0').treasure).toBeNull();
+    expect(baseSpeed(s, P(s, 'p0'))).toBe(2);
+    const big = give(s, 'p0', 'mutation-big-man-form');
+    act(s, 'p0', { type: 'cast', cardId: big, target: { kind: 'wizard', playerId: 'p0' } });
+    pass(s);
+    expect(hasStatus(s, 'p0', 'shrunk')).toBe(false);
+  });
+
+  it('Ugly sends foes in LOS out of sight', () => {
+    const s = open();
+    place(s, 'p0', { x: 2, y: 2 });
+    place(s, 'p1', { x: 4, y: 2 });
+    // walls round a nook the foe can step into
+    s.board.edges[edgeKeyOf({ x: 4, y: 3 }, 'W')].kind = 'wall';
+    s.board.edges[edgeKeyOf({ x: 4, y: 3 }, 'E')].kind = 'wall';
+    s.board.edges[edgeKeyOf({ x: 4, y: 3 }, 'S')].kind = 'wall';
+    const c = give(s, 'p0', 'grimoire-ugly');
+    act(s, 'p0', { type: 'cast', cardId: c, target: { kind: 'wizard', playerId: 'p0' } });
+    pass(s);
+    expect(hasLos(s.board, { x: 2, y: 2 }, P(s, 'p1').pos)).toBe(false);
   });
 });

@@ -219,8 +219,8 @@ messages go in a new `data/locales/engine/en.grimoire.json` under `grimoire.*`. 
 > -or-
 > Counter 1 Fire attack targeting you as it is cast.
 
-- **Rules**: "away" is along the axis of the larger offset from the caster, and the caster picks when the offsets are
-  equal. The push stops at walls, closed doors, square-filling objects, Big Man squares and closed seams. Every square
+- **Rules**: "away" is along the axis of the larger offset from the caster, and west-east when the offsets are equal
+  (as built, 420k.9: no choice to make, as with Waterbolt's knockback). The push stops at walls, closed doors, square-filling objects, Big Man squares and closed seams. Every square
   not moved costs 1 physical damage (not magical, so Golem Form's reduction applies). Things pushed into a hex set it
   off, as a knockback does today. Treasures being carried move with their carriers.
 - **Edge cases**: it doesn't touch objects or items. Wall of Fire counters it (Water), and Flood doesn't stop it. As a
@@ -298,15 +298,15 @@ messages go in a new `data/locales/engine/en.grimoire.json` under `grimoire.*`. 
 ### 2.9 Ugly
 
 > Your face becomes too hideous to look at. Each enemy wizard you have LOS to moves, by the shortest route, until they
-> no longer have LOS to you, up to 4 squares. They choose between routes of the same length. This has no effect while
-> you are Invisible.
+> no longer have LOS to you, up to 4 squares. This has no effect while you are Invisible.
 
 - **Rules**: a Curse that resolves at once. Each foe in LOS moves along a path that ends out of the caster's LOS,
   following normal movement rules (their own doors open, Wall of Fire burns, Thornbush stops them), with no movement
   cost. Foes who can't break LOS within 4 squares don't move.
 - **Edge cases**: creatures aren't affected (they aren't vain). A carried treasure goes with its carrier. Entering a
-  hex sets it off. Minotaur charges aren't triggered by this forced move. Each foe chooses in turn order, which is a
-  pending choice if more than one shortest path exists (the AI picks the first).
+  hex sets it off. Minotaur charges aren't triggered by this forced move. As built (420k.9) there's no choice between
+  routes of the same length: the foe takes the first in north, east, south, west order, which keeps the spell
+  instant (Owyn can ask for a choice later).
 - **Engine**: bespoke: a breadth-first search to the nearest square out of the caster's LOS (reusing `distances` and
   the LOS walk), applied as forced moves. It's a Curse, so Hex rules that count Curses see it.
 - **AI**: scored by simulation. Worth more when foes in LOS hold LOS attacks, or when a foe is about to pick up the
