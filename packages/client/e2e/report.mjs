@@ -110,8 +110,8 @@ try {
   await dialog.getByLabel('What happened?').fill('The wall did not block my move (e2e)');
   // the page screenshot: wait for it, then look at what it holds
   const shotImg = dialog.getByRole('img', { name: 'Screenshot of the game' });
-  await shotImg.waitFor({ timeout: 30000 });
-  // how close the capture comes to its 15 s limit on this runner (wiz-war-2pzk)
+  await shotImg.waitFor({ timeout: 45000 });
+  // how close the capture comes to its 30 s limit on this runner (wiz-war-2pzk)
   console.log(`page capture shown ${Date.now() - opened} ms after opening the form`);
   const probe = await page.evaluate(() => {
     const img = document.querySelector('.report-shot img');

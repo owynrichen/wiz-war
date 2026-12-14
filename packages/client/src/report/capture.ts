@@ -221,7 +221,9 @@ export async function screenshot(): Promise<string | undefined> {
         },
       }).then((svg) => ((phase = 'draw'), rasterize(svg, w, h)));
       // the phase it stopped in tells a slow page clone (many images to inline) from a slow draw (wiz-war-2pzk)
-      return await Promise.race([shot, new Promise<never>((_, no) => setTimeout(() => no(new Error(`capture timed out in ${phase} after ${Math.round(performance.now() - t0)} ms`)), 15000))]);
+      // 30 s: CI's software-rendered WebKit takes about 13 s for a game page, so 15 s fell back now and then
+      // (wiz-war-2pzk); the form can be filled and sent meanwhile, so waiting longer costs the player nothing
+      return await Promise.race([shot, new Promise<never>((_, no) => setTimeout(() => no(new Error(`capture timed out in ${phase} after ${Math.round(performance.now() - t0)} ms`)), 30000))]);
     } finally {
       for (const { c } of snaps) delete (c as { toDataURL?: unknown }).toDataURL;
     }
