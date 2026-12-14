@@ -190,7 +190,7 @@
   aspect-ratio: 626 / 357;
   object-fit: cover;
   border-radius: 6px;
-  border: 1px solid var(--line, rgba(0, 0, 0, 0.2));
+  border: 1px solid var(--ui-gold-dark);
 }
 .rules-pic-icon {
   width: 56px;
