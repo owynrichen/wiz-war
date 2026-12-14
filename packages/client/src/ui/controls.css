@@ -4,14 +4,11 @@
    in assets/ui/controls/, tinted with the tokens, so high contrast and forced colours recolour them. Loaded after the
    first screen's styles, like motion.css (the first screen has a 10 KB budget). */
 
+/* the field surface (--ui-ctl-rim, -fill, -well, -inset) is in styles.css, so first-screen chips share it */
 :root {
   --ui-ctl-h: var(--ui-touch);
   --ui-ctl-box: 22px;
-  --ui-ctl-rim: var(--ui-gold-dark);
-  --ui-ctl-fill: var(--ui-parchment);
-  --ui-ctl-well: linear-gradient(to bottom, var(--ui-parchment-2), var(--ui-parchment) 40%);
   --ui-ctl-gem: radial-gradient(circle at 35% 30%, var(--ui-emerald-light), var(--ui-emerald) 55%, var(--ui-emerald-dark));
-  --ui-ctl-inset: inset 0 1px 3px var(--ui-shadow-colour);
   --ui-ctl-mask-check: url('/assets/ui/controls/check.svg');
   --ui-ctl-mask-gem: url('/assets/ui/controls/gem.svg');
   --ui-ctl-mask-chevron: url('/assets/ui/controls/chevron-emerald.svg');
@@ -108,7 +105,10 @@
     align-items: center;
     gap: var(--ui-space-2);
     padding-inline-end: var(--ui-space-3);
+    /* the chevron is ::picker-icon here; the well fills the whole field, not an 18px chip at the end (wiz-war-eybg) */
     background-image: var(--ui-ctl-well);
+    background-size: auto;
+    background-position: 0 0;
   }
   :where(select):not(.ui-native)::picker-icon {
     content: '';
