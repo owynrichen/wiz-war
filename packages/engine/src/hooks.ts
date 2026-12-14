@@ -8,7 +8,7 @@ import type { Text } from './msg.js';
 /** After a frame resolves (Dematerialize's teleport, Yank!'s steal). */
 export const AFTER_FRAME: ((s: GameState, f: Frame) => void)[] = [];
 /** Damage a frame is about to deal to a wizard: return the new amount (Dematerialize halves it). */
-export const BEFORE_HIT: ((s: GameState, f: Frame, pid: PlayerId, amount: number) => number)[] = [];
+export const BEFORE_HIT: ((s: GameState, f: Frame, pid: PlayerId, amount: number, info?: { magical: boolean }) => number)[] = [];
 /** After a frame dealt damage to a wizard (Nevermind's steal). */
 export const AFTER_HIT: ((s: GameState, f: Frame, pid: PlayerId, dealt: number) => void)[] = [];
 /** A punch about to hit: return true when the hook replaced it (Chaos Claws). */

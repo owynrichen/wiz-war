@@ -22,7 +22,7 @@ export const READY_EXPANSION_SCHOOLS = new Set<string>();
 /** Expansion schools whose code is built (it may not be loaded yet in the client: wiz-war-pjh.5), in the order Node
  * loads them (expansions/index.ts): the order their cards join the deck and their hooks run, however the client loads
  * them (`readyExpansionSchool`, `addHook`). Loading expansions/index.ts readies exactly these (expansionLoading.test.ts). */
-export const PLAYABLE_EXPANSION_SCHOOLS: readonly string[] = ['Hexcraft', 'Chaos', 'Necromancy', 'Mythology', 'Totem', 'Draconic'];
+export const PLAYABLE_EXPANSION_SCHOOLS: readonly string[] = ['Hexcraft', 'Chaos', 'Necromancy', 'Mythology', 'Totem', 'Draconic', 'Grimoire'];
 
 /** The expansion a school belongs to (null: a base school). */
 export function expansionOf(school: string): ExpansionId | null {

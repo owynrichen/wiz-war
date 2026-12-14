@@ -35,5 +35,12 @@
   "grimoire.drag.treasure": "Pull the {colour} treasure",
   "grimoire.drag.log": "{name} is dragged closer.",
   "grimoire.drag.pulled": "Something is dragged across the floor.",
-  "grimoire.shadowstone.heal": "{name}'s Shadowstone drinks {n} life back."
+  "grimoire.shadowstone.heal": "{name}'s Shadowstone drinks {n} life back.",
+  "grimoire.reflection.counter": "Turn the attack back on its caster",
+  "grimoire.reflection.log": "{name} turns the attack back on {caster}!",
+  "grimoire.heal.counter": "Turn the spell's harm into healing",
+  "grimoire.heal.log": "{name} opens up to the spell's power.",
+  "grimoire.heal.healed": "{name} is healed for {n} instead.",
+  "grimoire.powerRun.variant": "Run {n} {n, plural, one {square} other {squares}} further for {n} life",
+  "grimoire.powerRun.log": "{name} trades {n} life for {n} more {n, plural, one {square} other {squares}} of running."
 }
