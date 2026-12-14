@@ -35,6 +35,7 @@ const SCENE: Record<string, number> = {
   'pieceModels.ts': 18,
   'Pieces3D.tsx': 8,
   'portalColors.ts': 5,
+  'seamPortals.ts': 3, // the Classic Grimoire's seam portal colours (blue, gold, closed)
   'SectorSpin3D.tsx': 1,
   'SpellFx.tsx': 66,
   'spellFxData.ts': 88, // +3: the Malefic Curses schools' effect colours; +1: Mythology's

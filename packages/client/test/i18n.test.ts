@@ -1,4 +1,5 @@
 import { CREATURE_MESSAGES } from '../../engine/src/creatures.js';
+import { GRIMOIRE_MESSAGES } from '../../engine/src/cards/grimoire.js';
 import { describe, expect, it } from 'vitest';
 import { cardName, cardRulesText, pseudo, pseudoLocale, setLocale, textParts, untranslated } from '../src/i18n';
 
@@ -78,6 +79,7 @@ describe('interface messages', () => {
     registerMessages(enCredits);
     // the creatures' messages come with the expansion code
     registerMessages(CREATURE_MESSAGES);
+    registerMessages(GRIMOIRE_MESSAGES);
     const english = Object.fromEntries(
       Object.entries({ ...enUi, ...enSettings, ...enReport, ...enLibrary, ...enRules, ...enCredits, ...ENGINE_MESSAGES }).filter(([k]) => !k.startsWith('_')),
     ) as Record<string, string>;
