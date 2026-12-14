@@ -17,10 +17,13 @@
 // WIZWAR_METRICS_TOKEN). It refuses the production host. Production needs --production: at most 6 players (the
 // per-address AI match cap), a 10 s ramp and 10 minutes. Every run stops early if more than 5% of actions fail or
 // the p95 round trip passes --abort-p95 ms (default 3000).
+// --stall s (default 90) stops the run when connections are open but no action was sent for that long; --min-actions n
+// fails a run with fewer actions (CI's load smoke: `npm run load-test:smoke`).
 // Exit codes: 0 pass, 1 failed (early stop, errors, restarts or a regression), 2 usage, 3 staging isn't on --tag.
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import WebSocket from 'ws';
 import { PROTOCOL_VERSION } from '../packages/engine/src/protocol.js';
+import { applyViewPatch } from '../packages/engine/src/viewPatch.js';
 
 const STAGING_URL = 'https://wizwar-staging.owynrichen.com';
 const PROD_HOST = 'wizwar.owynrichen.com';
@@ -130,6 +133,8 @@ function play(seat: Seat) {
     let timer: NodeJS.Timeout | null = null;
     let ended = false;
     let watch: NodeJS.Timeout | null = null;
+    // protocol 5+: after the first full view, state comes as patches to the last one (view and legal actions)
+    let last: { rev: number; view: any; actions: { kind: string; action: unknown }[] } | null = null;
     const end = () => {
       if (ended) return;
       ended = true;
@@ -180,6 +185,17 @@ function play(seat: Seat) {
         if (!matchId) end();
         sentAt = 0;
       } else if (m.t === 'state') {
+        if (m.patch) {
+          try {
+            if (!last || last.rev !== m.base || typeof m.rev !== 'number') throw new Error('base');
+            m.view = applyViewPatch(last.view, m.patch);
+            m.actions = m.actionsPatch ? applyViewPatch(last.actions, m.actionsPatch) : (m.actions ?? []);
+          } catch {
+            last = null;
+            return ws.send(JSON.stringify({ t: 'resync', matchId: m.matchId }));
+          }
+        }
+        last = typeof m.rev === 'number' ? { rev: m.rev, view: m.view, actions: m.actions ?? [] } : null;
         if (m.view?.winner || stop || seat.until()) {
           if (m.view?.winner && seat.create) finished++;
           return end();
@@ -375,9 +391,22 @@ const report = () => {
   };
 };
 
+// a stall (connections open, no action for --stall seconds) fails fast instead of idling through the run
+const stallMs = Number(arg('stall', '90')) * 1000;
+const minActions = Number(arg('min-actions', '1'));
+let lastActions = 0;
+let lastProgress = Date.now();
 const watchdog = setInterval(async () => {
   await takeSample();
   const r = report();
+  if (r.actions !== lastActions || !active) {
+    lastActions = r.actions;
+    lastProgress = Date.now();
+  } else if (!stop && Date.now() - lastProgress > stallMs) {
+    stopReason = `stalled: no action for ${Math.round((Date.now() - lastProgress) / 1000)} s with ${active} connections open`;
+    console.error(`Stopping early: ${stopReason}.`);
+    stop = true;
+  }
   console.error(JSON.stringify({ t: Math.round((Date.now() - t0) / 1000), conns: active, actions: r.actions, errors: r.errors, rtt: r.rttMs, server: r.server }));
   if (r.actions > 20 && (r.errors / r.actions > 0.05 || r.rttMs.p95 > abortP95)) {
     stopReason = r.errors / r.actions > 0.05 ? 'error rate over 5%' : `p95 round trip over ${abortP95} ms`;
@@ -407,7 +436,7 @@ const checks: Check[] = [];
 checks.push({ name: 'stopped early', value: stopReason ? 1 : 0, ok: !stopReason, note: stopReason || undefined });
 checks.push({ name: 'error rate (max 1%)', value: result.errorRate, ok: result.errorRate <= 0.01 });
 checks.push({ name: 'restarts', value: restarts, ok: restarts === 0 });
-checks.push({ name: 'actions played', value: actions, ok: actions > 0 });
+checks.push({ name: `actions played (min ${minActions})`, value: actions, ok: actions >= minActions });
 /** lower is better; `floor` is the absolute slack under which a change is noise; with `limits`, a value fails only
  * over `limits.min` and the regression, or over `limits.max` outright (whatever the baseline) */
 const compared: [string, (r: typeof result) => number | null | undefined, number, { min: number; max: number }?][] = [

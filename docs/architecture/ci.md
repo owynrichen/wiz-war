@@ -124,7 +124,7 @@ and remove the entry in the same change. An expired entry is extended only with 
 | Job | What it checks |
 |---|---|
 | `plan` | `tools/repo-hygiene.mjs` fails on a tracked `node_modules` path or a tracked symlink pointing outside the repo ([repo hygiene](#repo-hygiene)); `tools/asset-guard.mjs` fails a change that drops an approved manifest entry or deletes an approved asset's file unless the PR has the `asset-delete` label or a commit an `Asset-Delete: <reason>` trailer ([asset-pipeline.md](asset-pipeline.md#import-safety)); `tools/docs-drift.mjs` fails when a doc's claim disagrees with the code ([docs drift](#docs-drift)); then `tools/ci-plan.mjs`: the lane from the event and labels, `git diff` against the PR base (or the push's `before`) for docs-only, and the e2e matrix as JSON. Unknown changes (a new branch) count as code |
-| `build` | `npm run typecheck` (engine, AI, server, client), `npm run -s lint` (errors fail, warnings reported), `npm run -s format:check` (fails on any file Prettier would change; `.prettierignore` excludes `data/`, `assets/`, docs, specs and `tools/blender`), `npm run build`, `tools/check-bundle.mjs` (first screen and lazy chunks, see [overview.md](overview.md#bundles-and-lazy-chunks); a budget past 90% warns, see [bundle headroom](#bundle-headroom)), `tools/npm-audit.mjs` ([npm audit](#npm-audit)), `tools/check-models.mjs`, `tools/check-audio.mjs` ([asset-pipeline.md](asset-pipeline.md)). Uploads `packages/client/dist` (about 4 MB) as `client-dist` and outputs the version |
+| `build` | `npm run typecheck` (engine, AI, server, client), `npm run -s lint` (errors fail, warnings reported), `npm run -s format:check` (fails on any file Prettier would change; `.prettierignore` excludes `data/`, `assets/`, docs, specs and `tools/blender`), `npm run build`, the [load smoke](#load-smoke), `tools/check-bundle.mjs` (first screen and lazy chunks, see [overview.md](overview.md#bundles-and-lazy-chunks); a budget past 90% warns, see [bundle headroom](#bundle-headroom)), `tools/npm-audit.mjs` ([npm audit](#npm-audit)), `tools/check-models.mjs`, `tools/check-audio.mjs` ([asset-pipeline.md](asset-pipeline.md)). Uploads `packages/client/dist` (about 4 MB) as `client-dist` and outputs the version |
 | `test` (shards 1 and 2) | `vitest run --coverage --shard=n/2` with blob reports (vitest 5 writes them to `.vitest/blob`, which the `coverage` job downloads and merges). The unit tests include the engine and AI, the server (security, telemetry, relay, docs), the client's pure modules and the i18n message soak. `test/yieldBetweenTests.ts` yields a macrotask after every test, and a single test over a few seconds of synchronous work (such as `ai-strength.test.ts`) yields inside its loop: a worker blocked for over vitest's 60 s RPC timeout fails the shard with `Timeout calling "onTaskUpdate"` even though every test passed |
 | `ai-slow` (slow lane only) | `npm run test:ai-slow`: `packages/ai/test/ai-styles.test.ts` with `AI_SLOW=1` (skipped in the unit shards) |
 | `coverage` | merges the shard reports; fails under 90 % lines on engine, AI and server |
@@ -345,6 +345,14 @@ shipped after green Chromium-only CI.
   (`gh workflow run load-test.yml`, optional `tag`, `minutes`, `players`, `pvp`); promote runs the same
   `npm run load-test:staging` step itself before a risky promote. See
   [deploy-selfhosted.md](deploy-selfhosted.md#load-testing).
+
+### Load smoke
+
+The `build` job runs `npm run load-test:smoke`: two bots play against an in-process server for a minute
+(`--think 500 --stall 60 --min-actions 10`). It fails when the bot stops playing, as it did when protocol 5's state
+patches (`patch`, `actionsPatch`) left the bot without legal actions after its first move: the staging load test of
+promote run 49226397368 then sat for 15 minutes at one action per bot. Any run stops early once connections are open
+and no action was sent for `--stall` seconds (default 90).
 - **`ios-sim` (Mobile Safari in the iOS Simulator, wiz-war-czh.23)**: `.github/workflows/ios-sim.yml`, its own
   workflow (so `ci-ok` never waits for a macOS runner), with a 30-minute timeout. It runs nightly (09:41 UTC) when
   the repo variable `IOS_SIM_SMOKE` is `true`, by hand (`gh workflow run ios-sim.yml`, optional `base`), and from
