@@ -6354,6 +6354,314 @@
       "rev": "4b81ec7638"
     },
     {
+      "id": "blazing-bolt",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/blazing-bolt.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "5e95fb7830"
+    },
+    {
+      "id": "storm-bolt",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/storm-bolt.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "344ec0e7a1"
+    },
+    {
+      "id": "hurled-orb",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/hurled-orb.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "b4e6342411"
+    },
+    {
+      "id": "orb-of-force",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/orb-of-force.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "c490b93a68"
+    },
+    {
+      "id": "dart-volley",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/dart-volley.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "1c7d4191e5"
+    },
+    {
+      "id": "shard-spray",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/shard-spray.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "8c420e86e0"
+    },
+    {
+      "id": "searing-beam",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/searing-beam.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "c3813ae8fa"
+    },
+    {
+      "id": "mind-beam",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/mind-beam.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "b8d203e58c"
+    },
+    {
+      "id": "arcane-burst",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/arcane-burst.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "42b70a9d34"
+    },
+    {
+      "id": "shockwave",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/shockwave.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "0b3593d9e7"
+    },
+    {
+      "id": "shimmering-aura",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/shimmering-aura.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "e14a795dba"
+    },
+    {
+      "id": "ember-aura",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/ember-aura.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "5c5ff36998"
+    },
+    {
+      "id": "glowing-mark",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/glowing-mark.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "312ef081ab"
+    },
+    {
+      "id": "hex-mark",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/hex-mark.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "2930967ce5"
+    },
+    {
+      "id": "drifting-cloud",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/drifting-cloud.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "80da7f8d39"
+    },
+    {
+      "id": "spore-cloud",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/spore-cloud.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "0d55e45550"
+    },
+    {
+      "id": "wall-flash",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/wall-flash.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "284335c9a2"
+    },
+    {
+      "id": "door-rune",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/door-rune.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "bbed15c044"
+    },
+    {
+      "id": "warding-shield",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/warding-shield.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "8fc7839e8e"
+    },
+    {
+      "id": "bubble-shield",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/bubble-shield.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "61bb7cf88c"
+    },
+    {
+      "id": "life-siphon",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/life-siphon.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "fe61562886"
+    },
+    {
+      "id": "mind-siphon",
+      "kind": "illustration",
+      "image": "assets/cards/illustrations/mind-siphon.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
+      },
+      "rev": "1a6239bc67"
+    },
+    {
       "id": "frame",
       "kind": "ui",
       "image": "assets/ui/frame.webp",

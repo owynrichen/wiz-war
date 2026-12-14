@@ -9,6 +9,7 @@ import { CLIPS } from './animation';
 import { GUIDE_CLIPS, VISEMES } from './guide';
 import { PROJECTILE_ART } from './fxArt';
 import { LIBRARY_ID, SPELL_EFFECTS } from './spellFxData';
+import { ILLUSTRATIONS_BY_EFFECT } from './workshop/fxChoices';
 import { SOUNDS, variantsOf } from './sfx';
 import { MUSIC_TRACKS } from './music';
 import { cardName, cardRulesText, label, lang, t } from './i18n';
@@ -18,6 +19,14 @@ import { voiceRows } from './voiceLibrary';
 import LEFT_OUT from '../../../data/library/left-out.json';
 
 export type LibSection = 'cards' | 'wizards' | 'objects' | 'boards' | 'table' | 'effects' | 'sounds' | 'music' | 'voice' | 'malefic-curses' | 'bestial-forces' | 'classic-grimoire' | 'left-out';
+
+/** A card illustration's manifest id (its key, slugged as tools/art-manifest.ts does). */
+const illustrationId = (key: string) =>
+  key
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
 
 export const SECTIONS: { id: LibSection; title: string }[] = [
   { id: 'cards', title: 'Cards' },
@@ -280,17 +289,7 @@ export function libraryEntries(): LibEntry[] {
       summary: cardRulesText(c.id).replace(/\{icon:(\w+)\}/g, (_, k: string) => label('range', k).toLowerCase()) || t(`library.summary.card.${c.type}`),
       ...(NINTH_COPIES.has(c.id) ? { notes: [t('library.ninthDeck.copies', { n: NINTH_COPIES.get(c.id)! })] } : {}),
       preview: { type: 'card', defId: c.id },
-      art: arts([
-        art,
-        artFor(
-          'illustration',
-          c.illustration
-            .toLowerCase()
-            .replace(/[^a-z0-9]/g, '-')
-            .replace(/-+/g, '-')
-            .replace(/^-|-$/g, ''),
-        ),
-      ]),
+      art: arts([art, artFor('illustration', illustrationId(c.illustration))]),
       data: { ...c, implemented: !!IMPLS[implKey(c.id)] },
       related,
     });
@@ -442,6 +441,24 @@ export function libraryEntries(): LibEntry[] {
       data: { cards: e.cards },
       related: e.cards.flatMap((s) => ALL_CARDS.filter((c) => slug(c.id) === s).map(cardLink)),
     });
+  // the generic caster paintings player-made cards can use (wiz-war-1ve4.1): listed by effect in the Workshop, so
+  // they sit with the spell effects (not in the Cards list, whose thumbnails the visual check waits on)
+  for (const key of new Set(Object.values(ILLUSTRATIONS_BY_EFFECT).flat())) {
+    const id = illustrationId(key);
+    const art = artFor('illustration', id);
+    if (!art?.image || ALL_CARDS.some((c) => c.illustration === key)) continue;
+    out.push({
+      section: 'effects',
+      id: `workshop-art-${id}`,
+      name: t(`library.workshopArt.${id}`),
+      group: t('library.group.workshopArt'),
+      summary: t('library.summary.workshopArt'),
+      preview: { type: 'image', src: `/${art.image}` },
+      art: arts([art]),
+      data: { illustration: key },
+      related: [],
+    });
+  }
   for (const snd of SOUNDS) {
     const ids = variantsOf(snd.id);
     out.push({

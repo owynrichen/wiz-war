@@ -4,18 +4,19 @@
 // illustrations stand in. The agent adds its paintings by putting their keys first in these lists.
 import type { FxKind } from '@wizwar/engine';
 
+// each effect's own generic caster paintings come first (wiz-war-1ve4.1), then base cards that show it
 export const ILLUSTRATIONS_BY_EFFECT: Record<Exclude<FxKind, 'none'>, string[]> = {
-  'projectile-bolt': ['Fireball', 'Waterbolt', 'Lightning Bolt', 'Zot!'],
-  'projectile-orb': ['Globe of Pain', 'Boomstone', 'Large Rock'],
-  'projectile-darts': ['Fire Darts', 'Handful of Tacks'],
-  beam: ['Mental Force', 'Brain Burn', 'Powerthrust'],
-  burst: ['Psychic Storm', 'Stone Spikes', 'Gravity'],
-  aura: ['Fire Cloak', 'Mist Body', 'Strength', 'Invisible'],
-  mark: ['Adrenaline', 'Slow Death', 'Disease'],
-  cloud: ['Dust Cloud', 'Fog', 'Flood'],
-  'edge-flash': ['Destroy Wall', 'Create Wall', 'Wall of Earth', 'Seal Door'],
-  shield: ['Shield', 'Full Shield', 'Ward', 'Absorb Spell'],
-  drain: ['Thought Steal', 'Share Life', 'Yoink!', 'Pain Link'],
+  'projectile-bolt': ['Blazing Bolt', 'Storm Bolt', 'Fireball', 'Waterbolt', 'Lightning Bolt', 'Zot!'],
+  'projectile-orb': ['Hurled Orb', 'Orb of Force', 'Globe of Pain', 'Boomstone', 'Large Rock'],
+  'projectile-darts': ['Dart Volley', 'Shard Spray', 'Fire Darts', 'Handful of Tacks'],
+  beam: ['Searing Beam', 'Mind Beam', 'Mental Force', 'Brain Burn', 'Powerthrust'],
+  burst: ['Arcane Burst', 'Shockwave', 'Psychic Storm', 'Stone Spikes', 'Gravity'],
+  aura: ['Shimmering Aura', 'Ember Aura', 'Fire Cloak', 'Mist Body', 'Strength', 'Invisible'],
+  mark: ['Glowing Mark', 'Hex Mark', 'Adrenaline', 'Slow Death', 'Disease'],
+  cloud: ['Drifting Cloud', 'Spore Cloud', 'Dust Cloud', 'Fog', 'Flood'],
+  'edge-flash': ['Wall Flash', 'Door Rune', 'Destroy Wall', 'Create Wall', 'Wall of Earth', 'Seal Door'],
+  shield: ['Warding Shield', 'Bubble Shield', 'Shield', 'Full Shield', 'Ward', 'Absorb Spell'],
+  drain: ['Life Siphon', 'Mind Siphon', 'Thought Steal', 'Share Life', 'Yoink!', 'Pain Link'],
 };
 
 /** The effect a painting is listed under first (for grouping), or null. */
