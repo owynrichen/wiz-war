@@ -17,26 +17,27 @@ const firstCss = new Set(linked(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+\.cs
 const budgets = [
   // 125 KB (was 140): the expansion schools load on demand (wiz-war-pjh.5); the core keeps their hooks, the teleport
   // rule and the block steps (about 3.5 KB). The art manifest's menu part only (wiz-war-czh.29), and the cards' data
-  // and the engine's messages load after the first screen (engine-text, wiz-war-pjh.5)
-  { name: '2D app (entry + preloaded chunks)', match: (f) => firstJs.has(f), max: 125 * KB },
+  // and the engine's messages load after the first screen (engine-text, wiz-war-pjh.5). 128 KB (wiz-war-czh.30):
+  // React DOM is about half of it; room for the Classic Grimoire's core hooks (its cards load on demand)
+  { name: '2D app (entry + preloaded chunks)', match: (f) => firstJs.has(f), max: 128 * KB },
   // the engine's part of the first screen: school names, looks, the art manifest's menu part, the protocol and the
   // server's messages
-  { name: 'engine on the first screen (engine-core-*.js)', match: /^engine-core-.*\.js$/, max: 7 * KB },
+  { name: 'engine on the first screen (engine-core-*.js)', match: /^engine-core-.*\.js$/, max: 8 * KB },
   // the cards' data and the engine's messages: fetched while the menu is idle, needed by every screen with cards
   { name: 'cards and engine text (engine-text-*.js, after the first screen)', match: /^engine-text-.*\.js$/, max: 24 * KB },
   // the rules engine and the base schools' behaviour (by card kind, not school: one chunk), loaded with the game
   { name: 'rules engine (engine-rules-*.js, with the game)', match: /^engine-rules-.*\.js$/, max: 66 * KB },
-  { name: '3D board (Board3D-*.js)', match: /^Board3D-.*\.js$/, max: 300 * KB },
-  { name: 'glTF loader (Gltf-*.js, loaded only when a model exists)', match: /^Gltf-.*\.js$/, max: 40 * KB },
+  { name: '3D board (Board3D-*.js)', match: /^Board3D-.*\.js$/, max: 110 * KB },
+  { name: 'glTF loader (Gltf-*.js, loaded only when a model exists)', match: /^Gltf-.*\.js$/, max: 30 * KB },
   // the tutorial (wiz-war-3e3.4.2.4): its own chunk with its text, loaded only when a tutorial starts
-  { name: 'tutorial (TutorialGame-*.js, lazy)', match: /^TutorialGame-.*\.js$/, max: 15 * KB },
+  { name: 'tutorial (TutorialGame-*.js, lazy)', match: /^TutorialGame-.*\.js$/, max: 12 * KB },
   // the Card Workshop (specs/012-card-creator): its chunk with its text and the sandbox screen; the sandbox's AI worker
   // bundles its own engine and AI (loaded only when a card is tried); 85 KB: the expansion schools load on
   // demand (wiz-war-pjh.5), the core's share of them and the v3/v4 block steps stay
-  // 14 KB (specs/016-workshop-improvements, wiz-war-czh.30): the sandbox's tools (Reset, Cast again, Skip, set-ups)
+  // 15 KB (specs/016-workshop-improvements, wiz-war-czh.30): the sandbox's tools (Reset, Cast again, Skip, set-ups)
   // and the hooks for the look in play; the result panel, the set-up dialog, the pickers and their text are lazy
   // chunks of their own (the lines after)
-  { name: 'Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)', match: /^(Workshop|Sandbox)-.*\.js$/, max: 14 * KB },
+  { name: 'Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)', match: /^(Workshop|Sandbox)-.*\.js$/, max: 15 * KB },
   { name: 'sandbox result panel and set-ups (SandboxResult-*.js + SandboxSetup-*.js, lazy)', match: /^Sandbox(Result|Setup)-.*\.js$/, max: 4 * KB },
   // the look in play and the art picker (specs/016-workshop-improvements WS-3), with their text
   { name: 'look-in-play picker (FxPicker-*.js, lazy)', match: /^FxPicker-.*\.js$/, max: 6 * KB },
@@ -53,10 +54,10 @@ const budgets = [
   { name: 'Draconic (engine-draconic-*.js, on demand)', match: /^engine-draconic-.*\.js$/, max: 8 * KB },
   // the Classic Grimoire (specs/019): its 16 cards grow this as they are built (420k.8-.14)
   { name: 'Grimoire (engine-grimoire-*.js, on demand)', match: /^engine-grimoire-.*\.js$/, max: 12 * KB },
-  // 75 KB: no art manifest (wiz-war-czh.29)
-  { name: 'sandbox AI worker (sandbox.worker-*.js, lazy)', match: /^sandbox\.worker-.*\.js$/, max: 75 * KB },
+  // 75 KB: no art manifest (wiz-war-czh.29); 80 KB (wiz-war-czh.30): the Classic Grimoire's core share
+  { name: 'sandbox AI worker (sandbox.worker-*.js, lazy)', match: /^sandbox\.worker-.*\.js$/, max: 80 * KB },
   // the in-browser match host for offline play (specs/017-offline-play): host, engine, AI and every expansion school
-  { name: 'offline match host (host.worker-*.js, lazy)', match: /^host\.worker-.*\.js$/, max: 100 * KB },
+  { name: 'offline match host (host.worker-*.js, lazy)', match: /^host\.worker-.*\.js$/, max: 105 * KB },
   // the art manifest's views (wiz-war-czh.29, packages/client/src/artManifestView.ts): the game's asset index (loaded
   // with the game, the board and the voice lines) and the Library's full entries; both grow with every asset
   { name: 'game art index (art-index-*.js, lazy)', match: /^art-index-.*\.js$/, max: 12 * KB },
@@ -73,7 +74,7 @@ const budgets = [
   // spec 007 FR-002/FR-009: the self-hosted display and heading faces. A browser downloads only the unicode-range
   // subsets a page uses: Latin pages stay within the Latin budget; the Cyrillic and Greek subsets
   // (wiz-war-830.7.5.11, one Alegreya SC file each, shared by both faces) are counted in the total.
-  { name: 'UI fonts, Latin (cinzel-*.woff2)', match: /^cinzel-.*\.woff2$/, max: 60 * KB },
+  { name: 'UI fonts, Latin (cinzel-*.woff2)', match: /^cinzel-.*\.woff2$/, max: 50 * KB },
   { name: 'UI fonts, all scripts (*.woff2)', match: /\.woff2$/, max: 72 * KB },
 ];
 let failed = false;

@@ -172,14 +172,14 @@ painted main menu, and the board, game, Library, rules, settings and picker styl
 
 | Budget (`check-bundle.mjs`) | Gzipped |
 |---|---|
-| `2D app (entry + preloaded chunks)` | 125 KB |
-| `engine on the first screen (engine-core-*.js)` | 7 KB |
+| `2D app (entry + preloaded chunks)` | 128 KB |
+| `engine on the first screen (engine-core-*.js)` | 8 KB |
 | `cards and engine text (engine-text-*.js, after the first screen)` | 24 KB |
 | `rules engine (engine-rules-*.js, with the game)` | 66 KB |
-| `3D board (Board3D-*.js)` | 300 KB |
-| `glTF loader (Gltf-*.js, loaded only when a model exists)` | 40 KB |
-| `tutorial (TutorialGame-*.js, lazy)` | 15 KB |
-| `Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)` | 14 KB |
+| `3D board (Board3D-*.js)` | 110 KB |
+| `glTF loader (Gltf-*.js, loaded only when a model exists)` | 30 KB |
+| `tutorial (TutorialGame-*.js, lazy)` | 12 KB |
+| `Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)` | 15 KB |
 | `sandbox result panel and set-ups (SandboxResult-*.js + SandboxSetup-*.js, lazy)` | 4 KB |
 | `look-in-play picker (FxPicker-*.js, lazy)` | 6 KB |
 | `block editor (BlockEditor-*.js, lazy: cards built from blocks)` | 6 KB |
@@ -192,15 +192,15 @@ painted main menu, and the board, game, Library, rules, settings and picker styl
 | `Totem (engine-totem-*.js, on demand)` | 5 KB |
 | `Draconic (engine-draconic-*.js, on demand)` | 8 KB |
 | `Grimoire (engine-grimoire-*.js, on demand)` | 12 KB |
-| `sandbox AI worker (sandbox.worker-*.js, lazy)` | 75 KB |
-| `offline match host (host.worker-*.js, lazy)` | 100 KB |
+| `sandbox AI worker (sandbox.worker-*.js, lazy)` | 80 KB |
+| `offline match host (host.worker-*.js, lazy)` | 105 KB |
 | `game art index (art-index-*.js, lazy)` | 12 KB |
 | `Library art manifest (art-library-*.js, lazy)` | 16 KB |
 | `Library (Library-*.js + LibraryPreview3D-*.js + SoundPreview-*.js)` | 20 KB |
 | `rules illustrations (RulesFigures-*.js, lazy)` | 6 KB |
 | `telemetry SDK (telemetrySdk-*.js, lazy)` | 50 KB |
 | `first-screen styles (linked from index.html)` | 10 KB |
-| `UI fonts, Latin (cinzel-*.woff2)` | 60 KB |
+| `UI fonts, Latin (cinzel-*.woff2)` | 50 KB |
 | `UI fonts, all scripts (*.woff2)` | 72 KB |
 | `UI kit at 2x (assets/ui/*@2x.webp)` | 400 KB |
 | `UI portrait backgrounds (assets/ui/*-portrait.webp)` | 100 KB |
@@ -216,4 +216,7 @@ game, board and voice lines (`gameArt.ts`, the `art-index` chunk), the Library's
 (`artLibrary.ts`, `art-library`), and the worker gets none; English card text is made from the card data
 (`englishLocale`) rather than bundling `en.json`; and the locale files' `_doc` notes are dropped (`wizwar-locale-docs`).
 wiz-war-pjh.7 took it from 134.0 KB to 113.4 KB: the card data and engine messages (`engine-text`) left the first
-screen. Keep it under 125 KB so features have headroom.
+screen. wiz-war-czh.30 (119.5 KB, React DOM about half of it) re-sized the budgets to what is shipped: the first
+screen, engine core, Workshop, sandbox worker and offline host got room for the Classic Grimoire's core hooks (its
+cards load on demand in `engine-grimoire`), and the 3D board, glTF loader, tutorial and Latin font budgets were
+tightened to about 10-25% over their size. Keep the first screen under 128 KB so features have headroom.
