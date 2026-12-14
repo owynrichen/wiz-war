@@ -2,7 +2,7 @@ import { DELTA, edgeBlocksLos, edgeKeyOf, edgeSquares, getEdge, hasLos, isAdjace
 import { losLimit, withinSight } from './globals.js';
 import { hasStatus, statusEffects } from './statuses.js';
 import { formMods, itemStat } from './modifiers.js';
-import { CREATURE_RULES, FIRE_IN, SPEED, SECTOR_ENTER, DAMAGE_IMMUNE, DAMAGE_TAKEN, DYING, HAND_LIMIT, MAINTAINED_FREE, OBJECT_GONE, STEP_THROUGH } from './hooks.js';
+import { AFTER_DAMAGE, CREATURE_RULES, FIRE_IN, SPEED, SECTOR_ENTER, DAMAGE_IMMUNE, DAMAGE_TAKEN, DYING, HAND_LIMIT, MAINTAINED_FREE, OBJECT_GONE, STEP_THROUGH } from './hooks.js';
 import { card, english, m, objectMsg } from './msg.js';
 import { implKey, implFor } from './registry.js';
 import { rollDie } from './rng.js';
@@ -492,6 +492,7 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
     }
   }
   p.life -= dmg;
+  if (s.config.expansions) for (const h of AFTER_DAMAGE) h(s, pid, dmg, info);
   log(s, 'damage', m('log.suffers', { name: p.name, n: dmg, magical: info.magical ? 'yes' : 'no', element: info.element || 'none', life: Math.max(p.life, 0) }), pid, { amount: dmg });
 
   // Pain Link

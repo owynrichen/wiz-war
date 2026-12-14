@@ -6,15 +6,15 @@ import grimoireMessages from '../../../../data/locales/engine/en.grimoire.json';
 import { DELTA, edgeKeyOf, manhattan, posKey, samePos, SECTOR_SIZE, step } from '../board.js';
 import { readyExpansionSchool } from '../data.js';
 import { adjustSpeed, checkWin } from '../engine.js';
-import { addHook, AFTER_FRAME, CARRY_BLOCKED, CREATURE_RULES, FIRE_IN, SPEED, SQUARES_MOVED, type SquareMove } from '../hooks.js';
+import { addHook, AFTER_DAMAGE, AFTER_FRAME, PUNCH_DAMAGE, CARRY_BLOCKED, CREATURE_RULES, FIRE_IN, SPEED, SQUARES_MOVED, type SquareMove } from '../hooks.js';
 import { ENGINE_MESSAGES, m } from '../msg.js';
 import { hasImpl, register, type CastCtx, type Variant } from '../registry.js';
-import { canSee, checkStep, createEffect, damageWizard, dropTreasure, endEffect, moveOne } from '../rules.js';
+import { canSee, checkStep, createEffect, damageWizard, dropTreasure, endEffect, enterSquare, healWizard, moveOne } from '../rules.js';
 import { hasStatus, statusEffects } from '../statuses.js';
-import { borderTargets, frameIsLos } from '../targeting.js';
-import { cardDef, log, player } from '../state.js';
+import { borderTargets, frameIsLos, targetLabel, targetPos, wizardTargets } from '../targeting.js';
+import { cardDef, log, newId, player } from '../state.js';
 import type { Dir, Edge, Frame, GameState, PlayerId, PlayerState, Pos, Target } from '../types.js';
-import { attackedBy, edgesBordering, v } from './common.js';
+import { attackedBy, damageTarget, edgesBordering, lands, owcTargets, v } from './common.js';
 import { whenAttacked } from './counters.js';
 import { inSector, resetSectorBorders } from './neutral.js';
 
@@ -387,6 +387,163 @@ register('ugly', {
     }
   },
 });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Items and attacks (420k.10): Dagger, Teleport Foe, Drag, Shadowstone
+// ---------------------------------------------------------------------------------------------------------------------
+
+const carries = (s: GameState, p: PlayerState, name: string) => p.items.some((c) => cardDef(s, c).name === name && cardDef(s, c).school === 'Grimoire');
+
+// Dagger (spec §2.10): punches deal 3 to wizards and creatures (the higher of this and the fist; no stacking)
+addHook(PUNCH_DAMAGE, 'Grimoire', (s, p) => (carries(s, p, 'Dagger') ? 3 : 0));
+register('dagger', {
+  itemUses: (ctx) =>
+    owcTargets(ctx, 'los')
+      .filter((x) => x.target.kind === 'wizard' || x.target.kind === 'creature')
+      .map((x) => ({ ...x, label: m('grimoire.dagger.throw', { target: x.label }) })),
+  useIsAttack: () => true,
+  resolve: () => {},
+  resolveUse: (s, f) => {
+    const me = player(s, f.casterId);
+    const land = targetPos(s, f.target) ?? me.pos;
+    damageTarget(s, f, f.target, 3, { magical: false });
+    const i = me.items.indexOf(f.cardId);
+    if (i >= 0) {
+      me.items.splice(i, 1);
+      s.objects.push({ id: newId(s, 'o'), kind: 'item', pos: { ...land }, cardId: f.cardId, cracks: 0 });
+      log(s, 'throw', m('grimoire.dagger.lands'), me.id, { defId: s.cards[f.cardId]?.defId, target: f.target, land: { ...land } });
+    }
+  },
+});
+
+/** Squares a target can be teleported to within n steps (spec §2.11): ignoring walls, doors and objects but not
+ * closed seams; not into a square-filling object or a Big Man's square. */
+export function teleportFoeSquares(s: GameState, from: Pos, n: number): Pos[] {
+  const seen = new Set([posKey(from)]);
+  let frontier = [from];
+  const out: Pos[] = [];
+  for (let i = 0; i < n; i++) {
+    const next: Pos[] = [];
+    for (const p of frontier)
+      for (const d of DIR4) {
+        const st = step(s.board, p, d);
+        if (!st || seen.has(posKey(st.to))) continue;
+        seen.add(posKey(st.to));
+        next.push(st.to);
+        const filled = s.objects.some((o) => samePos(o.pos, st.to) && SQUARE_FILLING.has(o.kind)) || !!CREATURE_RULES.bigAt?.(s, st.to);
+        if (!filled) out.push(st.to);
+      }
+    frontier = next;
+  }
+  return out;
+}
+const SQUARE_FILLING = new Set(['stone-block', 'thornbush', 'rosebush', 'boneyard']);
+
+register('teleport-foe', {
+  variants: (ctx) => {
+    const out: Variant[] = [];
+    for (const t of [...wizardTargets(ctx, 'los', { attack: true }), ...(ctx.s.creatures?.length ? (CREATURE_RULES.targets?.(ctx, 'los', { attack: true }) ?? []) : [])]) {
+      const at = t.kind === 'wizard' ? player(ctx.s, t.playerId).pos : t.kind === 'creature' ? CREATURE_RULES.pos?.(ctx.s, t.creatureId) : null;
+      if (!at || (t.kind === 'wizard' && t.playerId === ctx.casterId)) continue;
+      for (const to of teleportFoeSquares(ctx.s, at, ctx.energy)) out.push(v(ctx.s, t, m('grimoire.teleportFoe.variant', { target: targetLabel(ctx.s, t), pos: posKey(to) }), { to }));
+    }
+    return out;
+  },
+  resolve: (s, f) => {
+    const to = f.params.to as Pos | undefined;
+    if (!to) return;
+    if (f.target.kind === 'wizard') {
+      const t = player(s, f.target.playerId);
+      if (!lands(s, f, t.id)) return;
+      const from = { ...t.pos };
+      t.pos = { ...to };
+      log(s, 'move', m('grimoire.teleportFoe.log', { name: t.name }), t.id, { teleport: true, from, to: { ...to } });
+      enterSquare(s, t, from);
+    } else if (f.target.kind === 'creature') {
+      CREATURE_RULES.place?.(s, f.target.creatureId, to);
+    }
+  },
+});
+
+/** The direction from `from` towards `to` when they share a row or column, else null. */
+function lineDir(from: Pos, to: Pos): Dir | null {
+  if (from.x === to.x && from.y !== to.y) return to.y < from.y ? 'N' : 'S';
+  if (from.y === to.y && from.x !== to.x) return to.x < from.x ? 'W' : 'E';
+  return null;
+}
+/** One step of a pulled item or treasure: stopped by walls, closed doors and square-filling objects. */
+function slideStep(s: GameState, at: Pos, d: Dir): Pos | null {
+  const st = step(s.board, at, d);
+  if (!st) return null;
+  for (const k of st.edges) {
+    const e = s.board.edges[k];
+    if (e && e.kind !== 'open' && !(e.kind === 'door' && e.heldBy)) return null;
+  }
+  if (s.objects.some((o) => samePos(o.pos, st.to) && SQUARE_FILLING.has(o.kind)) || CREATURE_RULES.bigAt?.(s, st.to)) return null;
+  return st.to;
+}
+const drakeGuards = (s: GameState, pos: Pos) => (s.creatures ?? []).some((c) => c.kind === 'drake' && samePos(c.pos, pos));
+
+register('drag', {
+  variants: (ctx) => {
+    const me = player(ctx.s, ctx.casterId);
+    const inLine = (p: Pos | null | undefined) => !!p && !!lineDir(me.pos, p) && canSee(ctx.s, me.pos, p);
+    const out: Variant[] = [];
+    for (const t of wizardTargets(ctx, 'los', { attack: true })) if (t.kind === 'wizard' && t.playerId !== me.id && inLine(player(ctx.s, t.playerId).pos)) out.push(v(ctx.s, t));
+    if (ctx.s.creatures?.length)
+      for (const t of CREATURE_RULES.targets?.(ctx, 'los', { attack: true }) ?? []) if (t.kind === 'creature' && inLine(CREATURE_RULES.pos?.(ctx.s, t.creatureId))) out.push(v(ctx.s, t));
+    for (const o of ctx.s.objects) if (o.kind === 'item' && inLine(o.pos)) out.push(v(ctx.s, { kind: 'object', objectId: o.id }));
+    for (const t of ctx.s.treasures)
+      if (t.pos && !t.carriedBy && inLine(t.pos) && !drakeGuards(ctx.s, t.pos))
+        out.push(v(ctx.s, { kind: 'treasure', treasureId: t.id }, m('grimoire.drag.treasure', { colour: m('colour', { c: player(ctx.s, t.ownerId).color }) })));
+    return out;
+  },
+  isAttack: (f) => f.target.kind === 'wizard' || f.target.kind === 'creature',
+  resolve: (s, f) => {
+    const me = player(s, f.casterId);
+    const n = f.energy;
+    if (f.target.kind === 'wizard') {
+      const t = player(s, f.target.playerId);
+      const d = lineDir(t.pos, me.pos);
+      if (!d || !lands(s, f, t.id)) return;
+      for (let i = 0; i < n && t.alive && !samePos(t.pos, me.pos); i++) if (!moveOne(s, t, d, { forced: true, noDoors: true })) break;
+      log(s, 'move', m('grimoire.drag.log', { name: t.name }), t.id);
+    } else if (f.target.kind === 'creature') {
+      const id = f.target.creatureId;
+      const at = CREATURE_RULES.pos?.(s, id);
+      const d = at && lineDir(at, me.pos);
+      if (!d) return;
+      for (let i = 0; i < n; i++) {
+        const cur = CREATURE_RULES.pos?.(s, id);
+        if (!cur || samePos(cur, me.pos) || !CREATURE_RULES.push?.(s, id, d, { noDoors: true })) break;
+      }
+    } else if (f.target.kind === 'object' || f.target.kind === 'treasure') {
+      const tid = f.target.kind === 'treasure' ? f.target.treasureId : null;
+      const thing = tid ? s.treasures.find((t) => t.id === tid) : s.objects.find((o) => o.id === (f.target as { objectId: string }).objectId);
+      if (!thing?.pos || (tid && (thing as { carriedBy: string | null }).carriedBy)) return;
+      const d = lineDir(thing.pos, me.pos);
+      if (!d) return;
+      for (let i = 0; i < n && !samePos(thing.pos, me.pos); i++) {
+        const nx = slideStep(s, thing.pos, d);
+        if (!nx) break;
+        thing.pos = nx;
+      }
+      log(s, 'move', m('grimoire.drag.pulled'), me.id, { to: { ...thing.pos } });
+      // a treasure pulled into or out of a home base scores at once
+      if (tid) checkWin(s);
+    }
+  },
+});
+
+// Shadowstone (spec §2.13): physical damage its carrier deals to a wizard or creature heals them as much
+addHook(AFTER_DAMAGE, 'Grimoire', (s, targetId, dealt, info) => {
+  if (info.magical || !info.sourceId || info.sourceId === targetId || dealt <= 0) return;
+  const src = player(s, info.sourceId);
+  if (!src.alive || !carries(s, src, 'Shadowstone')) return;
+  healWizard(s, src.id, dealt);
+  log(s, 'heal', m('grimoire.shadowstone.heal', { name: src.name, n: dealt }), src.id);
+});
+register('shadowstone', { resolve: () => {} });
 
 // the card beads register their rules above this line
 /** The Grimoire cards still without rules code (empty once the school is built). */
