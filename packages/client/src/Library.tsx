@@ -296,6 +296,11 @@ function Detail({ entry: e, go, voice }: { entry: LibEntry; go: (s: LibSection, 
       </p>
       <PreviewView entry={e} voice={voice} />
       {e.summary && <p>{e.summary}</p>}
+      {e.notes?.map((n) => (
+        <p key={n} className="muted small">
+          {n}
+        </p>
+      ))}
       {e.section === 'effects' && effectSounds(e.id).length > 0 && (
         <>
           <h3>{t('library.sounds')}</h3>

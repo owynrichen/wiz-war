@@ -210,6 +210,7 @@ export function createGame(config: MatchConfig): GameState {
 
   s.turn.active = randomInt(s, n);
   if (config.scenario) applyScenario(s, config.scenario);
-  log(s, 'setup', m('log.setup', { schools: list(s.schools.map((x) => (ENGINE_MESSAGES[`school.${x}`] ? m(`school.${x}`) : x))), name: s.players[s.turn.active].name }));
+  if (fixed) log(s, 'setup', m('log.setupNinthDeck', { name: s.players[s.turn.active].name }));
+  else log(s, 'setup', m('log.setup', { schools: list(s.schools.map((x) => (ENGINE_MESSAGES[`school.${x}`] ? m(`school.${x}`) : x))), name: s.players[s.turn.active].name }));
   return s;
 }

@@ -2,7 +2,7 @@
 import { applyActionMut, CARD_DEFS } from '@wizwar/engine';
 import { describe, expect, it } from 'vitest';
 import { act, clearWalls, give, P, place, setup } from '../../engine/test/helpers.js';
-import { chooseAction } from '../src/index.js';
+import { chooseAction, evaluate, WEIGHTS } from '../src/index.js';
 
 describe('AI with the 9th edition options', () => {
   it('reattackAfterCounter: attacks again after its attack is fully countered', () => {
@@ -35,5 +35,18 @@ describe('AI with the 9th edition options', () => {
     const a = chooseAction(s, 'p0', { style: 'tactical', seed: 1 })!;
     expect(a).toMatchObject({ type: 'discard' });
     expect((a as { cardIds: string[] }).cardIds).toContain(junk);
+  });
+  it('Classic Grimoire: an own treasure an enemy could Drag scores a little worse', () => {
+    const s = setup();
+    clearWalls(s);
+    s.board.closedSeams = ['we', 'ns'];
+    const t = s.treasures.find((x) => x.ownerId === 'p0')!;
+    t.carriedBy = null;
+    place(s, 'p1', { x: 2, y: 2 });
+    t.pos = { x: 4, y: 2 };
+    const exposed = (schools: string[]) => evaluate({ ...s, schools }, 'p0', WEIGHTS.tactical);
+    const inLine = exposed(['Grimoire']);
+    t.pos = { x: 4, y: 4 };
+    expect(exposed(['Grimoire']) - inLine).toBe(4);
   });
 });

@@ -97,7 +97,9 @@ flowchart TD
   target, the biggest Power Run that keeps 5 life and Swap Sectors that move the AI's own sector
   (`capShadowLines`, `capTeleportFoe`, `capSelfSpells`); and Grimoire matches search with 80 % of the candidates
   (`budgetFor`). Only the `cg-*` golden games changed. 30-game soaks after: seeds 1-30 p95 39.9 ms against Malefic
-  Curses' 37.9 ms (+5 %), seeds 31-60 41.4 ms against 34.7 ms (+19 %), about +12 % over both. The 9th edition deck
+  Curses' 37.9 ms (+5 %), seeds 31-60 41.4 ms against 34.7 ms (+19 %), about +12 % over both.
+- **Drag threat** (Grimoire matches only): `evaluate` takes 4 points per own treasure lying in a straight line of
+  sight within 5 squares of an enemy (`dragExposure`), since Drag can pull it away. The 9th edition deck
   (`--deck ninth-edition`, 30 games): no stuck or crashed game, p50 3.6 ms, p95 48 ms.
 - `cardValue` is the energy value, plus 4 for attacks, 3 for counters and items, and 1 for energy cards.
 
