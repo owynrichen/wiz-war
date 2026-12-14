@@ -1,6 +1,6 @@
 # CI and test suites
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-14
 
 `.github/workflows/ci.yml` runs on pull requests, merge queue runs (`merge_group`), pushes to `main` and `v*` tags, nightly (`schedule`) and by hand
 (`workflow_dispatch`). A `plan` job (`tools/ci-plan.mjs`) decides the lane and whether the change is docs-only; the
@@ -343,7 +343,8 @@ shipped after green Chromium-only CI.
   turn off "Require password after screen saver".
 - **`load-test` (staging load and soak test, wiz-war-czh.18)**: `.github/workflows/load-test.yml`, by hand only
   (`gh workflow run load-test.yml`, optional `tag`, `minutes`, `players`, `pvp`); promote runs the same
-  `npm run load-test:staging` step itself before a risky promote. See
+  `npm run load-test:staging` step itself before a risky promote. Server-side metrics, errors and an actions floor
+  gate it; the runner's round trip to staging is informational (wiz-war-zeqe). See
   [deploy-selfhosted.md](deploy-selfhosted.md#load-testing).
 
 ### Load smoke

@@ -1,6 +1,6 @@
 # Change safety: how a change is proven safe to ship
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-14
 
 How we show today that a change is safe, good to promote and won't cause significant regressions, from the commit to
 production, and an adversarial review of where that chain can let a bad change through (bead `wiz-war-czh`, epic
@@ -240,7 +240,7 @@ a small player base, Owyn mostly on an iPhone).
 | G15 | WebSocket protocol has no contract or version check | a client cached before a deploy talks to a new server (the reload banner only prompts); message shape changes are only caught if both sides are typechecked together | Medium | Medium | `wiz-war-czh.16`: done, one schema in `engine/src/protocol.ts`, golden fixtures and contract tests, `protocol` in `auth` with a reload dialog ([components.md](components.md#websocket-protocol)) |
 | G16 | Bundle budgets near their limits | 2D first screen 149.5/152 KB, Workshop 13.5/14 (raised for spec 016), sandbox worker 82.8/85 KB (expansions load on demand: wiz-war-pjh.5): the next feature fails the build, and the fix is rushed | High | Low | `wiz-war-czh.17`: 90% warning and trend done; headroom itself is open |
 | G17 | No visual regression | the redesign changes every screen; screenshots are review-only | Medium | Medium | `wiz-war-830.7.5.7` (in progress) |
-| G18 | No load or soak before promote | `npm run load-test:staging` (15 min hold, AI matches across the base game and both expansions plus human pairs) runs from promote on risky changes (`load_test`, [deploy-selfhosted.md](deploy-selfhosted.md#load-testing)) and fails on a regression against `docs/perf/load-baseline.json` | Low | Medium | `wiz-war-czh.18`: done |
+| G18 | No load or soak before promote | `npm run load-test:staging` (15 min hold, AI matches across the base game and both expansions plus human pairs) runs from promote on risky changes (`load_test`, [deploy-selfhosted.md](deploy-selfhosted.md#load-testing)) and fails on errors, restarts, an actions count under 80% of the baseline, or a server-side regression (action/message p95, event loop, AI decision, RSS, CPU) against `docs/perf/load-baseline.json`; the runner's round trip is informational (wiz-war-zeqe) | Low | Medium | `wiz-war-czh.18`: done |
 | G19 | Engine correctness rests on example tests and fuzz, no mutation or property checks | coverage ≥ 90 % proves lines ran, not that assertions would catch a wrong rule | Medium | Medium | `wiz-war-czh.19` |
 | G20 | Docs drift | deploy-selfhosted.md said "Image scanned in CI" and that stored matches carry the engine version: both false (corrected in this review); `tools/docs-drift.mjs` (the `plan` job) now checks CI jobs, shards, suites, bundle, model and audio budgets, alerts, secrets, promote inputs and server env vars against the code ([ci.md](ci.md#docs-drift)); its first run found stale shard, suite, bundle budget, alert and secrets claims (fixed) | Low | Low | `wiz-war-czh.20` (closed) |
 | G21 | Secrets | push protection and secret scanning on; SOPS for cluster secrets; the ntfy topic URL is the only access control for alerts; inventory, rotation steps and a monthly expiry check in [secrets.md](secrets.md) | Low | High | `wiz-war-czh.21` (closed) |

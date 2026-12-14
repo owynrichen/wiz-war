@@ -1,6 +1,6 @@
 # Self-hosted deployment: k3s (Argo CD) or Proxmox LXC
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-14
 
 The plan and decision record for running Wiz-War at home (bead `wiz-war-s4v.10`). Nothing here is deployed yet; the
 implementation beads are listed at the end. Today's deploy is the single-VM Docker Compose stack in
@@ -571,8 +571,12 @@ Besides the client-side round trip, AI wait and errors, it scrapes staging's `/m
 `STAGING_METRICS_TOKEN` bearer, the same series Prometheus keeps) for the server action, message and AI decision
 p50/p95 (the histogram increase over the run), the event-loop p99 (median and worst of the 15 s windows), RSS and heap, CPU (`process.cpu.time`,
 AI worker threads included) and restarts (a falling `process.uptime`). It fails on an early stop, more than 1%
-errors, any restart, or a metric more than `--regress` percent (default 25) worse than
-`docs/perf/load-baseline.json` beyond a small absolute noise floor; `--write-baseline <file>` records a new
+errors, any restart, fewer than 80% of the baseline's actions (same players, pairs and hold), or a server-side
+metric (action and message p95, AI decision p95, RSS, CPU) more than `--regress` percent (default 25) worse than
+`docs/perf/load-baseline.json` beyond a small absolute noise floor. The client round trip and the AI wait are
+measured from the GitHub runner, whose network to staging swings them by 30% between runs (wiz-war-zeqe), so they
+are informational: shown with their change, failing only past a loose band (round trip p50 1 s, p95 2 s, AI wait
+p95 30 s); `--write-baseline <file>` records a new
 baseline. Event-loop lag has absolute limits instead, since a percentage of a few tens of milliseconds flaps
 (wiz-war-0kc5): the median window p99 fails only when it is over 50 ms and the regression, or over 100 ms; the worst
 window p99 (one GC or scheduling spike) is reported and fails only over 250 ms. Exit 3 means staging isn't running `--tag`.
