@@ -1,9 +1,9 @@
-import { isReplayRecord, matchSchools, packUsesExpansions, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
+import { isReplayRecord, matchSchools, packUsesSchools, replayMatch, viewFor, applyActionMut, type GameState, type ReplayRecord } from '@wizwar/engine';
 import { OFFLINE_MODE } from './offline/mode';
 import { Loading } from './ui';
 import { patternBackground } from './teamPatterns';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { ensureSchools, packSchools, schoolsLoaded } from './expansions';
+import { ensureSchools, schoolsLoaded } from './expansions';
 import { installPackCards } from './packs/matchCards';
 import { MatchRules } from './MatchRules';
 import { Board, colorHex } from './Board';
@@ -84,7 +84,7 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
   }, [source]);
 
   // a match with expansion schools replays once those schools' code is in (wiz-war-pjh.5); a pack's expansion steps too
-  const schools = useMemo(() => [...new Set([...(rec?.config.expansions?.length ? matchSchools(rec.config) : []), ...packSchools(packUsesExpansions(rec?.config.customCards?.pack))])], [rec]);
+  const schools = useMemo(() => [...new Set([...(rec?.config.expansions?.length ? matchSchools(rec.config) : []), ...packUsesSchools(rec?.config.customCards?.pack)])], [rec]);
   const needExp = schools.length > 0;
   // ready when this record's code is in (decided per record: it arrives after the first render)
   const expKey = schools.join(',');

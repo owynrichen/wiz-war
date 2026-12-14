@@ -3,7 +3,21 @@
 import { CARD_DEFS } from '../data.js';
 import { CARD_TYPES, DURATIONS, EXTRA_TRAITS, INLINE_ICONS, RANGES, SCHOOLS, TRAITS } from '../cardSchema.js';
 import { customImpl, IMPLS, slug } from '../registry.js';
-import { abilitiesOf, allSteps, behaviourExpansions, needsV2, needsV3, needsV4, needsV6, rangeOf, requiredInterpreter, type ExpansionStep, validateBlocks, type BlocksBehavior } from './blocks.js';
+import {
+  abilitiesOf,
+  allSteps,
+  behaviourExpansions,
+  behaviourSchools,
+  needsV2,
+  needsV3,
+  needsV4,
+  needsV6,
+  rangeOf,
+  requiredInterpreter,
+  type ExpansionStep,
+  validateBlocks,
+  type BlocksBehavior,
+} from './blocks.js';
 import { noteCustomGlobals } from '../globals.js';
 import { validateFx, type CardFx, type FxLeaves } from './fx.js';
 import type { CardData, CardType, Duration, Range } from '../types.js';
@@ -11,7 +25,7 @@ import type { CardData, CardType, Duration, Range } from '../types.js';
 export const CARD_SCHEMA = 'wizwar-card@1';
 export const PACK_SCHEMA = 'wizwar-pack@1';
 /** Behaviour version: a change that alters what an existing card does bumps it and keeps the old path (plan.md §5). */
-export const INTERPRETER = 8;
+export const INTERPRETER = 9;
 
 export const LIMITS = {
   name: 32,
@@ -328,6 +342,16 @@ export function installCustomCards(cards: CustomCard[]): CardData[] {
     }
     return def;
   });
+}
+
+/** The expansion schools whose code a pack's cards need (wiz-war-bf9s): the client loads these chunks first. */
+export function packUsesSchools(p: { cards?: CustomCard[] } | null | undefined): string[] {
+  const out = new Set<string>();
+  for (const c of p?.cards ?? []) {
+    if (c?.behavior?.kind === 'blocks') for (const x of behaviourSchools(c.behavior)) out.add(x);
+    if (Array.isArray(c?.traits) && c.traits.includes('Relic')) out.add('Mythology');
+  }
+  return [...out];
 }
 
 /** The expansions whose code a pack's cards need (wiz-war-pjh.5): the client loads it before running them. */

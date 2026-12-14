@@ -24,7 +24,7 @@
   "custom.text.push": "Push the target {amount} {n, plural, one {square} other {squares}} away from you.",
   "custom.text.createEdge": "Create a {edge, select, wall {stone wall} other {door}} there. It takes {cracks, plural, one {# crack} other {# cracks}} to destroy.",
   "custom.text.destroyEdge": "Destroy it.{splash, plural, =0 {} other { Each wizard beside it suffers # physical damage.}}",
-  "custom.text.createObject": "Create {kind, select, rosebush {a Rosebush} thornbush {a Thornbush} stone-block {a Stone Block} other {a Dust Cloud}} there.",
+  "custom.text.createObject": "Create {kind, select, rosebush {a Rosebush} thornbush {a Thornbush} stone-block {a Stone Block} boneyard {a Boneyard (entering it costs a die roll of physical damage; destroyed, it hurts everyone in sight)} skull-servant {a Skull Servant (you may cast line-of-sight spells from its square)} other {a Dust Cloud}} there.",
   "custom.text.cancelFrame": "Cancel that spell.",
   "custom.text.status": "{status, select, strength {You grow strong: your physical damage is doubled.} shatter {Your damage shatters walls and objects.} invisible {You turn invisible.} extraAttack {You may attack twice this turn, and move after attacking even when stunned.} featherweight {Damage pushes you away instead of hurting you.} ward {The next attack on you in line of sight is blocked.} shrunk {You shrink: your speed drops by 1, attacks on you miss half the time, and you drop and can't carry a treasure.} other {Attack damage done to you is also done to the attacker.}}",
   "custom.text.if": "If {cond}: {then}",
@@ -88,5 +88,6 @@
   "custom.lifesteal": "{name} drinks {n} life from the blow.",
   "custom.text.ugly": "Every other wizard who sees you and whom you see flees up to 4 squares, by the shortest way out of your sight.",
   "custom.text.toughen": "You take {n} less damage from each hit for {turns, plural, one {# turn} other {# turns}}.",
-  "custom.text.lifesteal": "While carried: physical damage you deal to a wizard heals you as much."
+  "custom.text.lifesteal": "While carried: physical damage you deal to a wizard heals you as much.",
+  "custom.text.createMist": "A cloud of Prismatic Mist fills the target square and the open squares next to it: a wizard entering it rolls on the mist's table."
 }

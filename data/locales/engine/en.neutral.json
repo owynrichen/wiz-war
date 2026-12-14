@@ -18,7 +18,7 @@
   "neutral.fireWater": "Fire and water cancel each other out.",
   "neutral.wallOfFire": "A Wall of Fire roars to life.",
   "neutral.creationAt": "{kind, select, rosebush {A Rosebush} thornbush {A Thornbush} stone-block {A Stone Block} other {A Dust Cloud}} at {pos}",
-  "neutral.creationAppears": "{kind, select, rosebush {A Rosebush} thornbush {A Thornbush} stone-block {A Stone Block} other {A Dust Cloud}} appears.",
+  "neutral.creationAppears": "{kind, select, rosebush {A Rosebush} thornbush {A Thornbush} stone-block {A Stone Block} boneyard {A Boneyard} skull-servant {A Skull Servant} other {A Dust Cloud}} appears.",
   "neutral.placeTraps": "Place 4 trap tokens",
   "neutral.boobyTrapSquares": "Booby Trap: choose {n} empty squares for your face-down trap tokens",
   "neutral.boobyTrapReal": "Booby Trap: which token is the real trap? (the others are blank)",

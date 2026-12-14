@@ -321,6 +321,7 @@ function runSteps(r: Run, steps: Step[]) {
         break;
       }
       case 'createHex':
+      case 'createMist':
       case 'summon':
       case 'swapSectors':
       case 'closeSeam':
@@ -437,7 +438,7 @@ function castVariants(ctx: CastCtx, a: Ability, attack: boolean): Variant[] {
       return owcTargets(ctx, t.range, attack);
     case 'square': {
       const builds = a.steps.some((x) => x.do === 'createObject');
-      const hexes = a.steps.some((x) => x.do === 'createHex');
+      const hexes = a.steps.some((x) => x.do === 'createHex' || x.do === 'createMist');
       if (a.steps.some((x) => x.do === 'summon')) return (EXPANSION_STEP_SQUARES.summon?.(s, ctx.origin) ?? []).map((pos) => v(s, { kind: 'square', pos }));
       return squareTargets(ctx, t.range, (p) => (hexes ? canHexAt(s, p) : builds ? canCreateAt(s, p) : !samePos(p, ctx.origin) && wizardsAt(s, p).length === 0)).map((x) => v(s, x));
     }

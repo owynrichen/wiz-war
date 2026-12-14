@@ -314,5 +314,8 @@
   "workshop.block.do.toughen": "Take less damage",
   "workshop.block.toughen.amount": "Less damage per hit",
   "workshop.block.stat.lifesteal": "Lifesteal (physical damage heals you)",
-  "workshop.issue.relicItem": "only an item can be a relic"
+  "workshop.issue.relicItem": "only an item can be a relic",
+  "workshop.block.do.createMist": "Prismatic Mist (Malefic Curses)",
+  "workshop.block.object.boneyard": "Boneyard (Malefic Curses)",
+  "workshop.block.object.skull-servant": "Skull Servant (Malefic Curses)"
 }

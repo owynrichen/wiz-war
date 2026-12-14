@@ -43,8 +43,3 @@ export const expansionsLoaded = (ids: readonly ExpansionId[] = EXPANSION_IDS) =>
 
 /** Load every school of these expansions (default: every expansion: the Library, rules and card checks). */
 export const ensureExpansions = (ids: readonly ExpansionId[] = EXPANSION_IDS) => ensureSchools(schoolsOf(ids));
-
-/** The schools a player-made card's expansion steps need (wiz-war-pjh.5, wiz-war-hyq5): createHex Hexcraft's hexes;
- * summon the creature system and the creatures (Mythology's and the Drake); the Grimoire steps the Grimoire's rules. */
-const PACK_SCHOOLS: Partial<Record<ExpansionId, string[]>> = { 'malefic-curses': ['Hexcraft'], 'bestial-forces': ['Mythology', 'Draconic'], 'classic-grimoire': ['Grimoire'] };
-export const packSchools = (ids: readonly ExpansionId[]): string[] => ids.flatMap((id) => PACK_SCHOOLS[id] ?? []);

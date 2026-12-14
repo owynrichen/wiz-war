@@ -63,8 +63,9 @@ describe('expansion schools loaded one by one', () => {
 
   it('loads only Hexcraft for a pack with expansion steps', async () => {
     const { core, exp } = await fresh();
-    expect(exp.packSchools(['malefic-curses'])).toEqual(['Hexcraft']);
-    await exp.ensureSchools(exp.packSchools(['malefic-curses']));
+    const pack = { cards: [{ behavior: { kind: 'blocks', cast: { target: { kind: 'square', range: 'los' }, steps: [{ do: 'createHex', hex: 'hex-of-pain' }] } } }] } as never;
+    expect(core.packUsesSchools(pack)).toEqual(['Hexcraft']);
+    await exp.ensureSchools(core.packUsesSchools(pack));
     expect([...core.READY_EXPANSION_SCHOOLS]).toEqual(['Hexcraft']);
     expect(exp.schoolsLoaded(['Hexcraft', 'Alchemy'])).toBe(true);
     expect(exp.expansionsLoaded(['malefic-curses'])).toBe(false);

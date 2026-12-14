@@ -102,6 +102,8 @@ export {
   STEP_SINCE,
   HEX_KINDS,
   SUMMON_KINDS,
+  EXPANSION_OBJECTS,
+  behaviourSchools,
   EXPANSION_STEPS,
   EXPANSION_STATUSES,
   behaviourExpansions,
@@ -175,4 +177,4 @@ export {
   type ClientMessageType,
   type ServerMessageType,
 } from './protocol.js';
-export { packUsesExpansions, CUSTOM_EXTRA_TRAITS } from './custom/schema.js';
+export { packUsesExpansions, packUsesSchools, CUSTOM_EXTRA_TRAITS } from './custom/schema.js';
