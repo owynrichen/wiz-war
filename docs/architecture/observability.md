@@ -97,8 +97,8 @@ names (`wizwar.security.*`, above) and are not repeated here.
 | `wizwar.connection.authenticated` | INFO | `auth` that issued a new guest (`new`, `unknown`, `expired`) | `wizwar.guest.hash`, `wizwar.auth.status`, `wizwar.guest.in_match` |
 | `wizwar.connection.reconnect` | INFO | `auth` with a known token (`ok`, `rotated`) | same |
 | `wizwar.connection.closed` | INFO | socket closed (either side) | `websocket.close.code`, `wizwar.close.reason` (`normal`, `going_away`, `no_status`, `abnormal`, `policy`, `too_big`, `server_error`, `application`, `other`), `wizwar.connection.duration` (s), `wizwar.authenticated`, `wizwar.guest.hash` |
-| `wizwar.match.created` | INFO | lobby created | `wizwar.match.id`, `wizwar.guest.hash` (host), `wizwar.match.seats`, `wizwar.match.ai_fill`, `wizwar.match.side`, `wizwar.match.victory_points`, `wizwar.match.disconnect_policy`, `wizwar.match.turn_seconds`, `wizwar.match.optional_rules` |
-| `wizwar.match.started` | INFO | host started | `wizwar.match.id`, `wizwar.match.players`, `wizwar.match.ai_seats`, `wizwar.match.human_seats` |
+| `wizwar.match.created` | INFO | lobby created | `wizwar.match.id`, `wizwar.guest.hash` (host), `wizwar.match.seats`, `wizwar.match.ai_fill`, `wizwar.match.side`, `wizwar.match.victory_points`, `wizwar.match.disconnect_policy`, `wizwar.match.turn_seconds`, `wizwar.match.optional_rules`, `wizwar.match.expansions`, `wizwar.match.custom_spellbook`, `wizwar.match.deck` |
+| `wizwar.match.started` | INFO | host started | `wizwar.match.id`, `wizwar.match.players`, `wizwar.match.ai_seats`, `wizwar.match.human_seats`, plus the final settings with the same keys as `wizwar.match.created` (the host can change them in the lobby) |
 | `wizwar.match.player_joined` | INFO | a guest took a lobby seat | `wizwar.match.id`, `wizwar.seat.index`, `wizwar.match.status`, `wizwar.guest.hash` |
 | `wizwar.match.player_left` | INFO | `leave`, or a lobby seat freed by a disconnect | same + `wizwar.reason` (`left`, `disconnected`) |
 | `wizwar.match.player_disconnected` | INFO | a seated player's last socket closed during play | same |

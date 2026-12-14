@@ -65,6 +65,8 @@ describe('match lifecycle events (wiz-war-4wk)', () => {
     const match = context.with(trace.setSpan(context.active(), span), () => m.create(a.id, { maxPlayers: 3, aiFill: 'casual', optionalRules: { treasureHunt: true } as any }));
     span.end();
     m.join(b.id, match.id);
+    // options changed in the lobby: the started event carries the final ones (wiz-war-wu30)
+    m.configure(a.id, match.id, { settings: { optionalRules: { refillHand: true, heavyItems: true } } });
     m.start(a.id, match.id, 'seed-1');
     advance(5000);
     m.leave(b.id);
@@ -78,7 +80,15 @@ describe('match lifecycle events (wiz-war-4wk)', () => {
     expect(created.attributes).toMatchObject({ 'wizwar.match.id': match.id, 'wizwar.match.seats': 3, 'wizwar.match.ai_fill': 'casual', 'wizwar.guest.hash': guestHash(a.id) });
 
     expect(named(lines, 'wizwar.match.player_joined')[0].attributes).toMatchObject({ 'wizwar.seat.index': 1, 'wizwar.guest.hash': guestHash(b.id) });
-    expect(named(lines, 'wizwar.match.started')[0].attributes).toMatchObject({ 'wizwar.match.players': 3, 'wizwar.match.ai_seats': 1, 'wizwar.match.human_seats': 2 });
+    expect(named(lines, 'wizwar.match.started')[0].attributes).toMatchObject({
+      'wizwar.match.players': 3,
+      'wizwar.match.ai_seats': 1,
+      'wizwar.match.human_seats': 2,
+      'wizwar.match.optional_rules': ['heavyItems', 'refillHand'],
+      'wizwar.match.expansions': [],
+      'wizwar.match.deck': 'schools',
+      'wizwar.match.custom_spellbook': 'off',
+    });
     expect(named(lines, 'wizwar.match.player_left')[0].attributes).toMatchObject({ 'wizwar.reason': 'left', 'wizwar.match.status': 'playing' });
 
     const ended = named(lines, 'wizwar.match.ended');

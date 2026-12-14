@@ -37,11 +37,20 @@ export default function Rules({ onClose, nav }: { onClose: () => void; nav?: Men
   const phone = usePhone();
   const [searchOpen, setSearchOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+  const [hash, setHash] = useState(() => location.hash);
   useEffect(() => {
-    const onPop = () => setSection(parseRulesPath(location.pathname));
+    const onPop = () => (setSection(parseRulesPath(location.pathname)), setHash(location.hash));
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
+  // a link to one paragraph (/rules/optional#optional-p8, from the match's rules list) scrolls to it
+  useEffect(() => {
+    const el = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (el) {
+      el.scrollIntoView({ block: 'center' });
+      el.focus({ preventScroll: true });
+    }
+  }, [section, hash]);
   const go = (s: RulesSection) => {
     history.pushState(null, '', `/rules/${s}`);
     setSection(s);
@@ -116,7 +125,9 @@ export default function Rules({ onClose, nav }: { onClose: () => void; nav?: Men
       <article className="panel rules-body" aria-live="polite">
         <h2>{sectionTitle(section)}</h2>
         {paragraphs(def).map((p, i) => (
-          <p key={i}>{p}</p>
+          <p key={i} id={`${section}-p${i + 1}`} tabIndex={-1}>
+            {p}
+          </p>
         ))}
         <Suspense fallback={<Loading variant="inline" />}>
           <RulesFigures section={section} />

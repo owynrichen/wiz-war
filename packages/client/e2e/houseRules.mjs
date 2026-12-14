@@ -1,7 +1,8 @@
 // The 9th edition options in the waiting room (specs/018, wiz-war-420k): the host turns Refill to 7, Treasures on the
 // Lair and Attack again after a counter on and off one by one, then the "9th edition feel" preset turns all five of
 // its rules on and off at once; the Classic Grimoire offers its school; the 9th edition deck replaces school choice;
-// axe on the waiting room; a match started with the deck and the preset deals 7 cards.
+// axe on the waiting room; a match started with the deck and the preset deals 7 cards; players and spectators see
+// the match's rules in the Menu panel, each linked to its rules paragraph (wiz-war-wu30).
 // Usage: BASE=http://localhost:3000 node e2e/houseRules.mjs
 import AxeBuilder from '@axe-core/playwright';
 import { chromium } from 'playwright';
@@ -73,8 +74,13 @@ await check('the 9th edition deck replaces school choice and expansions', async 
   await a.getByText(/also turn on the 9th edition feel/).waitFor({ timeout: 10000 });
   if (await box(/^Classic Grimoire/).isEnabled()) throw new Error('expansions stay enabled with the 9th edition deck');
 });
+let invite = null;
 await check('a match with the 9th edition deck and the preset starts with 7 cards', async () => {
   await tick(preset);
+  invite = await a
+    .locator('code', { hasText: '?join=' })
+    .innerText({ timeout: 5000 })
+    .catch(() => null);
   await a.getByRole('button', { name: 'Start match' }).click();
   await a.locator('svg.board').waitFor({ timeout: 30000 });
   // the AI may move first: the human's hand is 7 until their own first draw
@@ -97,6 +103,29 @@ await check('the hand refills to 7 after a discard on later turns, not just the 
     await draw.click();
     await a.waitForFunction(() => document.querySelectorAll('.hand .card').length === 7, null, { timeout: 10000 });
   }
+});
+// the match's rules during play, for players and spectators, each linked to its rules paragraph (wiz-war-wu30)
+const rulesListed = async (page, who) => {
+  const list = page.getByTestId('match-rules');
+  if (!(await list.isVisible().catch(() => false))) await page.locator('.ui-floating[data-panel="menu"] .ui-edgetab').click();
+  await list.waitFor({ timeout: 10000 });
+  for (const n of ['9th edition feel', '9th edition deck']) if (!(await list.getByRole('link', { name: n }).isVisible())) throw new Error(`${who}: "${n}" not listed`);
+  if (await list.getByRole('link', { name: 'Refill to 7' }).count()) throw new Error(`${who}: the preset's rules are listed one by one too`);
+};
+await check('players see the match rules in the Menu panel', () => rulesListed(a, 'player'));
+await check('spectators see the match rules', async () => {
+  if (!invite) throw new Error('no invite link');
+  const sctx = await browser.newContext({ viewport: { width: w, height: h }, ...(phone ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) });
+  const sp = await sctx.newPage();
+  await sp.goto(invite.replace(/^.*\?/, `${base}/?view=2d&`));
+  await sp.locator('svg.board').waitFor({ timeout: 30000 });
+  await rulesListed(sp, 'spectator');
+  await sctx.close();
+});
+await check('a match rule links to its rules paragraph', async () => {
+  await a.getByTestId('match-rules').getByRole('link', { name: '9th edition feel' }).click();
+  await a.waitForURL(/\/rules\/optional#optional-p11$/, { timeout: 10000 });
+  await a.locator('#optional-p11', { hasText: '9th edition feel' }).waitFor({ timeout: 10000 });
 });
 await browser.close();
 if (errors.length) {
