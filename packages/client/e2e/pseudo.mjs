@@ -13,6 +13,22 @@ const maxTurns = Number(process.env.TURNS ?? 12);
 const out = process.env.OUT;
 const [vw, vh] = (process.env.VIEWPORT ?? '1440x900').split('x').map(Number);
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+
+// self-check: the clip scan skips visually hidden text but still catches a visible clipped button
+{
+  const page = await browser.newPage();
+  await page.setContent(
+    `<style>.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style>` +
+      `<fieldset><legend class="sr-only">Ŝçŕéééñ ŕéééåðéŕ ŀéĝéñð ţĥåţ ĩš ŵåý ţóó ŀóñĝ</legend></fieldset>` +
+      `<button style="width:40px;overflow:hidden;white-space:nowrap">Ŵåý ţóó ŀóñĝ ƀûţţóñ ļåƀéļ</button>`,
+  );
+  const hits = (await scan(page, 'self-check')).filter((f) => f.includes('clipped'));
+  await page.close();
+  if (hits.length !== 1 || !hits[0].includes('<button')) {
+    console.error('pseudo-locale soak self-check failed: clip scan should flag only the visible button, got', hits);
+    process.exit(1);
+  }
+}
 const problems = [];
 
 for (const lang of langs) {
