@@ -75,6 +75,10 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   `f.mods.healFor`; a `BEFORE_HIT` hook, which now also gets `{ magical }`, turns magical damage after Shield into
   life) and Power Run (1-4 life, never the last, for as many movement points; life lost, not damage). With all 16
   cards built, Grimoire is in `PLAYABLE_EXPANSION_SCHOOLS` and readies itself, so the lobby offers Classic Grimoire.
+- **Built (wiz-war-420k.13)**: the Library's Classic Grimoire section (`grimoireEntries`: the school, its cards and five
+  rules notes from `rules.classicGrimoire.pN`), its expansion filter, the rules reference section `classicGrimoire`,
+  and a waiting-room check in the `houseRules` e2e. Card illustrations, 3D models and sounds come with `420k.11`;
+  until then the cards draw with their stand-in art.
 - **Planned**: the Bestial Forces Library, rules and tutorial (wiz-war-pjh.1.12); the rules section is a stub.
 
 ## Data and loading

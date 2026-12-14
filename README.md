@@ -216,6 +216,9 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
   waiting room: Uncluttered Minds, Deadly Treasures, Heavy Items, Permanent
   Creations, Treasure Hunters, Refill to 7 (a 7-card start and a refill to 7), Treasures on the Lair, Attack again after a counter, a "9th edition feel" preset that turns on the 9th edition's rules at once, Giant Book of Spells (all schools), and
   Extended Play (3–4 VP).
+- **Classic Grimoire:** an optional expansion of our own, one 16-card school in the spirit of the 9th edition
+  (moving sectors and home bases, seam portals, new walls, Dagger, Drag, Reflection and more), turned on in the
+  waiting room like the other expansions.
 - **Cards:** every card is drawn by the game from its data in your language: painted
   illustration, school seal, range and type icons, traits and the energy value it's worth.
 - **Counterspells:** when you're attacked you respond in steps: pick the counter card, then its

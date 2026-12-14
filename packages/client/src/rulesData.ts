@@ -6,7 +6,7 @@ import './rulesText';
 import { TRAITS } from '@wizwar/engine/src/cardSchema.js';
 
 export type RulesSection =
-  'overview' | 'turn' | 'movement' | 'walls' | 'attacks' | 'spells' | 'energy' | 'durations' | 'treasures' | 'optional' | 'cards' | 'board3d' | 'maleficCurses' | 'bestialForces';
+  'overview' | 'turn' | 'movement' | 'walls' | 'attacks' | 'spells' | 'energy' | 'durations' | 'treasures' | 'optional' | 'cards' | 'board3d' | 'maleficCurses' | 'bestialForces' | 'classicGrimoire';
 
 export interface RulesSectionDef {
   id: RulesSection;
@@ -74,6 +74,16 @@ export const RULES_SECTIONS: RulesSectionDef[] = [
       { section: 'bestial-forces', id: 'spirit-of-the-bear' },
       { section: 'bestial-forces', id: 'mythology-eye-of-horus' },
       { section: 'bestial-forces', id: 'school-mythology' },
+    ],
+  },
+  {
+    id: 'classicGrimoire',
+    paragraphs: 6,
+    see: ['walls', 'attacks', 'optional'],
+    library: [
+      { section: 'classic-grimoire', id: 'school-grimoire' },
+      { section: 'cards', id: 'grimoire-abolish-portals' },
+      { section: 'cards', id: 'grimoire-drag' },
     ],
   },
 ];
