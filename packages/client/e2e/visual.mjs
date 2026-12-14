@@ -43,6 +43,12 @@ async function check(page, name, mask = []) {
     '.menu-portrait canvas',
     ...mask,
   ].map((s) => page.locator(s));
+  // no focus ring in the shot, and the masked boxes measured after layout has settled (wiz-war-j0vx)
+  await page.evaluate(async () => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    await document.fonts.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
   const png = await page.screenshot({ animations: 'disabled', caret: 'hide', mask: masks, maskColor: '#ff00ff' });
   const file = join(snaps, `${name}.webp`);
   const baseline = existsSync(file) && !update ? readFileSync(file).toString('base64') : null;
@@ -271,11 +277,12 @@ async function tutorial(s) {
   await renders(page);
   await settle(page, 1500);
   await still(page, '.guide[data-step]');
-  await check(page, `tutorial-start-${s.name}`, ['.guide-portrait canvas']);
+  await still(page, '.guide-portrait');
+  await check(page, `tutorial-start-${s.name}`, ['.guide-portrait .guide-wizard']);
   await page.locator('.guide-leave').click();
   await page.locator('dialog.ui-dialog[open]').waitFor();
   await settle(page);
-  await check(page, `tutorial-dialog-leave-${s.name}`, ['.guide-portrait canvas']);
+  await check(page, `tutorial-dialog-leave-${s.name}`, ['.guide-portrait .guide-wizard']);
   await ctx.close();
 }
 
