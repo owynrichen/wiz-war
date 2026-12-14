@@ -267,3 +267,103 @@ describe('Classic Grimoire walls, doors and statuses (420k.9)', () => {
     expect(hasLos(s.board, { x: 2, y: 2 }, P(s, 'p1').pos)).toBe(false);
   });
 });
+
+describe('Classic Grimoire items and attacks (420k.10)', () => {
+  const open = () => {
+    const s = setup();
+    s.config.expansions = ['classic-grimoire'];
+    clearWalls(s);
+    s.board.closedSeams = ['we', 'ns'];
+    return s;
+  };
+  const carry = (s: ReturnType<typeof setup>, pid: string, defId: string) => {
+    const c = give(s, pid, defId);
+    const p = P(s, pid);
+    p.hand.splice(p.hand.indexOf(c), 1);
+    p.items.push(c);
+    return c;
+  };
+
+  it('Dagger: punches for 3, or thrown for 3 and dropped in the target square', () => {
+    const s = open();
+    place(s, 'p0', { x: 2, y: 2 });
+    place(s, 'p1', { x: 2, y: 2 });
+    const d = carry(s, 'p0', 'grimoire-dagger');
+    act(s, 'p0', { type: 'punch', target: { kind: 'wizard', playerId: 'p1' } });
+    pass(s);
+    expect(P(s, 'p1').life).toBe(12);
+    const t = open();
+    place(t, 'p0', { x: 2, y: 2 });
+    place(t, 'p1', { x: 5, y: 2 });
+    const d2 = carry(t, 'p0', 'grimoire-dagger');
+    act(t, 'p0', { type: 'useItem', cardId: d2, target: { kind: 'wizard', playerId: 'p1' } });
+    pass(t);
+    expect(P(t, 'p1').life).toBe(12);
+    expect(t.objects.find((o) => o.cardId === d2)?.pos).toEqual({ x: 5, y: 2 });
+    void d;
+  });
+
+  it('Teleport Foe moves the target up to the spell energy', () => {
+    const s = open();
+    place(s, 'p0', { x: 2, y: 2 });
+    place(s, 'p1', { x: 4, y: 2 });
+    const c = give(s, 'p0', 'grimoire-teleport-foe');
+    const opts = listActions(s, 'p0').filter((a) => a.action.type === 'cast' && (a.action as { cardId: string }).cardId === c);
+    expect(opts.length).toBeGreaterThan(0);
+    const far = opts.find((a) => JSON.stringify((a.action as { params?: { to?: unknown } }).params?.to) === JSON.stringify({ x: 4, y: 3 }))!;
+    act(s, 'p0', far.action);
+    pass(s);
+    expect(P(s, 'p1').pos).toEqual({ x: 4, y: 3 });
+    expect(s.turn.attacks).toBe(1);
+  });
+
+  it('Drag pulls a wizard, and a lying treasure home, which then scores', () => {
+    const s = open();
+    place(s, 'p0', { x: 2, y: 2 });
+    place(s, 'p1', { x: 2, y: 5 });
+    const c = give(s, 'p0', 'grimoire-drag');
+    act(s, 'p0', { type: 'cast', cardId: c, target: { kind: 'wizard', playerId: 'p1' } });
+    pass(s);
+    expect(P(s, 'p1').pos).toEqual({ x: 2, y: 4 });
+
+    const t = open();
+    const home = t.board.homes.p0;
+    place(t, 'p0', home);
+    place(t, 'p1', { x: 0, y: 0 });
+    const enemy = t.treasures.filter((x) => x.ownerId === 'p1');
+    enemy[0].pos = { x: home.x, y: home.y + 2 };
+    enemy[1].pos = { ...home };
+    const ownT = t.treasures.find((x) => x.ownerId === 'p0')!;
+    void ownT;
+    const d = give(t, 'p0', 'grimoire-drag');
+    const e2 = give(t, 'p0', 'elemental-energy-4');
+    const tr = enemy[0];
+    act(t, 'p0', { type: 'cast', cardId: d, target: { kind: 'treasure', treasureId: tr.id }, energyCardIds: [e2] });
+    pass(t);
+    expect(tr.pos).toEqual(home);
+    expect(t.winner).toBe('p0');
+  });
+
+  it('Drag cannot pull a carried treasure', () => {
+    const s = open();
+    place(s, 'p0', { x: 2, y: 2 });
+    const t = s.treasures.find((x) => x.ownerId === 'p1')!;
+    t.pos = { x: 2, y: 4 };
+    t.carriedBy = 'p1';
+    const c = give(s, 'p0', 'grimoire-drag');
+    const opts = listActions(s, 'p0').filter((a) => a.action.type === 'cast' && (a.action as { cardId: string }).cardId === c && (a.action as { target: { kind: string } }).target.kind === 'treasure');
+    expect(opts.find((a) => (a.action as { target: { treasureId?: string } }).target.treasureId === t.id)).toBeUndefined();
+  });
+
+  it('Shadowstone heals its carrier by the physical damage they deal', () => {
+    const s = open();
+    place(s, 'p0', { x: 2, y: 2 });
+    place(s, 'p1', { x: 2, y: 2 });
+    P(s, 'p0').life = 10;
+    carry(s, 'p0', 'grimoire-shadowstone');
+    act(s, 'p0', { type: 'punch', target: { kind: 'wizard', playerId: 'p1' } });
+    pass(s);
+    expect(P(s, 'p1').life).toBe(14);
+    expect(P(s, 'p0').life).toBe(11);
+  });
+});

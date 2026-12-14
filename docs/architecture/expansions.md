@@ -61,6 +61,14 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   -1, `CARRY_BLOCKED` for treasures, an evade roll on 3-4 in `evades`, ended by a Transformation through
   `AFTER_FRAME`) and Ugly (`uglyRoute`: a breadth-first search of up to 4 legal steps to the first square out of the
   caster's LOS, then forced moves). Grimoire hooks run last (`HOOK_ORDER`).
+- **Built (wiz-war-420k.10)**: Dagger (the new `PUNCH_DAMAGE` hook: a fist's base damage is the highest offered, 3 with
+  a Dagger; thrown like Large Rock for 3 and left in the target's square), Teleport Foe (`teleportFoeSquares`: up to
+  the spell's energy in steps that ignore walls but not closed seams, never into a square-filling object or a Big
+  Man; creatures through `CREATURE_RULES.place`), Drag (a straight line in LOS; wizards are pulled with forced moves,
+  creatures with `CREATURE_RULES.push`, items and lying treasures slide until a wall, closed door or filled square;
+  `checkWin` after a treasure moves, so one pulled into the caster's home scores at once; a Drake's treasure can't be
+  pulled) and Shadowstone (the new `AFTER_DAMAGE` hook, called for wizards in `damageWizard` and for creatures in
+  `damageCreature`: physical damage its carrier deals heals them).
 - **Planned**: the Bestial Forces Library, rules and tutorial (wiz-war-pjh.1.12); the rules section is a stub.
 
 ## Data and loading

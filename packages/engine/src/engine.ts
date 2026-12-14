@@ -12,6 +12,7 @@ import {
   AFTER_MOVE,
   BEFORE_HIT,
   CARRY_BLOCKED,
+  PUNCH_DAMAGE,
   CAST_ORIGINS,
   CREATURE_RULES,
   ENERGY_OF,
@@ -722,6 +723,7 @@ export function resolvePunch(s: GameState, f: Frame) {
       dmg = rollDie(s, { roller: p.id, purpose: 'punch-werewolf' });
       log(s, 'roll', m('log.werewolfRolls', { name: p.name, n: dmg }), p.id, { value: dmg });
     }
+    if (s.config.expansions) for (const h of PUNCH_DAMAGE) dmg = Math.max(dmg, h(s, p));
     for (let k = itemStat(s, p, 'punchDice'); k > 0; k--) {
       const r = rollDie(s, { roller: p.id, purpose: 'punch-mightstone' });
       log(s, 'roll', m('log.mightstoneAdds', { n: r }), p.id, { value: r });
@@ -742,6 +744,7 @@ export function resolvePunch(s: GameState, f: Frame) {
       dmg = rollDie(s, { roller: p.id, purpose: 'punch-werewolf' });
       log(s, 'roll', m('log.werewolfRolls', { name: p.name, n: dmg }), p.id, { value: dmg });
     }
+    if (s.config.expansions) for (const h of PUNCH_DAMAGE) dmg = Math.max(dmg, h(s, p));
     for (let k = itemStat(s, p, 'punchDice'); k > 0; k--) {
       const r = rollDie(s, { roller: p.id, purpose: 'punch-mightstone' });
       log(s, 'roll', m('log.mightstoneAdds', { n: r }), p.id, { value: r });

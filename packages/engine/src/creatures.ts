@@ -4,7 +4,7 @@
 // when its summon card leaves play. This module is expansion code: it plugs into the core through CREATURE_RULES.
 import { DELTA, getEdge, isAdjacentSquare, onBoard, posKey, samePos, step } from './board.js';
 import { castVariants, hitWizard, newFrame, pushFrame, RuleError } from './engine.js';
-import { addHook, CREATURE_RULES, SQUARES_MOVED } from './hooks.js';
+import { addHook, AFTER_DAMAGE, CREATURE_RULES, SQUARES_MOVED } from './hooks.js';
 import creatureMessages from '../../../data/locales/engine/en.creatures.json';
 import { card, ENGINE_MESSAGES, m, type Msg, type Text } from './msg.js';
 import type { CardImpl, CastCtx, Variant } from './registry.js';
@@ -148,6 +148,7 @@ export function damageCreature(s: GameState, c: Creature, amount: number, info: 
     return 0;
   }
   c.life -= dmg;
+  for (const h of AFTER_DAMAGE) h(s, null, dmg, info);
   log(s, 'creatureDamage', m('creature.suffers', { creature: creatureName(c), n: dmg, life: Math.max(c.life, 0) }), c.controller, { creatureId: c.id, amount: dmg });
   if (c.life <= 0 && !CREATURE_HOOKS.dying.some((h) => h(s, c, info.sourceId))) killCreature(s, c, info.sourceId);
   return dmg;
@@ -497,6 +498,12 @@ addHook(SQUARES_MOVED, 'creatures', (s, mv) => {
 });
 
 Object.assign(CREATURE_RULES, {
+  place: (s: GameState, id: string, pos: Pos) => {
+    const c = creatureById(s, id);
+    if (!c) return;
+    c.pos = { ...pos };
+    creatureEnter(s, c);
+  },
   push: (s: GameState, id: string, dir: Dir, opts: { noDoors?: boolean }) => {
     const c = creatureById(s, id);
     return !!c && forceCreatureStep(s, c, dir, opts);

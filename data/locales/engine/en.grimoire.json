@@ -27,5 +27,13 @@
   "grimoire.shrink.counter": "Shrink out of the way",
   "grimoire.shrink.log": "{name} shrinks to the size of a mouse.",
   "grimoire.ugly.log": "{name} becomes too hideous to look at!",
-  "grimoire.ugly.flee": "{name} flees out of sight."
+  "grimoire.ugly.flee": "{name} flees out of sight.",
+  "grimoire.dagger.throw": "Throw the Dagger at {target}",
+  "grimoire.dagger.lands": "The Dagger falls to the floor.",
+  "grimoire.teleportFoe.variant": "Teleport {target} to {pos}",
+  "grimoire.teleportFoe.log": "{name} is teleported away.",
+  "grimoire.drag.treasure": "Pull the {colour} treasure",
+  "grimoire.drag.log": "{name} is dragged closer.",
+  "grimoire.drag.pulled": "Something is dragged across the floor.",
+  "grimoire.shadowstone.heal": "{name}'s Shadowstone drinks {n} life back."
 }

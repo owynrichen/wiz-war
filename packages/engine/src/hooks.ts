@@ -58,6 +58,11 @@ export const DYING: ((s: GameState, p: PlayerState, killerId: PlayerId | null) =
 /** Fire damage dealt to a wizard or object in this square (Classic Grimoire: it burns away Wall of Shadow). */
 export const FIRE_IN: ((s: GameState, pos: Pos) => void)[] = [];
 
+/** A fist's base damage from items (Classic Grimoire's Dagger: 3); the punch uses the highest. */
+export const PUNCH_DAMAGE: ((s: GameState, p: PlayerState) => number)[] = [];
+/** Damage dealt to a wizard (target id) or a creature (null), after reductions (Classic Grimoire's Shadowstone). */
+export const AFTER_DAMAGE: ((s: GameState, targetId: PlayerId | null, dealt: number, info: { magical: boolean; sourceId: PlayerId | null }) => void)[] = [];
+
 export const CARRY_BLOCKED: ((s: GameState, p: PlayerState, what: 'treasure' | 'relic') => boolean)[] = [];
 
 /** How a sector move (Rotate Sector; later Swap Sectors and Trade Lairs, specs/019) carries squares: which squares
@@ -98,6 +103,8 @@ export const CREATURE_RULES: {
   damage?: (s: GameState, creatureId: string, amount: number, info: { magical: boolean; element?: string; sourceId: PlayerId | null }) => number;
   /** push a creature one square (Classic Grimoire's Wall of Water); false when it can't move */
   push?: (s: GameState, creatureId: string, dir: import('./types.js').Dir, opts: { noDoors?: boolean }) => boolean;
+  /** put a creature on a square, as a teleport (Classic Grimoire's Teleport Foe) */
+  place?: (s: GameState, creatureId: string, pos: Pos) => void;
   squareFree?: (s: GameState, pos: Pos) => boolean;
   /** the frame is a creature's (its attack, or a spell cast through it) and the creature has Strength */
   strong?: (s: GameState, f: Frame) => boolean;
