@@ -53,7 +53,8 @@ const record = (page) =>
       const entry =
         last && last.el === el
           ? last
-          : (window.__dice.push({ el, values: el.getAttribute('data-values'), tumbleMs: parseFloat(el.style.getPropertyValue('--die-tumble')), threeD: false, skip: false, history: [] }), window.__dice.at(-1));
+          : (window.__dice.push({ el, values: el.getAttribute('data-values'), tumbleMs: parseFloat(el.style.getPropertyValue('--die-tumble')), threeD: false, skip: false, history: [] }),
+            window.__dice.at(-1));
       if (entry.history.at(-1)?.[0] !== el.className) entry.history.push([el.className, Math.round(performance.now())]);
       entry.threeD ||= !!el.querySelector('[data-testid="die-3d"]');
       entry.skip ||= !!el.querySelector('.dice-skip');
