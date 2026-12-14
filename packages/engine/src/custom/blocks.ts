@@ -60,7 +60,7 @@ export const SUMMON_KINDS = ['grendel', 'boggart', 'minotaur', 'drake', 'totem-s
 const CREATURE_SCHOOL: Record<(typeof SUMMON_KINDS)[number], string> = { grendel: 'Mythology', boggart: 'Mythology', minotaur: 'Mythology', drake: 'Draconic', 'totem-spirit': 'Totem' };
 export const V1_STATUSES = ['strength', 'shatter', 'invisible'] as const;
 /** Stats a custom item may change while carried (modifiers.ts), and how far. */
-export const ITEM_STATS = { speed: [-1, 2], handLimit: [-2, 2], damageTaken: [-2, 1], spellEnergy: [0, 1], draw: [0, 1], lifesteal: [0, 1] } as const;
+export const ITEM_STATS = { speed: [-1, 2], handLimit: [-2, 2], damageTaken: [-2, 1], spellEnergy: [0, 1], draw: [0, 1], lifesteal: [0, 1], punchDamage: [1, 3] } as const;
 export type ItemStat = keyof typeof ITEM_STATS;
 
 export type Step =
@@ -128,7 +128,9 @@ export type Step =
   /** v8: the caster takes `amount` less damage from each hit while it lasts (as the Bear spirit) */
   | { do: 'toughen'; amount: 1 | 2; tokens: number }
   /** v9: a cloud of Prismatic Mist on the target square and the open squares next to it (Chaos) */
-  | { do: 'createMist' };
+  | { do: 'createMist' }
+  /** v12 (wiz-war-bf9s group 6), item uses: the item itself is thrown and lands on the target's square (as Dagger) */
+  | { do: 'throwSelf' };
 
 export const HEX_KINDS = ['hex-of-pain', 'hex-of-amnesia', 'hex-of-lethargy', 'hex-of-teleportation'] as const;
 /** Steps whose code is an expansion's (loaded on demand in the client), and which expansion. */
@@ -151,7 +153,7 @@ export const EXPANSION_STEPS: Partial<Record<Step['do'], ExpansionStep>> = {
 const STEP_SCHOOL: Partial<Record<Step['do'], string>> = { createHex: 'Hexcraft', createMist: 'Chaos' };
 const SCHOOL_OF: Record<ExpansionStep, string> = { 'malefic-curses': 'Hexcraft', 'bestial-forces': 'Mythology', 'classic-grimoire': 'Grimoire' };
 /** The interpreter each step after v6 needs (wiz-war-bf9s): a pack using one must declare at least that. */
-export const STEP_SINCE: Partial<Record<Step['do'], number>> = { shadowWall: 7, waterWave: 7, unlockDoor: 7, lockDoor: 7, tradeLairs: 7, ugly: 8, toughen: 8, createMist: 9 };
+export const STEP_SINCE: Partial<Record<Step['do'], number>> = { shadowWall: 7, waterWave: 7, unlockDoor: 7, lockDoor: 7, tradeLairs: 7, ugly: 8, toughen: 8, createMist: 9, throwSelf: 12 };
 /** Steps interpreter 6 added. */
 export const V6_STEPS = ['teleportTarget', 'drag', 'lifeForMove', 'rotateSector', 'swapSectors', 'closeSeam', 'openSeams', 'summon', 'reflect', 'healInstead'] as const;
 
@@ -221,6 +223,7 @@ export const STEP_KINDS = [
   'ugly',
   'toughen',
   'createMist',
+  'throwSelf',
 ] as const;
 /** Steps interpreter 3 added. */
 export const V3_STEPS = ['discard', 'moveTarget', 'drop', 'endPhase', 'rollTable'] as const;
@@ -312,6 +315,8 @@ export function stepFits(step: Step['do'], target: TargetSpec['kind']): boolean 
     case 'ugly':
     case 'toughen':
       return target === 'self';
+    case 'throwSelf':
+      return target === 'wizard' || target === 'wizardOrObject' || target === 'square';
   }
 }
 
@@ -555,6 +560,8 @@ export function validateBlocks(b: BlocksBehavior, type: CardType): BlockIssue[] 
     if (!a) continue;
     targetIssues(a.target, `behavior.${name}.target`, name === 'counter', out);
     if (a.target) stepsIssues(a.steps, a.target, `behavior.${name}.steps`, 0, out, name === 'counter');
+    // only a carried item can be thrown
+    if (allSteps(Array.isArray(a.steps) ? a.steps : []).some((x) => x?.do === 'throwSelf')) out.push({ field: `behavior.${name}.steps`, key: 'throwItemOnly' });
     boardIssues(a, `behavior.${name}.steps`, out);
   }
   return out;
@@ -614,6 +621,8 @@ export function requiredInterpreter(b: BlocksBehavior): number {
     }
   // v8: the lifesteal item modifier (as Shadowstone)
   if (b.item?.modifiers?.some((x) => x.stat === 'lifesteal')) n = Math.max(n, 8);
+  // v12: the punch-damage item modifier (as Dagger)
+  if (b.item?.modifiers?.some((x) => x.stat === 'punchDamage')) n = Math.max(n, 12);
   return n;
 }
 

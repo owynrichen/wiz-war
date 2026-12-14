@@ -725,6 +725,8 @@ export function resolvePunch(s: GameState, f: Frame) {
       log(s, 'roll', m('log.werewolfRolls', { name: p.name, n: dmg }), p.id, { value: dmg });
     }
     if (s.config.expansions) for (const h of PUNCH_DAMAGE) dmg = Math.max(dmg, h(s, p));
+    // a player-made item's punch damage (as Dagger: the higher of it and the fist)
+    dmg = Math.max(dmg, itemStat(s, p, 'punchDamage'));
     for (let k = itemStat(s, p, 'punchDice'); k > 0; k--) {
       const r = rollDie(s, { roller: p.id, purpose: 'punch-mightstone' });
       log(s, 'roll', m('log.mightstoneAdds', { n: r }), p.id, { value: r });
@@ -746,6 +748,8 @@ export function resolvePunch(s: GameState, f: Frame) {
       log(s, 'roll', m('log.werewolfRolls', { name: p.name, n: dmg }), p.id, { value: dmg });
     }
     if (s.config.expansions) for (const h of PUNCH_DAMAGE) dmg = Math.max(dmg, h(s, p));
+    // a player-made item's punch damage (as Dagger: the higher of it and the fist)
+    dmg = Math.max(dmg, itemStat(s, p, 'punchDamage'));
     for (let k = itemStat(s, p, 'punchDice'); k > 0; k--) {
       const r = rollDie(s, { roller: p.id, purpose: 'punch-mightstone' });
       log(s, 'roll', m('log.mightstoneAdds', { n: r }), p.id, { value: r });

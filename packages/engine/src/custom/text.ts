@@ -122,6 +122,7 @@ function stepText(st: Step): Msg {
     case 'tradeLairs':
     case 'ugly':
     case 'createMist':
+    case 'throwSelf':
       return m(`custom.text.${st.do}`);
     case 'toughen':
       return m('custom.text.toughen', { n: st.amount, turns: st.tokens });
@@ -146,7 +147,11 @@ export function blocksText(b: BlocksBehavior): Msg[] {
   const item = b.item
     ? [
         ...(b.item.modifiers ?? []).map((x) =>
-          x.stat === 'lifesteal' ? m('custom.text.lifesteal') : m('custom.text.carry', { stat: x.stat, sign: x.add < 0 ? 'minus' : 'plus', n: Math.abs(x.add) }),
+          x.stat === 'lifesteal'
+            ? m('custom.text.lifesteal')
+            : x.stat === 'punchDamage'
+              ? m('custom.text.punchDamage', { n: x.add })
+              : m('custom.text.carry', { stat: x.stat, sign: x.add < 0 ? 'minus' : 'plus', n: Math.abs(x.add) }),
         ),
         ...(b.item.uses ?? []).flatMap((a, i) => [m('custom.text.use', { n: i + 1 }), ...abilityText(a)]),
       ]
