@@ -28,27 +28,32 @@ export const ROLL_LISTENERS: ((ev: RollInfo & { result: number; state: object })
 /** The one die roll of the rules (a d4 here; scripted dice first). Pass who rolls and why. */
 export function rollDie(state: { rng: number; dice?: number[] }, info: RollInfo = { roller: null, purpose: 'roll' }): number {
   let r: number;
+  let first: number | undefined;
   if (state.dice?.length) r = state.dice.shift()!;
   else {
     r = randomInt(state, 4) + 1;
+    const seed = state.rng;
+    const was = r;
     for (const h of ROLL_HOOKS) r = h(state, r);
+    if (state.rng !== seed) first = was;
   }
   for (const l of ROLL_LISTENERS) l({ ...info, result: r, state });
-  dieEvent(state, info, r);
+  dieEvent(state, info, r, first);
   return r;
 }
 
 type LogState = { log?: { seq: number; type: string }[]; seq?: number; turn?: { number: number; active: number }; players?: { id: string }[] };
 
 /** Every roll in the game log as a `die` event ({ value, purpose }, playerId the roller or else the active player),
- * for every client to animate (docs/architecture/dice.md). Presentation only: no rule reads it. */
-function dieEvent(state: object, info: RollInfo, value: number) {
+ * for every client to animate (docs/architecture/dice.md); `rerolled` is the first result when a ROLL_HOOK rerolled it (drew from the RNG). Presentation only: no rule reads it. */
+function dieEvent(state: object, info: RollInfo, value: number, rerolled?: number) {
   const s = state as LogState;
   if (!Array.isArray(s.log) || s.seq === undefined || !s.turn) return;
   const by = info.roller ?? s.players?.[s.turn.active]?.id;
   s.seq += 1;
-  const { text, msg } = both(m('log.dieRoll', { n: value }));
-  s.log.push({ seq: s.seq, turn: s.turn.number, type: 'die', text, ...(msg ? { msg } : {}), ...(by ? { playerId: by } : {}), data: { value, purpose: info.purpose } } as { seq: number; type: string });
+  const { text, msg } = both(rerolled === undefined ? m('log.dieRoll', { n: value }) : m('log.dieReroll', { from: rerolled, n: value }));
+  const data = { value, purpose: info.purpose, ...(rerolled === undefined ? {} : { rerolled }) };
+  s.log.push({ seq: s.seq, turn: s.turn.number, type: 'die', text, ...(msg ? { msg } : {}), ...(by ? { playerId: by } : {}), data } as { seq: number; type: string });
 }
 
 /** The game's `seq` counting only the rules' own events (not the `die` events), for anything that keys on it. */
