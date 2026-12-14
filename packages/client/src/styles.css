@@ -1,5 +1,10 @@
 :root {
   /* design tokens */
+  /* the field surface: text boxes, dropdowns, segmented controls and chips share it (wiz-war-eybg) */
+  --ui-ctl-rim: var(--ui-gold-dark);
+  --ui-ctl-fill: var(--ui-parchment);
+  --ui-ctl-well: linear-gradient(to bottom, var(--ui-parchment-2), var(--ui-parchment) 40%);
+  --ui-ctl-inset: inset 0 1px 3px var(--ui-shadow-colour);
   --bg: var(--ui-parchment);
   --panel: var(--ui-parchment);
   --panel-2: var(--ui-parchment-2);
@@ -78,7 +83,7 @@ button.small,
 }
 /* the painted look is in ui/controls.css (zero specificity, after the first screen) */
 :where(input, select) {
-  background: var(--ui-parchment-2);
+  background: var(--ui-ctl-well);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 6px 8px;
@@ -342,8 +347,8 @@ label.file input {
 /* off chips sit on the same well as the text boxes and dropdowns beside them (wiz-war-eybg); :root outranks the
    screens' plain button rules, the in-game panel tabs (controls.css) outrank this */
 :root .chip:not(.on, [aria-pressed='true']) {
-  background: var(--ui-ctl-well, var(--ui-parchment-2));
-  border: 1px solid var(--ui-ctl-rim, var(--ui-gold-dark));
+  background: var(--ui-ctl-well);
+  border: 1px solid var(--ui-ctl-rim);
   color: var(--ui-ink);
 }
 :root .chip:not(.on, [aria-pressed='true']):hover:not(:disabled) {
