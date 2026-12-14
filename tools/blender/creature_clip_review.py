@@ -1,6 +1,7 @@
 # Review renders for the Mythology creatures' clips (wiz-war-pjh.1.21 stage 3): for each creature on its own and each
 # of its clips, every frame from the front and at three-quarters into review/art/mythology/stage3/frames/<kind>-<clip>-<view>/
-# (the Mac joins them into MP4s). Run on source/mythology-rigged.blend. Settings: KINDS, STAGE.
+# (the Mac joins them into MP4s). Run on source/mythology-rigged.blend. Settings: KINDS, STAGE; REVIEW_OFFSET and
+# REVIEW_OUT for other creatures (bf_review.py).
 import math
 import os
 
@@ -9,9 +10,9 @@ from mathutils import Vector
 
 SHARE = globals().get("SHARE", "Y:/wiz-war-art")
 STAGE = globals().get("STAGE", "stage3")
-OFFSET = {"grendel": -1.6, "genie": -0.55, "boggart": 0.45, "minotaur": 1.4}
+OFFSET = globals().get("REVIEW_OFFSET", {"grendel": -1.6, "genie": -0.55, "boggart": 0.45, "minotaur": 1.4})
 KINDS = globals().get("REVIEW_KINDS", globals().get("KINDS", list(OFFSET)))
-OUT = f"{SHARE}/review/art/mythology/{STAGE}/frames"
+OUT = globals().get("REVIEW_OUT", f"{SHARE}/review/art/mythology/{STAGE}/frames")
 sc = bpy.context.scene
 sc.render.engine = "BLENDER_EEVEE"
 sc.render.fps = 30
@@ -31,12 +32,14 @@ result = {}
 for kind in KINDS:
     x = OFFSET[kind]
     for c in bpy.data.collections:
-        if c.name.startswith(("creature-", "relic-", "ref-")):
+        if c.name.startswith(("creature-", "relic-", "ref-", "spirit-")):
             c.hide_render = c.name != f"creature-{kind}"
     rig = bpy.data.objects[f"creature-{kind}-rig"]
     aim = Vector((x, 0, 0.38))
     done = []
     for t in rig.animation_data.nla_tracks:
+        if t.name == "punch":  # the same action as attack
+            continue
         act = t.strips[0].action
         rig.animation_data.action = act
         f0, f1 = int(act.frame_range[0]), int(act.frame_range[1])
