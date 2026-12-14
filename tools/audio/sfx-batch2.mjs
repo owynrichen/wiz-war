@@ -189,7 +189,7 @@ export const CREATURES = [
   'cast-mythology',
   'astrolabe-reroll',
 ];
-/** Classic Grimoire sounds (wiz-war-420k.11), for sheet sfx-grimoire once they're picked */
+/** Classic Grimoire sounds (wiz-war-420k.11, sheet sfx-grimoire) */
 export const GRIMOIRE = [
   'cast-grimoire',
   'lair-whoosh',
@@ -240,5 +240,6 @@ export const SHEETS2 = {
   },
   'sfx-curses': { bus: 'sfx', channels: 1, sprites: Object.fromEntries(CURSES.map((id) => [id, saSprite(id, undefined, LOUD[id])])) },
   'sfx-creatures': { bus: 'sfx', channels: 1, sprites: Object.fromEntries(CREATURES.map((id) => [id, saSprite(id, undefined, LOUD[id])])) },
+  'sfx-grimoire': { bus: 'sfx', channels: 1, sprites: Object.fromEntries(GRIMOIRE.map((id) => [id, saSprite(id, undefined, LOUD[id])])) },
   'sfx-ambience': { bus: 'ambience', channels: 1, sprites: Object.fromEntries(['fog-loop', 'flood-loop', 'fire-wall-loop', 'flies-loop'].map((id) => [id, saSprite(id)])) },
 };

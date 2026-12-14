@@ -139,6 +139,12 @@ went to 24 MB for it, Owyn 2026-12-13): the school's cast swell `cast-mythology`
 Astrolabe's reroll plays the die's tumble and then `astrolabe-reroll`, its gears whirring into a chime (a `die` event
 with `rerolled`, wiz-war-ca86). Review page: `review/art/mythology/sounds.html`.
 
+Classic Grimoire (wiz-war-420k.11) adds the sheet `sfx-grimoire` (`GRIMOIRE` in `sfx-batch2.mjs`): the school's swell
+`cast-grimoire`, and its cards' own sounds after it through `CARD_SOUND` (`lair-whoosh`, `seam-slam`, `portal-chime`,
+`wave-crash`, `shadow-hiss`, `lock-clank`, `shrink-zip`, `ugly-shriek`, `chain-rattle`, `mirror-chime`, `power-run`;
+Swap Sectors plays `rotate`, Teleport Foe `teleport`, Heal `heal`). Throwing the Dagger plays `dagger-throw`. Review
+page: `review/art/grimoire/sounds.html`.
+
 Player-made cards (specs/016-workshop-improvements WS-2) pick their sounds by id from the library: a cast sound from
 `CAST_SOUNDS` (`castSound` plays it instead of the school's swell) and an impact sound from `IMPACT_SOUNDS` or `none`
 (`effectCues` plays it where the effect lands, or nothing). The lists live in the engine (`custom/fx.ts`), so packs carry

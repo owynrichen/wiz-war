@@ -75,6 +75,7 @@
         "sfx-creatures",
         "sfx-curses",
         "sfx-effects",
+        "sfx-grimoire",
         "sfx-spells"
       ]
     },

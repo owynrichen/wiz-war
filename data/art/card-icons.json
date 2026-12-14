@@ -72,7 +72,9 @@
   "school-grimoire": {
    "kind": "school",
    "key": "Grimoire",
-   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing an old leather-bound spellbook lying open with a gold clasp and a ribbon bookmark, glowing parchment pages, on deep olive green."
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing an old leather-bound spellbook lying open with a gold clasp and a ribbon bookmark, glowing parchment pages, on deep olive green.",
+   "pick": "518341254126",
+   "approval": { "by": "Owyn Richen", "date": "2026-12-14", "notes": "Classic Grimoire school seal (wiz-war-420k.11)." }
   },
   "type-attack": {
    "kind": "type",

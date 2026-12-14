@@ -117,6 +117,16 @@
         "m4a": "assets/audio/sfx-creatures.m4a"
       },
       "offsets": "assets/audio/sfx-creatures.json"
+    },
+    "sfx-grimoire": {
+      "bus": "sfx",
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): cast-grimoire (seed 8808), lair-whoosh (seed 7707), seam-slam (seed 8808), portal-chime (seed 8808), wave-crash (seed 8808), shadow-hiss (seed 7707), lock-clank (seed 8808), shrink-zip (seed 8808), ugly-shriek (seed 9909), dagger-throw (seed 7707), chain-rattle (seed 9909), mirror-chime (seed 9909), power-run (seed 8808); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
+      "source": "Stable Audio Open 1.0 (Stability AI Community License)",
+      "files": {
+        "webm": "assets/audio/sfx-grimoire.webm",
+        "m4a": "assets/audio/sfx-grimoire.m4a"
+      },
+      "offsets": "assets/audio/sfx-grimoire.json"
     }
   },
   "music": {
