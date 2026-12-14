@@ -128,6 +128,15 @@ describe('turn timer', () => {
     expect(p.hand.length).toBeLessThanOrEqual(7);
   });
 
+  it('drops a prompt answer that arrives after the prompt closed, without an error (wiz-war-8sg)', () => {
+    const h = humanTurn();
+    const seq = h.match.state!.seq;
+    expect(() => h.m.action(h.g.id, h.match.id, { type: 'respond', cardId: null })).not.toThrow();
+    expect(() => h.m.action(h.g.id, h.match.id, { type: 'choose', optionIds: [] })).not.toThrow();
+    expect(h.match.state!.seq).toBe(seq);
+    expect(h.match.actions.at(-1)?.action.type).not.toBe('respond');
+  });
+
   it('can be disabled', () => {
     const h = humanTurn({ turnSeconds: 0 });
     const turn = h.match.state!.turn.number;

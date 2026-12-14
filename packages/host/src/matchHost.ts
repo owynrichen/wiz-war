@@ -1137,6 +1137,9 @@ export class MatchHost {
     if (m.status !== 'playing' || !m.state) throw new RuleError(msg('server.the-match-is-not-in-progress'));
     const idx = m.seats.findIndex((s) => s.kind === 'human' && s.guestId === guestId);
     if (idx < 0) throw new RuleError(msg('server.you-are-not-seated-in-this-match'));
+    // an answer to a prompt that closed while it was on its way (its window ran out, or an earlier tap answered it):
+    // the player's screen already gets the new state, so it is dropped rather than shown as an error (wiz-war-8sg)
+    if ((action.type === 'respond' || action.type === 'choose') && m.state.pending[0]?.playerId !== `s${idx}`) return;
     this.apply(m, `s${idx}`, action);
     if (m.timeouts) m.timeouts[`s${idx}`] = 0;
   }
