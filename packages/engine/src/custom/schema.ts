@@ -25,7 +25,7 @@ import type { CardData, CardType, Duration, Range } from '../types.js';
 export const CARD_SCHEMA = 'wizwar-card@1';
 export const PACK_SCHEMA = 'wizwar-pack@1';
 /** Behaviour version: a change that alters what an existing card does bumps it and keeps the old path (plan.md §5). */
-export const INTERPRETER = 9;
+export const INTERPRETER = 10;
 
 export const LIMITS = {
   name: 32,
@@ -127,6 +127,10 @@ export interface CustomIssue {
 
 /** Traits a player-made card may take beyond the base list: Relic (v8; the one-relic rule is Bestial Forces' code). */
 export const CUSTOM_EXTRA_TRAITS = EXTRA_TRAITS;
+/** Types an attack may add (v10, wiz-war-bf9s group 4): creatureAttack - cast through a creature you control as its
+ * attack (Bestial Forces' rule, creatures.ts castVia). */
+export const CUSTOM_EXTRA_TYPES = ['creatureAttack'] as const;
+const isCreatureAttack = (c: CustomCard | undefined) => Array.isArray(c?.types) && (c.types as string[]).includes('creatureAttack');
 
 export const CUSTOM_ID = /^u-[a-z0-9]{10}$/;
 
@@ -192,7 +196,7 @@ export function validateCustomCard(c: CustomCard): CustomIssue[] {
   need(c.look && isIn(SCHOOLS, c.look.school), 'look.school', 'school');
   need(c.look && typeof c.look.illustration === 'string' && c.look.illustration.length > 0 && c.look.illustration.length <= 64, 'look.illustration', 'illustration');
   need(isIn(CARD_TYPES, c.type), 'type', 'type');
-  need(Array.isArray(c.types) && c.types.length > 0 && c.types.every((t) => isIn(CARD_TYPES, t)) && c.types.includes(c.type), 'types', 'types');
+  need(Array.isArray(c.types) && c.types.length > 0 && c.types.every((t) => isIn(CARD_TYPES, t) || (c.type === 'attack' && isIn(CUSTOM_EXTRA_TYPES, t))) && c.types.includes(c.type), 'types', 'types');
   const energy = c.type === 'energy';
   need(energy ? c.range === null : isIn(RANGES, c.range), 'range', 'range');
   need(Array.isArray(c.ranges) && c.ranges.every((r) => isIn(RANGES, r)) && (energy ? c.ranges.length === 0 : c.ranges.includes(c.range as never)), 'ranges', 'range');
@@ -294,6 +298,7 @@ export function validatePack(p: CustomPack): CustomIssue[] {
   // and one written for interpreter 5 can't use the expansion and Classic Grimoire steps of interpreter 6 (wiz-war-hyq5)
   cards.forEach((c, i) => need(!(p.interpreter < 6 && c?.behavior?.kind === 'blocks' && needsV6(c.behavior)), `cards.${i}.behavior`, 'interpreter'));
   cards.forEach((c, i) => need(!(p.interpreter < 8 && Array.isArray(c?.traits) && c.traits.includes('Relic')), `cards.${i}.traits`, 'interpreter'));
+  cards.forEach((c, i) => need(!(p.interpreter < 10 && isCreatureAttack(c)), `cards.${i}.types`, 'interpreter'));
   // later steps each name the interpreter they came with (STEP_SINCE)
   cards.forEach((c, i) => need(!(c?.behavior?.kind === 'blocks' && requiredInterpreter(c.behavior) > p.interpreter), `cards.${i}.behavior`, 'interpreter'));
   need(new TextEncoder().encode(JSON.stringify(p)).length <= LIMITS.packBytes, 'pack', 'tooBig');
@@ -349,7 +354,7 @@ export function packUsesSchools(p: { cards?: CustomCard[] } | null | undefined):
   const out = new Set<string>();
   for (const c of p?.cards ?? []) {
     if (c?.behavior?.kind === 'blocks') for (const x of behaviourSchools(c.behavior)) out.add(x);
-    if (Array.isArray(c?.traits) && c.traits.includes('Relic')) out.add('Mythology');
+    if ((Array.isArray(c?.traits) && c.traits.includes('Relic')) || isCreatureAttack(c)) out.add('Mythology');
   }
   return [...out];
 }
@@ -359,7 +364,7 @@ export function packUsesExpansions(p: { cards?: CustomCard[] } | null | undefine
   const out = new Set<ExpansionStep>();
   for (const c of p?.cards ?? []) {
     if (c?.behavior?.kind === 'blocks') for (const e of behaviourExpansions(c.behavior)) out.add(e);
-    if (Array.isArray(c?.traits) && c.traits.includes('Relic')) out.add('bestial-forces');
+    if ((Array.isArray(c?.traits) && c.traits.includes('Relic')) || isCreatureAttack(c)) out.add('bestial-forces');
   }
   return [...out];
 }

@@ -103,6 +103,7 @@ export {
   HEX_KINDS,
   SUMMON_KINDS,
   EXPANSION_OBJECTS,
+  SPIRIT_OBJECTS,
   behaviourSchools,
   EXPANSION_STEPS,
   EXPANSION_STATUSES,
@@ -177,4 +178,4 @@ export {
   type ClientMessageType,
   type ServerMessageType,
 } from './protocol.js';
-export { packUsesExpansions, packUsesSchools, CUSTOM_EXTRA_TRAITS } from './custom/schema.js';
+export { packUsesExpansions, packUsesSchools, CUSTOM_EXTRA_TRAITS, CUSTOM_EXTRA_TYPES } from './custom/schema.js';

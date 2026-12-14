@@ -382,6 +382,16 @@ function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard;
                 {traitName(x)}
               </label>
             ))}
+            {card.type === 'attack' && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={(card.types as string[]).includes('creatureAttack')}
+                  onChange={(e) => set({ types: (e.target.checked ? ['attack', 'creatureAttack'] : ['attack']) as CustomCard['types'] })}
+                />{' '}
+                {t('workshop.field.creatureAttack')}
+              </label>
+            )}
           </fieldset>
           <Suspense fallback={<Loading variant="inline" label={t('workshop.block.loading')} />}>
             {blocks.cast && <AbilityEditor ability={blocks.cast} counter={false} onChange={(cast) => onChange(withBehavior(card, { ...blocks, cast }))} />}

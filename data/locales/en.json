@@ -8,7 +8,8 @@
       "counter": "Counter",
       "neutral": "Neutral",
       "item": "Item",
-      "energy": "Energy"
+      "energy": "Energy",
+      "creatureAttack": "Creature Attack"
     },
     "range": {
       "caster": "Caster",

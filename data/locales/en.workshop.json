@@ -298,7 +298,7 @@
   "workshop.block.teleport.distance": "Up to this many squares",
   "workshop.block.lifeForMove.amount": "Life traded",
   "workshop.block.creature": "Creature",
-  "workshop.issue.summonAdjacent": "a creature is summoned next to you: use the adjacent range",
+  "workshop.issue.summonAdjacent": "a creature or Totem spirit appears next to you: use the adjacent range",
   "workshop.issue.reflectTargetsMe": "reflection answers a spell that affects you",
   "workshop.needsExpansion": "Uses {list}: matches with this card turn those rules on.",
   "workshop.block.creature.grendel": "Grendel",
@@ -317,5 +317,13 @@
   "workshop.issue.relicItem": "only an item can be a relic",
   "workshop.block.do.createMist": "Prismatic Mist (Malefic Curses)",
   "workshop.block.object.boneyard": "Boneyard (Malefic Curses)",
-  "workshop.block.object.skull-servant": "Skull Servant (Malefic Curses)"
+  "workshop.block.object.skull-servant": "Skull Servant (Malefic Curses)",
+  "workshop.block.object.spirit-of-the-bear": "Spirit of the Bear (Bestial Forces)",
+  "workshop.block.object.spirit-of-the-cat": "Spirit of the Cat (Bestial Forces)",
+  "workshop.block.object.spirit-of-the-owl": "Spirit of the Owl (Bestial Forces)",
+  "workshop.block.object.spirit-of-the-raven": "Spirit of the Raven (Bestial Forces)",
+  "workshop.block.object.spirit-of-the-serpent": "Spirit of the Serpent (Bestial Forces)",
+  "workshop.block.object.spirit-of-the-wolf": "Spirit of the Wolf (Bestial Forces)",
+  "workshop.block.creature.totem-spirit": "Totem Spirit",
+  "workshop.field.creatureAttack": "Also a creature attack (cast through a creature you control; Bestial Forces)"
 }
