@@ -17,13 +17,34 @@ const check = async (what, fn) => {
   try {
     await fn();
   } catch (e) {
-    errors.push(`${what}: ${String(e.message).split('\n')[0]}`);
+    const lines = String(e.message).split('\n');
+    const blocker = lines.filter((l) => /intercepts pointer events|not visible|not stable/.test(l)).slice(-1);
+    errors.push(`${what}: ${[lines[0], ...blocker].join(' ').trim()}`);
   }
 };
 // controlled inputs change when the server echoes the setting: click, then wait for the state
 const tick = async (loc, on = true) => {
   if ((await loc.isChecked()) !== on) await loc.click();
   await loc.page().waitForFunction(([el, want]) => el.checked === want, [await loc.elementHandle(), on], { timeout: 10000 });
+};
+
+// the AI may attack us on its turn: pass any counter prompt so it doesn't cover the screen, then click
+const clickPast = async (page, loc, ms = 30000) => {
+  const pass = page.locator('.overlay .prompt').getByRole('button', { name: /^Pass/ });
+  const end = Date.now() + ms;
+  for (;;) {
+    if (await pass.isVisible().catch(() => false)) await pass.click().catch(() => {});
+    else if (await loc.isEnabled({ timeout: 500 }).catch(() => false)) {
+      if (
+        await loc.click({ timeout: 2000 }).then(
+          () => true,
+          () => false,
+        )
+      )
+        return;
+    } else await page.waitForTimeout(250);
+    if (Date.now() > end) return loc.click({ timeout: 1000 });
+  }
 };
 
 const NEW = [/^Refill to 7/, /^Treasures on the Lair/, /^Attack again after a counter/];
@@ -86,28 +107,10 @@ await check('a match with the 9th edition deck and the preset starts with 7 card
   // the AI may move first: the human's hand is 7 until their own first draw
   await a.waitForFunction(() => document.querySelectorAll('.hand .card').length === 7, null, { timeout: 15000 });
 });
-await check('the hand refills to 7 after a discard on later turns, not just the opening deal (wiz-war-qwx6)', async () => {
-  for (const [turn, k] of [
-    [1, 3],
-    [2, 2],
-  ]) {
-    await a.getByRole('button', { name: 'End Move & Cast' }).click({ timeout: 60000 });
-    const bar = a.locator('.action-bar.discard-draw');
-    await bar.waitFor({ timeout: 15000 });
-    const cards = a.locator('.hand .card');
-    for (let i = 0; i < k; i++) await cards.nth(i).click();
-    await bar.getByRole('button', { name: `Discard ${k}` }).click();
-    await a.waitForFunction((n) => document.querySelectorAll('.hand .card').length === n, 7 - k, { timeout: 10000 });
-    const draw = bar.getByRole('button', { name: new RegExp(`^Draw ${k} card`) });
-    if (!(await draw.isVisible())) throw new Error(`turn ${turn}: no "Draw ${k}" refill offered`);
-    await draw.click();
-    await a.waitForFunction(() => document.querySelectorAll('.hand .card').length === 7, null, { timeout: 10000 });
-  }
-});
 // the match's rules during play, for players and spectators, each linked to its rules paragraph (wiz-war-wu30)
 const rulesListed = async (page, who) => {
   const list = page.getByTestId('match-rules');
-  if (!(await list.isVisible().catch(() => false))) await page.locator('.ui-floating[data-panel="menu"] .ui-edgetab').click();
+  if (!(await list.isVisible().catch(() => false))) await clickPast(page, page.locator('.ui-floating[data-panel="menu"] .ui-edgetab'));
   await list.waitFor({ timeout: 10000 });
   for (const n of ['9th edition feel', '9th edition deck']) if (!(await list.getByRole('link', { name: n }).isVisible())) throw new Error(`${who}: "${n}" not listed`);
   if (await list.getByRole('link', { name: 'Refill to 7' }).count()) throw new Error(`${who}: the preset's rules are listed one by one too`);
@@ -123,9 +126,30 @@ await check('spectators see the match rules', async () => {
   await sctx.close();
 });
 await check('a match rule links to its rules paragraph', async () => {
-  await a.getByTestId('match-rules').getByRole('link', { name: '9th edition feel' }).click();
+  await clickPast(a, a.getByTestId('match-rules').getByRole('link', { name: '9th edition feel' }));
   await a.waitForURL(/\/rules\/optional#optional-p11$/, { timeout: 10000 });
   await a.locator('#optional-p11', { hasText: '9th edition feel' }).waitFor({ timeout: 10000 });
+  await a.goBack();
+  await a.locator('.rules-body').waitFor({ state: 'detached', timeout: 10000 });
+  if (await a.getByTestId('match-rules').isVisible()) await clickPast(a, a.locator('.ui-floating[data-panel="menu"] .ui-edgetab'));
+});
+await check('the hand refills to 7 after a discard on later turns, not just the opening deal (wiz-war-qwx6)', async () => {
+  for (const [turn, k] of [
+    [1, 3],
+    [2, 2],
+  ]) {
+    await clickPast(a, a.getByRole('button', { name: 'End Move & Cast' }), 90000);
+    const bar = a.locator('.action-bar.discard-draw');
+    await bar.waitFor({ timeout: 15000 });
+    const cards = a.locator('.hand .card');
+    for (let i = 0; i < k; i++) await cards.nth(i).click();
+    await bar.getByRole('button', { name: `Discard ${k}` }).click();
+    await a.waitForFunction((n) => document.querySelectorAll('.hand .card').length === n, 7 - k, { timeout: 10000 });
+    const draw = bar.getByRole('button', { name: new RegExp(`^Draw ${k} card`) });
+    if (!(await draw.isVisible())) throw new Error(`turn ${turn}: no "Draw ${k}" refill offered`);
+    await draw.click();
+    await a.waitForFunction(() => document.querySelectorAll('.hand .card').length === 7, null, { timeout: 10000 });
+  }
 });
 await browser.close();
 if (errors.length) {
