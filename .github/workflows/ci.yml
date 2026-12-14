@@ -485,7 +485,9 @@ jobs:
   # Every main image goes to staging: force-push main's commit plus one commit setting the image in overlays/staging
   # to the staging-deploy branch, which the wizwar-staging Argo CD app tracks (main stays free of bump commits, and
   # GITHUB_TOKEN pushes start no workflows). Its PostSync gate posts `staging/e2e` on the commit, which promote.yml
-  # requires. Only main HEAD's run deploys, so an older run finishing late can't roll staging back.
+  # requires. A run deploys when staging's commit is an ancestor of its own, so an older run finishing late can't roll
+  # staging back, and a newer main commit whose run builds no image (docs only, or a failed e2e) doesn't leave staging
+  # on an older image (wiz-war-b84b). Its `deployed` output gates staging-e2e.
   # docs/architecture/deploy-selfhosted.md#staging
   staging-bump:
     name: deploy image to staging
@@ -497,15 +499,24 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write
+    outputs:
+      deployed: ${{ steps.push.outputs.deployed }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Push the staging-deploy branch
+        id: push
         env:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
-            echo "main has moved past $GITHUB_SHA: its own run deploys staging"; exit 0
+          # staging-deploy is main's commit plus the bump commit: its parent is the commit staging runs
+          if git fetch -q origin staging-deploy && deployed="$(git rev-parse FETCH_HEAD~1)"; then
+            if [ "$deployed" = "$GITHUB_SHA" ]; then echo "staging already runs $GITHUB_SHA"; echo "deployed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            if ! git merge-base --is-ancestor "$deployed" "$GITHUB_SHA"; then
+              echo "staging runs ${deployed::7}, newer than $GITHUB_SHA: not rolling it back"; exit 0
+            fi
           fi
           tag="${VERSION//+/-}"
           f=deploy/k8s/overlays/staging/kustomization.yaml
@@ -515,6 +526,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -qam "staging: wizwar $tag [skip ci]"
           git push --force origin HEAD:refs/heads/staging-deploy
+          echo "deployed=true" >> "$GITHUB_OUTPUT"
           echo "### Staging: \`$tag\` (${GITHUB_SHA::7}); staging-e2e posts \`staging/e2e\` on the commit" >> "$GITHUB_STEP_SUMMARY"
 
   # The staging gate through the public path (Cloudflare, the tunnel, Traefik): waits for Argo CD to roll the image
@@ -524,7 +536,7 @@ jobs:
   staging-e2e:
     name: staging smoke + e2e (public host)
     needs: [build, staging-bump]
-    if: needs.staging-bump.result == 'success'
+    if: needs.staging-bump.outputs.deployed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
