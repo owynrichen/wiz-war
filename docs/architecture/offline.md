@@ -1,6 +1,6 @@
 # Offline play
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-14
 
 **Status: approved 2026-12-12; phases 1 (the shared `MatchHost`), 2 (the in-browser host), 3 (the service worker and install), 4 (packs, saves, replays, vs AI offline), 5 (pass-and-play), 6 (mobile: eviction notice, iOS offline smoke) and 7 (offline UI, outbox, shared results) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
 How Wiz-War plays with no network: one match host shared by the server and the browser, a service worker and offline
@@ -89,7 +89,9 @@ AI) and `playOfflineShort` (WebKit as an iPhone) play through the real worker.
   icons and manifest, and every `/static/*` file (about 5.8 MB: scripts, styles, fonts, the UI kit). The server sends
   `/sw.js` with `no-cache` (`cacheControl`), so the browser checks for a new one on every visit.
 - **Routes**: the precache answers its own files (hashed `/static/*` are their own revision); page navigations go to
-  the network first (4 s timeout) and fall back to the precached `index.html`; `/assets/*` is served from a downloaded
+  the network first (4 s timeout) and fall back to the precached `index.html` (the navigation route is registered
+  before the precache, whose own match for `/` would otherwise answer every navigation with the old shell, so a
+  reload never reached a new build: wiz-war-up9h); `/assets/*` is served from a downloaded
   pack's cache when one has the exact URL (versioned `?v=` art, so it's the same file), else the network, else a
   plain network error; `version.json` network first. `/api/*`, `/ws` and everything else have no route: the network
   only, never cached.
@@ -98,15 +100,18 @@ AI) and `playOfflineShort` (WebKit as an iPhone) play through the real worker.
   session), so the e2e suites that mock requests with `page.route` still see every request.
 - **Updates**: a new worker installs in the background and waits. The existing "A new version of Wiz-War is available
   – Reload" banner also shows for a waiting worker, on menus only (never mid-game); Reload sends it `SKIP_WAITING`,
-  reloads on `controllerchange` (or after 3 s). Until then the old worker serves the old shell, so an open page never
-  mixes builds.
+  reloads on `controllerchange` (or after 3 s). Online, a reload always gets the newest `index.html` from the network;
+  its hashed files aren't in the old worker's precache, so they come from the network too and builds never mix.
 - **Stale tabs** (wiz-war-ew3u, `packages/client/src/appUpdate.ts`): the same update path also covers a tab left open
   across a deploy. A new build is noticed from the `welcome` message's `clientVersion`, a `/api/version` poll (every
   5 min and when the tab comes back into view; not in offline mode) and failed code-chunk loads (`vite:preloadError`,
   dynamic-import rejections). Noticing one also asks the service worker to check for its update. On menus it is the
   banner above; in a match the "Wiz-War was updated" dialog waits for a safe point (not this player's turn, no
   decision of theirs pending; "After this game" hides it until the menus), except a lost chunk, which can't wait.
-  Reload goes through `reloadForUpdate`, and the match resumes through the reconnect.
+  Reload goes through `reloadForUpdate`, and the match resumes through the reconnect. Each prompt is logged
+  (`app.update` warn with the reason and chunk URL, `app.update_prompt` counter); the reason and build are kept in
+  `sessionStorage` across the reload, and if the reloaded page is the same build hitting the same reason (and chunk)
+  it logs `app.update-loop` instead of prompting again (wiz-war-up9h).
 - **CSP** (`SECURITY_HEADERS`): `worker-src 'self'` and `manifest-src 'self'` added; no inline scripts.
 - **Install** (`OfflineSettings.tsx`, Settings → Offline play): Chrome, Edge and Android get the browser's prompt
   (`beforeinstallprompt`, kept from page load); iOS gets the "Share, then Add to Home Screen" hint and why it matters

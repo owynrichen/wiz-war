@@ -1,6 +1,7 @@
 // The installable app (specs/017-offline-play): registers the service worker (src/sw.ts), offers its updates on a
 // menu, and the install prompt (Chrome, Edge, Android) or the Add to Home Screen hint (iOS, which has no prompt).
 import { useSyncExternalStore } from 'react';
+import { noteUpdateReload } from '../appUpdate';
 
 interface InstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -70,8 +71,16 @@ export const useUpdateWaiting = () =>
   );
 
 /** Reload into the newest version: a waiting service worker takes over first. */
-export function reloadForUpdate() {
-  const w = waiting;
+export async function reloadForUpdate() {
+  noteUpdateReload();
+  // the new worker may have installed without this page seeing it (wiz-war-up9h): ask the registration too
+  const w =
+    waiting ??
+    (await navigator.serviceWorker?.getRegistration().then(
+      (r) => r?.waiting ?? null,
+      () => null,
+    )) ??
+    null;
   if (!w || !navigator.serviceWorker) return location.reload();
   navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
   w.postMessage({ type: 'SKIP_WAITING' });

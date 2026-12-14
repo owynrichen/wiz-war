@@ -3,6 +3,7 @@
 // point (menus, or a match between this player's turns). Matches resume after the reload through the reconnect.
 import { useSyncExternalStore } from 'react';
 import { CLIENT_VERSION } from './version';
+import { count, warn } from './telemetry';
 
 export type UpdateReason = 'server' | 'chunk';
 
@@ -19,12 +20,62 @@ export function noteServedClient(served: string | null | undefined) {
 }
 
 /** A lazy code chunk of this build is gone from the server (it was replaced by a deploy). */
-export function noteChunkFailure() {
-  mark('chunk');
+export function noteChunkFailure(err?: unknown) {
+  mark('chunk', chunkUrl(err));
 }
 
-function mark(r: UpdateReason) {
+/** The module or stylesheet URL in a chunk-load error message, if it names one. */
+export const chunkUrl = (err: unknown) => /(https?:\/\/\S+|\/static\/\S+)/.exec(String((err as Error | undefined)?.message ?? err ?? ''))?.[1]?.replace(/[)'"]+$/, '');
+
+/** sessionStorage key: the build and reason the last update reload was for (wiz-war-up9h). */
+export const RELOAD_KEY = 'wizwar.updateReload';
+interface ReloadNote {
+  version: string;
+  reason: UpdateReason;
+  chunk?: string;
+}
+let lastChunk: string | undefined;
+
+/**
+ * The reload this page came from was for the same reason on the same build: reloading didn't help (a stale shell, or a
+ * chunk really missing), so prompting again would only loop.
+ */
+export function reloadDidNotHelp(r: UpdateReason, chunk: string | undefined, note: string | null): boolean {
+  if (!note) return false;
+  try {
+    const n = JSON.parse(note) as ReloadNote;
+    return n.version === CLIENT_VERSION && n.reason === r && (r !== 'chunk' || n.chunk === chunk);
+  } catch {
+    return false;
+  }
+}
+
+const session = () => {
+  try {
+    return sessionStorage;
+  } catch {
+    return null;
+  }
+};
+
+/** Remember what this update reload is for (call just before reloading). */
+export function noteUpdateReload() {
+  if (!reason) return;
+  const note: ReloadNote = { version: CLIENT_VERSION, reason, ...(lastChunk ? { chunk: lastChunk } : {}) };
+  session()?.setItem(RELOAD_KEY, JSON.stringify(note));
+}
+
+function mark(r: UpdateReason, chunk?: string) {
   if (reason === 'chunk' || reason === r) return;
+  const attrs = { reason: r, chunk: chunk ?? '', client: CLIENT_VERSION };
+  if (reloadDidNotHelp(r, chunk, session()?.getItem(RELOAD_KEY) ?? null)) {
+    count('app.update_loop', 1, { reason: r });
+    warn('app.update-loop', `update reload didn't change the build (${r}${chunk ? ` ${chunk}` : ''})`, attrs);
+    return;
+  }
+  count('app.update_prompt', 1, { reason: r });
+  warn('app.update', `update prompt: ${r}${chunk ? ` ${chunk}` : ''}`, attrs);
+  lastChunk = chunk;
   reason = r;
   listeners.forEach((f) => f());
   // the installed app: fetch the new service worker now, so the reload goes straight to the new build (offline/pwa.ts)
@@ -56,9 +107,9 @@ export function watchForUpdates({ poll = true, everyMs = 5 * 60_000 }: { poll?: 
   window.addEventListener('vite:preloadError', (ev) => {
     // Vite would rethrow it as an uncaught error: the prompt handles it instead
     ev.preventDefault();
-    noteChunkFailure();
+    noteChunkFailure((ev as Event & { payload?: unknown }).payload);
   });
-  window.addEventListener('unhandledrejection', (ev) => isChunkError(ev.reason) && noteChunkFailure());
+  window.addEventListener('unhandledrejection', (ev) => isChunkError(ev.reason) && noteChunkFailure(ev.reason));
   if (!poll || import.meta.env.DEV || CLIENT_VERSION === 'dev') return;
   let last = 0;
   const check = () => {

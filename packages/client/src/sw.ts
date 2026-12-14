@@ -9,10 +9,6 @@ import { PACK_CACHE_PREFIX } from './offline/cacheNames';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: (string | { url: string; revision: string | null })[] };
 
-cleanupOutdatedCaches();
-// hashed /static/* files are immutable; index.html and the root files carry the build's revision
-precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/.*/] });
-
 // pages: the network when there is one (an update shows at once), else the shell from the precache
 const pages = new NetworkFirst({ cacheName: 'wizwar-pages', networkTimeoutSeconds: 4 });
 registerRoute(
@@ -26,6 +22,12 @@ registerRoute(
     return (await matchPrecache('/index.html')) ?? Response.error();
   }),
 );
+
+cleanupOutdatedCaches();
+// hashed /static/* files are immutable; index.html and the root files carry the build's revision. Registered after the
+// pages route: the first matching route wins, and the precache's own match for `/` would serve this worker's old
+// index.html on every navigation until the new worker takes over, so a reload never reached a new build (wiz-war-up9h)
+precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/.*/] });
 
 /**
  * A downloaded pack's copy of an asset: the exact URL (its `?v=` revision too), or with `anyRevision` the same file
