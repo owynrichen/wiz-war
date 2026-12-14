@@ -187,6 +187,7 @@ export const CREATURES = [
   'hammer-throw',
   'sandals-whoosh',
   'cast-mythology',
+  'astrolabe-reroll',
 ];
 /** Classic Grimoire sounds (wiz-war-420k.11), for sheet sfx-grimoire once they're picked */
 export const GRIMOIRE = [

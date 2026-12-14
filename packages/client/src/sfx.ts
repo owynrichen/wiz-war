@@ -247,11 +247,11 @@ export function soundsFor(view: GameView, ev: GameEvent, me: string | null): Cue
       return [{ id: 'card-shuffle' }];
     // every die the engine rolls (its own event, so two dice sound twice); the rules' 'roll' line is silent
     case 'die':
-      // a reroll (Ilmarinen's Astrolabe) tumbles twice until its own chime 'astrolabe-reroll' is made (wiz-war-ca86)
+      // a reroll (Ilmarinen's Astrolabe): the die tumbles, then the Astrolabe's gears whir and chime (wiz-war-ca86)
       return ev.data?.rerolled !== undefined
         ? [
             { id: 'die-tumble', at },
-            { id: 'die-tumble', at, delay: 0.35 },
+            { id: 'astrolabe-reroll', at, delay: 0.35 },
           ]
         : [{ id: 'die-tumble', at }];
     case 'cast':
