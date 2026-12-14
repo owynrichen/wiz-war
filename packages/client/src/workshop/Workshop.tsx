@@ -13,6 +13,7 @@ import {
   rangeOf,
   SCHOOLS,
   TRAITS,
+  CUSTOM_EXTRA_TRAITS,
   validateCustomCard,
   type BlocksBehavior,
   type CustomCard,
@@ -375,7 +376,7 @@ function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard;
           </Field>
           <fieldset className="workshop-traits">
             <legend>{t('workshop.field.traits')}</legend>
-            {TRAITS.map((x) => (
+            {[...TRAITS, ...(card.type === 'item' ? CUSTOM_EXTRA_TRAITS : [])].map((x) => (
               <label key={x}>
                 <input type="checkbox" checked={card.traits.includes(x)} onChange={(e) => set({ traits: e.target.checked ? [...card.traits, x] : card.traits.filter((y) => y !== x) })} />{' '}
                 {traitName(x)}

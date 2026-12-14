@@ -465,6 +465,8 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
   }
   if (!info.exact) dmg += (formMods(s, p).damageTaken ?? 0) + itemStat(s, p, 'damageTaken');
   if (s.config.expansions && !info.exact) for (const h of DAMAGE_TAKEN) dmg += h(s, p);
+  // a player-made card's toughen step (custom/interpret.ts): only such effects carry data.reduce
+  if (!info.exact) for (const e of s.effects) if (e.data?.reduce && e.target.kind === 'wizard' && e.target.playerId === pid) dmg -= e.data.reduce as number;
   if (dmg <= 0) {
     log(s, 'damage', m('log.shrugsOff', { name: p.name }), pid);
     return 0;
@@ -493,6 +495,14 @@ export function damageWizard(s: GameState, pid: PlayerId, amount: number, info: 
   }
   p.life -= dmg;
   if (s.config.expansions) for (const h of AFTER_DAMAGE) h(s, pid, dmg, info);
+  // a player-made item's lifesteal (as Shadowstone): physical damage its carrier deals heals them as much
+  if (!info.magical && info.sourceId && info.sourceId !== pid) {
+    const src = player(s, info.sourceId);
+    if (src.alive && itemStat(s, src, 'lifesteal') > 0) {
+      healWizard(s, src.id, dmg);
+      log(s, 'heal', m('custom.lifesteal', { name: src.name, n: dmg }), src.id);
+    }
+  }
   log(s, 'damage', m('log.suffers', { name: p.name, n: dmg, magical: info.magical ? 'yes' : 'no', element: info.element || 'none', life: Math.max(p.life, 0) }), pid, { amount: dmg });
 
   // Pain Link

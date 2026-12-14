@@ -36,7 +36,8 @@
     "Transformation": "Transformation",
     "Trinket": "Trinket",
     "Water": "Water",
-    "Weapon": "Weapon"
+    "Weapon": "Weapon",
+    "Relic": "Relic"
   },
   "cards": {
     "cantrip-around-the-corner": {

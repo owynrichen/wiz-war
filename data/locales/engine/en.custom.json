@@ -83,5 +83,10 @@
   "custom.text.waterWave": "A wave washes every other wizard and creature within 2 squares in your line of sight 2 squares away; each square they can't move costs them 1 physical damage.",
   "custom.text.unlockDoor": "The door's lock is gone: anyone may open it.",
   "custom.text.lockDoor": "The door locks again.",
-  "custom.text.tradeLairs": "Your home base and the target's change places, with everything lying on them. You must see one of the two."
+  "custom.text.tradeLairs": "Your home base and the target's change places, with everything lying on them. You must see one of the two.",
+  "custom.toughened": "{name} toughens: {n} less damage from each hit.",
+  "custom.lifesteal": "{name} drinks {n} life from the blow.",
+  "custom.text.ugly": "Every other wizard who sees you and whom you see flees up to 4 squares, by the shortest way out of your sight.",
+  "custom.text.toughen": "You take {n} less damage from each hit for {turns, plural, one {# turn} other {# turns}}.",
+  "custom.text.lifesteal": "While carried: physical damage you deal to a wizard heals you as much."
 }

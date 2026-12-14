@@ -175,4 +175,4 @@ export {
   type ClientMessageType,
   type ServerMessageType,
 } from './protocol.js';
-export { packUsesExpansions } from './custom/schema.js';
+export { packUsesExpansions, CUSTOM_EXTRA_TRAITS } from './custom/schema.js';

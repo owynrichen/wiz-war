@@ -329,11 +329,18 @@ function runSteps(r: Run, steps: Step[]) {
       case 'healInstead':
       case 'shadowWall':
       case 'waterWave':
-      case 'tradeLairs': {
+      case 'tradeLairs':
+      case 'ugly': {
         // the expansion's code (loaded on demand in the client): without it the match must not go on
         const run = EXPANSION_STEP_RUNNERS[st.do];
         if (!run) throw new Error(`expansion code not loaded: ${st.do}`);
         run(s, f, st);
+        break;
+      }
+      case 'toughen': {
+        // read by rules.ts damageWizard (effect.data.reduce)
+        createEffect(s, f, { target: { kind: 'wizard', playerId: f.casterId }, data: { reduce: st.amount }, tokens: st.tokens });
+        log(s, 'buff', m('custom.toughened', { name: player(s, f.casterId).name, n: st.amount }), f.casterId);
         break;
       }
       case 'unlockDoor':

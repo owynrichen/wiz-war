@@ -309,5 +309,10 @@
   "workshop.block.do.waterWave": "Wave of water (Classic Grimoire)",
   "workshop.block.do.unlockDoor": "Unlock the door",
   "workshop.block.do.lockDoor": "Lock the door again",
-  "workshop.block.do.tradeLairs": "Trade home bases (Classic Grimoire)"
+  "workshop.block.do.tradeLairs": "Trade home bases (Classic Grimoire)",
+  "workshop.block.do.ugly": "Make foes flee from sight (Classic Grimoire)",
+  "workshop.block.do.toughen": "Take less damage",
+  "workshop.block.toughen.amount": "Less damage per hit",
+  "workshop.block.stat.lifesteal": "Lifesteal (physical damage heals you)",
+  "workshop.issue.relicItem": "only an item can be a relic"
 }
