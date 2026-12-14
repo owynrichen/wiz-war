@@ -316,7 +316,7 @@ export function stepFits(step: Step['do'], target: TargetSpec['kind']): boolean 
 }
 
 const isInt = (v: unknown): v is number => Number.isInteger(v);
-const RANGES_OK = ['caster', 'adjacent', 'los', 'anywhere'];
+const RANGES_OK = ['caster', 'adjacent', 'los', 'anywhere', 'sector'];
 
 export interface BlockIssue {
   field: string;

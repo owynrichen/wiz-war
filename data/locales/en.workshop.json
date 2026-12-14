@@ -325,5 +325,10 @@
   "workshop.block.object.spirit-of-the-serpent": "Spirit of the Serpent (Bestial Forces)",
   "workshop.block.object.spirit-of-the-wolf": "Spirit of the Wolf (Bestial Forces)",
   "workshop.block.creature.totem-spirit": "Totem Spirit",
-  "workshop.field.creatureAttack": "Also a creature attack (cast through a creature you control; Bestial Forces)"
+  "workshop.field.creatureAttack": "Also a creature attack (cast through a creature you control; Bestial Forces)",
+  "workshop.field.energyKind": "Kind of energy",
+  "workshop.energyKind.plain": "Plain",
+  "workshop.energyKind.random": "Random: a die plus this bonus (Malefic Curses)",
+  "workshop.energyKind.flash": "Flash: can't boost speed (Bestial Forces)",
+  "workshop.issue.energyKind": "only an energy card can be random or flash energy"
 }

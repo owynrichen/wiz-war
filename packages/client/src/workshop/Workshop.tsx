@@ -416,7 +416,36 @@ function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard;
       ))}
       {card.type === 'energy' && (
         <Field label={t('workshop.field.energyValue')} error={err('energyValue')}>
-          {(id, d) => <Stepper id={id} describedBy={d} value={card.energyValue ?? 1} min={1} max={LIMITS.energyValue} onChange={(n) => set({ energyValue: n })} />}
+          {(id, d) => (
+            <Stepper
+              id={id}
+              describedBy={d}
+              value={card.energyValue ?? 1}
+              min={1}
+              max={card.energyKind === 'random' ? LIMITS.randomBonus : LIMITS.energyValue}
+              onChange={(n) => set({ energyValue: n })}
+            />
+          )}
+        </Field>
+      )}
+      {card.type === 'energy' && (
+        <Field label={t('workshop.field.energyKind')} error={err('energyKind')}>
+          {(id) => (
+            <select
+              id={id}
+              value={card.energyKind ?? 'plain'}
+              onChange={(e) => {
+                const k = e.target.value === 'plain' ? undefined : (e.target.value as 'random' | 'flash');
+                set({ energyKind: k, ...(k === 'random' ? { energyValue: Math.min(card.energyValue ?? 1, LIMITS.randomBonus) } : {}) });
+              }}
+            >
+              {(['plain', 'random', 'flash'] as const).map((x) => (
+                <option key={x} value={x}>
+                  {t(`workshop.energyKind.${x}`)}
+                </option>
+              ))}
+            </select>
+          )}
         </Field>
       )}
       <Field label={t('workshop.field.copies')} error={err('copies')}>

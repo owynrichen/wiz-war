@@ -178,4 +178,4 @@ export {
   type ClientMessageType,
   type ServerMessageType,
 } from './protocol.js';
-export { packUsesExpansions, packUsesSchools, CUSTOM_EXTRA_TRAITS, CUSTOM_EXTRA_TYPES } from './custom/schema.js';
+export { packUsesExpansions, packUsesSchools, packTurnsRulesOn, CUSTOM_EXTRA_TRAITS, CUSTOM_EXTRA_TYPES, CUSTOM_RANGES } from './custom/schema.js';
