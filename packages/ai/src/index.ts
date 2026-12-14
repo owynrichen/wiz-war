@@ -190,6 +190,17 @@ function goalDistance(s: GameState, me: PlayerState): number {
   return best === Infinity ? 0 : best;
 }
 
+/** Own lying treasures in a straight, open line of sight from an enemy within 5 squares (Drag range in practice). */
+function dragExposure(s: GameState, meId: PlayerId): number {
+  let n = 0;
+  for (const t of s.treasures) {
+    if (t.ownerId !== meId || t.carriedBy || !t.pos) continue;
+    const tp = t.pos;
+    if (s.players.some((e) => e.alive && e.id !== meId && (e.pos.x === tp.x || e.pos.y === tp.y) && Math.abs(e.pos.x - tp.x) + Math.abs(e.pos.y - tp.y) <= 5 && canSee(s, e.pos, tp))) n++;
+  }
+  return n;
+}
+
 export function evaluate(s: GameState, meId: PlayerId, w: Weights): number {
   const me = s.players.find((p) => p.id === meId)!;
   if (s.winner === meId) return 1e6;
@@ -208,6 +219,9 @@ export function evaluate(s: GameState, meId: PlayerId, w: Weights): number {
   if (me.treasure && s.treasures.find((t) => t.id === me.treasure)?.ownerId !== meId) score += 70;
   // own treasures stolen
   for (const t of s.treasures) if (t.ownerId === meId && t.carriedBy && t.carriedBy !== meId) score -= 30;
+  // Classic Grimoire's Drag pulls a lying treasure along a straight line of sight: an own treasure an enemy could pull
+  // isn't quite safe (wiz-war-420k.16 follow-up; only in matches with the Grimoire, so other matches score as before)
+  if (s.schools.includes('Grimoire')) score -= dragExposure(s, meId) * 4;
   const gd = goalDistance(s, me);
   score -= gd * w.dist;
   const active = s.players[s.turn.active]?.id === meId && s.turn.phase === 'moveCast';

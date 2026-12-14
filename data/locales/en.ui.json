@@ -725,6 +725,8 @@
   "app.openingWorkshop": "Opening the Card Workshop…",
   "lobby.custom.badge": "Custom cards: {name} ({n})",
   "lobby.expansions.badge": "Expansions: {names}",
+  "lobby.badge.ninthDeck": "9th edition deck",
+  "library.ninthDeck.copies": "In the 9th edition deck (×{n})",
   "lobby.custom.view": "View cards",
   "app.loadingCards": "Loading the custom cards…",
   "dice.rolling": "{name} rolls for {purpose}",

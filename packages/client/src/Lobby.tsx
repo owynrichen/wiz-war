@@ -281,6 +281,11 @@ export function Lobby({ st, api, onReplay, nav }: { st: St; api: Api; onReplay?:
                           <span className="custom-badge">{t('lobby.expansions.badge', { names: m.settings.expansions.map((e) => t(`expansion.${e}`)).join(', ') })}</span>
                         </div>
                       )}
+                      {m.settings.deck === 'ninth-edition' && (
+                        <div className="small" data-testid="deck-badge">
+                          <span className="custom-badge">{t('lobby.badge.ninthDeck')}</span>
+                        </div>
+                      )}
                       {m.custom && (
                         <div className="small">
                           <span className="custom-badge">{t('lobby.custom.badge', { name: m.custom.name, n: m.custom.count })}</span>{' '}

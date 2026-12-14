@@ -71,6 +71,7 @@
   "log.effectEnds": "{name}'s {card} ends.",
   "log.effectEndsReason": "{name}'s {card} ends ({reason, select, expired {expired} ended-by-caster {ended by caster} dispelled {dispelled} destroyed {destroyed} replaced {replaced} caster-died {caster died} target-died {target died} washed-away {washed away} to-make-room {to make room} spent {spent} other {{reason}}}).",
   "log.setup": "Schools: {schools}. {name} goes first.",
+  "log.setupNinthDeck": "The 9th edition deck: one shared deck for everyone. {name} goes first.",
   "error.tooManyEnergy": "Too many energy cards",
   "error.duplicateEnergy": "Duplicate energy card",
   "error.energyNotInHand": "Energy card not in hand",

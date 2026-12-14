@@ -85,7 +85,9 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   schools those cards come from, so the Grimoire's code loads. The host's `MatchSettings.deck` brings
   `expansions: ['classic-grimoire']` into the engine config, drops Custom Spellbook and needs protocol 6. The waiting
   room offers it as a fourth school mode (expansions and Custom Spellbook off while it's chosen, a hint to add the 9th
-  edition feel preset); the Library's card filter has a "9th edition deck" choice.
+  edition feel preset); the Library's card filter has a "9th edition deck" choice, and each of its cards says "In the
+  9th edition deck (×N)" (`LibEntry.notes`). The lobby list shows a "9th edition deck" badge, and the setup log line
+  names the deck instead of listing schools (`log.setupNinthDeck`).
 - **Planned**: the Bestial Forces Library, rules and tutorial (wiz-war-pjh.1.12); the rules section is a stub.
 
 ## Data and loading

@@ -66,6 +66,8 @@ export interface LibEntry {
   group: string;
   /** one or two lines shown in the detail view */
   summary: string;
+  /** short extra lines under the summary (e.g. "In the 9th edition deck (×2)") */
+  notes?: string[];
   preview: Preview;
   /** art manifest entries this entry shows (a card's image, a piece's model...) */
   art: ArtEntry[];
@@ -276,6 +278,7 @@ export function libraryEntries(): LibEntry[] {
       group: c.expansion ? t('library.group.expansionSchool', { school: t(`school.${c.school}`), expansion: t(`expansion.${c.expansion}`) }) : t(`school.${c.school}`),
       // inline icons ({icon:los}) read as their range name in the plain-text summary
       summary: cardRulesText(c.id).replace(/\{icon:(\w+)\}/g, (_, k: string) => label('range', k).toLowerCase()) || t(`library.summary.card.${c.type}`),
+      ...(NINTH_COPIES.has(c.id) ? { notes: [t('library.ninthDeck.copies', { n: NINTH_COPIES.get(c.id)! })] } : {}),
       preview: { type: 'card', defId: c.id },
       art: arts([
         art,
@@ -754,7 +757,8 @@ export function artStatus(e: LibEntry): Exclude<ArtFilter, 'all'> | 'none' {
 /** Which product an entry belongs to: 'base', or an expansion id (cards only; other entries are base). */
 export type ExpansionFilter = 'all' | 'base' | 'malefic-curses' | 'bestial-forces' | 'classic-grimoire' | 'ninth-deck';
 /** The 9th edition deck's cards (specs/019 §7), for the Library's filter. */
-const NINTH_DECK = new Set((ninthDeck as { cards: { id: string }[] }).cards.map((c) => c.id));
+const NINTH_COPIES = new Map((ninthDeck as { cards: { id: string; copies: number }[] }).cards.map((c) => [c.id, c.copies]));
+const NINTH_DECK = new Set(NINTH_COPIES.keys());
 export const entryExpansion = (e: LibEntry): string =>
   e.section === 'malefic-curses' || e.section === 'bestial-forces' || e.section === 'classic-grimoire' ? e.section : (e.section === 'cards' && (e.data as { expansion?: string })?.expansion) || 'base';
 
