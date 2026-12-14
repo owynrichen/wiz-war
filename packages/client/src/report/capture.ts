@@ -135,6 +135,9 @@ async function canvasShot(snaps: { c: HTMLCanvasElement; url: string }[]): Promi
 /** Draws the page's SVG to a JPEG. Safari (and Firefox) may draw an SVG's embedded images only on a later draw, so
  * it is redrawn until it stops changing. modern-screenshot's own fix redraws once per embedded image with a growing
  * pause (100 ms + i), which on a game page (150+ images) took over 30 s on an iPhone (wiz-war-05j).*/
+/** Where the page capture is, for the timeout's message. */
+let phase = '';
+
 async function rasterize(svg: SVGElement, w: number, h: number): Promise<string> {
   // WebKit often leaves SVG <image>s (the 2D board's sectors, walls, pieces) out of an SVG drawn inside a
   // foreignObject, while it draws HTML <img>s: each becomes an <img> in a foreignObject of the same box
@@ -165,6 +168,7 @@ async function rasterize(svg: SVGElement, w: number, h: number): Promise<string>
     const img = new Image();
     img.src = src;
     await img.decode();
+    phase = 'redraw';
     let last = '';
     // up to about 2 s, until three draws in a row agree
     for (let i = 0, same = 0; i < 14 && same < 2; i++) {
@@ -185,6 +189,8 @@ async function rasterize(svg: SVGElement, w: number, h: number): Promise<string>
  * report form left out; JPEG at most MAX_W wide. Falls back to the canvases alone if the page can't be drawn. */
 export async function screenshot(): Promise<string | undefined> {
   const snaps = snapCanvases();
+  const t0 = performance.now();
+  phase = 'load';
   try {
     // lazy: the capture library loads only when a report is filed
     const { domToForeignObjectSvg } = await import('modern-screenshot');
@@ -194,6 +200,7 @@ export async function screenshot(): Promise<string | undefined> {
     try {
       const w = window.innerWidth;
       const h = window.innerHeight;
+      phase = 'clone';
       const shot = domToForeignObjectSvg(document.body, {
         width: w,
         height: h,
@@ -212,8 +219,9 @@ export async function screenshot(): Promise<string | undefined> {
             for (const a of ['title', 'aria-label', 'alt']) if (n.hasAttribute(a)) n.setAttribute(a, redactText(n.getAttribute(a)!, names));
           }
         },
-      }).then((svg) => rasterize(svg, w, h));
-      return await Promise.race([shot, new Promise<never>((_, no) => setTimeout(() => no(new Error('capture timed out')), 15000))]);
+      }).then((svg) => ((phase = 'draw'), rasterize(svg, w, h)));
+      // the phase it stopped in tells a slow page clone (many images to inline) from a slow draw (wiz-war-2pzk)
+      return await Promise.race([shot, new Promise<never>((_, no) => setTimeout(() => no(new Error(`capture timed out in ${phase} after ${Math.round(performance.now() - t0)} ms`)), 15000))]);
     } finally {
       for (const { c } of snaps) delete (c as { toDataURL?: unknown }).toDataURL;
     }

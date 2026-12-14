@@ -1,6 +1,6 @@
 # Components
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-14
 
 C4 level 3: the parts of each package and the contracts between them.
 
@@ -142,7 +142,8 @@ flowchart TB
   `rename`, `look`, `lang`, `ready` (table loaded). A `look` (`engine/src/look.ts`, spec 002) is one option per wizard-kit slot plus an
   optional treasure `chest` style from `data/art/treasure-kit.json` (spec 008); the server rejects anything else,
   fills a missing chest with the identity's default, and copies the look into the match config at start. Server messages (`ServerMessage` in `host/src/matchHost.ts`): `welcome`, `lobby`, `match`, `state`,
-  `error`. Every client message may carry `traceparent`/`tracestate`; the server's `ws <type>` span continues the
+  `error`. A `respond` or `choose` action that arrives after its prompt closed (its window ran out, or an earlier tap
+  answered it) is dropped without an `error`: the player already gets the new `state` (wiz-war-8sg). Every client message may carry `traceparent`/`tracestate`; the server's `ws <type>` span continues the
   client's trace ([observability.md](observability.md#trace-context-in-the-websocket-envelope)).
 - **Security**: tokens expire after 30 idle days and rotate daily with a 10-minute grace; match creation and AI
   matches are limited per guest and address; every rejection is a `wizwar.security.*` log record. See

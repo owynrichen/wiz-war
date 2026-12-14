@@ -146,7 +146,13 @@ await check('summon Grendel (a die roll)', async () => {
 
 /** The big die on one screen: shown, lands on 3, names the roller and the purpose, and is announced. */
 async function seesTheRoll(page, who) {
-  await page.waitForFunction(() => window.__dice?.some((d) => d.landedAt), null, { timeout: 30000 * SLOW });
+  await page
+    .waitForFunction(() => window.__dice?.some((d) => d.landedAt), null, { timeout: 30000 * SLOW })
+    .catch(async (e) => {
+      // what the die did instead of landing (wiz-war-mn0m: shown, then never landed, once on CI)
+      const seen = await page.evaluate(() => ({ dice: window.__dice.map(({ el, ...x }) => ({ ...x, attached: el.isConnected, cls: el.className })), now: performance.now() })).catch(() => null);
+      throw new Error(`${e.message.split('\n')[0]} ${JSON.stringify(seen)}`);
+    });
   const d = await page.evaluate(() => {
     const { el, ...x } = window.__dice.find((d) => d.landedAt);
     return x;

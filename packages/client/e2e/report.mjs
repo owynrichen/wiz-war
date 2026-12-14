@@ -103,6 +103,7 @@ try {
   }
   const link = page.locator('.game-menu .report-link');
   if (!(await link.isVisible().catch(() => false))) await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  const opened = Date.now();
   await link.click();
   const dialog = page.getByRole('dialog', { name: 'Report a problem' });
   await dialog.waitFor();
@@ -110,6 +111,8 @@ try {
   // the page screenshot: wait for it, then look at what it holds
   const shotImg = dialog.getByRole('img', { name: 'Screenshot of the game' });
   await shotImg.waitFor({ timeout: 30000 });
+  // how close the capture comes to its 15 s limit on this runner (wiz-war-2pzk)
+  console.log(`page capture shown ${Date.now() - opened} ms after opening the form`);
   const probe = await page.evaluate(() => {
     const img = document.querySelector('.report-shot img');
     const r = (el) => el && (({ x, y, width, height }) => ({ x, y, w: width, h: height }))(el.getBoundingClientRect());
