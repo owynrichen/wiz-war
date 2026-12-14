@@ -14,8 +14,12 @@ page.on('pageerror', (e) => errors.push(e.message));
 const time = () => page.evaluate(() => window.__wizwarAudio?.musicTime() ?? null);
 
 try {
-  await page.goto(`${base}/?audio=on`);
-  await page.locator('h1, main').first().waitFor();
+  // not the load event: with audio on, Linux WebKit's media backend can hold it back on the music stream (wiz-war-t1ed)
+  await page.goto(`${base}/?audio=on`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page
+    .locator('h1, main')
+    .first()
+    .waitFor({ timeout: 30000 * SLOW });
   // the first gesture unlocks audio
   await page.mouse.click(5, 5);
   await page.waitForFunction(() => (window.__wizwarAudio?.musicTime()?.t ?? 0) > 0.3, null, { timeout: 30000 * SLOW });

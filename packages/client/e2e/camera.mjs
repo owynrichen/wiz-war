@@ -403,7 +403,17 @@ if (part('replay')) {
         }
       return null;
     });
-  const grip = await findGrip();
+  // a dice roll (the AI's attack) covers the board with its skip button until the die lands: skip it and look again
+  let grip = null;
+  for (let i = 0; i < 10 && !(grip = await findGrip()); i++) {
+    await clearPrompts();
+    await page
+      .locator('.dice-skip')
+      .first()
+      .click({ timeout: 1000 })
+      .catch(() => {});
+    await page.waitForTimeout(500);
+  }
   if (!grip)
     throw new Error(
       `first person: no bare canvas to drag on (${await page.evaluate(() => {

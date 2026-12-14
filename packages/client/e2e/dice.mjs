@@ -107,17 +107,32 @@ await check('summon Grendel (a die roll)', async () => {
   const target = a.locator('.card-inspect .card-target');
   if (await target.isVisible().catch(() => false)) await target.click().catch(() => target.dispatchEvent('click'));
   if (view === '3d') {
-    // the target list renders after the tap: opened before it is there, its items stay hidden and the forced click
-    // below lands on nothing (wiz-war-mn0m)
-    await a
-      .locator('.side .options details')
-      .first()
-      .waitFor({ timeout: 10000 * SLOW });
-    await a
-      .locator('.side .options details')
-      .evaluateAll((ds) => ds.forEach((d) => (d.open = true)))
-      .catch(() => {});
-    await a.locator('.side .options details .menu-item').first().click({ force: true });
+    // the target list renders after the tap: opened before it is there, its items stay hidden and a click lands on
+    // nothing; and the turn panel can re-render under the click (a hand or prompt update). So pick a shown item and
+    // retry until the die is rolling (wiz-war-mn0m)
+    const rolled = () => a.evaluate(() => window.__dice.length > 0 || !!document.querySelector('[data-testid="dice-roll"]'));
+    for (let until = Date.now() + 60000 * SLOW; !(await rolled());) {
+      if (Date.now() > until) throw new Error('the summon never rolled the die');
+      if (!(await inspect.count())) await card.click({ timeout: 5000 }).catch(() => card.dispatchEvent('click').catch(() => {}));
+      if (await target.isVisible().catch(() => false)) await target.click().catch(() => target.dispatchEvent('click'));
+      await a
+        .locator('.side .options details')
+        .first()
+        .waitFor({ timeout: 10000 * SLOW })
+        .catch(() => {});
+      await a
+        .locator('.side .options details')
+        .evaluateAll((ds) => ds.forEach((d) => (d.open = true)))
+        .catch(() => {});
+      await a
+        .locator('.side .options details .menu-item:visible')
+        .first()
+        .click({ timeout: 5000 * SLOW })
+        .catch(() => {});
+      const confirm = a.locator('.menu .menu-item:visible').first();
+      if (await confirm.isVisible().catch(() => false)) await confirm.click({ timeout: 2000 }).catch(() => {});
+      await a.waitForFunction(() => window.__dice.length > 0 || !!document.querySelector('[data-testid="dice-roll"]'), null, { timeout: 5000 * SLOW }).catch(() => {});
+    }
   } else {
     const sq = a.locator('rect.sq.hl').first();
     await sq.waitFor({ timeout: 10000 });
