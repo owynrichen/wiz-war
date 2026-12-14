@@ -14,6 +14,7 @@ import { durationShort, effectTooltip, expiringSoon, recentlyEnded } from './spe
 import { cardName, cardRulesText, engineText, formatList, msgText, t } from './i18n';
 import { energyOptions, filterByEnergy, groupCounters } from './interaction';
 import { navigate, sectionForPhase } from './rulesData';
+import { MatchRules } from './MatchRules';
 
 import { CameraSlot, focusPlayer } from './cameraBus';
 import { CardInspect } from './CardInspect';
@@ -301,6 +302,8 @@ export function Game({
   }, [peek]);
 
   const winner = view.winner ? view.players.find((p) => p.id === view.winner) : null;
+  // the match's optional rules (wiz-war-wu30): tutorials have none worth listing
+  const ms = tutorial ? undefined : st.match?.settings;
   const seatInfo = (pid: string) => st.match?.seats.find((s) => s.playerId === pid);
   const phaseText = t(
     view.turn.phase === 'moveCast' ? 'game.phase.moveCast' : view.turn.phase === 'discardDraw' ? 'game.phase.discardDraw' : view.turn.phase === 'over' ? 'game.phase.over' : 'game.phase.timePasses',
@@ -664,9 +667,10 @@ export function Game({
           <FloatingPanel id="chronicle" title={t('game.panel.chronicle')} edge="end" top="var(--stage-chronicle-top)" width="380px">
             <Log view={view} unseenFrom={st.missed?.from} highlightFrom={st.highlightFrom} />
           </FloatingPanel>
-          {controls && (
+          {(controls || ms) && (
             <FloatingPanel id="menu" title={t('game.panel.menu')} edge="end" top="var(--stage-menu-top)" width="360px">
-              <div className="game-menu">{controls}</div>
+              {controls && <div className="game-menu">{controls}</div>}
+              {ms && <MatchRules info={{ options: ms.optionalRules, expansions: ms.expansions, spellbook: !!ms.spellbook, deck: ms.deck }} />}
             </FloatingPanel>
           )}
         </FloatingPanelGroup>

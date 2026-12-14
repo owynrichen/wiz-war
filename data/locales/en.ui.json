@@ -777,5 +777,7 @@
   "offline.share.failed": "Couldn't share this result",
   "offline.drafts.use": "Add my Card Workshop drafts to the deck ({n, plural, one {# draft} other {# drafts}})",
   "offline.drafts.inDeck": "({n, plural, one {# card} other {# cards}} ready to play)",
-  "library.section.left-out": "Left out"
+  "library.section.left-out": "Left out",
+  "game.matchRules": "This match's rules",
+  "game.matchRules.none": "Standard rules: no optional rules or expansions."
 }

@@ -5,6 +5,7 @@ import { patternBackground } from './teamPatterns';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ensureSchools, packSchools, schoolsLoaded } from './expansions';
 import { installPackCards } from './packs/matchCards';
+import { MatchRules } from './MatchRules';
 import { Board, colorHex } from './Board';
 import type { ReactNode } from 'react';
 import './replayScreen.css';
@@ -248,6 +249,9 @@ export function ReplayViewer({ source, onClose, view3d = false, footer }: { sour
                 {engineText(e)}
               </div>
             ))}
+        </div>
+        <div className="panel">
+          <MatchRules info={{ options: rec.config.options, expansions: rec.config.expansions, spellbook: !!rec.config.spellbooks, deck: rec.config.deck }} />
         </div>
         {footer && <div className="replay-footer">{footer}</div>}
       </aside>

@@ -9,15 +9,14 @@ import type { MenuNav } from './Lobby';
 import { MenuShell } from './MenuShell';
 import { SettingsButton } from './SettingsButton';
 import { Loading, Button } from './ui';
+import { NINTH_EDITION } from './MatchRules';
+
+export { NINTH_EDITION };
 
 const LookPicker = lazy(() => import('./LookPicker'));
 const CustomCardsField = lazy(() => import('./packs/CustomCardsField'));
 
 const OPTIONAL_RULES = ['unclutteredMinds', 'deadlyTreasures', 'heavyItems', 'permanentCreations', 'treasureHunters', 'teleportRule', 'refillHand', 'treasuresOnLair', 'reattackAfterCounter'] as const;
-
-/** The "9th edition feel" preset (R-19, specs/018): the 8th edition options the 9th made standard, plus its draw,
- * setup and counter rules. */
-export const NINTH_EDITION = ['heavyItems', 'permanentCreations', 'refillHand', 'treasuresOnLair', 'reattackAfterCounter'] as const;
 
 const STYLES = ['casual', 'tactical', 'competitive'] as const;
 

@@ -948,16 +948,7 @@ export class MatchHost {
     this.obs.event(EVT.matchCreated, {
       [ATTR.matchId]: m.id,
       'wizwar.guest.hash': this.obs.guestHash(g.id),
-      'wizwar.match.seats': s.maxPlayers,
-      'wizwar.match.ai_fill': s.aiFill ?? 'none',
-      'wizwar.match.side': s.side,
-      'wizwar.match.victory_points': s.victoryPoints,
-      'wizwar.match.disconnect_policy': s.disconnectPolicy,
-      'wizwar.match.turn_seconds': s.turnSeconds,
-      'wizwar.match.optional_rules': Object.entries(s.optionalRules ?? {})
-        .filter(([, v]) => v)
-        .map(([k]) => k)
-        .sort(),
+      ...settingsAttrs(s),
     });
     this.broadcast(m);
     this.broadcastLobby();
@@ -1123,7 +1114,14 @@ export class MatchHost {
     for (const x of m.seats) if (x.kind === 'human') this.markBehind(m, x.guestId);
     this.holdForLoad(m);
     const ai = m.seats.filter((x) => x.kind === 'ai').length;
-    this.obs.event(EVT.matchStarted, { [ATTR.matchId]: m.id, 'wizwar.match.players': m.seats.length, 'wizwar.match.ai_seats': ai, 'wizwar.match.human_seats': m.seats.length - ai, ...customAttrs(m) });
+    this.obs.event(EVT.matchStarted, {
+      [ATTR.matchId]: m.id,
+      'wizwar.match.players': m.seats.length,
+      'wizwar.match.ai_seats': ai,
+      'wizwar.match.human_seats': m.seats.length - ai,
+      ...settingsAttrs(m.settings),
+      ...customAttrs(m),
+    });
     this.obs.count('matchesStarted', { 'wizwar.match.has_ai': ai > 0 });
     this.persistMatch(m);
     this.persistGuests();
@@ -1627,6 +1625,25 @@ function e2eScenario(): string | undefined {
 }
 
 /** Analytics and log tags for a match with a custom pack (kept in the stats, filterable: decision 8). */
+/** The match's settings as log attributes: on `match.created` and again on `match.started`, where they are final. */
+function settingsAttrs(s: MatchSettings): Record<string, string | number | string[]> {
+  return {
+    'wizwar.match.seats': s.maxPlayers,
+    'wizwar.match.ai_fill': s.aiFill ?? 'none',
+    'wizwar.match.side': s.side,
+    'wizwar.match.victory_points': s.victoryPoints,
+    'wizwar.match.disconnect_policy': s.disconnectPolicy,
+    'wizwar.match.turn_seconds': s.turnSeconds,
+    'wizwar.match.optional_rules': Object.entries(s.optionalRules ?? {})
+      .filter(([, v]) => v)
+      .map(([k, v]) => (v === true ? k : `${k}=${String(v)}`))
+      .sort(),
+    'wizwar.match.expansions': [...(s.expansions ?? [])].sort(),
+    'wizwar.match.custom_spellbook': s.spellbook ? 'on' : 'off',
+    'wizwar.match.deck': s.deck ?? 'schools',
+  };
+}
+
 function customAttrs(m: Match): Record<string, string | boolean> {
   return {
     ...(m.custom ? { 'wizwar.match.custom_cards': true, 'wizwar.match.custom_pack': m.custom.hash ?? m.settings.customCards?.code ?? '' } : {}),
