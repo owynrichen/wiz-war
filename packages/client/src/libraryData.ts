@@ -441,13 +441,14 @@ export function libraryEntries(): LibEntry[] {
       data: { cards: e.cards },
       related: e.cards.flatMap((s) => ALL_CARDS.filter((c) => slug(c.id) === s).map(cardLink)),
     });
-  // the generic caster paintings player-made cards can use (wiz-war-1ve4.1): listed by effect in the Workshop
+  // the generic caster paintings player-made cards can use (wiz-war-1ve4.1): listed by effect in the Workshop, so
+  // they sit with the spell effects (not in the Cards list, whose thumbnails the visual check waits on)
   for (const key of new Set(Object.values(ILLUSTRATIONS_BY_EFFECT).flat())) {
     const id = illustrationId(key);
     const art = artFor('illustration', id);
     if (!art?.image || ALL_CARDS.some((c) => c.illustration === key)) continue;
     out.push({
-      section: 'cards',
+      section: 'effects',
       id: `workshop-art-${id}`,
       name: t(`library.workshopArt.${id}`),
       group: t('library.group.workshopArt'),
