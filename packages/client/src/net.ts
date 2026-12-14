@@ -48,6 +48,8 @@ export interface MatchSettings {
   customCards?: { code: string; mode: 'replaceSchool' | 'addToDeck'; replaces?: string } | null;
   /** expansions on (specs/013-malefic-curses) */
   expansions?: ('malefic-curses' | 'bestial-forces' | 'classic-grimoire')[];
+  /** the 9th edition deck (specs/019 §7) */
+  deck?: 'ninth-edition' | null;
   /** Custom Spellbook (specs/015): each seat's group and the schools drafted so far */
   spellbook?: { groups: (0 | 1)[]; picks: { group: 0 | 1; school: string }[] } | null;
 }

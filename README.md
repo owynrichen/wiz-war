@@ -218,7 +218,8 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
   Extended Play (3–4 VP).
 - **Classic Grimoire:** an optional expansion of our own, one 16-card school in the spirit of the 9th edition
   (moving sectors and home bases, seam portals, new walls, Dagger, Drag, Reflection and more), turned on in the
-  waiting room like the other expansions.
+  waiting room like the other expansions. A "9th edition deck" school mode plays with one shared 87-card deck of the
+  9th edition's cards (ours where they match, plus the Grimoire).
 - **Cards:** every card is drawn by the game from its data in your language: painted
   illustration, school seal, range and type icons, traits and the energy value it's worth.
 - **Counterspells:** when you're attacked you respond in steps: pick the counter card, then its

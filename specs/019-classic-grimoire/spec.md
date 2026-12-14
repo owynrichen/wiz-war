@@ -563,15 +563,15 @@ school listed. Values stay the 8th edition's (018 §3.1 summary).
 | Number 4 | `elemental-energy-4` | 2 |
 | Number 5 | `elemental-energy-5`, `thaumaturgy-energy-5` | 1 + 1 |
 | Number 6 | `cantrip-energy-6` | 1 |
-| **8th edition subtotal** | | **70** |
+| **8th edition subtotal** | | **69** |
 | Swap Sectors, Abolish Portals | `grimoire-swap-sectors`, `grimoire-abolish-portals` | 2 each (the 9th's ×2) |
 | The other 14 Grimoire cards | `grimoire-*` | 1 each |
 | **Grimoire subtotal** | | **18** |
-| **Deck** | | **88** |
+| **Deck** | | **87** (corrected from 88 when built: the 8th edition rows add up to 69) |
 
 That's about the size of a 3-school game with the White Cantrip (3 × 24 + 12 = 84). The list is data,
 `data/cards/decks/ninth-edition.json` (`{ "id": "ninth-edition", "cards": [{ "id", "copies" }] }`), checked by a test
-that every id exists and the total is 88.
+that every id exists and the total is 87.
 
 ### 7.2 How it's drawn
 
@@ -595,14 +595,14 @@ that every id exists and the total is 88.
   Forces checkboxes are disabled while the deck is chosen, with the reason in the help text. Grimoire is part of the
   deck, so the `classic-grimoire` entry is implied.
 - **Custom Spellbook**: incompatible, because Spellbook *is* a way of building decks. Choosing one turns the other off.
-- **Player-made card packs**: "add to the deck" mode adds the pack to the 88 cards. "Replace a school" mode is disabled
+- **Player-made card packs**: "add to the deck" mode adds the pack to the 87 cards. "Replace a school" mode is disabled
   (there's no school to replace).
 - **Victory points and the other options**: unchanged and independent.
 
 ### 7.4 Waiting room, Library, AI and localization
 
 - **Waiting room**: the schools fieldset gains a fourth mode next to "Choose 3", random and Giant Book of Spells: a
-  radio "9th edition deck", with help text "One shared 88-card deck: the 9th edition's cards from our schools plus the
+  radio "9th edition deck", with help text "One shared 87-card deck: the 9th edition's cards from our schools plus the
   Grimoire". It uses the same shared radio control, and the school checkboxes hide while it's chosen. The lobby list
   shows a badge, "9th edition deck", like the expansion badges.
 - **Library**: a "9th edition deck" filter in the Cards section showing the 46 cards with their deck copy counts, and
@@ -614,7 +614,7 @@ that every id exists and the total is 88.
 - **Localization**: `wait.deck.ninth`, `wait.deck.ninth.help`, `wait.deck.ninthPresetHint`, `wait.deck.noExpansions`,
   `lobby.badge.ninthDeck`, `library.filter.ninthDeck`, `library.ninthDeck.copies` (plural), `log.setup.ninthDeck` (engine),
   and `rules.optional.pN`. All of them go through `t()` and `m()`, with the pseudo and RTL soaks.
-- **Tests**: the deck list test; `newGame` with the deck (88 cards, the same with any seed, schools set); a golden game
+- **Tests**: the deck list test; `newGame` with the deck (87 cards, the same with any seed, schools set); a golden game
   with the deck and one with the deck and the preset; the server settings whitelist; an e2e choosing the deck (the
   `houseRules` suite).
 - **Bead**: `wiz-war-420k.16`, after `.8`, `.9`, `.10` and `.14` (it needs every Grimoire card), estimated 2.5 days.

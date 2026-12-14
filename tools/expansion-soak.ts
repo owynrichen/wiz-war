@@ -6,6 +6,7 @@
 //   npx tsx tools/expansion-soak.ts [--games 200] [--start 1] [--base] [--json out.json]
 //     [--expansion malefic-curses|bestial-forces] [--schools A,B,C]   which expansion's schools, or a fixed school list
 //     [--options refillHand,treasuresOnLair]   optional rules on in every game (specs/018 9th edition options)
+//     [--deck ninth-edition]   every game uses the 9th edition deck (specs/019 §7)
 import { writeFileSync } from 'node:fs';
 import { monitorEventLoopDelay, PerformanceObserver } from 'node:perf_hooks';
 import { EXPANSIONS, PLAYABLE_EXPANSION_SCHOOLS, PROTOCOL_VERSION, SELECTABLE_SCHOOLS, selectableSchools, type ExpansionId } from '../packages/engine/src/index.js';
@@ -31,6 +32,7 @@ const OPTIONS = Object.fromEntries(
     .filter(Boolean)
     .map((k) => [k, true]),
 );
+const DECK = arg('deck') === 'ninth-edition' ? ('ninth-edition' as const) : undefined;
 const MAX_ACTIONS = 4000;
 const STYLES: AIStyle[] = ['casual', 'tactical', 'casual', 'competitive'];
 
@@ -44,6 +46,7 @@ function setup(seed: number): { players: number; settings: Partial<MatchSettings
   const teleportRule = !base && EXP === 'malefic-curses' && seed % 2 === 0;
   const optionalRules = { ...(teleportRule ? { teleportRule: true } : {}), ...OPTIONS };
   const exp = base ? {} : { expansions: [EXP] };
+  if (DECK) return { players, settings: { deck: DECK, optionalRules }, label: 'ninth-deck' };
   if (FIXED) return { players, settings: { ...exp, optionalRules, schools: FIXED }, label: 'fixed' };
   if (kind === 4) return { players, settings: { ...exp, optionalRules, spellbook: { groups: [], picks: [] } }, label: 'spellbook' };
   // one expansion school (cycling), all three, or a random mix with the base schools

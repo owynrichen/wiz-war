@@ -86,7 +86,8 @@ flowchart TD
   expansions, under Custom Spellbook, and with the 9th edition preset's options). Soaks (`tools/expansion-soak.ts
   --expansion classic-grimoire`, 30 games each, seeds 1-30 and 31-60, on a loaded machine): no stuck or crashed game;
   decision p50 3.4-3.5 ms against Malefic Curses' 2.8-3.5 ms, p95 50-55 ms against 39-42 ms. The p95 gap is above the
-  15 % target and is followed up in its own bead (profiling the slow decisions).
+  15 % target and is followed up in its own bead (profiling the slow decisions). The 9th edition deck
+  (`--deck ninth-edition`, 30 games): no stuck or crashed game, p50 3.6 ms, p95 48 ms.
 - `cardValue` is the energy value, plus 4 for attacks, 3 for counters and items, and 1 for energy cards.
 
 ## Creatures (Bestial Forces)

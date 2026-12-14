@@ -167,7 +167,7 @@ export function App() {
   // a match with expansion schools shows once those schools' code is in (wiz-war-pjh.5); until then the menu stays up.
   // The waiting room already fetches the chosen schools (or every school of the match's expansions when they're
   // random), so the table usually opens at once.
-  const matchExp = st.match?.settings.expansions ?? [];
+  const matchExp: ExpansionId[] = st.match?.settings.deck ? ['classic-grimoire'] : (st.match?.settings.expansions ?? []);
   const matchSchoolList = st.view?.schools ?? (matchExp.length ? (st.match?.settings.schools ?? schoolsOf(matchExp)) : []);
   const needExp = matchExp.length > 0;
   const expKey = matchSchoolList.join(',');

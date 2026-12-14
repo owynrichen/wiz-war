@@ -27,7 +27,7 @@ const GAMES: [number, number, AIStyle, number][] = [
 /** Malefic Curses (MC-5.2): each school, mixes, the teleport option on and off, and Custom Spellbook with Black
  * Cantrip. The server and AI load the expansion code eagerly (this file); the client's on-demand path is covered by
  * packages/client/test/expansionRestore.test.ts. */
-type Extra = Partial<Pick<MatchConfig, 'schools' | 'options' | 'spellbooks' | 'expansions'>>;
+type Extra = Partial<Pick<MatchConfig, 'schools' | 'options' | 'spellbooks' | 'expansions' | 'deck'>>;
 const MC: [string, number, number, AIStyle, number, Extra][] = [
   ['hexcraft', 20, 2, 'casual', 400, { schools: ['Hexcraft', 'Elemental', 'Mentalism'] }],
   ['chaos', 21, 3, 'casual', 400, { schools: ['Chaos', 'Conjuring', 'Mutation'] }],
@@ -95,6 +95,15 @@ const CG: [string, number, number, AIStyle, number, Extra][] = [
       expansions: ['classic-grimoire'],
       options: { heavyItems: true, permanentCreations: true, refillHand: true, treasuresOnLair: true, reattackAfterCounter: true },
     },
+  ],
+  ['ninth-deck', 56, 3, 'casual', 400, { deck: 'ninth-edition', expansions: ['classic-grimoire'] }],
+  [
+    'ninth-deck-preset',
+    57,
+    2,
+    'tactical',
+    200,
+    { deck: 'ninth-edition', expansions: ['classic-grimoire'], options: { heavyItems: true, permanentCreations: true, refillHand: true, treasuresOnLair: true, reattackAfterCounter: true } },
   ],
 ];
 

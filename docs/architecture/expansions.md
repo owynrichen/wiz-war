@@ -79,6 +79,13 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   rules notes from `rules.classicGrimoire.pN`), its expansion filter, the rules reference section `classicGrimoire`,
   and a waiting-room check in the `houseRules` e2e. Card illustrations, 3D models and sounds come with `420k.11`;
   until then the cards draw with their stand-in art.
+- **Built (wiz-war-420k.16)**: the 9th edition deck match option (spec §7). `MatchConfig.deck = 'ninth-edition'` makes
+  `newGame` build one shared deck from `data/cards/decks/ninth-edition.json` (87 cards: our 8th edition cards that match
+  9th edition ones, at the 9th's copy counts, plus the Grimoire) instead of choosing schools; `s.schools` lists the
+  schools those cards come from, so the Grimoire's code loads. The host's `MatchSettings.deck` brings
+  `expansions: ['classic-grimoire']` into the engine config, drops Custom Spellbook and needs protocol 6. The waiting
+  room offers it as a fourth school mode (expansions and Custom Spellbook off while it's chosen, a hint to add the 9th
+  edition feel preset); the Library's card filter has a "9th edition deck" choice.
 - **Planned**: the Bestial Forces Library, rules and tutorial (wiz-war-pjh.1.12); the rules section is a stub.
 
 ## Data and loading

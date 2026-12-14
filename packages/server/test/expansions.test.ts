@@ -18,6 +18,21 @@ describe('expansion settings', () => {
     expect(matchConfig('x', match.settings, [], 1).expansions).toEqual(['malefic-curses']);
   });
 
+  it('the 9th edition deck brings the Grimoire, drops Custom Spellbook and needs protocol 6 (specs/019 §7)', () => {
+    const m = mgr();
+    const a = m.resolveGuest(undefined, 'A');
+    a.protocol = 5;
+    expect(() => m.create(a.id, { deck: 'ninth-edition' })).toThrow();
+    a.protocol = 6;
+    const match = m.create(a.id, { deck: 'ninth-edition', spellbook: { groups: [0, 1], picks: [] } });
+    expect(match.settings.deck).toBe('ninth-edition');
+    const cfg = matchConfig('x', match.settings, [], 1);
+    expect(cfg.deck).toBe('ninth-edition');
+    expect(cfg.expansions).toEqual(['classic-grimoire']);
+    expect(cfg.spellbooks).toBeUndefined();
+    expect(m.create(a.id, { deck: 'other' as never }).settings.deck).toBeUndefined();
+  });
+
   it('accepts expansion schools only while their expansion is on, and never in Giant Book of Spells', () => {
     readyExpansionSchool('Hexcraft', hexcraft);
     const m = mgr();

@@ -1,6 +1,7 @@
 // The 9th edition options in the waiting room (specs/018, wiz-war-420k): the host turns Refill to 7, Treasures on the
 // Lair and Attack again after a counter on and off one by one, then the "9th edition feel" preset turns all five of
-// its rules on and off at once; axe on the waiting room; a match started with the preset deals 7 cards.
+// its rules on and off at once; the Classic Grimoire offers its school; the 9th edition deck replaces school choice;
+// axe on the waiting room; a match started with the deck and the preset deals 7 cards.
 // Usage: BASE=http://localhost:3000 node e2e/houseRules.mjs
 import AxeBuilder from '@axe-core/playwright';
 import { chromium } from 'playwright';
@@ -67,7 +68,12 @@ await check('axe on the waiting room', async () => {
   const r = await new AxeBuilder({ page: a }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   if (r.violations.length) throw new Error(r.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`).join(', '));
 });
-await check('a match with the preset starts with 7 cards', async () => {
+await check('the 9th edition deck replaces school choice and expansions', async () => {
+  await tick(a.getByRole('radio', { name: /^9th edition deck/ }));
+  await a.getByText(/also turn on the 9th edition feel/).waitFor({ timeout: 10000 });
+  if (await box(/^Classic Grimoire/).isEnabled()) throw new Error('expansions stay enabled with the 9th edition deck');
+});
+await check('a match with the 9th edition deck and the preset starts with 7 cards', async () => {
   await tick(preset);
   await a.getByRole('button', { name: 'Start match' }).click();
   await a.locator('svg.board').waitFor({ timeout: 30000 });

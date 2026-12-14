@@ -347,6 +347,8 @@ export interface MatchConfig {
   spellbooks?: SpellbookConfig;
   /** expansions on in this match (absent: none, the base game; specs/013-malefic-curses) */
   expansions?: ExpansionId[];
+  /** one shared deck from a fixed list instead of the schools (specs/019 §7: the 9th edition deck); absent: schools */
+  deck?: 'ninth-edition';
 }
 
 export type ExpansionId = 'malefic-curses' | 'bestial-forces' | 'classic-grimoire';

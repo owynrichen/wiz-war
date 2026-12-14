@@ -1,0 +1,254 @@
+{
+ "id": "ninth-edition",
+ "_note": "The 9th edition deck (specs/019-classic-grimoire \u00a77): our 8th edition cards equivalent to 9th edition cards, at the 9th's copy counts, plus the Grimoire.",
+ "cards": [
+  {
+   "id": "cantrip-large-rock",
+   "copies": 1
+  },
+  {
+   "id": "cantrip-drop-object",
+   "copies": 2
+  },
+  {
+   "id": "elemental-fireball",
+   "copies": 3
+  },
+  {
+   "id": "elemental-lightning-bolt",
+   "copies": 3
+  },
+  {
+   "id": "mentalism-powerthrust",
+   "copies": 3
+  },
+  {
+   "id": "alchemy-stone-dead",
+   "copies": 1
+  },
+  {
+   "id": "conjuring-swap",
+   "copies": 1
+  },
+  {
+   "id": "mentalism-thought-steal",
+   "copies": 1
+  },
+  {
+   "id": "alchemy-universal-solvent",
+   "copies": 1
+  },
+  {
+   "id": "elemental-waterbolt",
+   "copies": 3
+  },
+  {
+   "id": "thaumaturgy-anti-anti",
+   "copies": 1
+  },
+  {
+   "id": "mutation-featherweight",
+   "copies": 1
+  },
+  {
+   "id": "cantrip-full-shield",
+   "copies": 2
+  },
+  {
+   "id": "mentalism-absorb-spell",
+   "copies": 1
+  },
+  {
+   "id": "thaumaturgy-invisible",
+   "copies": 1
+  },
+  {
+   "id": "mentalism-teleport",
+   "copies": 1
+  },
+  {
+   "id": "elemental-wall-of-fire",
+   "copies": 1
+  },
+  {
+   "id": "elemental-windrider",
+   "copies": 1
+  },
+  {
+   "id": "alchemy-add",
+   "copies": 1
+  },
+  {
+   "id": "cantrip-around-the-corner",
+   "copies": 1
+  },
+  {
+   "id": "mentalism-astral-projection",
+   "copies": 1
+  },
+  {
+   "id": "elemental-mist-body",
+   "copies": 1
+  },
+  {
+   "id": "conjuring-create-door",
+   "copies": 2
+  },
+  {
+   "id": "cantrip-create-wall",
+   "copies": 2
+  },
+  {
+   "id": "cantrip-destroy-wall",
+   "copies": 2
+  },
+  {
+   "id": "cantrip-dispel",
+   "copies": 1
+  },
+  {
+   "id": "alchemy-fools-gold",
+   "copies": 1
+  },
+  {
+   "id": "elemental-stone-block",
+   "copies": 2
+  },
+  {
+   "id": "thaumaturgy-seal-door",
+   "copies": 1
+  },
+  {
+   "id": "thaumaturgy-pass-through-wall",
+   "copies": 3
+  },
+  {
+   "id": "cantrip-pick-lock",
+   "copies": 5
+  },
+  {
+   "id": "cantrip-rotate-sector",
+   "copies": 2
+  },
+  {
+   "id": "mutation-stretch",
+   "copies": 1
+  },
+  {
+   "id": "conjuring-thornbush",
+   "copies": 2
+  },
+  {
+   "id": "conjuring-ward",
+   "copies": 1
+  },
+  {
+   "id": "alchemy-brainstone",
+   "copies": 1
+  },
+  {
+   "id": "alchemy-bloodshard",
+   "copies": 1
+  },
+  {
+   "id": "thaumaturgy-master-key",
+   "copies": 1
+  },
+  {
+   "id": "alchemy-powerstone",
+   "copies": 1
+  },
+  {
+   "id": "alchemy-speedstone",
+   "copies": 1
+  },
+  {
+   "id": "alchemy-visionstone",
+   "copies": 1
+  },
+  {
+   "id": "thaumaturgy-wizardblade",
+   "copies": 1
+  },
+  {
+   "id": "elemental-energy-4",
+   "copies": 2
+  },
+  {
+   "id": "elemental-energy-5",
+   "copies": 1
+  },
+  {
+   "id": "thaumaturgy-energy-5",
+   "copies": 1
+  },
+  {
+   "id": "cantrip-energy-6",
+   "copies": 1
+  },
+  {
+   "id": "grimoire-swap-sectors",
+   "copies": 2
+  },
+  {
+   "id": "grimoire-trade-lairs",
+   "copies": 1
+  },
+  {
+   "id": "grimoire-abolish-portals",
+   "copies": 2
+  },
+  {
+   "id": "grimoire-renew-portals",
+   "copies": 1
+  },
+  {
+   "id": "grimoire-wall-of-water",
+   "copies": 1
+  },
+  {
+   "id": "grimoire-wall-of-shadow",
+   "copies": 1
+  },
+  {
+   "id": "grimoire-remove-lock",
+   "copies": 1
+  },
+  {
+   "id": "grimoire-shrink",
+   "copies": 1
+  },
+  {
+   "id": "grimoire-ugly",
+   "copies": 1
+  },
+  {
+   "id": "grimoire-dagger",
+   "copies": 1
+  },
+  {
+   "id": "grimoire-teleport-foe",
+   "copies": 1
+  },
+  {
+   "id": "grimoire-drag",
+   "copies": 1
+  },
+  {
+   "id": "grimoire-shadowstone",
+   "copies": 1
+  },
+  {
+   "id": "grimoire-reflection",
+   "copies": 1
+  },
+  {
+   "id": "grimoire-heal",
+   "copies": 1
+  },
+  {
+   "id": "grimoire-power-run",
+   "copies": 1
+  }
+ ]
+}

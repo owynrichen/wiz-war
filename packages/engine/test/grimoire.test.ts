@@ -1,6 +1,7 @@
 // Classic Grimoire (specs/019-classic-grimoire): the plumbing (420k.7) and, as they land, the cards.
 import { describe, expect, it } from 'vitest';
 import grimoire from '../../../data/cards/expansions/grimoire.json';
+import ninthDeck from '../../../data/cards/decks/ninth-edition.json';
 import { CARD_DEFS, EXPANSIONS, newGame, PLAYABLE_EXPANSION_SCHOOLS, READY_EXPANSION_SCHOOLS, selectableSchools } from '../src/index.js';
 import { edgeBlocksLos, edgeKeyOf, hasLos, seamOf, step } from '../src/board.js';
 import { baseSpeed, checkStep } from '../src/rules.js';
@@ -423,5 +424,25 @@ describe('Classic Grimoire counters and self (420k.14)', () => {
     expect(GRIMOIRE_MISSING).toEqual([]);
     expect(READY_EXPANSION_SCHOOLS.has('Grimoire')).toBe(true);
     expect(selectableSchools(['classic-grimoire'])).toContain('Grimoire');
+  });
+});
+
+describe('the 9th edition deck (420k.16)', () => {
+  const cfg = {
+    seed: 9,
+    side: 'A' as const,
+    players: [
+      { id: 'a', name: 'A' },
+      { id: 'b', name: 'B' },
+    ],
+  };
+  it('is one shared 87-card deck from the list, every id a real card', () => {
+    for (const c of ninthDeck.cards) expect(CARD_DEFS[c.id], c.id).toBeDefined();
+    expect(ninthDeck.cards.reduce((n, c) => n + c.copies, 0)).toBe(87);
+    const s = newGame({ ...cfg, deck: 'ninth-edition', expansions: ['classic-grimoire'] });
+    expect(s.deck.length + s.players.reduce((n, p) => n + p.hand.length, 0)).toBe(87);
+    expect(s.schools).toContain('Grimoire');
+    const t = newGame({ ...cfg, deck: 'ninth-edition', expansions: ['classic-grimoire'] });
+    expect(t.deck).toEqual(s.deck);
   });
 });

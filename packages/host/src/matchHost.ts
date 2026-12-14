@@ -103,6 +103,9 @@ export interface MatchSettings {
   /** Custom Spellbook optional rule (specs/015): each seat's group (0: White Cantrip, 1: Black Cantrip) and the
    * schools drafted so far, in order (the groups alternate, group 0 first, three each) */
   spellbook?: SpellbookSettings | null;
+  /** the 9th edition deck (specs/019 §7): one shared fixed deck instead of the schools; it brings the Classic
+   * Grimoire's code and replaces school choice, expansions and Custom Spellbook */
+  deck?: 'ninth-edition' | null;
   /** a published card pack (specs/012-card-creator): its share code and how it enters the deck (the host's choice) */
   customCards?: { code: string; mode: 'replaceSchool' | 'addToDeck'; replaces?: string } | null;
   /** the post-deploy smoke test's match (scripts/smoke-deploy.mjs): never stored, listed or recorded in analytics;
@@ -317,13 +320,13 @@ export function matchConfig(matchId: string, settings: MatchSettings, seats: Sea
     schools: settings.schools ?? undefined,
     victoryPoints: e2e?.victoryPoints ?? settings.victoryPoints,
     options: settings.optionalRules ?? {},
-    ...(settings.expansions?.length ? { expansions: [...settings.expansions] } : {}),
+    ...(settings.deck ? { deck: settings.deck, expansions: ['classic-grimoire' as const] } : settings.expansions?.length ? { expansions: [...settings.expansions] } : {}),
     players: seats.map((s, i) => {
       const look = seatLook(matchId, s, i);
       return { id: `s${i}`, name: s.kind === 'open' ? '?' : s.name, ...(look ? { look } : {}) };
     }),
     ...(custom ? { customCards: custom } : {}),
-    ...(settings.spellbook ? { spellbooks: spellbooksFor(settings.spellbook, seats) } : {}),
+    ...(settings.spellbook && !settings.deck ? { spellbooks: spellbooksFor(settings.spellbook, seats) } : {}),
   };
 }
 
@@ -369,8 +372,8 @@ export function autoDraft(settings: MatchSettings, seats: Seat[], seed: number, 
 }
 
 /** The protocol a match's clients need: 4 with Bestial Forces' creatures, 3 with Custom Spellbook, 2 with expansions. */
-export function protocolFor(s: Pick<MatchSettings, 'expansions' | 'spellbook'>): number {
-  if (s.expansions?.includes('classic-grimoire')) return 6;
+export function protocolFor(s: Pick<MatchSettings, 'expansions' | 'spellbook' | 'deck'>): number {
+  if (s.deck || s.expansions?.includes('classic-grimoire')) return 6;
   if (s.expansions?.includes('bestial-forces')) return 4;
   if (s.spellbook) return 3;
   return s.expansions?.length ? 2 : 1;
@@ -1650,6 +1653,7 @@ export function sanitizeSettings(p: Partial<MatchSettings>): Partial<MatchSettin
     // the host sets the groups; picks come only from draft(), so a patch never carries them
     out.spellbook = { groups: Array.isArray(g) ? g.slice(0, 4).map((x) => (x === 1 ? 1 : 0)) : [], picks: [] };
   }
+  if (p.deck === null || p.deck === 'ninth-edition') out.deck = p.deck;
   if (Array.isArray(p.expansions)) out.expansions = EXPANSION_IDS.filter((e) => (p.expansions as unknown[]).includes(e));
   // 3 chosen schools (expansion schools too: checked against the match's expansions in fitSchools), or all 6 base
   // schools (Giant Book of Spells); anything else means 3 random schools

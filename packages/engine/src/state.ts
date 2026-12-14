@@ -3,6 +3,7 @@ import { buildBoard, layoutOrigins } from './board.js';
 import { ALL_CARDS, BASE_SCHOOLS, CARD_DEFS, COLORS, EXPANSION_CARDS, READY_EXPANSION_SCHOOLS, SECTORS, selectableSchools } from './data.js';
 import { applyScenario } from './scenario.js';
 import { installCustomCards } from './custom/schema.js';
+import ninthDeck from '../../../data/cards/decks/ninth-edition.json';
 import { hashSeed, randomInt, shuffle } from './rng.js';
 import type { CardData, GameEvent, GameState, MatchConfig, PlayerId, PlayerState, SectorPlacement } from './types.js';
 
@@ -152,7 +153,12 @@ export function createGame(config: MatchConfig): GameState {
 
   // Custom Spellbook (specs/015): the schools are the two groups' cantrips and drafted schools
   const books = config.spellbooks;
-  s.schools = books ? [...new Set(books.groups.flatMap((g) => [g.cantrip, ...g.schools]))] : chooseSchools(s, config.schools, config.expansions);
+  const fixed = config.deck === 'ninth-edition' ? (ninthDeck as { cards: { id: string; copies: number }[] }).cards : null;
+  s.schools = fixed
+    ? [...new Set(fixed.map((c) => CARD_DEFS[c.id]?.school ?? 'Grimoire'))]
+    : books
+      ? [...new Set(books.groups.flatMap((g) => [g.cantrip, ...g.schools]))]
+      : chooseSchools(s, config.schools, config.expansions);
   // the expansion code must be loaded before such a match is built (wiz-war-pjh.5), else its deck would differ
   const missing = s.schools.filter((x) => !(BASE_SCHOOLS as readonly string[]).includes(x) && x !== 'Black Cantrip' && !READY_EXPANSION_SCHOOLS.has(x));
   if (missing.length) throw new Error(`expansion code not loaded: ${missing.join(', ')}`);
@@ -165,7 +171,15 @@ export function createGame(config: MatchConfig): GameState {
   }
   const deck: string[] = [];
   const expansionCards = config.expansions?.length ? EXPANSION_CARDS : [];
-  for (const def of [...ALL_CARDS, ...expansionCards, ...custom]) {
+  // the 9th edition deck: exactly its list (then any player-made pack added to the deck)
+  if (fixed)
+    for (const c of fixed)
+      for (let k = 0; k < c.copies; k++) {
+        const id = newId(s, 'c');
+        s.cards[id] = { id, defId: c.id };
+        deck.push(id);
+      }
+  for (const def of [...(fixed ? [] : [...ALL_CARDS, ...expansionCards]), ...custom]) {
     if (!def.custom && !s.schools.includes(def.school)) continue;
     for (let c = 0; c < def.copies; c++) {
       const id = newId(s, 'c');
