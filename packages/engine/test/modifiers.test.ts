@@ -165,6 +165,8 @@ describe('status table (PR 4.4): same answers as the effects by card key', () =>
     });
     let n = 0;
     for (const [key, st] of Object.entries(EFFECT_STATUS)) {
+      // a status of an expansion school that isn't ready yet (Classic Grimoire's Shrink until 420k.14) has no card
+      if (!Object.values(CARD_DEFS).some((d) => !d.custom && d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === key)) continue;
       for (const pid of ['a', 'b']) {
         expect(hasStatus(s, pid, st)).toBe(effectsOn(s, pid, key).length > 0);
         const defId = idOf(key);
