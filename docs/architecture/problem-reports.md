@@ -1,6 +1,6 @@
 # Player problem reports
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-14
 
 Players can report a problem from inside the game with everything needed to review it and to reproduce it
 (wiz-war-3e3.16, [spec](../../specs/009-problem-reports/spec.md)). A report goes to the game server, which adds its
@@ -41,7 +41,9 @@ sequenceDiagram
 
 `diagnostics.ts` is the only part on the first screen (a few hundred bytes). The form (`report/ReportDialog.tsx`,
 `report/capture.ts`, its text in `data/locales/en.report.json`) and the viewer (`report/ReportsAdmin.tsx`) are lazy
-chunks. The form renders into its own React root so any screen, even the crash screen, can open it.
+chunks. The form renders into its own React root so any screen, even the crash screen, can open it. The page
+screenshot is taken while the form is open and gives up after 30 s (then only the board's canvases are sent); the form
+can be sent before it is ready (wiz-war-2pzk).
 
 The description is read from the text field itself when the player presses Send, and a finished IME composition
 (`compositionend`) or blur updates it, so text iOS still holds in an uncommitted predictive-text or autocorrect

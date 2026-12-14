@@ -90,11 +90,11 @@ async function toggleShot(page, size) {
     return false;
   };
   // the page screenshot (in WebKit too since wiz-war-05j: the capture used to tie the page up for minutes)
-  // let the capture finish first (up to 15 s, then its fallback): on a loaded CI runner it holds the main thread, and an
+  // let the capture finish first (up to 30 s, then its fallback): on a loaded CI runner it holds the main thread, and an
   // attachment picked meanwhile isn't decoded within the wait below
   await dialog
     .locator('.report-shot-wait')
-    .waitFor({ state: 'detached', timeout: 30000 })
+    .waitFor({ state: 'detached', timeout: 45000 })
     .catch(() => {});
   const box = dialog.locator('.report-shot input[type=checkbox]:enabled').first();
   if (
