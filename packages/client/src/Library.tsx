@@ -215,6 +215,7 @@ export default function Library({ onClose, nav }: { onClose: () => void; nav?: M
                     <option value="malefic-curses">{t('expansion.malefic-curses')}</option>
                     <option value="bestial-forces">{t('expansion.bestial-forces')}</option>
                     <option value="classic-grimoire">{t('expansion.classic-grimoire')}</option>
+                    <option value="ninth-deck">{t('wait.deck.ninth')}</option>
                   </select>
                 </label>
               )}

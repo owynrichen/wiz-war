@@ -1,6 +1,7 @@
 // Library catalogue (wiz-war-3e3.10): every card, wizard and form, token and object, board piece, table
 // piece and spell effect, with its art status and backing data. Pure data, so tests can check that
 // nothing in the game or the art manifest is missing from it.
+import ninthDeck from '../../../data/cards/decks/ninth-edition.json';
 import { ALL_CARDS, playableCards, artReleaseProblems, IMPLS, implKey, SECTORS, type ArtEntry } from '@wizwar/engine';
 import { artFor, LIBRARY_ART as ART_MANIFEST, sourceArt } from './artLibrary';
 import { ARTIFACT_MODEL, ARTIFACTS } from './artifactKit';
@@ -751,13 +752,17 @@ export function artStatus(e: LibEntry): Exclude<ArtFilter, 'all'> | 'none' {
 }
 
 /** Which product an entry belongs to: 'base', or an expansion id (cards only; other entries are base). */
-export type ExpansionFilter = 'all' | 'base' | 'malefic-curses' | 'bestial-forces' | 'classic-grimoire';
+export type ExpansionFilter = 'all' | 'base' | 'malefic-curses' | 'bestial-forces' | 'classic-grimoire' | 'ninth-deck';
+/** The 9th edition deck's cards (specs/019 §7), for the Library's filter. */
+const NINTH_DECK = new Set((ninthDeck as { cards: { id: string }[] }).cards.map((c) => c.id));
 export const entryExpansion = (e: LibEntry): string =>
   e.section === 'malefic-curses' || e.section === 'bestial-forces' || e.section === 'classic-grimoire' ? e.section : (e.section === 'cards' && (e.data as { expansion?: string })?.expansion) || 'base';
 
 export function matches(e: LibEntry, query: string, filter: ArtFilter, expansion: ExpansionFilter = 'all'): boolean {
   if (filter !== 'all' && artStatus(e) !== filter) return false;
-  if (expansion !== 'all' && entryExpansion(e) !== expansion) return false;
+  if (expansion === 'ninth-deck') {
+    if (e.section !== 'cards' || !NINTH_DECK.has(e.id)) return false;
+  } else if (expansion !== 'all' && entryExpansion(e) !== expansion) return false;
   const q = query.trim().toLowerCase();
   return !q || `${e.name} ${e.group} ${e.summary} ${e.id}`.toLowerCase().includes(q);
 }

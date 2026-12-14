@@ -23,6 +23,8 @@ const view = viewFor(s, 'p1');               // redacted per-player view (hidden
 - **Classic Grimoire fields** (specs/019, absent in base games): `board.closedSeams` (closed wrap seams and portal
   pairs; `step()` returns null across them), `Edge.unlocked` (a door anyone opens) and the `'shadow'` edge overlay
   (blocks LOS only).
+- **The 9th edition deck** (`MatchConfig.deck: 'ninth-edition'`, specs/019 §7): one shared deck from
+  `data/cards/decks/ninth-edition.json` instead of the schools; absent in every other match.
 - **9th edition options** (`MatchConfig.options`, specs/018, all off by default so base games and replays don't
   change): `refillHand` deals 7 cards (`REFILL_HAND` in `state.ts`) and lets the draw (`maxDraw`) refill the hand to
   its limit instead of drawing up to 2; `treasuresOnLair` puts both of a wizard's treasures on their home base at

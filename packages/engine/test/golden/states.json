@@ -204,5 +204,15 @@
     "seq": 94,
     "final": "30f09c67a89085def4c8d187a828a390",
     "marks": ["bb8db20a5f681814b1bfa6737920ba34"]
+  },
+  "cg-ninth-deck-56-3p-casual": {
+    "seq": 240,
+    "final": "09e8c5ef254e64977cd2632254bab398",
+    "marks": ["aa62daabf6193c40a0f5c9b014304afb", "39c49c2879932054c472f0ca8b8d2145", "a9a5472d4db585d8b354e70709bb3d9f", "150f937a9891c4e366802d0ac33005cf", "34c6a196c5afcad27930d16a2a80c060"]
+  },
+  "cg-ninth-deck-preset-57-2p-tactical": {
+    "seq": 134,
+    "final": "b2b588ba2434883410d4207bb1257931",
+    "marks": ["9399bda49812d728ccf93a4b4ae6bc8b", "25616302068aacda6628c42c538401d4"]
   }
 }

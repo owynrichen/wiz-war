@@ -167,8 +167,9 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
           </label>
         </div>
         {offered.length > 0 && (
-          <fieldset className="schools" disabled={!host}>
+          <fieldset className="schools" disabled={!host || !!s.deck}>
             <legend>{t('wait.expansions')}</legend>
+            {s.deck && <p className="muted small">{t('wait.deck.noExpansions')}</p>}
             {offered.map((e) => (
               <label key={e} className="check">
                 <input
@@ -182,20 +183,30 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
             ))}
           </fieldset>
         )}
-        <SpellbookField m={m} host={host} mySeat={mySeat} set={set} draft={(school) => api.draft(m.id, school)} />
+        {!s.deck && <SpellbookField m={m} host={host} mySeat={mySeat} set={set} draft={(school) => api.draft(m.id, school)} />}
         {!s.spellbook && (
           <fieldset className="schools" disabled={!host}>
             <legend>{t('wait.schools')}</legend>
             <label className="check">
-              <input type="radio" checked={!s.schools} onChange={() => set({ schools: null })} /> {t('wait.schoolsRandom')}
+              <input type="radio" checked={!s.schools && !s.deck} onChange={() => set({ schools: null, deck: null })} /> {t('wait.schoolsRandom')}
             </label>
             <label className="check">
-              <input type="radio" checked={!!s.schools && s.schools.length === 3} onChange={() => set({ schools: ['Alchemy', 'Elemental', 'Mentalism'] })} /> {t('wait.schoolsChoose')}
+              <input type="radio" checked={!s.deck && !!s.schools && s.schools.length === 3} onChange={() => set({ schools: ['Alchemy', 'Elemental', 'Mentalism'], deck: null })} />{' '}
+              {t('wait.schoolsChoose')}
             </label>
             <label className="check" title={t('wait.schoolsAllTitle')}>
-              <input type="radio" checked={!!s.schools && s.schools.length === SCHOOLS.length && s.schools.every((x) => SCHOOLS.includes(x))} onChange={() => set({ schools: SCHOOLS })} />{' '}
+              <input
+                type="radio"
+                checked={!s.deck && !!s.schools && s.schools.length === SCHOOLS.length && s.schools.every((x) => SCHOOLS.includes(x))}
+                onChange={() => set({ schools: SCHOOLS, deck: null })}
+              />{' '}
               {t('wait.schoolsAll')}
             </label>
+            <label className="check" title={t('wait.deck.ninth.help')}>
+              <input type="radio" checked={!!s.deck} onChange={() => set({ deck: 'ninth-edition', schools: null, spellbook: null })} /> {t('wait.deck.ninth')}
+              <span className="muted small"> — {t('wait.deck.ninth.help')}</span>
+            </label>
+            {s.deck && !NINTH_EDITION.every((k) => s.optionalRules?.[k]) && <p className="muted small">{t('wait.deck.ninthPresetHint')}</p>}
             {s.schools &&
               s.schools.length === 3 &&
               choosable.map((sc) => (
