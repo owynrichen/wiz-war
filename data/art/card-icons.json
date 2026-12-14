@@ -69,6 +69,11 @@
    "pick": "858381014757",
    "approval": { "by": "Owyn Richen", "date": "2026-12-13", "notes": "Mythology school seal (wiz-war-pjh.1.21)." }
   },
+  "school-grimoire": {
+   "kind": "school",
+   "key": "Grimoire",
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing an old leather-bound spellbook lying open with a gold clasp and a ribbon bookmark, glowing parchment pages, on deep olive green."
+  },
   "type-attack": {
    "kind": "type",
    "key": "attack",

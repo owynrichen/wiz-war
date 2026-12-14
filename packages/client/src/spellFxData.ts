@@ -88,11 +88,11 @@ export const SPELL_EFFECTS: { id: SpellEffect; cards: string[] }[] = [
   { id: 'negate', cards: ['negate-neutral'] },
   { id: 'anti-anti', cards: ['anti-anti'] },
   { id: 'absorb', cards: ['absorb-spell'] },
-  { id: 'backlash', cards: ['backlash'] },
+  { id: 'backlash', cards: ['backlash', 'reflection'] },
   { id: 'dispel', cards: ['dispel'] },
   { id: 'shatter', cards: ['shatter'] },
   { id: 'fools-gold', cards: ['fools-gold'] },
-  { id: 'featherweight', cards: ['featherweight'] },
+  { id: 'featherweight', cards: ['featherweight', 'shrink'] },
   { id: 'boost', cards: [] },
   { id: 'add', cards: ['add'] },
   { id: 'meditate', cards: ['meditate'] },
@@ -107,19 +107,19 @@ export const SPELL_EFFECTS: { id: SpellEffect; cards: string[] }[] = [
   { id: 'share-life', cards: ['share-life'] },
   { id: 'dust-cloud', cards: ['dust-cloud'] },
   { id: 'fog', cards: ['fog'] },
-  { id: 'flood', cards: ['flood'] },
+  { id: 'flood', cards: ['flood', 'wall-of-water'] },
   { id: 'mist-body', cards: ['mist-body'] },
   { id: 'windrider', cards: ['windrider'] },
   { id: 'invisible', cards: ['invisible'] },
   { id: 'astral', cards: ['astral-projection'] },
-  { id: 'mad-dash', cards: ['mad-dash'] },
+  { id: 'mad-dash', cards: ['mad-dash', 'power-run'] },
   { id: 'fire-cloak', cards: ['fire-cloak'] },
   { id: 'wall-of-fire', cards: ['wall-of-fire'] },
-  { id: 'wall-rise', cards: ['wall-of-earth', 'create-wall'] },
+  { id: 'wall-rise', cards: ['wall-of-earth', 'create-wall', 'wall-of-shadow'] },
   { id: 'wall-smash', cards: ['destroy-wall', 'wallivore'] },
   { id: 'create-door', cards: ['create-door'] },
   { id: 'seal-door', cards: ['seal-door'] },
-  { id: 'pick-lock', cards: ['pick-lock', 'master-key'] },
+  { id: 'pick-lock', cards: ['pick-lock', 'master-key', 'remove-lock'] },
   { id: 'pass-wall', cards: ['pass-through-wall'] },
   { id: 'stone-block', cards: ['stone-block'] },
   { id: 'vines', cards: ['rosebush'] },
@@ -133,18 +133,18 @@ export const SPELL_EFFECTS: { id: SpellEffect; cards: string[] }[] = [
   { id: 'yoink', cards: ['yoink'] },
   { id: 'thought-steal', cards: ['thought-steal'] },
   { id: 'swap', cards: ['swap'] },
-  { id: 'heave-ho', cards: ['heave-ho'] },
+  { id: 'heave-ho', cards: ['heave-ho', 'drag'] },
   { id: 'drop-object', cards: ['drop-object'] },
   { id: 'stone-dead', cards: ['stone-dead'] },
   { id: 'homunculus', cards: ['homunculus'] },
   { id: 'around-the-corner', cards: ['around-the-corner'] },
   // items, played when used (or thrown)
-  { id: 'rock-throw', cards: ['large-rock'] },
+  { id: 'rock-throw', cards: ['large-rock', 'dagger'] },
   { id: 'boomstone', cards: ['boomstone'] },
   { id: 'tacks', cards: ['handful-of-tacks'] },
   { id: 'wizardblade', cards: ['wizardblade'] },
   { id: 'bloodshard', cards: ['bloodshard'] },
-  { id: 'gem-pulse', cards: ['lifestone', 'mightstone', 'powerstone', 'speedstone', 'spellstone', 'visionstone', 'brainstone'] },
+  { id: 'gem-pulse', cards: ['lifestone', 'mightstone', 'powerstone', 'speedstone', 'spellstone', 'visionstone', 'brainstone', 'shadowstone'] },
   { id: 'null-powder', cards: ['null-powder'] },
 ];
 
@@ -189,6 +189,7 @@ export const SCHOOL_FX: Record<string, string> = {
   Chaos: '#9fa8ff',
   Necromancy: '#9cf0d0',
   Mythology: '#7fd4ff',
+  Grimoire: '#e8d48a',
   'White Cantrip': '#eceff1',
 };
 export const ENERGY = '#ffe082';
@@ -266,6 +267,7 @@ const STONE_GLOW: Record<string, string> = {
   spellstone: '#3d6bfe',
   visionstone: '#a7f3eb',
   brainstone: '#9b5de5',
+  shadowstone: '#6a4c93',
 };
 
 /** Where an effect plays: a wizard, a spell's target, a sector, or a square. */
@@ -279,7 +281,8 @@ export interface SpellCue {
   delay?: number;
 }
 
-const SCHOOL = /^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy)-/;
+// Classic Grimoire's cards (grimoire-*) share the base cards' effects by name, like the schools'
+const SCHOOL = /^(cantrip|alchemy|conjuring|elemental|mentalism|mutation|thaumaturgy|grimoire)-/;
 export const cardSlug = (defId: string) => defId.replace(SCHOOL, '');
 
 /** The spell effect a card plays when cast (or used, or played as a counter), if it has one of its own. */

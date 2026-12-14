@@ -97,6 +97,20 @@ export const SA2 = {
   'hammer-throw': f('a heavy hammer spinning through the air with a crackle of electricity, a thunder crack on impact and a whoosh returning', 1.8),
   'sandals-whoosh': f('a quick fluttering of small feathered wings and a fast rushing whoosh of air', 1),
   'astrolabe-reroll': f('a brass mechanism ticking and whirring as gears turn, then a soft clear bell chime', 1.5),
+  // Classic Grimoire (wiz-war-420k.11, specs/019-classic-grimoire §2): the school's cast swell and its cards' cues
+  'cast-grimoire': f('heavy old book pages riffling and a leather cover thumping shut, a low warm hum swelling', 2.5, { expect: 'swell' }),
+  'lair-whoosh': f('a deep low whoosh of air swirling through a tunnel, rushing past', 1.5),
+  'seam-slam': f('a heavy wooden door slamming shut in a huge stone hall, with a long echoing reverb', 2),
+  'portal-chime': f('a rising sequence of clear crystal chimes and a soft rush of air opening up', 1.5),
+  'wave-crash': f('a big ocean wave crashing and splashing onto rocks, foam hissing back', 2),
+  'shadow-hiss': f('a soft long hiss of cold air and dry cloth rustling, fading', 1.5),
+  'lock-clank': f('a heavy iron padlock springing open and clanking onto a stone floor', 1),
+  'shrink-zip': f('a quick descending whistle sliding down in pitch, like a slide whistle, ending in a small pop', 1),
+  'ugly-shriek': f('a short shrill startled shriek of a woman, echoing', 1),
+  'dagger-throw': f('a small knife whooshing through the air and thunking into a wooden board', 1),
+  'chain-rattle': f('a heavy iron chain rattling and dragging across a stone floor', 1.5),
+  'mirror-chime': f('a bright ringing of a struck glass bell and a shimmering sweep', 1.5),
+  'power-run': f('a fast thumping heartbeat under quick running footsteps on stone', 1.5),
   // the lasting effects' loops (ambience bus)
   'fog-loop': f('soft wind blowing over an empty moor, hollow and low, steady', 6, { loop: true }),
   'flood-loop': f('water lapping and trickling in a flooded stone cellar, steady', 6, { loop: true }),
@@ -173,6 +187,22 @@ export const CREATURES = [
   'hammer-throw',
   'sandals-whoosh',
   'cast-mythology',
+];
+/** Classic Grimoire sounds (wiz-war-420k.11), for sheet sfx-grimoire once they're picked */
+export const GRIMOIRE = [
+  'cast-grimoire',
+  'lair-whoosh',
+  'seam-slam',
+  'portal-chime',
+  'wave-crash',
+  'shadow-hiss',
+  'lock-clank',
+  'shrink-zip',
+  'ugly-shriek',
+  'dagger-throw',
+  'chain-rattle',
+  'mirror-chime',
+  'power-run',
 ];
 const LOUD = { 'wall-smash': -13, boom: -13, spikes: -14, 'wall-rise': -14, backlash: -15, teleport: -15 };
 
