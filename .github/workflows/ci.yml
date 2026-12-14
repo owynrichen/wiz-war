@@ -98,6 +98,10 @@ jobs:
       - name: Build game client
         run: npm run build
 
+      # two bots against an in-process server for a minute: a protocol change the bot misses stalls it (ci.md#load-smoke)
+      - name: Load smoke (bots keep playing)
+        run: npm run -s load-test:smoke
+
       - name: Bundle size budgets (2D app, 3D board)
         run: node tools/check-bundle.mjs
 
