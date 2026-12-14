@@ -7,6 +7,7 @@ import { getSetting, useSetting } from './settings';
 import { keyAction } from './keymap';
 import {
   confirmReason,
+  destinationsFor,
   pieceSquare,
   candidateActions,
   energyOptions,
@@ -18,6 +19,7 @@ import {
   squareChoiceOf,
   untargeted,
   type BoardTarget,
+  type Destination,
 } from './interaction';
 
 /** The move keys (keymap.ts) as the screen directions they point. */
@@ -46,6 +48,14 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
   // an action waiting on the player's confirmation (Gameplay settings: confirm ending the turn or casting)
   const [confirming, setConfirming] = useState<{ action: Action; reason: 'end' | 'cast' } | null>(null);
   const [showMoves] = useSetting('gameplay.showMoves');
+  // a card moving a piece (Mental Force, Teleport Foe): its landing squares picked on the board, then confirmed
+  // (wiz-war-qkjt)
+  const [dests, setDests] = useState<Destination[] | null>(null);
+  const [dest, setDest] = useState<string | null>(null);
+  const cancelDests = () => {
+    setDests(null);
+    setDest(null);
+  };
 
   // reset transient selections whenever a new state arrives
   useEffect(() => {
@@ -54,6 +64,7 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
     setCueFocus(null);
     setCueHover(null);
     setConfirming(null);
+    cancelDests();
     if (selected && !actions.some((a) => a.cardId === selected)) setSelected(null);
     setDiscardSel((d) => d.filter((c) => mine?.hand?.includes(c)));
   }, [version]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -70,7 +81,13 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
   const energyKeys = useMemo(() => energyOptions(origin.actions, nameOf, t('game.noBoost')), [origin.actions, view]); // eslint-disable-line react-hooks/exhaustive-deps
   const energyKey = energy !== null && energyKeys.has(energy) ? energy : '';
   const filtered = filterByEnergy(origin.actions, energyKey);
-  const highlights = useMemo(() => highlightsFor(filtered, squareChoice, picked), [filtered, squareChoice, picked]);
+  const destPicked = dests?.find((d) => d.key === dest) ?? null;
+  // the way to the picked landing square is drawn as marked squares (markedSquares), so it is left out of the lit ones
+  const highlights = useMemo(() => {
+    if (!dests) return highlightsFor(filtered, squareChoice, picked);
+    const way = new Set(destPicked?.path.map((p) => `${p.x},${p.y}`));
+    return new Set(dests.filter((d) => !way.has(d.key)).map((d) => `sq:${d.key}`));
+  }, [filtered, squareChoice, picked, dests, destPicked]);
   // a creature acting (Bestial Forces): its steps are the moves on the board
   const acting = view.turn.activation ? (view.creatures?.find((c) => c.id === view.turn.activation!.creatureId) ?? null) : null;
   const moveSquares = useMemo(
@@ -87,6 +104,7 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
     setConfirming(null);
     act(a);
     setMenu(null);
+    cancelDests();
     if (a.type === 'cast' || a.type === 'useItem') setSelected(null);
   };
 
@@ -104,6 +122,14 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
       if (ends.length > 1 && !dirChoice) break;
     }
     if (dirChoice) return;
+    if (dests) {
+      // a tap on a landing square picks it (a second tap on the picked one confirms); on a piece, its square
+      for (const sq of [clicked.kind === 'square' ? clicked.pos : null, behind?.pos, under]) {
+        const d = sq && dests.find((x) => x.pos.x === sq.x && x.pos.y === sq.y);
+        if (d) return d.key === dest ? run(d.action.action) : setDest(d.key);
+      }
+      return;
+    }
     if (squareChoice) {
       const t = clicked.kind === 'square' ? clicked : behind && squareChoice.options.some((o) => o.id === `${behind.pos.x},${behind.pos.y}`) ? behind : onSquare;
       if (!t) return;
@@ -116,8 +142,13 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
     }
     const handle = (t: BoardTarget) => {
       const matches = matchesForTarget(filtered, t, view);
+      const ds = matches.length > 1 ? destinationsFor(matches, view) : null;
       if (matches.length === 1) run(matches[0].action);
-      else if (matches.length > 1) setMenu(matches);
+      else if (ds) {
+        setDests(ds);
+        setDest(null);
+        setMenu(null);
+      } else if (matches.length > 1) setMenu(matches);
       return matches.length > 0;
     };
     const move = (t: BoardTarget) => {
@@ -190,6 +221,11 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
         act({ type: 'endActivation' });
         return;
       }
+      if (e.key === 'Escape' && dests) {
+        e.preventDefault();
+        cancelDests();
+        return;
+      }
       if (e.key === 'Escape') {
         setSelected(null);
         setMenu(null);
@@ -198,7 +234,7 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [actions, act, cues, cueFocus, menu, selected]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [actions, act, cues, cueFocus, menu, selected, dests]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // e2e tests read which cue the keys picked
   (window as unknown as { __wizwarActiveCue?: () => BoardCue | undefined }).__wizwarActiveCue = () => cues.find((c) => c.key === cueFocus);
@@ -230,9 +266,14 @@ export function useGameInteraction({ view, me, actions, version, act }: Interact
     highlights,
     moveSquares,
     /** squares to draw as movement/picked */
-    markedSquares: squareChoice ? new Set(picked) : showMoves ? new Set<string>(moveSquares.keys()) : new Set<string>(),
+    markedSquares: destPicked ? new Set(destPicked.path.map((p) => `${p.x},${p.y}`)) : squareChoice ? new Set(picked) : showMoves ? new Set<string>(moveSquares.keys()) : new Set<string>(),
     picked,
     setPicked,
+    /** landing squares to pick on the board (a card that moves a piece), the one picked, and cancelling */
+    dests,
+    destPicked,
+    setDest,
+    cancelDests,
     menu,
     setMenu,
     discardSel,

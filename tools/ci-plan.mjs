@@ -18,11 +18,11 @@ export const SHARDS = {
     lane: 'pr',
     suites: ['tutorialPhoneWide', 'tutorialPhoneShort', 'playPhone', 'playPhoneShort', 'creaturesPhone', 'dicePhone', 'spellbookPhone', 'expansionsPhone'],
   },
-  '2d-cues': { lane: 'pr', suites: ['cardActions', 'dirCues', 'motion', 'workshopPhone'] },
+  '2d-cues': { lane: 'pr', suites: ['cardActions', 'dirCues', 'destPicker', 'destPickerPhone', 'motion', 'workshopPhone'] },
   visual: { lane: 'pr', suites: ['visual'] },
   '3d-game': { lane: 'pr', suites: ['play3d', 'rotateSector', 'turnClock', 'soloWait', 'catchUp', 'dice3d', 'resize'] },
   // Bestial Forces creatures picked on the 3D board; apart from play3d, whose turns ran out of time beside them
-  '3d-creatures': { lane: 'pr', suites: ['creatures3d', 'creatures3dPhone', 'workshop3d'] },
+  '3d-creatures': { lane: 'pr', suites: ['creatures3d', 'creatures3dPhone', 'workshop3d', 'destPicker3d'] },
   // Safari's engine as an iPhone (440x796 at DPR 3, touch, isMobile, Safari's user agent; G1 in change-safety.md), in
   // three shards of about 8 minutes each
   'webkit-phone': {

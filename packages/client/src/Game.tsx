@@ -414,6 +414,39 @@ export function Game({
                 })}
           </div>
         )}
+        {ix.dests && (
+          <div className="menu panel square-choice dest-choice" role="dialog" aria-labelledby="dest-choice-title" data-testid="dest-choice">
+            <strong id="dest-choice-title">{t('game.dest.title')}</strong>
+            <p className="small muted">{t('game.dest.hint')}</p>
+            <p className="sr-only" role="status" aria-live="polite">
+              {ix.destPicked ? t('game.dest.picked', { label: engineText(ix.destPicked.action) }) : t('game.dest.none', { n: ix.dests.length })}
+            </p>
+            {ix.destPicked && <p className="small">{engineText(ix.destPicked.action)}</p>}
+            <details className="dest-more">
+              <summary className="small">{t('game.dest.list', { n: ix.dests.length })}</summary>
+              <div className="dest-list" role="listbox" aria-labelledby="dest-choice-title">
+                {ix.dests.map((d) => (
+                  <button
+                    key={d.key}
+                    role="option"
+                    aria-selected={d.key === ix.destPicked?.key}
+                    className={`menu-item ${d.key === ix.destPicked?.key ? 'on' : ''}`}
+                    data-dest={d.key}
+                    onClick={() => ix.setDest(d.key)}
+                  >
+                    {engineText(d.action)}
+                  </button>
+                ))}
+              </div>
+            </details>
+            <div className="row end">
+              <button onClick={ix.cancelDests}>{t('common.cancel')}</button>
+              <button className="primary" disabled={!ix.destPicked} onClick={() => ix.destPicked && run(ix.destPicked.action.action)}>
+                {t('common.confirm')}
+              </button>
+            </div>
+          </div>
+        )}
         {menu && (
           <div className="menu panel" role="menu">
             <div className="row spread">
@@ -718,7 +751,7 @@ export function Game({
         <CardInspect defId={view.cards[peek].defId} reason={myTurn || myDecision ? t('cardActions.cantNow') : t('cardActions.notYourTurn')} onCancel={() => setPeek(null)} />
       )}
       {drag.ghost && <img className="drag-ghost" src={drag.ghost.img} alt="" style={{ left: drag.ghost.x, top: drag.ghost.y }} />}
-      <footer className="hand-row">
+      <footer className={`hand-row ${ix.dests ? 'tucked' : ''}`}>
         <div ref={handRef} className={`hand fan ${use3D ? 'hand3d' : ''}`} style={{ '--n-cards': mine?.hand?.length ?? 0 } as CSSProperties}>
           {mine?.hand?.map((c, i, all) => {
             const usable = actions.some((a) => a.cardId === c && (a.kind === 'cast' || a.kind === 'item' || a.kind === 'boost'));

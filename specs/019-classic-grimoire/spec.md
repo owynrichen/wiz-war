@@ -349,6 +349,10 @@ messages go in a new `data/locales/engine/en.grimoire.json` under `grimoire.*`. 
   Thornbush-adjacent dead end. Sampled to 8 candidate squares to keep decision time flat.
 - **Art and sound**: illustration. The Teleport FX on the target (reused, tinted red). The Teleport sound.
 - **Keys**: `grimoire.teleportFoe.log`.
+- **Picking the square (wiz-war-qkjt)**: its variants carry `params.to`, so the client's generic destination picker
+  (`destinationsFor` in `packages/client/src/interaction.ts`) lights the landing squares on the 2D and 3D board after
+  the target is tapped, with Confirm/Cancel and a list fallback. Keep `to` (or a `path` of steps) on any new variant
+  that moves a piece to a chosen square. Drag has one outcome per target, so it needs no picker.
 
 ### 2.12 Drag
 

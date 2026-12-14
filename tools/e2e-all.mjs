@@ -140,6 +140,14 @@ const SUITES = {
   cardActions: { script: 'card-actions', server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/camera-scenario.json', import.meta.url), 'utf8') } },
   // direction choices as cues on the board, 2D and 3D: arrow keys follow the screen, clicks and Enter cast (wiz-war-3e3.15)
   dirCues: { script: 'dir-cues', server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dir-scenario.json', import.meta.url), 'utf8') } },
+  // picking where a card moves a piece on the board, 2D, 3D and phone (wiz-war-qkjt)
+  destPicker: { script: 'dest-picker', server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dest-scenario.json', import.meta.url), 'utf8') } },
+  destPicker3d: {
+    script: 'dest-picker',
+    env: { VIEW: '3d', VIEWPORT: '1024x700' },
+    server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dest-scenario.json', import.meta.url), 'utf8') },
+  },
+  destPickerPhone: { script: 'dest-picker', env: { VIEWPORT: '390x844' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dest-scenario.json', import.meta.url), 'utf8') } },
   // Rotate Sector turns the sector on the board in 2D and 3D, and crossfades under reduced motion (wiz-war-txh.10)
   rotateSector: { script: 'rotate-sector', server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/rotate-scenario.json', import.meta.url), 'utf8') } },
   // resizing the window 20 times mid-match: the 3D board keeps drawing, a move still works, no "slow" offer (wiz-war-fzqp)

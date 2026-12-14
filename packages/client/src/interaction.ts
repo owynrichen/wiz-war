@@ -1,6 +1,6 @@
 // Renderer-agnostic interaction logic shared by the 2D and 3D game views (wiz-war-7cc.2).
 // Pure functions only: no React, no DOM, so they can be unit-tested against real engine states.
-import { step, type Action, type BoardState, type GameView, type LegalAction, type Pos, type Target } from '@wizwar/engine';
+import { step, type Action, type BoardState, type Dir, type GameView, type LegalAction, type Pos, type Target } from '@wizwar/engine';
 
 /** Board-clickable things. */
 export type BoardTarget =
@@ -140,6 +140,44 @@ export function pieceSquare(t: BoardTarget, view: GameView): Pos | null {
   if (t.kind === 'wizard') return view.players.find((x) => x.id === t.playerId && x.alive)?.pos ?? null;
   if (t.kind === 'creature') return view.creatures?.find((x) => x.id === t.creatureId)?.pos ?? null;
   return null;
+}
+
+/** One landing square of a card that moves a piece (wiz-war-qkjt): the action, and the squares it passes, its end last. */
+export interface Destination {
+  key: string;
+  pos: Pos;
+  path: Pos[];
+  action: LegalAction;
+}
+
+/**
+ * The landing squares of actions that move a piece somewhere the caster picks (Mental Force's `params.path` of steps,
+ * Teleport Foe's `params.to` square). Generic: any card whose variants carry `path` (Dir[] from the target's square)
+ * or `to` (a Pos) gets board picking. Null unless every action has a destination (then the usual menu applies).
+ */
+export function destinationsFor(actions: LegalAction[], view: GameView): Destination[] | null {
+  if (actions.length < 2) return null;
+  const out = new Map<string, Destination>();
+  for (const a of actions) {
+    const params = (a.action as { params?: { path?: unknown; to?: unknown } }).params;
+    const target = (a.action as { target?: Target }).target;
+    const from = target ? pieceSquare(target as BoardTarget, view) : null;
+    let path: Pos[] = [];
+    if (Array.isArray(params?.path) && from) {
+      let at = from;
+      for (const d of params.path as Dir[]) {
+        const st = step(view.board, at, d);
+        if (!st) break;
+        at = st.to;
+        path.push(at);
+      }
+    } else if (params?.to && typeof params.to === 'object') path = [params.to as Pos];
+    if (!path.length) return null;
+    const pos = path[path.length - 1];
+    const key = `${pos.x},${pos.y}`;
+    if (!out.has(key)) out.set(key, { key, pos, path, action: a });
+  }
+  return out.size > 1 ? [...out.values()] : null;
 }
 
 /** Actions with no board target (listed as buttons instead). */
