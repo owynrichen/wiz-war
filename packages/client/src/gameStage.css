@@ -605,6 +605,12 @@
   inset-block-start: auto;
   inset-block-end: calc(var(--stage-board-bottom) + var(--ui-space-4));
 }
+/* picking where a card moves a piece (wiz-war-qkjt): the hand steps down out of the way of the picker */
+.stage .hand-row.tucked {
+  translate: 0 75%;
+  opacity: 0.5;
+  pointer-events: none;
+}
 
 /* the 2D board as a camera (Board2DView): it fills the board area; drag pans, wheel or pinch zooms */
 .stage .board2d-view {

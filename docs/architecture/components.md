@@ -205,6 +205,11 @@ flowchart TB
   message opens a client span and carries its `traceparent` ([sequences.md](sequences.md#an-action-traced-from-click-to-board)).
 - **Interaction**: the UI filters the server's `LegalAction[]` by selected card, target and energy choice and sends
   the chosen `action`. It never builds actions the server didn't offer.
+  Cards that move a piece somewhere the caster picks (Mental Force, Teleport Foe) go through `destinationsFor` in
+  `interaction.ts` (wiz-war-qkjt): when every action on the tapped target carries `params.path` (steps from the
+  target's square) or `params.to` (a square), the board lights the landing squares instead of a menu, a tap draws
+  the way there (marked squares, 2D and 3D) and Confirm or a second tap sends the action. The same squares are a
+  list in the picker for keyboard and screen readers. A new card gets this by putting `path` or `to` in its variants.
 - **2D board**: SVG; modelled pieces are drawn as top-down images of their 3D models, rendered in the browser by
   one offscreen WebGL renderer and cached (`topDownCache.ts`, in memory and IndexedDB).
 - **3D board**: a lazy chunk. Cameras, focus, table dressing and the performance machinery are in

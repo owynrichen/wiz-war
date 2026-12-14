@@ -289,6 +289,10 @@
   bottom: 12px;
   max-width: 320px;
 }
+.dest-choice .dest-list {
+  max-block-size: 30vh;
+  overflow-y: auto;
+}
 .menu-item {
   display: block;
   width: 100%;

@@ -1,6 +1,19 @@
 import { applyActionMut, listActions, newGame, viewFor, type GameState } from '@wizwar/engine';
 import { describe, expect, it } from 'vitest';
-import { candidateActions, energyOptions, filterByEnergy, highlightsFor, matchesForTarget, moveSquaresFor, pieceSquare, splitByOrigin, squareChoiceOf, targetId, untargeted } from '../src/interaction';
+import {
+  candidateActions,
+  destinationsFor,
+  energyOptions,
+  filterByEnergy,
+  highlightsFor,
+  matchesForTarget,
+  moveSquaresFor,
+  pieceSquare,
+  splitByOrigin,
+  squareChoiceOf,
+  targetId,
+  untargeted,
+} from '../src/interaction';
 
 /** A real game where p0 is on turn 2 with a known hand. */
 function scene() {
@@ -117,5 +130,26 @@ describe('a click on a piece falls through to its square', () => {
     expect(pieceSquare({ kind: 'wizard', playerId: 'p1' }, v)).toEqual({ x: 3, y: 2 });
     expect(pieceSquare({ kind: 'square', pos: { x: 1, y: 1 } }, v)).toBeNull();
     expect(pieceSquare({ kind: 'object', objectId: 'nope' }, v)).toBeNull();
+  });
+
+  it('turns a moving card’s variants into landing squares with their paths (wiz-war-qkjt)', () => {
+    const { s, view } = scene();
+    const id = 'mf';
+    s.cards[id] = { id, defId: 'mentalism-mental-force' };
+    s.players[0].hand.push(id);
+    const v = view();
+    const acts = candidateActions(listActions(s, 'p0'), id, false);
+    const onB = matchesForTarget(acts, { kind: 'wizard', playerId: 'p1' }, v);
+    const ds = destinationsFor(onB, v)!;
+    expect(ds.length).toBeGreaterThan(1);
+    for (const d of ds) {
+      expect(d.path.at(-1)).toEqual(d.pos);
+      expect(d.path.length).toBe((d.action.action as { params: { path: unknown[] } }).params.path.length);
+    }
+    expect(destinationsFor(onB.slice(0, 1), v)).toBeNull();
+    // a `to` square (Teleport Foe) works as well; actions without either keep the menu
+    const fake = (to: { x: number; y: number }) => ({ ...onB[0], action: { ...onB[0].action, params: { to } } }) as (typeof onB)[0];
+    expect(destinationsFor([fake({ x: 0, y: 0 }), fake({ x: 1, y: 0 })], v)!.map((d) => d.key)).toEqual(['0,0', '1,0']);
+    expect(destinationsFor(candidateActions(listActions(s, 'p0'), null, false), v)).toBeNull();
   });
 });
