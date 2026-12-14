@@ -313,6 +313,15 @@ while (Date.now() - start < limitMs) {
 const done = await visible(page.locator('.endgame'));
 const heading = done ? await page.locator('.endgame h2').textContent() : null;
 if (out) await page.screenshot({ path: `${out}/e2e-end.png` });
+// a game that never ended (wiz-war-vv9n): print the end of its log to see why
+if (!done && !maxTurns) {
+  const log = await page
+    .locator('.panel.log')
+    .first()
+    .innerText({ timeout: 2000 })
+    .catch(() => '');
+  console.log(`unfinished game, last log lines:\n${log.split('\n').slice(-40).join('\n')}`);
+}
 
 // Replay: the download serves a valid file, and the viewer can step through the game
 let replay = null;

@@ -142,12 +142,14 @@ await check('the hand refills to 7 after a discard on later turns, not just the 
     const bar = a.locator('.action-bar.discard-draw');
     await bar.waitFor({ timeout: 15000 });
     const cards = a.locator('.hand .card');
-    for (let i = 0; i < k; i++) await cards.nth(i).click();
-    await bar.getByRole('button', { name: `Discard ${k}` }).click();
-    await a.waitForFunction((n) => document.querySelectorAll('.hand .card').length === n, 7 - k, { timeout: 10000 });
-    const draw = bar.getByRole('button', { name: new RegExp(`^Draw ${k} card`) });
-    if (!(await draw.isVisible())) throw new Error(`turn ${turn}: no "Draw ${k}" refill offered`);
-    await draw.click();
+    // the AI's turn can take or add cards (a theft, a forced discard), so the hand isn't always 7 here
+    const before = await cards.count();
+    for (let i = 0; i < k; i++) await clickPast(a, cards.nth(i), 15000);
+    await clickPast(a, bar.getByRole('button', { name: `Discard ${k}` }), 15000);
+    await a.waitForFunction((n) => document.querySelectorAll('.hand .card').length === n, before - k, { timeout: 10000 });
+    const draw = bar.getByRole('button', { name: new RegExp(`^Draw ${7 - before + k} card`) });
+    if (!(await draw.isVisible())) throw new Error(`turn ${turn}: no "Draw ${7 - before + k}" refill offered`);
+    await clickPast(a, draw, 15000);
     await a.waitForFunction(() => document.querySelectorAll('.hand .card').length === 7, null, { timeout: 10000 });
   }
 });

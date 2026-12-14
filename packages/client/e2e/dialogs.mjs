@@ -90,6 +90,12 @@ async function toggleShot(page, size) {
     return false;
   };
   // the page screenshot (in WebKit too since wiz-war-05j: the capture used to tie the page up for minutes)
+  // let the capture finish first (up to 15 s, then its fallback): on a loaded CI runner it holds the main thread, and an
+  // attachment picked meanwhile isn't decoded within the wait below
+  await dialog
+    .locator('.report-shot-wait')
+    .waitFor({ state: 'detached', timeout: 30000 })
+    .catch(() => {});
   const box = dialog.locator('.report-shot input[type=checkbox]:enabled').first();
   if (
     await box.waitFor({ timeout: 8000 }).then(
@@ -104,7 +110,7 @@ async function toggleShot(page, size) {
   for (let i = 0; i < 10; i++) {
     await dialog.locator('.report-attach-input').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: PNG });
     const remove = dialog.locator('.report-attached button').first();
-    await remove.waitFor({ timeout: 10000 });
+    await remove.waitFor({ timeout: 20000 });
     const at = await remove.boundingBox();
     await tap(remove);
     // the late click iOS sends to where the button was, with no press of its own

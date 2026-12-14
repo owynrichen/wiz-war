@@ -126,7 +126,9 @@ export async function playMatch(base, { WebSocketImpl, timeoutMs = 60_000, log =
           }
           if (msg.loading) return;
           const seq = msg.view?.seq ?? 0;
-          if (waitingFrom !== null && seq > waitingFrom && msg.actions.length === 0) {
+          // anything after the hand-over is the AI's doing, even when its last move already hands us the turn (or a
+          // counter prompt) back in the same update (wiz-war-nwq5)
+          if (waitingFrom !== null && seq > waitingFrom) {
             step.aiReplied = true;
             log(`AI acted (seq ${waitingFrom} -> ${seq})`);
           }
