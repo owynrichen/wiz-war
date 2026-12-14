@@ -3,11 +3,12 @@
 // rolled it and what for. Lazy (loaded with the game, never on the first screen). It never holds input for more
 // than the tumble (under a second), a tap or Escape skips it, reduced motion shows the result at once, and a status
 // region reads each result out.
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CARD_DEFS, type GameEvent, type GameView } from '@wizwar/engine';
 import { cardName, formatList, hasKey, t } from './i18n';
 import { getSetting } from './settings';
 import { teamColour } from './teamColours';
+import { warn } from './telemetry';
 import { useReducedMotion } from './ui';
 import './diceRoll.css';
 
@@ -173,10 +174,28 @@ export default function DiceRoll({ view, since, view3d, budgetMs = DIE_SHOW_MS }
 function Die({ view3d, colour, ...die }: { view3d: boolean; value: number; landed: boolean; tumbleMs: number; index: number; colour: string }) {
   if (!view3d) return <PaintedDie {...die} />;
   return (
-    <Suspense fallback={<PaintedDie {...die} />}>
-      <DiceRoll3D {...die} colour={colour} />
-    </Suspense>
+    <DieBoundary fallback={<PaintedDie {...die} />}>
+      <Suspense fallback={<PaintedDie {...die} />}>
+        <DiceRoll3D {...die} colour={colour} />
+      </Suspense>
+    </DieBoundary>
   );
+}
+
+/** The 3D die's own canvas can fail to start (no WebGL context to spare beside the board's, seen under software GL on
+ * CI): the painted die takes its place. Without this the error reached the game screen's boundary, which took the
+ * die away mid-tumble, before it landed (wiz-war-mn0m). */
+class DieBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: Error) {
+    warn('wizwar.client.die.fallback', '3D die failed; using the painted die', { 'exception.message': error.message });
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
 }
 
 /** The 2D die: a painted ivory d4, face on, its number in the middle; it spins through faces and lands. */

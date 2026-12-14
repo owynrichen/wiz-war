@@ -73,6 +73,11 @@ const SUITES = {
   dicePhone: { script: 'dice', env: { VIEWPORT: '390x844', REDUCED: '1' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dice-scenario.json', import.meta.url), 'utf8') } },
   diceMulti: { script: 'dice', env: { MULTI: '1' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dice-scenario.json', import.meta.url), 'utf8') } },
   dice3d: { script: 'dice', env: { VIEW: '3d', VIEWPORT: '1024x700' }, server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dice-scenario.json', import.meta.url), 'utf8') } },
+  dice3dNoGl: {
+    script: 'dice',
+    env: { VIEW: '3d', VIEWPORT: '1024x700', DIE_GL_FAIL: '1' },
+    server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dice-scenario.json', import.meta.url), 'utf8') },
+  },
   creatures3d: {
     script: 'creatures',
     env: { VIEW: '3d', VIEWPORT: '1024x700' },
