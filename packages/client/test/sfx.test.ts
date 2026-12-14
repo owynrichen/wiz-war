@@ -71,3 +71,16 @@ describe('sound effects (wiz-war-nzy.2)', () => {
     expect(ids(e('create', 'neutral.doorAppears'))).toEqual([]);
   });
 });
+
+describe('Mythology creature and relic sounds (wiz-war-pjh.1.21)', () => {
+  it('plays a creature kind its own summon, attack, hit and death', async () => {
+    const { soundsFor } = await import('../src/sfx');
+    const view = { players: [], creatures: [{ id: 'c1', kind: 'genie', pos: { x: 1, y: 2 } }] } as never;
+    const ev = (type: string, data: object) => ({ seq: 1, turn: 1, type, text: '', data }) as never;
+    expect(soundsFor(view, ev('summon', { creatureId: 'c1', kind: 'minotaur', pos: { x: 0, y: 0 } }), null)[0].id).toBe('minotaur-summon');
+    expect(soundsFor(view, ev('creatureAttack', { creatureId: 'c1' }), null)[0].id).toBe('genie-attack');
+    expect(soundsFor(view, ev('creatureDamage', { creatureId: 'c1' }), null)[0].id).toBe('genie-hit');
+    expect(soundsFor(view, ev('creatureDeath', { creatureId: 'c9', kind: 'boggart' }), null)[0].id).toBe('boggart-death');
+    expect(soundsFor(view, ev('summon', { creatureId: 'c2', kind: 'drake' }), null)).toEqual([]);
+  });
+});

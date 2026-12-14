@@ -5910,8 +5910,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/embrace-of-jorogumo.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
       "rev": "da8ebdd25a"
     },
     {
@@ -5919,8 +5924,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/eye-of-horus.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
       "rev": "a6b70c4f4c"
     },
     {
@@ -5928,8 +5938,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/hermes-sandals.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
       "rev": "6c5e2aa6e4"
     },
     {
@@ -5937,8 +5952,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/ilmarinen-s-astrolabe.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
       "rev": "2312e3657b"
     },
     {
@@ -5946,8 +5966,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/medusa-s-gaze.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
       "rev": "473984f067"
     },
     {
@@ -5955,35 +5980,55 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/mercy-of-quetzalcoatl.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "5da9bdd95a"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
+      "rev": "9365cff1b7"
     },
     {
       "id": "phoenix-flames",
       "kind": "illustration",
       "image": "assets/cards/illustrations/phoenix-flames.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "6fd7fd4054"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
+      "rev": "0a630fd931"
     },
     {
       "id": "planar-call",
       "kind": "illustration",
       "image": "assets/cards/illustrations/planar-call.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "c5dccf0973"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
+      "rev": "3939ea6936"
     },
     {
       "id": "siren-song",
       "kind": "illustration",
       "image": "assets/cards/illustrations/siren-song.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
       "rev": "003517283f"
     },
     {
@@ -5991,8 +6036,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/summon-boggart.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
       "rev": "e82df4531d"
     },
     {
@@ -6000,8 +6050,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/summon-genie.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
       "rev": "3323928c68"
     },
     {
@@ -6009,17 +6064,27 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/summon-grendel.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "rev": "821f74aff8"
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
+      "rev": "ff11078211"
     },
     {
       "id": "summon-minotaur",
       "kind": "illustration",
       "image": "assets/cards/illustrations/summon-minotaur.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
       "rev": "a45314e7d6"
     },
     {
@@ -6027,8 +6092,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/thor-s-hammer.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
       "rev": "fd7b0aa1f0"
     },
     {
@@ -6036,8 +6106,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/wrath-of-quetzalcoatl.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
       "rev": "537abf43ab"
     },
     {
@@ -6045,8 +6120,13 @@
       "kind": "illustration",
       "image": "assets/cards/illustrations/zeus-fury.webp",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Mythology card illustration (wiz-war-pjh.1.21)."
+      },
       "rev": "64bf169bb9"
     },
     {
@@ -6600,6 +6680,22 @@
         "notes": "Die roll: Owyn picked the anikadebeer recording (CC0, Freesound 707911); the big die lands on its first table hit (wiz-war-bw5m)."
       },
       "rev": "24ffa8b06a"
+    },
+    {
+      "id": "sfx-creatures",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/sfx-creatures.webm",
+      "source": "original",
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): grendel-summon (seed 8808), grendel-attack (seed 7707), grendel-hit (seed 8808), grendel-death (seed 8808), genie-summon (seed 7707), genie-attack (seed 7707), genie-hit (seed 7707), genie-death (seed 7707), boggart-summon (seed 8808), boggart-attack (seed 7707), boggart-hit (seed 7707), boggart-death (seed 7707), minotaur-summon (seed 9909), minotaur-attack (seed 8808), minotaur-hit (seed 7707), minotaur-death (seed 9909), relic-pickup (seed 7707), hammer-throw (seed 8808), sandals-whoosh (seed 7707), cast-mythology (seed 9909); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "notes": "Mythology creature and relic sounds approved (wiz-war-pjh.1.21).",
+        "checklist": "docs/architecture/audio.md"
+      },
+      "rev": "2679faec6c"
     },
     {
       "id": "music-menu",

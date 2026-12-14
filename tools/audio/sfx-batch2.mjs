@@ -208,6 +208,6 @@ export const SHEETS2 = {
     },
   },
   'sfx-curses': { bus: 'sfx', channels: 1, sprites: Object.fromEntries(CURSES.map((id) => [id, saSprite(id, undefined, LOUD[id])])) },
-  // 'sfx-creatures' (CREATURES) is in review: added once its room in the audio budget is settled (wiz-war-pjh.1.21)
+  'sfx-creatures': { bus: 'sfx', channels: 1, sprites: Object.fromEntries(CREATURES.map((id) => [id, saSprite(id, undefined, LOUD[id])])) },
   'sfx-ambience': { bus: 'ambience', channels: 1, sprites: Object.fromEntries(['fog-loop', 'flood-loop', 'fire-wall-loop', 'flies-loop'].map((id) => [id, saSprite(id)])) },
 };

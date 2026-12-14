@@ -160,6 +160,7 @@ const SCHOOL_SOUND: Record<string, string> = {
   Hexcraft: 'cast-hexcraft',
   Chaos: 'cast-chaos',
   Necromancy: 'cast-necromancy',
+  Mythology: 'cast-mythology',
 };
 
 /** Chaos and Necromancy spells' own sounds after the cast swell (Malefic Curses, sheet sfx-curses). */
@@ -217,6 +218,21 @@ export interface Cue {
 
 const sq = (p: Pos, h = 0.3): V3 => [p.x + 0.5, h, p.y + 0.5];
 
+/** Creatures with their own sounds (sheet sfx-creatures, Mythology); the others are silent until theirs are made. */
+const VOICED = new Set(['grendel', 'genie', 'boggart', 'minotaur']);
+/** The Mythology relics (pick-up chime, sheet sfx-creatures). */
+const RELICS = new Set(['eye-of-horus', 'hermes-sandals', 'ilmarinen-s-astrolabe', 'thor-s-hammer']);
+
+/** A creature's own sound for a creature event: `<kind>-summon`, `-attack`, `-hit` or `-death`. */
+function creatureCue(view: GameView, ev: GameEvent, act: string): Cue[] {
+  const id = ev.data?.creatureId as string | undefined;
+  const c = view.creatures?.find((x) => x.id === id);
+  const kind = (ev.data?.kind as string | undefined) ?? c?.kind;
+  if (!kind || !VOICED.has(kind)) return [];
+  const pos = (ev.data?.pos as Pos | undefined) ?? c?.pos;
+  return [{ id: `${kind}-${act}`, at: pos ? sq(pos) : undefined }];
+}
+
 /** The sounds for one log event (exported for tests). `me` hears the turn chime and the win or lose stinger. */
 export function soundsFor(view: GameView, ev: GameEvent, me: string | null): Cue[] {
   const who = view.players.find((p) => p.id === ev.playerId);
@@ -241,6 +257,11 @@ export function soundsFor(view: GameView, ev: GameEvent, me: string | null): Cue
       return [{ id: 'card-play', volume: mine ? 1 : 0.6 }, ...(defId ? [{ id: castSound(defId), at, delay: 0.05 }] : []), ...(own ? [{ id: own, at, delay: 0.3 }] : [])];
     }
     case 'use':
+      if (ev.data?.defId === 'thor-s-hammer')
+        return [
+          { id: 'card-play', volume: mine ? 1 : 0.6 },
+          { id: 'hammer-throw', at, delay: 0.05 },
+        ];
       return [
         { id: 'card-play', volume: mine ? 1 : 0.6 },
         { id: 'item-use', at, delay: 0.05, volume: 0.8 },
@@ -250,6 +271,7 @@ export function soundsFor(view: GameView, ev: GameEvent, me: string | null): Cue
       return [{ id: 'card-play', volume: mine ? 1 : 0.6 }, ...(ev.msg?.key === 'log.readies' ? [{ id: 'item-use', at, delay: 0.05 }] : [])];
     case 'pickup':
       if (ev.msg?.key === 'log.gatherTacks') return [{ id: 'tacks', at }];
+      if (RELICS.has(((ev.msg?.params?.card as { params?: { id?: string } } | undefined)?.params?.id ?? '') as string)) return [{ id: 'relic-pickup', at }];
       return [{ id: ev.msg?.key === 'log.pickUpTreasure' || ev.msg?.params?.treasure === 'yes' ? 'treasure-pickup' : 'item-use', at }];
     case 'drop': {
       if (ev.msg?.key !== 'log.dropTreasure') return [{ id: 'crate-drop', at, volume: 0.6 }];
@@ -298,6 +320,16 @@ export function soundsFor(view: GameView, ev: GameEvent, me: string | null): Cue
       return [{ id: 'heal', at }];
     case 'stun':
       return [{ id: 'stun', at }];
+    case 'boost':
+      return ev.msg?.key === 'myth.sandalsRoll' ? [{ id: 'sandals-whoosh', at }] : [];
+    case 'summon':
+      return creatureCue(view, ev, 'summon');
+    case 'creatureAttack':
+      return creatureCue(view, ev, 'attack');
+    case 'creatureDamage':
+      return creatureCue(view, ev, 'hit');
+    case 'creatureDeath':
+      return creatureCue(view, ev, 'death');
     case 'death':
       return [{ id: 'death', at }];
     case 'turn':

@@ -222,7 +222,8 @@ with its owner's colour). All three come from `tools/blender/mc_props.py`. Chaos
 colour `#9fa8ff`; Necromancy's `#3f5f55` and `#9cf0d0`. Each school casts with its own swell (`cast-hexcraft`,
 `cast-chaos`, `cast-necromancy`) and the Chaos and Necromancy spells add their own sound just after it (`CARD_SOUND` in
 `packages/client/src/sfx.ts`, sheet `sfx-curses`). The Chaos and Necromancy art is in review (wiz-war-pjh.1.18).
-Mythology's card colour is `#2c6e8f` and effect colour `#7fd4ff`, and a creature plays its `summon-in` clip when summoned (`useCreatureActions` in
+Mythology's card colour is `#2c6e8f` and effect colour `#7fd4ff`; its creatures and relics have their own sounds
+(sheet `sfx-creatures`), and a creature plays its `summon-in` clip when summoned (`useCreatureActions` in
 `packages/client/src/Board3D.tsx`). The Genie's attack adds a light flash at its impact frame (frame 10, `flash` in
 `packages/client/src/Fx3D.tsx`). A creature leaves the view as it dies, so its `death` clip doesn't play yet
 (wiz-war-fgsk).

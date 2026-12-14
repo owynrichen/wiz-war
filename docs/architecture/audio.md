@@ -47,7 +47,7 @@ The whole generation and processing pipeline, with the other asset kinds, is sum
 `data/audio/sounds.json` lists sprite sheets (`bus`, `files` by format, `offsets`) and music tracks. Files live in
 `assets/audio/`. Each has a manifest entry (`kind: 'audio'`, `audio`, `source`, `licence`, `status`, `approval`)
 written by `npm run art:manifest`. `node tools/check-audio.mjs` (CI) checks files, offsets, manifest entries,
-formats (real sounds need both Opus and AAC) and budgets (512 KB per sheet, 3 MB per track, 22 MB total).
+formats (real sounds need both Opus and AAC) and budgets (512 KB per sheet, 3 MB per track, 24 MB total).
 
 The volume sliders' test buttons and the dev-only "Audio test" row on `?ui=gallery` play `ui-click-1` (or
 `turn-start` for music and ambience) on each bus. (The old generated `placeholder-sfx` sheet was retired in wiz-war-3ku.)
@@ -131,12 +131,12 @@ Hexcraft, Chaos and Necromancy, and `prismatic`, `chaos-burst`, `bones`, `skull-
 `CARD_SOUND` plays just after the swell for the spells that use them. Review page:
 `review/audio/malefic-curses/index.html`.
 
-Mythology (wiz-war-pjh.1.21) has its sounds prompted in `sfx-batch2.mjs` (`CREATURES`, picks in
-`sfx-batch2-picks.json`) but not yet on a sheet: the school's cast swell `cast-mythology`, each creature's
-`<kind>-summon`, `-attack`, `-hit` and `-death`, `relic-pickup`, `hammer-throw` and `sandals-whoosh`. Their sheet
-`sfx-creatures` (463 KB) doesn't fit the audio budget, so it waits on a budget decision. Review page:
-`review/art/mythology/sounds.html`, with the client wiring as a patch beside it. The Astrolabe's reroll has no event
-yet (wiz-war-ca86).
+Mythology (wiz-war-pjh.1.21) adds the sheet `sfx-creatures` (`CREATURES` in `sfx-batch2.mjs`; the total budget
+went to 24 MB for it, Owyn 2026-12-13): the school's cast swell `cast-mythology`, each creature's `<kind>-summon`,
+`-attack`, `-hit` and `-death` (played by `soundsFor` on `summon`, `creatureAttack`, `creatureDamage` and
+`creatureDeath`, the kind from the event or the creature in view; kinds without sounds stay silent), `relic-pickup`
+(picking up a relic), `hammer-throw` (using Thor's Hammer) and `sandals-whoosh` (Hermes' Sandals' extra move). The
+Astrolabe's reroll has no event yet (wiz-war-ca86). Review page: `review/art/mythology/sounds.html`.
 
 Player-made cards (specs/016-workshop-improvements WS-2) pick their sounds by id from the library: a cast sound from
 `CAST_SOUNDS` (`castSound` plays it instead of the school's swell) and an impact sound from `IMPACT_SOUNDS` or `none`
