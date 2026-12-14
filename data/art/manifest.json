@@ -6152,34 +6152,58 @@
     {
       "id": "trade-lairs",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/trade-lairs.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration (wiz-war-420k.11)."
+      },
+      "rev": "b544037557"
     },
     {
       "id": "abolish-portals",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/abolish-portals.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration (wiz-war-420k.11)."
+      },
+      "rev": "ebf026bccf"
     },
     {
       "id": "renew-portals",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/renew-portals.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration (wiz-war-420k.11)."
+      },
+      "rev": "728f65bdda"
     },
     {
       "id": "wall-of-water",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/wall-of-water.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration (wiz-war-420k.11)."
+      },
+      "rev": "01162b567c"
     },
     {
       "id": "wall-of-shadow",
@@ -6192,82 +6216,142 @@
     {
       "id": "remove-lock",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/remove-lock.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration (wiz-war-420k.11)."
+      },
+      "rev": "b7ebdab185"
     },
     {
       "id": "shrink",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/shrink.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration (wiz-war-420k.11)."
+      },
+      "rev": "099fde6aee"
     },
     {
       "id": "ugly",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/ugly.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration (wiz-war-420k.11)."
+      },
+      "rev": "69f7cf7c22"
     },
     {
       "id": "dagger",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/dagger.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration (wiz-war-420k.11)."
+      },
+      "rev": "cc71db91a7"
     },
     {
       "id": "teleport-foe",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/teleport-foe.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration (wiz-war-420k.11)."
+      },
+      "rev": "a1e3967a63"
     },
     {
       "id": "drag",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/drag.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration (wiz-war-420k.11)."
+      },
+      "rev": "e312c97b39"
     },
     {
       "id": "shadowstone",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/shadowstone.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration (wiz-war-420k.11)."
+      },
+      "rev": "4fb6b9141d"
     },
     {
       "id": "reflection",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/reflection.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration (wiz-war-420k.11)."
+      },
+      "rev": "3946dea1c9"
     },
     {
       "id": "heal",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/heal.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration (wiz-war-420k.11)."
+      },
+      "rev": "f7fdb559f3"
     },
     {
       "id": "power-run",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/power-run.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration (wiz-war-420k.11)."
+      },
+      "rev": "4b81ec7638"
     },
     {
       "id": "frame",

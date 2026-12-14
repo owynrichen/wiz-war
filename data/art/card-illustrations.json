@@ -10523,8 +10523,37 @@
      },
      "setting": "labyrinth",
      "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in olive raises his staff and two huge square stone floor sections of the dungeon tear loose, lift into the air and slide past each other to trade places, dust and pebbles falling from their edges. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    },
+    {
+     "id": "v3",
+     "camera": {
+      "shot": "birds-eye",
+      "az": 37,
+      "el": 40,
+      "dist": 19,
+      "lens": 24,
+      "roll": 0,
+      "focus": "center"
+     },
+     "setting": "board",
+     "prompt": "An aerial view of a whole dungeon of square stone sector tiles on a high plateau, sheer cliffs dropping away on all four sides into misty clouds far below. Two of the sector tiles have been torn up out of the ground and are swapping places in mid-air, huge slabs of floor with their stone walls, a hulking shaggy monster, treasure chests and items still riding on them, rotating past each other, rubble and earth crumbling from their undersides and dark pits left where they stood. Chibi wizards in pointed and floppy hats, a sword, a glowing gem and a treasure chest tumble through the air between them. Dramatic, epic, swirling magic. Seen from high above at a three-quarter angle."
+    },
+    {
+     "id": "v4",
+     "camera": {
+      "shot": "wide",
+      "az": 37,
+      "el": 20,
+      "dist": 11,
+      "lens": 20,
+      "roll": 0,
+      "focus": "center"
+     },
+     "setting": "board",
+     "prompt": "An aerial view of a whole dungeon of square stone sector tiles on a high plateau, sheer cliffs dropping away on all four sides into misty clouds far below. Two of the sector tiles have been torn up out of the ground and are swapping places in mid-air, huge slabs of floor with their stone walls, a hulking shaggy monster, treasure chests and items still riding on them, rotating past each other, rubble and earth crumbling from their undersides and dark pits left where they stood. Chibi wizards in pointed and floppy hats, a sword, a glowing gem and a treasure chest tumble through the air between them. Dramatic, epic, swirling magic. Seen from low over the plateau's edge, looking across the flying slabs. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "staging_note": "v3 and v4 are staged by tools/blender/gr_swap_stage.py (the whole board), not card_scenes.py"
   },
   "Trade Lairs": {
    "ids": [
@@ -10584,7 +10613,7 @@
       {
        "at": [
         0.1,
-        1.0,
+        1,
         0.05
        ],
        "radius": 0.4,
@@ -10622,7 +10651,9 @@
      ],
      "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in violet opens her book and two swirling portal vortexes open on the floor, one under her and one far away under a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange's home base banner, the two lairs trading places in a rush of violet light. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v1-915855193163",
+   "imported": "v1-915855193163"
   },
   "Abolish Portals": {
    "ids": [
@@ -10699,7 +10730,9 @@
      ],
      "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and robes and a cloak in slate slams his staff down and a glowing blue portal arch at the edge of the world shuts with a boom, a band of dark sealing runes wrapping around it. Setting: a stone bridge between two towers above the clouds."
     }
-   ]
+   ],
+   "pick": "v2-815047108229",
+   "imported": "v2-815047108229"
   },
   "Renew Portals": {
    "ids": [
@@ -10776,7 +10809,9 @@
      ],
      "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in yellow reads from her glowing book and dark sealing runes on a great stone portal arch crumble away as it bursts open again with swirling gold and blue light. Setting: a vast tabletop game board of stone sector tiles floating in a starry void."
     }
-   ]
+   ],
+   "pick": "v1-999642781144",
+   "imported": "v1-999642781144"
   },
   "Wall of Water": {
    "ids": [
@@ -10853,7 +10888,9 @@
      ],
      "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in blue sweeps his staff in a circle and a huge ring-shaped wave of foaming blue water rises around him and crashes outward in every direction. Setting: a torchlit dungeon of heavy iron-bound doors and chains."
     }
-   ]
+   ],
+   "pick": "v1-240349291614",
+   "imported": "v1-240349291614"
   },
   "Wall of Shadow": {
    "ids": [
@@ -10912,6 +10949,38 @@
      },
      "setting": "labyrinth",
      "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in purple raises her lantern and a tall rippling curtain of violet-black shadow pours down like a veil, blotting out everything beyond it. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
+    },
+    {
+     "id": "v3",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -30,
+      "el": 12,
+      "dist": 1.5,
+      "lens": 26,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "cathedral",
+     "replace_props": true,
+     "props": [],
+     "prompt": "A stern witch in a purple cloak and wide mushroom hat raises her glowing lantern, and a tall rippling curtain of violet-black shadow pours down out of thin air in front of her like a hanging veil, blotting out the corridor beyond it, its edges fraying into dark wisps with violet light at the rim. No stone wall: only the shadow. Setting: a shadowy ruined cathedral with shafts of moonlight."
+    },
+    {
+     "id": "v4",
+     "camera": {
+      "shot": "low-hero",
+      "az": 20,
+      "el": 8,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": 4,
+      "focus": "center"
+     },
+     "setting": "labyrinth",
+     "replace_props": true,
+     "props": [],
+     "prompt": "A stern witch in a purple cloak and wide mushroom hat raises her glowing lantern, and a tall rippling curtain of violet-black shadow pours down out of thin air in front of her like a hanging veil, blotting out the corridor beyond it, its edges fraying into dark wisps with violet light at the rim. No stone wall: only the shadow. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
     }
    ]
   },
@@ -10973,7 +11042,9 @@
      "setting": "library",
      "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in orange taps a heavy iron padlock on a dungeon door with his staff and it springs open and falls away with a clank, the door creaking ajar. Setting: a dusty forbidden library with chained books and floating candles."
     }
-   ]
+   ],
+   "pick": "v2-403234107061",
+   "imported": "v2-403234107061"
   },
   "Shrink": {
    "ids": [
@@ -11016,7 +11087,7 @@
       "shot": "worms-eye",
       "az": 15,
       "el": -4,
-      "dist": 1.0,
+      "dist": 1,
       "lens": 18,
       "roll": 6,
       "focus": "caster"
@@ -11024,7 +11095,9 @@
      "setting": "mushroom",
      "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and a belted tunic in green shrinks down to half her size in a swirl of green sparkles, her hat suddenly far too big for her, standing beside a giant mushroom and a huge fallen book. Setting: a giant mushroom forest glowing softly. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v1-735884992780",
+   "imported": "v1-735884992780"
   },
   "Ugly": {
    "ids": [
@@ -11085,7 +11158,9 @@
      "setting": "swamp",
      "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and long robes in red's face twists into a hideous grotesque glowing mask for a moment, and a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in blue recoils in horror, stumbling backwards. Setting: a witch's hut in a swamp, a bubbling cauldron and hanging charms. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v1-907519043061",
+   "imported": "v1-907519043061"
   },
   "Dagger": {
    "ids": [
@@ -11121,7 +11196,7 @@
      0.15,
      0.55,
      40,
-     1.0
+     1
     ]
    ],
    "setting": "rooftops",
@@ -11171,7 +11246,9 @@
      },
      "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in slate flicks a slim silver dagger end over end through the air; it streaks toward a white-bearded chibi wizard in a floppy wide-brimmed hat and a belted tunic in orange, who flinches. Setting: a crooked night market of a goblin town, lanterns and stalls."
     }
-   ]
+   ],
+   "pick": "v1-628029852570",
+   "imported": "v1-628029852570"
   },
   "Teleport Foe": {
    "ids": [
@@ -11258,7 +11335,9 @@
      ],
      "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and long robes in violet points and a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in green vanishes in a crackling swirl of red light, reappearing far across the room in a matching red flash. Setting: the top of a crumbling wizard's tower under a stormy purple twilight sky."
     }
-   ]
+   ],
+   "pick": "v1-379059782432",
+   "imported": "v1-379059782432"
   },
   "Drag": {
    "ids": [
@@ -11335,7 +11414,9 @@
      },
      "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and robes and a cloak in grey hurls a ghostly glowing chain from his staff that wraps around a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in red and drags her across the floor toward him. Setting: a candlelit crypt full of cobwebs and old bones. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v2-702375002629",
+   "imported": "v2-702375002629"
   },
   "Shadowstone": {
    "ids": [
@@ -11395,7 +11476,9 @@
      "setting": "cathedral",
      "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in slate holds up a dark faceted shadowstone gem glowing with a soft violet-black light, and a gentle dark pulse washes over her as her wounds close. Setting: a shadowy ruined cathedral with shafts of moonlight."
     }
-   ]
+   ],
+   "pick": "v1-167577569032",
+   "imported": "v1-167577569032"
   },
   "Reflection": {
    "ids": [
@@ -11472,7 +11555,9 @@
      },
      "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and long robes in turquoise conjures a gleaming silver mirror of light in front of her; a white-bearded chibi wizard in a floppy wide-brimmed hat and robes and a cloak in purple's fire spell strikes it and bounces straight back at him. Setting: a hall of tall ornate mirrors lit by candles."
     }
-   ]
+   ],
+   "pick": "v2-1001316515597",
+   "imported": "v2-1001316515597"
   },
   "Heal": {
    "ids": [
@@ -11549,7 +11634,9 @@
      ],
      "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and a belted tunic in yellow is struck by an incoming spell but its fire turns into soft green-gold healing light as it touches him, closing his wounds. Setting: a sunny castle courtyard with banners and a fountain."
     }
-   ]
+   ],
+   "pick": "v1-487960870960",
+   "imported": "v1-487960870960"
   },
   "Power Run": {
    "ids": [
@@ -11600,7 +11687,9 @@
      "setting": "rooftops",
      "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in orange sprints flat out down a long corridor, a blazing red speed trail streaming behind her, robes flying. Setting: crooked rooftops of a wizard town at dusk, chimneys and washing lines. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v2-346258531679",
+   "imported": "v2-346258531679"
   }
  }
 }
