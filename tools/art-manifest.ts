@@ -128,6 +128,12 @@ MODELS.push(...(JSON.parse(readFileSync(join(REPO_ROOT, 'data/art/clips.json'), 
 for (const c of JSON.parse(readFileSync(join(REPO_ROOT, 'data/cards/expansions/mythology.json'), 'utf8')) as { id: string; type: string }[]) {
   if (c.type === 'item') MODELS.push(`item-${c.id}`);
 }
+// Classic Grimoire (wiz-war-420k.11, tools/blender/gr_bake.py): its items as dropped-item models (item-<card id>) and
+// the Wall of Shadow's veil on a border line
+for (const c of JSON.parse(readFileSync(join(REPO_ROOT, 'data/cards/expansions/grimoire.json'), 'utf8')) as { id: string; type: string }[]) {
+  if (c.type === 'item') MODELS.push(`item-${c.id}`);
+}
+MODELS.push('edge-shadow');
 for (const m of [...new Set(MODELS)]) add({ id: m, kind: 'model', image: null, model: null, source: 'procedural', status: 'placeholder', approval: null });
 
 // Special effects assets (specs/003-special-effects, docs/3d-style-guide.md "Effects"): painted flipbook sheets

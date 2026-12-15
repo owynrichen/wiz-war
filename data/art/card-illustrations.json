@@ -10553,7 +10553,9 @@
      "prompt": "An aerial view of a whole dungeon of square stone sector tiles on a high plateau, sheer cliffs dropping away on all four sides into misty clouds far below. Two of the sector tiles have been torn up out of the ground and are swapping places in mid-air, huge slabs of floor with their stone walls, a hulking shaggy monster, treasure chests and items still riding on them, rotating past each other, rubble and earth crumbling from their undersides and dark pits left where they stood. Chibi wizards in pointed and floppy hats, a sword, a glowing gem and a treasure chest tumble through the air between them. Dramatic, epic, swirling magic. Seen from low over the plateau's edge, looking across the flying slabs. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
    ],
-   "staging_note": "v3 and v4 are staged by tools/blender/gr_swap_stage.py (the whole board), not card_scenes.py"
+   "staging_note": "v3 and v4 are staged by tools/blender/gr_swap_stage.py (the whole board), not card_scenes.py",
+   "pick": "v3-1063406524464",
+   "imported": "v3-1063406524464"
   },
   "Trade Lairs": {
    "ids": [
@@ -10982,7 +10984,9 @@
      "props": [],
      "prompt": "A stern witch in a purple cloak and wide mushroom hat raises her glowing lantern, and a tall rippling curtain of violet-black shadow pours down out of thin air in front of her like a hanging veil, blotting out the corridor beyond it, its edges fraying into dark wisps with violet light at the rim. No stone wall: only the shadow. Setting: a torchlit underground stone labyrinth, deep shadows and faintly glowing runes."
     }
-   ]
+   ],
+   "pick": "v3-832195946192",
+   "imported": "v3-832195946192"
   },
   "Remove Lock": {
    "ids": [

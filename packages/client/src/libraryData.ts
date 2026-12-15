@@ -746,6 +746,19 @@ function grimoireEntries(base: LibEntry[]): LibEntry[] {
     if (!card) continue;
     out.push({ ...card, section, group: t('school.Grimoire'), related: [{ section: 'cards', id: c.id, label: t('library.mc.related.allCards') }, ...card.related] });
   }
+  // the Wall of Shadow's veil on a border line (tools/blender/gr_bake.py)
+  if (cards.some((c) => c.id === 'grimoire-wall-of-shadow'))
+    out.push({
+      section,
+      id: 'edge-shadow',
+      name: t('board.wallOfShadow'),
+      group: t('library.mc.group.markers'),
+      summary: t('library.cg.marker.edge-shadow'),
+      preview: model('edge-shadow') ? { type: 'piece', piece: 'edge-shadow', model: 'edge-shadow' } : { type: 'note', rules: 'classicGrimoire' },
+      art: arts([model('edge-shadow')]),
+      data: { marker: 'edge-shadow', card: 'grimoire-wall-of-shadow' },
+      related: [{ section, id: 'grimoire-wall-of-shadow', label: cardName('grimoire-wall-of-shadow') }],
+    });
   for (const n of CG_NOTES)
     out.push({
       section,

@@ -1473,6 +1473,11 @@ span.card {
   stroke-width: 1.5;
 }
 
+/* Wall of Shadow (Classic Grimoire): a band of violet-black shadow along the border */
+.shadow-veil {
+  stroke: var(--shadow-veil);
+}
+
 /* a creature that just died (wiz-war-fgsk): fades out over its death clip, or quickly under reduced motion */
 .creature-ghost {
   pointer-events: none;

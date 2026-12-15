@@ -313,6 +313,8 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
               <line key="f" {...l} stroke="#ff6d00" strokeWidth={8} strokeLinecap="round" className="fire" />
             ),
           );
+        // Wall of Shadow (Classic Grimoire): a band of violet-black shadow along the border
+        if (e.overlay === 'shadow') parts.push(<line key="sh" {...l} strokeWidth={9} strokeLinecap="round" className="shadow-veil" />);
         if (e.heldBy)
           parts.push(
             <line key="h" {...l} stroke="#7cd67c" strokeWidth={6} strokeDasharray="10 6" strokeLinecap="round" opacity={modelUrl('door') ? 0 : 1}>

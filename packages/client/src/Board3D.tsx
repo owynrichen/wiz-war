@@ -241,9 +241,11 @@ function EdgePiece({ e, view, highlighted, onTarget, passing }: { e: Edge; view:
         ? `${t(e.createdBy ? 'board.createdWall' : 'board.wall')}${e.cracks ? t('board.wallCracks', { n: e.cracks, max: e.maxCracks ?? '∞' }) : ''}`
         : e.overlay === 'fire'
           ? t('board.wallOfFire')
-          : e.destroyed
-            ? t('board.destroyedWall')
-            : t('board.border');
+          : e.overlay === 'shadow'
+            ? t('board.wallOfShadow')
+            : e.destroyed
+              ? t('board.destroyedWall')
+              : t('board.border');
   const { handlers, tip } = useHover(label, highlighted);
   const onClick = click({ kind: 'edge', key: e.key }, onTarget);
   let body: ReactNode = null;
@@ -264,6 +266,21 @@ function EdgePiece({ e, view, highlighted, onTarget, passing }: { e: Edge; view:
     );
   } else if (e.overlay === 'fire') {
     body = <FlameSheet length={len} horizontal={g.horizontal} />;
+  } else if (e.overlay === 'shadow') {
+    // Wall of Shadow (Classic Grimoire): the veil model, modelled along x; a dark translucent sheet until it loads
+    body = (
+      <group rotation={[0, g.horizontal ? 0 : Math.PI / 2, 0]}>
+        <Model
+          id="edge-shadow"
+          fallback={
+            <mesh position={[0, WALL_H / 2, 0]}>
+              <boxGeometry args={[len, WALL_H, 0.02]} />
+              <meshBasicMaterial color="#1a1024" transparent opacity={0.75} depthWrite={false} />
+            </mesh>
+          }
+        />
+      </group>
+    );
   } else if (e.destroyed) {
     // rubble where a wall used to be
     body = <Rubble horizontal={g.horizontal} />;

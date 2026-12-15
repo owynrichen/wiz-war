@@ -96,6 +96,8 @@
   --hex-rune: rgba(210, 150, 255, 0.9);
   --mist-fill: rgba(200, 160, 255, 0.22);
   --mist-edge: rgba(150, 220, 255, 0.6);
+  /* Wall of Shadow on the 2D board (Classic Grimoire) */
+  --shadow-veil: rgba(42, 24, 56, 0.85);
   --ui-gold-dark: #6a4818;
   --ui-emerald: #1d6b42;
   --ui-emerald-dark: #0a3a1f;

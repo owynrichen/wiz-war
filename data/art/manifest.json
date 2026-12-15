@@ -3675,6 +3675,39 @@
       "rev": "2c28410fa2"
     },
     {
+      "id": "item-grimoire-dagger",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/item-grimoire-dagger.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "note": "Shapes approved by Owyn Richen 2026-12-14; textures in review (wiz-war-420k.11).",
+      "rev": "598e2680e1"
+    },
+    {
+      "id": "item-grimoire-shadowstone",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/item-grimoire-shadowstone.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "note": "Shapes approved by Owyn Richen 2026-12-14; textures in review (wiz-war-420k.11).",
+      "rev": "4f664d13fc"
+    },
+    {
+      "id": "edge-shadow",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/edge-shadow.glb",
+      "source": "original",
+      "status": "in-review",
+      "approval": null,
+      "note": "Shapes approved by Owyn Richen 2026-12-14; textures in review (wiz-war-420k.11).",
+      "rev": "685629974b"
+    },
+    {
       "id": "fx-fire-burst",
       "kind": "fx",
       "image": "assets/fx/fx-fire-burst.webp",
@@ -6144,10 +6177,16 @@
     {
       "id": "swap-sectors",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/swap-sectors.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration, redone (wiz-war-420k.11)."
+      },
+      "rev": "816cfedfa1"
     },
     {
       "id": "trade-lairs",
@@ -6208,10 +6247,16 @@
     {
       "id": "wall-of-shadow",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/wall-of-shadow.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-14",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Classic Grimoire card illustration, redone (wiz-war-420k.11)."
+      },
+      "rev": "e1eb0b7a1e"
     },
     {
       "id": "remove-lock",
