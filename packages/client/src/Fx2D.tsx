@@ -7,9 +7,10 @@ import { playsAs, type CardMarker } from './cardFx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { SECTOR_SIZE, type GameView, type Pos, type Target } from '@wizwar/engine';
 import { artFor, artUrl } from './gameArt';
-import { RUNE_OF, SCHOOL_FX, schoolCell, spellCues, type Anchor, type SpellEffect } from './spellFxData';
+import { RUNE_OF, SCHOOL_FX, SEAM_OFFSET, schoolCell, spellCues, type Anchor, type SpellEffect } from './spellFxData';
 import { projectileFamily, projectileSounds } from './sfx';
 import { boardSpeed } from './boardMotion';
+import { GrimoireView, GRIMOIRE_2D, type GrimoireShape } from './Fx2DGrimoire';
 
 type Shape = 'streak' | 'jagged' | 'arc' | 'darts' | 'rings' | 'stream' | 'orb';
 const FX2D: Record<string, { color: string; shape: Shape }> = {
@@ -32,6 +33,9 @@ interface Sign {
   color: string;
   a: [number, number];
   b?: [number, number];
+  /** the side of a seam portal marker, and whether an edge's line runs across the board */
+  dir?: 'N' | 'E' | 'S' | 'W';
+  horiz?: boolean;
 }
 
 /** Points along a path from `from` that bends and coils into `c` (Absorb Spell); `lane` offsets the coil. */
@@ -169,6 +173,7 @@ export function PaintedCell({ id, cell, x, y, r, className }: { id: string; cell
 export const hasArt = (id: string) => !!artFor('fx', id)?.image;
 
 function SignView({ s, cell }: { s: Sign; cell: number }) {
+  if (GRIMOIRE_2D_SHAPES.includes(s.shape as GrimoireShape)) return <GrimoireView s={s} cell={cell} />;
   if (s.shape === 'life' && s.b) return <LifeView s={s} cell={cell} />;
   if (s.shape === 'absorb' && s.b) return <AbsorbView s={s} cell={cell} />;
   if (s.shape === 'rebound' && s.b) return <ReboundView s={s} cell={cell} />;
@@ -217,7 +222,7 @@ interface Shot {
   b: [number, number];
 }
 
-export type Shape2D = 'runes' | 'dome' | 'shards' | 'link' | 'wave' | 'square' | 'motes' | 'life' | 'absorb' | 'rebound' | 'lob' | 'beam' | 'tether' | 'drain' | 'swap' | 'slash';
+export type Shape2D = GrimoireShape | 'runes' | 'dome' | 'shards' | 'link' | 'wave' | 'square' | 'motes' | 'life' | 'absorb' | 'rebound' | 'lob' | 'beam' | 'tether' | 'drain' | 'swap' | 'slash';
 /** Each spell effect's 2D sign, and its size in squares. */
 const SPELL_2D: Record<SpellEffect, [Shape2D, number]> = {
   cast: ['runes', 0.4],
@@ -285,10 +290,13 @@ const SPELL_2D: Record<SpellEffect, [Shape2D, number]> = {
   bloodshard: ['drain', 0.3],
   'gem-pulse': ['dome', 0.35],
   'null-powder': ['wave', 0.5],
+  ...GRIMOIRE_2D,
 };
 
+const GRIMOIRE_2D_SHAPES = Object.values(GRIMOIRE_2D).map(([shape]) => shape);
+
 /** Signs drawn between two points (without the second they fall back to a rune ring). */
-const TWO_2D: Shape2D[] = ['link', 'life', 'absorb', 'rebound', 'lob', 'beam', 'tether', 'drain', 'swap'];
+const TWO_2D: Shape2D[] = ['slide', 'swirl', 'chain', 'mirror', 'link', 'life', 'absorb', 'rebound', 'lob', 'beam', 'tether', 'drain', 'swap'];
 
 /** The 2D spell signs for an event: [effect, shape, size in squares, colour, centre, second point] in board
  * squares (centres are fractional: a sector's middle, a wall's edge). */
@@ -296,7 +304,7 @@ export function spells2dFor(
   view: GameView,
   ev: GameView['log'][number],
   targetSquare: (t: Target) => Pos | null,
-): { effect: SpellEffect; shape: Shape2D; size: number; color: string; a: [number, number]; b?: [number, number] }[] {
+): { effect: SpellEffect; shape: Shape2D; size: number; color: string; a: [number, number]; b?: [number, number]; dir?: Sign['dir']; horiz?: boolean }[] {
   const where = (a: Anchor): [number, number] | null => {
     if ('player' in a) {
       const p = view.players.find((x) => x.id === a.player)?.pos;
@@ -311,12 +319,15 @@ export function spells2dFor(
     return p ? [p.x + 0.5, p.y + 0.5] : null;
   };
   return (spellCues(view, ev) ?? []).flatMap((c) => {
-    const a = where(c.at);
+    let a = where(c.at);
     const b = c.to ? where(c.to) : null;
+    // a seam portal marker stands on the board's edge; an edge's line runs across (horizontal) or up and down
+    if (a && c.dir) a = [a[0] + SEAM_OFFSET[c.dir][0], a[1] + SEAM_OFFSET[c.dir][1]];
+    const horiz = 'target' in c.at && c.at.target.kind === 'edge' ? c.at.target.key.startsWith('h') : c.dir ? c.dir === 'N' || c.dir === 'S' : undefined;
     const [shape, size] = SPELL_2D[c.effect];
     const two = TWO_2D.includes(shape);
     if (!a || (two && !b)) return two && a ? [{ effect: c.effect, shape: 'runes' as const, size: 0.4, color: c.color, a }] : [];
-    return [{ effect: c.effect, shape, size, color: c.color, a, ...(b ? { b } : {}) }];
+    return [{ effect: c.effect, shape, size, color: c.color, a, ...(b ? { b } : {}), ...(c.dir ? { dir: c.dir } : {}), ...(horiz !== undefined ? { horiz } : {}) }];
   });
 }
 
@@ -404,7 +415,18 @@ export function Fx2D({ view, cell, targetSquare }: { view: GameView; cell: numbe
       const family = hit && projectileFamily(hit[0]);
       if (hit && family) projectileSounds(family, [hit[1].x + 0.5, 0.45, hit[1].y + 0.5], [hit[2].x + 0.5, 0.3, hit[2].y + 0.5], 0, 0.4 / boardSpeed());
       for (const g of spells2dFor(view, e, targetSquare))
-        add.push({ id: ++counter.current, sign: true, effect: g.effect, shape: g.shape, size: g.size, color: g.color, a: px(g.a), ...(g.b ? { b: px(g.b) } : {}) });
+        add.push({
+          id: ++counter.current,
+          sign: true,
+          effect: g.effect,
+          shape: g.shape,
+          size: g.size,
+          color: g.color,
+          a: px(g.a),
+          ...(g.b ? { b: px(g.b) } : {}),
+          ...(g.dir ? { dir: g.dir } : {}),
+          ...(g.horiz !== undefined ? { horiz: g.horiz } : {}),
+        });
     }
     if (!add.length) return;
     setShots((cur) => [...cur, ...add]);

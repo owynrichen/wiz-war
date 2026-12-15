@@ -9,7 +9,7 @@ import { Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { flash, FX_SLOW, fxQuality, fxUrl, glow, moment, particles, reducedMotion, shake, shareTexture, Sprites, useFxGeometries, useSheet } from './Fx3D';
 import { Delayed } from './FeedbackFx';
-import { RUNE, schoolCell, type SpellEffect } from './spellFxData';
+import { GRIMOIRE_GOLD, GRIMOIRE_OLIVE, RUNE, schoolCell, type SpellEffect } from './spellFxData';
 import { Absorb, Backlash, lifeAbsorbReady, ShareLife, useCardBack } from './LifeAbsorbFx';
 import { DiseaseAura, SlowDeathAura } from './AuraFx';
 import { Ribbon, STREAM_ROWS } from './FxProjectiles';
@@ -84,6 +84,18 @@ export const SPELL_SECS: Record<SpellEffect, number> = {
   bloodshard: 1.4,
   'gem-pulse': 1.1,
   'null-powder': 1.1,
+  'sector-slide': 1.6,
+  'lair-swirl': 1.6,
+  'seam-close': 1.4,
+  'seam-open': 1.4,
+  'wave-ring': 1.5,
+  'shadow-veil': 1.5,
+  'hasp-decal': 1.3,
+  'spectral-chain': 1.5,
+  'mirror-flash': 1.2,
+  'face-flash': 1.1,
+  'speed-trail': 0.9,
+  'foe-tint': 1.4,
 };
 
 // ---------------------------------------------------------------------------------------- shared pieces
@@ -1000,6 +1012,210 @@ function layers(f: SpellFx, c: Clock): ReactNode {
           />
           <At c={c} at={0.55} fn={() => shake(0.08, 0.4)} />
           <Bang c={c} at={0.55} pos={floor} color={color} peak={8} secs={0.4} />
+        </>
+      );
+    case 'sector-slide': {
+      // the two sectors' outlines glide across each other and trade places, dust grinding up along their way
+      const half = f.size ?? 2.5;
+      return (
+        <>
+          <SlideFrame c={c} from={floor} to={V(to[0], 0.04, to[2])} half={half} color={GRIMOIRE_GOLD} lift={0.02} />
+          <SlideFrame c={c} from={V(to[0], 0.04, to[2])} to={floor} half={half} color={GRIMOIRE_OLIVE} lift={0.05} />
+          <Motes
+            c={c}
+            at={floor}
+            n={16}
+            color={color}
+            normal
+            path={(i, n, t, k, p, _q, s) => {
+              const u = smooth(0.15, 0.75, t);
+              const side = i % 2 ? 1 : 0;
+              const x = lerp(side ? rel(to)[0] : 0, side ? 0 : rel(to)[0], u);
+              const z = lerp(side ? rel(to)[2] : 0, side ? 0 : rel(to)[2], u);
+              p.set(x + (k * 2 - 1) * half, 0.05 + Math.abs(Math.sin(t * 20 + i)) * 0.1, z + ((i % 4) - 1.5) * half * 0.5);
+              s.setScalar(1.3 * env(t));
+            }}
+          />
+          <At c={c} at={0.15} fn={() => shake(0.05, 1)} />
+        </>
+      );
+    }
+    case 'lair-swirl':
+      // two wizards are wound up in runes and swapped between two whirling streams
+      return (
+        <>
+          <Runes c={c} at={floor} r={0.5} color={GRIMOIRE_GOLD} spin={3} grow={[0.3, 1.2]} cell={RUNE.mark} fade={(t) => env(t, 0.1, 0.3)} />
+          <Runes c={c} at={V(to[0], 0.04, to[2])} r={0.5} color={GRIMOIRE_OLIVE} spin={-3} grow={[0.3, 1.2]} cell={RUNE.mark} fade={(t) => env(t, 0.1, 0.3)} />
+          <Motes c={c} at={at} n={16} color={GRIMOIRE_GOLD} path={flow([0, 0, 0], rel(to), 0.25, 0.2, 0.45)} />
+          <Motes c={c} at={to} n={16} color={GRIMOIRE_OLIVE} path={flow([0, 0, 0], [at[0] - to[0], at[1] - to[1], at[2] - to[2]], 0.25, -0.2, 0.45)} normal />
+          <Glow c={c} at={at} color={GRIMOIRE_GOLD} size={0.6} curve={(t) => Math.max(0, 1 - Math.abs(t - 0.7) * 5)} />
+          <Glow c={c} at={to} color={GRIMOIRE_GOLD} size={0.6} curve={(t) => Math.max(0, 1 - Math.abs(t - 0.7) * 5)} />
+          <Bang c={c} at={0.7} pos={at} color={GRIMOIRE_GOLD} peak={6} />
+          <Bang c={c} at={0.7} pos={to} color={GRIMOIRE_GOLD} peak={6} />
+        </>
+      );
+    case 'seam-close':
+    case 'seam-open': {
+      // a band of runes runs along the board's edge and is drawn in (closing) or flows out (opening) at the portal
+      const closing = f.effect === 'seam-close';
+      return (
+        <>
+          <Motes
+            c={c}
+            at={offset(at, 0, 0.3, 0)}
+            n={24}
+            color={color}
+            path={(i, n, t, k, p, q, s) => {
+              const side = i % 2 ? 1 : -1;
+              const u = THREE.MathUtils.clamp((t - k * 0.2) / 0.6, 0, 1);
+              const d = side * 2.6 * (closing ? 1 - u : u);
+              p.set(Math.cos(yaw) * d, Math.sin(i * 3.1) * 0.12, -Math.sin(yaw) * d);
+              s.setScalar(u > 0 && u < 1 ? 1.3 : 0);
+              q.identity();
+            }}
+          />
+          <Beam
+            c={c}
+            a={along(-2.6)}
+            b={along(2.6)}
+            color={GRIMOIRE_OLIVE}
+            reach={(t) => (closing ? ease(Math.min(1, t * 2)) : 1)}
+            width={(t) => 0.02 * env(t, 0.1, 0.4)}
+            alpha={(t) => 0.8 * env(t, 0.1, 0.35)}
+            flicker
+          />
+          <Runes
+            c={c}
+            at={offset(at, 0, 0.3, 0)}
+            r={0.4}
+            color={GRIMOIRE_GOLD}
+            upright
+            yaw={yaw}
+            spin={closing ? -2 : 2}
+            grow={closing ? [1.4, 0.5] : [0.4, 1.4]}
+            cell={RUNE.seal}
+            fade={(t) => env(t, 0.1, 0.4)}
+          />
+          <Bang c={c} at={closing ? 0.6 : 0.1} pos={offset(at, 0, 0.3, 0)} color={closing ? GRIMOIRE_OLIVE : GRIMOIRE_GOLD} peak={closing ? 9 : 6} />
+          {closing && <At c={c} at={0.6} fn={() => shake(0.05, 1)} />}
+        </>
+      );
+    }
+    case 'wave-ring':
+      // a ring of water rolls out two squares from the caster, its crest shedding foam
+      return (
+        <>
+          {[0, 0.15, 0.3].map((d) => (
+            <FloorRing key={d} c={c} at={offset(floor, 0, 0.02 + d * 0.1, 0)} color={d ? GRIMOIRE_GOLD : color} scale={(t) => 0.2 + ease(Math.max(0, (t - d) / (1 - d))) * 2.2} />
+          ))}
+          <Shell c={c} at={offset(floor, 0, 0.02, 0)} geo={G.disc} color={color} normal scale={(t) => 0.2 + ease(t) * 2.2} alpha={(t) => 0.28 * env(t, 0.05, 0.5)} />
+          <Motes
+            c={c}
+            at={floor}
+            n={28}
+            color="#e9f7f2"
+            path={(i, n, t, k, p, _q, s) => {
+              const a = (i / n) * Math.PI * 2;
+              const r = 0.2 + ease(t) * 2.2;
+              p.set(Math.cos(a) * r, 0.05 + Math.abs(Math.sin(t * 9 + i)) * 0.15, Math.sin(a) * r);
+              s.setScalar(1.2 * env(t, 0.1, 0.4));
+              void k;
+            }}
+          />
+          <Bang c={c} at={0.05} pos={floor} color={color} peak={6} />
+        </>
+      );
+    case 'shadow-veil':
+      // a dark curtain unfurls up from the line and drifts, ash-like wisps rising
+      return (
+        <>
+          <Veil c={c} at={offset(floor, 0, 0.4, 0)} yaw={yaw} />
+          <Motes
+            c={c}
+            at={floor}
+            n={14}
+            color={GRIMOIRE_OLIVE}
+            normal
+            path={(i, n, t, k, p, _q, s) => {
+              const u = (t + k) % 1;
+              const x = (k * 2 - 1) * 0.5;
+              p.set(Math.cos(yaw) * x, u * 0.8, -Math.sin(yaw) * x);
+              s.setScalar(2 * Math.sin(Math.PI * u));
+            }}
+          />
+        </>
+      );
+    case 'hasp-decal':
+      return (
+        <>
+          <Hasp c={c} at={offset(floor, 0, 0.3, 0)} yaw={yaw} />
+          <Motes c={c} at={offset(floor, 0, 0.3, 0)} n={10} color={color} path={burst(0.35, 0.3, 0.3)} />
+          <Runes c={c} at={offset(floor, 0, 0.3, 0)} r={0.22} color={color} upright yaw={yaw} spin={-1} grow={[0.6, 1.4]} cell={RUNE.seal} fade={(t) => env(t, 0.1, 0.5)} />
+        </>
+      );
+    case 'spectral-chain':
+      // a ghostly chain lashes out, and the target is dragged along it toward the caster
+      return (
+        <>
+          <Chain c={c} a={at} b={to} color={color} />
+          <Glow c={c} at={hand} color={color} size={0.35} curve={(t) => Math.max(0, 1 - t * 4)} />
+          <Bang c={c} at={0.3} pos={to} color={color} peak={7} nudge={0.03} />
+          <Motes c={c} at={to} n={8} color={GRIMOIRE_OLIVE} normal geo={G.streak} path={flow([0, 0, 0], [at[0] - to[0], 0, at[2] - to[2]], 0.05, 0, 0.3)} />
+        </>
+      );
+    case 'mirror-flash':
+      return (
+        <>
+          <Mirror c={c} at={at} to={to} />
+          <Bang c={c} at={0.2} pos={at} color={color} peak={9} />
+          <Motes c={c} at={at} n={10} color={color} path={flow([0, 0.1, 0], rel(to), 0.1, 0.03, 0.3)} />
+          <Bang c={c} at={0.8} pos={to} color={GRIMOIRE_GOLD} peak={7} nudge={0.04} />
+        </>
+      );
+    case 'face-flash':
+      return (
+        <>
+          <Face c={c} at={offset(at, 0, 0.35, 0)} />
+          <Glow c={c} at={offset(at, 0, 0.2, 0)} color={GRIMOIRE_OLIVE} size={0.9} curve={(t) => Math.max(0, 1 - t * 2.5)} />
+          <Bang c={c} at={0.1} pos={offset(at, 0, 0.2, 0)} color={GRIMOIRE_GOLD} peak={6} />
+        </>
+      );
+    case 'speed-trail':
+      return (
+        <>
+          <Beam
+            c={c}
+            a={offset(at, 0, 0.12, 0)}
+            b={offset(at, -1.6, 0.12, 0)}
+            color={color}
+            reach={(t) => ease(Math.min(1, t * 2.5))}
+            width={(t) => 0.14 * env(t, 0.1, 0.5)}
+            alpha={(t) => 0.5 * env(t, 0.1, 0.5)}
+          />
+          <Motes c={c} at={floor} n={14} color={GRIMOIRE_GOLD} geo={G.streak} path={streaks(0.6, 0.5, false)} alpha={(t) => 0.8 * env(t)} />
+          <Motes
+            c={c}
+            at={floor}
+            n={6}
+            color={GRIMOIRE_OLIVE}
+            normal
+            path={(i, n, t, k, p, _q, s) => {
+              const u = THREE.MathUtils.clamp((t - k * 0.2) / 0.8, 0, 1);
+              p.set(-u * 1.4, 0.1 + k * 0.3, (k - 0.5) * 0.3);
+              s.setScalar(2 * (1 - u) * (u > 0 ? 1 : 0));
+            }}
+          />
+          <Glow c={c} at={hand} color={color} size={0.5} curve={(t) => Math.max(0, 1 - t * 3)} />
+        </>
+      );
+    case 'foe-tint':
+      // a red cast settles on the foe and pulses before they are snatched away
+      return (
+        <>
+          <Shell c={c} at={at} color={color} scale={(t) => 0.3 + 0.05 * Math.sin(t * 20)} alpha={(t) => 0.6 * env(t, 0.15, 0.4)} />
+          <Glow c={c} at={at} color={color} size={0.9} curve={(t) => 0.8 * env(t, 0.15, 0.4)} />
+          <Runes c={c} at={V(at[0], 0.04, at[2])} r={0.45} color={color} spin={2} grow={[0.5, 1]} cell={RUNE.mark} fade={(t) => env(t, 0.1, 0.4)} />
+          <Motes c={c} at={floor} n={14} color={color} path={spiral(0.5, 0.8)} />
         </>
       );
     case 'rotate-sector':
@@ -2572,6 +2788,142 @@ const arcPath =
     const w = Math.sin(Math.PI * u);
     return out.set(lerp(a[0], b[0], u) - (dz / len) * bow * w, lerp(a[1], b[1], u) + lift * w, lerp(a[2], b[2], u) + (dx / len) * bow * w);
   };
+
+// ---------------------------------------------------------------------------------------- Classic Grimoire pieces
+
+/** A sector's outline gliding from one sector to another (Swap Sectors). */
+function SlideFrame({ c, from, to, half, color, lift }: { c: Clock; from: Vec; to: Vec; half: number; color: string; lift: number }) {
+  const ref = useRef<THREE.Mesh>(null);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial(add(color)), [color]);
+  useEffect(() => () => mat.dispose(), [mat]);
+  useT(c, (t) => {
+    const m = ref.current;
+    if (!m) return;
+    const u = ease(THREE.MathUtils.clamp((t - 0.15) / 0.6, 0, 1));
+    m.position.set(lerp(from[0], to[0], u), from[1] + lift, lerp(from[2], to[2], u));
+    m.scale.setScalar(half * Math.SQRT2);
+    mat.opacity = 0.9 * env(t, 0.1, 0.25);
+  });
+  return <mesh ref={ref} geometry={G.square} material={mat} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2} />;
+}
+
+/** A dark curtain standing on an edge, unfurling upward (Wall of Shadow). */
+function Veil({ c, at, yaw }: { c: Clock; at: Vec; yaw: number }) {
+  const ref = useRef<THREE.Mesh>(null);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#1c1b0e', transparent: true, depthWrite: false, side: THREE.DoubleSide }), []);
+  const rim = useMemo(() => new THREE.MeshBasicMaterial(add(GRIMOIRE_OLIVE)), []);
+  const top = useRef<THREE.Mesh>(null);
+  useEffect(
+    () => () => {
+      mat.dispose();
+      rim.dispose();
+    },
+    [mat, rim],
+  );
+  useT(c, (t) => {
+    const k = ease(Math.min(1, t * 2.5));
+    const h = 0.4 * k;
+    ref.current?.scale.set(0.5, h, 1);
+    ref.current?.position.set(at[0], at[1] - 0.4 + h, at[2]);
+    top.current?.position.set(at[0], at[1] - 0.4 + h * 2, at[2]);
+    mat.opacity = 0.75 * env(t, 0.1, 0.4);
+    rim.opacity = 0.9 * env(t, 0.1, 0.4);
+  });
+  return (
+    <group>
+      <mesh ref={ref} geometry={G.plane} material={mat} rotation={[0, yaw, 0]} renderOrder={2} />
+      <mesh ref={top} geometry={G.beam} material={rim} rotation={[0, 0, Math.PI / 2]} scale={[0.012, 1, 0.012]} renderOrder={3} />
+    </group>
+  );
+}
+
+/** A padlock hasp whose shackle springs open and falls away (Remove Lock). */
+function Hasp({ c, at, yaw }: { c: Clock; at: Vec; yaw: number }) {
+  const shackle = useRef<THREE.Mesh>(null);
+  const body = useRef<THREE.Mesh>(null);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial(add(GRIMOIRE_GOLD)), []);
+  useEffect(() => () => mat.dispose(), [mat]);
+  useT(c, (t) => {
+    const open = smooth(0.25, 0.5, t);
+    shackle.current?.position.set(0, 0.1 + open * 0.06 - smooth(0.6, 1, t) * 0.25, 0);
+    shackle.current?.rotation.set(0, open * 1.1, 0);
+    body.current?.scale.setScalar(1 - smooth(0.7, 1, t) * 0.3);
+    mat.opacity = 0.9 * env(t, 0.1, 0.4);
+  });
+  return (
+    <group position={at} rotation={[0, yaw, 0]}>
+      <mesh ref={body} geometry={G.item} material={mat} scale={1} />
+      <mesh ref={shackle} geometry={G.link} material={mat} scale={1.6} position={[0, 0.1, 0]} />
+    </group>
+  );
+}
+
+/** A pane of light standing in front of the caster, facing the attacker, flashing with a glint (Reflection). */
+function Mirror({ c, at, to }: { c: Clock; at: Vec; to: Vec }) {
+  const pane = useRef<THREE.Mesh>(null);
+  const glint = useRef<THREE.Mesh>(null);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial(add('#fff4c8')), []);
+  const edge = useMemo(() => new THREE.MeshBasicMaterial(add(GRIMOIRE_GOLD)), []);
+  useEffect(
+    () => () => {
+      mat.dispose();
+      edge.dispose();
+    },
+    [mat, edge],
+  );
+  const yaw = Math.atan2(to[0] - at[0], to[2] - at[2]);
+  useT(c, (t) => {
+    const k = env(t, 0.1, 0.5);
+    pane.current?.scale.set(0.2 * (0.6 + ease(Math.min(1, t * 4)) * 0.4), 0.3, 1);
+    glint.current?.position.set((smooth(0.1, 0.6, t) * 2 - 1) * 0.28, 0, 0.01);
+    mat.opacity = 0.35 * k;
+    edge.opacity = 0.95 * k;
+  });
+  return (
+    <group position={[at[0] + Math.sin(yaw) * 0.35, at[1] + 0.05, at[2] + Math.cos(yaw) * 0.35]} rotation={[0, yaw, 0]}>
+      <mesh ref={pane} geometry={G.plane} material={mat} renderOrder={2} />
+      <mesh ref={glint} geometry={G.plane} material={edge} scale={[0.02, 0.32, 1]} rotation={[0, 0, 0.5]} renderOrder={3} />
+    </group>
+  );
+}
+
+/** A grimacing face drawn once on a canvas (Ugly): slanted eyes, a jagged mouth. */
+let faceTex: THREE.Texture | null = null;
+function face(): THREE.Texture {
+  if (faceTex) return faceTex;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 128;
+  const g = cv.getContext('2d')!;
+  g.strokeStyle = '#fff';
+  g.lineWidth = 6;
+  g.lineCap = g.lineJoin = 'round';
+  g.beginPath();
+  g.arc(64, 64, 54, 0, Math.PI * 2);
+  g.stroke();
+  g.beginPath();
+  g.moveTo(30, 44);
+  g.lineTo(52, 54);
+  g.moveTo(98, 44);
+  g.lineTo(76, 54);
+  g.moveTo(34, 88);
+  for (let i = 0; i < 7; i++) g.lineTo(34 + (i + 1) * 10, 88 + (i % 2 ? 4 : -10));
+  g.stroke();
+  faceTex = new THREE.CanvasTexture(cv);
+  return faceTex;
+}
+function Face({ c, at }: { c: Clock; at: Vec }) {
+  const ref = useRef<THREE.Sprite>(null);
+  const mat = useMemo(() => new THREE.SpriteMaterial({ map: face(), color: GRIMOIRE_GOLD, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), []);
+  useEffect(() => () => mat.dispose(), [mat]);
+  useT(c, (t) => {
+    const pop = ease(Math.min(1, t * 5));
+    const jitter = reducedMotion ? 0 : Math.sin(t * 60) * 0.02 * (1 - t);
+    ref.current?.scale.setScalar(0.1 + pop * 0.5);
+    ref.current?.position.set(at[0] + jitter, at[1] + t * 0.1, at[2]);
+    mat.opacity = env(t, 0.08, 0.4);
+  });
+  return <sprite ref={ref} position={at} material={mat} renderOrder={4} />;
+}
 
 /** Plays one spell effect, after its delay; calls `done` when finished. */
 function Spell({ fx, done }: { fx: SpellFx; done: () => void }) {

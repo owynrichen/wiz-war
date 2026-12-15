@@ -1,6 +1,6 @@
 # Expansions
 
-Last reviewed: 2026-12-14
+Last reviewed: 2026-12-15
 
 How the Malefic Curses and Bestial Forces expansions plug into the engine, server and client. Specs:
 [013-malefic-curses](../../specs/013-malefic-curses/spec.md), [014-bestial-forces](../../specs/014-bestial-forces/spec.md),
@@ -72,9 +72,14 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
 - **Art (wiz-war-420k.11, in review)**: Grimoire's card colour is `#6b6a2e` and effect colour `#e8d48a`
   (`SCHOOL_COLOUR`, `SCHOOL_FX`); its seal is `school-grimoire` in `data/art/card-icons.json` (approved). A first pass of effects:
   `cardSlug` (`packages/client/src/spellFxData.ts`) strips `grimoire-`, so a Grimoire card plays the base effect its
-  name is listed under in `SPELL_EFFECTS` (Wall of Water `flood`, Wall of Shadow `wall-rise`, Remove Lock `pick-lock`,
-  Shrink `featherweight`, Drag `heave-ho`, Reflection `backlash`, Power Run `mad-dash`, Dagger `rock-throw`, Shadowstone
-  `gem-pulse`). The bespoke effects of spec 019 §6 are wiz-war-420k.18. Its sounds are the `sfx-grimoire` sheet (`docs/architecture/audio.md`). Its models (`tools/blender/gr_bake.py`): the Dagger and
+  name is listed under in `SPELL_EFFECTS` (Shrink `featherweight`, Dagger `rock-throw`, Shadowstone `gem-pulse`). The
+  bespoke effects of spec 019 §6 (wiz-war-420k.18, in review) replace the rest: `sector-slide` (Swap Sectors),
+  `lair-swirl` (Trade Lairs), `seam-close` / `seam-open` (Abolish / Renew Portals: a rune band along the board edge at
+  each seam portal marker, and the markers shrink and spring back; `SeamMarker` in `Board3D.tsx`, `.portal.seam` in
+  `play.css`), `wave-ring`, `shadow-veil`, `hasp-decal`, `spectral-chain`, `mirror-flash`, `face-flash`, `speed-trail`
+  and `foe-tint`. The slide, swirl and seam bands play when the card resolves, from its `swapSectors`, `tradeLairs` and
+  `global` log events (`spellCues`); the rest at the cast. 3D in `SpellFx.tsx`, 2D in `Fx2DGrimoire.tsx`, both in the
+  school's olive and gold, each fading under reduced motion. Its sounds are the `sfx-grimoire` sheet (`docs/architecture/audio.md`). Its models (`tools/blender/gr_bake.py`): the Dagger and
   Shadowstone as dropped items (`item-grimoire-dagger`, `item-grimoire-shadowstone`, named by `objectModelId` from the
   card id) and the Wall of Shadow's veil, `edge-shadow`, which `EdgePiece` (`packages/client/src/Board3D.tsx`) draws on
   an edge whose `overlay` is `'shadow'` (turned for a vertical edge; a dark sheet until it loads). The 2D board draws it

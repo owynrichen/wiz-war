@@ -9,9 +9,11 @@ export const TARGET = { x: 5, y: 2 };
 /** The slice of the board shown, in squares. */
 export const CROP = { x: 0.5, y: 0, w: 6, h: 5 };
 
-const defFor = (slug: string) => ALL_CARDS.find((c) => cardSlug(c.id) === slug)?.id;
+// Classic Grimoire's cards are only in ALL_CARDS once its school is loaded
+const defFor = (slug: string) => ALL_CARDS.find((c) => cardSlug(c.id) === slug)?.id ?? (GRIMOIRE_SLUGS.has(slug) ? `grimoire-${slug}` : undefined);
+const GRIMOIRE_SLUGS = new Set(['wall-of-water', 'wall-of-shadow', 'remove-lock', 'drag', 'reflection', 'ugly', 'power-run', 'teleport-foe']);
 
-const COUNTERS: SpellEffect[] = ['shield', 'full-shield', 'ward', 'negate', 'anti-anti', 'absorb', 'backlash', 'fools-gold', 'featherweight', 'pain-link'];
+const COUNTERS: SpellEffect[] = ['shield', 'full-shield', 'ward', 'negate', 'anti-anti', 'absorb', 'backlash', 'mirror-flash', 'fools-gold', 'featherweight', 'pain-link'];
 const ON_SQUARE: SpellEffect[] = ['dust-cloud', 'glue', 'vines', 'thorns', 'stone-block', 'trap-set'];
 
 /** The board the sample plays on, with no log yet. */
@@ -27,7 +29,8 @@ export function sampleView(): GameView {
   s.players[0].pos = { ...CASTER };
   s.players[1].pos = { ...TARGET };
   const v = viewFor(s, 'p0');
-  return { ...v, log: [] };
+  // a Grimoire match, so the seam portal markers show
+  return { ...v, schools: [...(v.schools ?? []), 'Grimoire'], log: [] };
 }
 
 /** The event that plays a Library effect on the 2D board, or null if it has no 2D version. */
@@ -44,6 +47,11 @@ export function sampleEvent(effect: string, seq: number): GameEvent | null {
   if (spell === 'cast') return { ...base, type: 'cast', data: { defId: defFor('strength'), target: { kind: 'self' } } };
   // the sector turning (as the 'rotate' event the engine logs when it resolves)
   if (spell === 'rotate-sector') return { ...base, type: 'rotate', data: { sector: 0, rot: 1 } };
+  // the Grimoire effects that play when the card resolves
+  if (spell === 'sector-slide') return { ...base, type: 'swapSectors', data: { a: 0, b: 1 } };
+  if (spell === 'lair-swirl') return { ...base, type: 'tradeLairs', data: { with: 'p1' } };
+  if (spell === 'seam-close') return { ...base, type: 'global', data: { seam: 'we' } };
+  if (spell === 'seam-open') return { ...base, type: 'global', msg: { key: 'grimoire.renew.log' } };
   if (spell === 'mark') return { ...base, type: 'cast', data: { defId: defFor('adrenaline'), target: foe } };
   const defId = defFor(SPELL_EFFECTS.find((e) => e.id === spell)!.cards[0]);
   if (!defId) return null;
@@ -59,7 +67,7 @@ export function sampleEvent(effect: string, seq: number): GameEvent | null {
     ? { kind: 'edge', key: `v:${TARGET.x - 1},${TARGET.y}` }
     : ON_SQUARE.includes(spell)
       ? { kind: 'square', pos: { x: TARGET.x - 1, y: TARGET.y + 1 } }
-      : ['share-life', 'ka-bong', 'powerthrust', 'brain-burn', 'yoink', 'thought-steal', 'swap', 'heave-ho', 'drop-object', 'stone-dead'].includes(spell)
+      : ['share-life', 'ka-bong', 'powerthrust', 'brain-burn', 'yoink', 'thought-steal', 'swap', 'heave-ho', 'drop-object', 'stone-dead', 'spectral-chain', 'foe-tint'].includes(spell)
         ? foe
         : { kind: 'none' };
   return { ...base, type: 'cast', data: { defId, target } };

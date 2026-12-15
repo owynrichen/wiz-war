@@ -5,6 +5,7 @@ import type { GameEvent, GameView, Pos, Target } from '@wizwar/engine';
 import { CARD_DEFS } from '@wizwar/engine';
 import { hasProjectileArt } from './fxArt';
 import { fxColor, fxNone, playsAs } from './cardFx';
+import { seamPortals } from './seamPortals';
 
 export type SpellEffect =
   // txh.6 casting and countering
@@ -76,7 +77,20 @@ export type SpellEffect =
   | 'wizardblade'
   | 'bloodshard'
   | 'gem-pulse'
-  | 'null-powder';
+  | 'null-powder'
+  // Classic Grimoire (spec 019 §6, wiz-war-420k.18)
+  | 'sector-slide'
+  | 'lair-swirl'
+  | 'seam-close'
+  | 'seam-open'
+  | 'wave-ring'
+  | 'shadow-veil'
+  | 'hasp-decal'
+  | 'spectral-chain'
+  | 'mirror-flash'
+  | 'face-flash'
+  | 'speed-trail'
+  | 'foe-tint';
 
 /** Spell effects in the Library (by card name without school), in display order. */
 export const SPELL_EFFECTS: { id: SpellEffect; cards: string[] }[] = [
@@ -88,7 +102,7 @@ export const SPELL_EFFECTS: { id: SpellEffect; cards: string[] }[] = [
   { id: 'negate', cards: ['negate-neutral'] },
   { id: 'anti-anti', cards: ['anti-anti'] },
   { id: 'absorb', cards: ['absorb-spell'] },
-  { id: 'backlash', cards: ['backlash', 'reflection'] },
+  { id: 'backlash', cards: ['backlash'] },
   { id: 'dispel', cards: ['dispel'] },
   { id: 'shatter', cards: ['shatter'] },
   { id: 'fools-gold', cards: ['fools-gold'] },
@@ -107,19 +121,19 @@ export const SPELL_EFFECTS: { id: SpellEffect; cards: string[] }[] = [
   { id: 'share-life', cards: ['share-life'] },
   { id: 'dust-cloud', cards: ['dust-cloud'] },
   { id: 'fog', cards: ['fog'] },
-  { id: 'flood', cards: ['flood', 'wall-of-water'] },
+  { id: 'flood', cards: ['flood'] },
   { id: 'mist-body', cards: ['mist-body'] },
   { id: 'windrider', cards: ['windrider'] },
   { id: 'invisible', cards: ['invisible'] },
   { id: 'astral', cards: ['astral-projection'] },
-  { id: 'mad-dash', cards: ['mad-dash', 'power-run'] },
+  { id: 'mad-dash', cards: ['mad-dash'] },
   { id: 'fire-cloak', cards: ['fire-cloak'] },
   { id: 'wall-of-fire', cards: ['wall-of-fire'] },
-  { id: 'wall-rise', cards: ['wall-of-earth', 'create-wall', 'wall-of-shadow'] },
+  { id: 'wall-rise', cards: ['wall-of-earth', 'create-wall'] },
   { id: 'wall-smash', cards: ['destroy-wall', 'wallivore'] },
   { id: 'create-door', cards: ['create-door'] },
   { id: 'seal-door', cards: ['seal-door'] },
-  { id: 'pick-lock', cards: ['pick-lock', 'master-key', 'remove-lock'] },
+  { id: 'pick-lock', cards: ['pick-lock', 'master-key'] },
   { id: 'pass-wall', cards: ['pass-through-wall'] },
   { id: 'stone-block', cards: ['stone-block'] },
   { id: 'vines', cards: ['rosebush'] },
@@ -133,7 +147,7 @@ export const SPELL_EFFECTS: { id: SpellEffect; cards: string[] }[] = [
   { id: 'yoink', cards: ['yoink'] },
   { id: 'thought-steal', cards: ['thought-steal'] },
   { id: 'swap', cards: ['swap'] },
-  { id: 'heave-ho', cards: ['heave-ho', 'drag'] },
+  { id: 'heave-ho', cards: ['heave-ho'] },
   { id: 'drop-object', cards: ['drop-object'] },
   { id: 'stone-dead', cards: ['stone-dead'] },
   { id: 'homunculus', cards: ['homunculus'] },
@@ -146,6 +160,19 @@ export const SPELL_EFFECTS: { id: SpellEffect; cards: string[] }[] = [
   { id: 'bloodshard', cards: ['bloodshard'] },
   { id: 'gem-pulse', cards: ['lifestone', 'mightstone', 'powerstone', 'speedstone', 'spellstone', 'visionstone', 'brainstone', 'shadowstone'] },
   { id: 'null-powder', cards: ['null-powder'] },
+  // Classic Grimoire's own effects
+  { id: 'sector-slide', cards: ['swap-sectors'] },
+  { id: 'lair-swirl', cards: ['trade-lairs'] },
+  { id: 'seam-close', cards: ['abolish-portals'] },
+  { id: 'seam-open', cards: ['renew-portals'] },
+  { id: 'wave-ring', cards: ['wall-of-water'] },
+  { id: 'shadow-veil', cards: ['wall-of-shadow'] },
+  { id: 'hasp-decal', cards: ['remove-lock'] },
+  { id: 'spectral-chain', cards: ['drag'] },
+  { id: 'mirror-flash', cards: ['reflection'] },
+  { id: 'face-flash', cards: ['ugly'] },
+  { id: 'speed-trail', cards: ['power-run'] },
+  { id: 'foe-tint', cards: ['teleport-foe'] },
 ];
 
 /** The effect an item plays when used, if it has its own. */
@@ -174,9 +201,20 @@ export const TWO_POINT: SpellEffect[] = [
   'boomstone',
   'tacks',
   'bloodshard',
+  'sector-slide',
+  'lair-swirl',
+  'spectral-chain',
+  'mirror-flash',
 ];
 /** These stand on an edge (a wall or door), turned along it. */
-export const ON_EDGE: SpellEffect[] = ['wall-of-fire', 'wall-rise', 'wall-smash', 'create-door', 'seal-door', 'pick-lock', 'pass-wall'];
+export const ON_EDGE: SpellEffect[] = ['wall-of-fire', 'wall-rise', 'wall-smash', 'create-door', 'seal-door', 'pick-lock', 'pass-wall', 'shadow-veil', 'hasp-decal', 'seam-close', 'seam-open'];
+
+/** Classic Grimoire's school colours: olive and parchment gold. */
+export const GRIMOIRE_OLIVE = '#6b6a2e';
+export const GRIMOIRE_GOLD = '#e8d48a';
+export type SeamDir = 'N' | 'E' | 'S' | 'W';
+/** Half a square out toward a board side: where a seam portal marker stands from its square's middle. */
+export const SEAM_OFFSET: Record<SeamDir, [number, number]> = { N: [0, -0.5], S: [0, 0.5], E: [0.5, 0], W: [-0.5, 0] };
 
 export const SCHOOL_FX: Record<string, string> = {
   Elemental: '#ff8a3d',
@@ -256,6 +294,18 @@ const COLOR: Partial<Record<SpellEffect, string>> = {
   wizardblade: '#cfe6ff',
   bloodshard: '#ff3048',
   'null-powder': '#c9c2dc',
+  'sector-slide': GRIMOIRE_GOLD,
+  'lair-swirl': GRIMOIRE_GOLD,
+  'seam-close': GRIMOIRE_GOLD,
+  'seam-open': GRIMOIRE_GOLD,
+  'wave-ring': '#9fd8c8',
+  'shadow-veil': '#8a8a4a',
+  'hasp-decal': GRIMOIRE_GOLD,
+  'spectral-chain': '#c9d6a0',
+  'mirror-flash': '#fff4c8',
+  'face-flash': GRIMOIRE_GOLD,
+  'speed-trail': GRIMOIRE_GOLD,
+  'foe-tint': '#e04848',
 };
 
 /** Each stone's glow (as on its model). */
@@ -279,6 +329,8 @@ export interface SpellCue {
   to?: Anchor;
   /** seconds to wait before starting */
   delay?: number;
+  /** a seam portal marker's side: the cue stands on that board edge, running along it */
+  dir?: SeamDir;
 }
 
 // Classic Grimoire's cards (grimoire-*) share the base cards' effects by name, like the schools'
@@ -296,7 +348,7 @@ export const LIBRARY_ID: Partial<Record<SpellEffect, string>> = { 'wall-rise': '
 export const spellForLibrary = (id: string): SpellEffect | undefined => SPELL_EFFECTS.find((e) => (LIBRARY_ID[e.id] ?? e.id) === id)?.id;
 
 /** These spread over a wide area (shrunk to fit the Library's stage). */
-export const AREA: SpellEffect[] = ['psychic-storm', 'globe-of-pain', 'gravity', 'fog', 'flood', 'rotate-sector'];
+export const AREA: SpellEffect[] = ['psychic-storm', 'globe-of-pain', 'gravity', 'fog', 'flood', 'rotate-sector', 'wave-ring'];
 
 /** The painted rune circles (fx-runes, tools/blender/fx_spells.py): one per school, and one per use. */
 export const RUNE = { cast: 0, ward: 8, seal: 9, dispel: 10, trap: 11, meditate: 12, mark: 13, gravity: 14, decay: 15 } as const;
@@ -348,6 +400,18 @@ export function spellCues(view: GameView, ev: GameEvent): SpellCue[] | null {
       return [{ effect: item, color, at: item === 'wizardblade' && target ? { target } : me }];
     }
   }
+  // Classic Grimoire effects that play when the card resolves, in step with its log event
+  if (ev.type === 'swapSectors' && typeof ev.data?.a === 'number' && typeof ev.data?.b === 'number')
+    return [{ effect: 'sector-slide', color: COLOR['sector-slide']!, at: { sector: ev.data.a }, to: { sector: ev.data.b } }];
+  if (ev.type === 'tradeLairs' && ev.playerId && typeof ev.data?.with === 'string')
+    return [{ effect: 'lair-swirl', color: COLOR['lair-swirl']!, at: { player: ev.playerId }, to: { player: ev.data.with } }];
+  if (ev.type === 'global' && (ev.data?.seam || ev.msg?.key === 'grimoire.renew.log')) {
+    const renew = !ev.data?.seam;
+    const effect = renew ? 'seam-open' : 'seam-close';
+    return seamPortals(view)
+      .filter((p) => renew || p.seam === ev.data!.seam)
+      .map((p) => ({ effect, color: COLOR[effect]!, at: { pos: p.pos }, dir: p.dir }));
+  }
   // the sector's own effect (rune outline, dust and the stone grind) plays when it turns, in step with the board
   // turning it (sectorSpin.ts), which can be after a counter window rather than at the cast
   if (ev.type === 'rotate') return typeof ev.data?.sector === 'number' ? [{ effect: 'rotate-sector', color: COLOR['rotate-sector']!, at: { sector: ev.data.sector } }] : [];
@@ -383,6 +447,7 @@ export function spellCues(view: GameView, ev: GameEvent): SpellCue[] | null {
       break;
     case 'absorb':
     case 'backlash':
+    case 'mirror-flash':
       out.push(cue(own, caster, against ? { to: { player: against } } : {}));
       break;
     case 'pain-link':
@@ -397,6 +462,7 @@ export function spellCues(view: GameView, ev: GameEvent): SpellCue[] | null {
     case 'thought-steal':
     case 'swap':
     case 'heave-ho':
+    case 'spectral-chain':
       out.push(cue(own, caster, real(target) ? { to: { target } } : {}));
       break;
     case 'homunculus':
@@ -422,9 +488,16 @@ export function spellCues(view: GameView, ev: GameEvent): SpellCue[] | null {
     case 'ward':
     case 'featherweight':
     case 'disease':
+    case 'wave-ring':
+    case 'face-flash':
+    case 'speed-trail':
       out.push(cue(own, caster));
       break;
     case 'rotate-sector':
+    case 'sector-slide':
+    case 'lair-swirl':
+    case 'seam-close':
+    case 'seam-open':
       // its effect plays on the 'rotate' event, when the sector turns
       break;
     default:
