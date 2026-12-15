@@ -3680,9 +3680,13 @@
       "image": null,
       "model": "assets/models/item-grimoire-dagger.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "note": "Shapes approved by Owyn Richen 2026-12-14; textures in review (wiz-war-420k.11).",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-15",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Shapes and textures approved: \"the look is good\" (wiz-war-420k.11)."
+      },
       "rev": "598e2680e1"
     },
     {
@@ -3691,9 +3695,13 @@
       "image": null,
       "model": "assets/models/item-grimoire-shadowstone.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "note": "Shapes approved by Owyn Richen 2026-12-14; textures in review (wiz-war-420k.11).",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-15",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Shapes and textures approved: \"the look is good\" (wiz-war-420k.11)."
+      },
       "rev": "4f664d13fc"
     },
     {
@@ -3702,9 +3710,13 @@
       "image": null,
       "model": "assets/models/edge-shadow.glb",
       "source": "original",
-      "status": "in-review",
-      "approval": null,
-      "note": "Shapes approved by Owyn Richen 2026-12-14; textures in review (wiz-war-420k.11).",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-15",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Shapes and textures approved: \"the look is good\" (wiz-war-420k.11)."
+      },
       "rev": "685629974b"
     },
     {
