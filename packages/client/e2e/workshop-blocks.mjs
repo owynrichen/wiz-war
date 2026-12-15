@@ -151,8 +151,8 @@ await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 2000
 await page.getByRole('button', { name: 'Card Workshop' }).click();
 await page.getByRole('heading', { name: 'Card Workshop' }).waitFor({ timeout: 15000 });
 
-only('grendel') &&
-  (await check('summons (Bestial Forces): Call Grendel', async () => {
+if (only('grendel'))
+  await check('summons (Bestial Forces): Call Grendel', async () => {
     await newCard('Call Grendel', { targets: 'square', range: 'adjacent' });
     await page.getByLabel('Step 1', { exact: true }).selectOption('summon');
     await page.getByLabel('Creature', { exact: true }).selectOption('grendel');
@@ -163,9 +163,9 @@ only('grendel') &&
     if (!/summons a Grendel/.test(said)) throw new Error(`panel: ${said}`);
     if (!/Grendel/.test((await page.locator('[data-creature]').first().getAttribute('aria-label')) ?? '')) throw new Error(`creature label; panel: ${said}`);
     await backToEditor();
-  }));
-only('bone') &&
-  (await check('objects (Malefic Curses): Bone Garden', async () => {
+  });
+if (only('bone'))
+  await check('objects (Malefic Curses): Bone Garden', async () => {
     await newCard('Bone Garden', { targets: 'square', range: 'adjacent' });
     await page.getByLabel('Step 1', { exact: true }).selectOption('createObject');
     await page.getByLabel('Object', { exact: true }).selectOption('boneyard');
@@ -174,9 +174,9 @@ only('bone') &&
     const said = await tryAndCast('Bone Garden', { target: true });
     if (!/A Boneyard appeared/.test(said)) throw new Error(`panel: ${said}`);
     await backToEditor();
-  }));
-only('glamour') &&
-  (await check('powers (Classic Grimoire): Fading Glamour', async () => {
+  });
+if (only('glamour'))
+  await check('powers (Classic Grimoire): Fading Glamour', async () => {
     await newCard('Fading Glamour', { targets: 'self' });
     await page.getByLabel('Step 1', { exact: true }).selectOption('ugly');
     await page.getByRole('button', { name: 'Add a step' }).click();
@@ -186,7 +186,7 @@ only('glamour') &&
     const said = await tryAndCast('Fading Glamour', { target: true });
     if (!/too hideous/.test(said) || !/1 less damage/.test(said) || !/for 2 turns/.test(said)) throw new Error(`panel: ${said}`);
     await backToEditor();
-  }));
+  });
 await browser.close();
 if (errors.length) {
   console.error(`workshop-blocks${phone ? ' (phone)' : ''}: FAIL\n- ${errors.join('\n- ')}`);
