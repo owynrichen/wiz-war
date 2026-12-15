@@ -74,7 +74,11 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   `cardSlug` (`packages/client/src/spellFxData.ts`) strips `grimoire-`, so a Grimoire card plays the base effect its
   name is listed under in `SPELL_EFFECTS` (Wall of Water `flood`, Wall of Shadow `wall-rise`, Remove Lock `pick-lock`,
   Shrink `featherweight`, Drag `heave-ho`, Reflection `backlash`, Power Run `mad-dash`, Dagger `rock-throw`, Shadowstone
-  `gem-pulse`). The bespoke effects of spec 019 §6 are wiz-war-420k.18. Its sounds are the `sfx-grimoire` sheet (`docs/architecture/audio.md`).
+  `gem-pulse`). The bespoke effects of spec 019 §6 are wiz-war-420k.18. Its sounds are the `sfx-grimoire` sheet (`docs/architecture/audio.md`). Its models (`tools/blender/gr_bake.py`): the Dagger and
+  Shadowstone as dropped items (`item-grimoire-dagger`, `item-grimoire-shadowstone`, named by `objectModelId` from the
+  card id) and the Wall of Shadow's veil, `edge-shadow`, which `EdgePiece` (`packages/client/src/Board3D.tsx`) draws on
+  an edge whose `overlay` is `'shadow'` (turned for a vertical edge; a dark sheet until it loads). The 2D board draws it
+  as a band in `--shadow-veil`.
 - **Built (wiz-war-420k.14)**: Reflection (a counter on an attack spell aimed only at its caster: the frame's target
   becomes the attacker, `f.mods.reflectedBy` makes the reflector the damage's source, so a kill scores for them, and
   the frame's respond queue is rebuilt with `respondentsFor` so the attacker may answer), Heal (marks the frame

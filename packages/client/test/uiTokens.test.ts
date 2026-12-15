@@ -20,7 +20,7 @@ export function literals(source: string, css: boolean): string[] {
 const SCENE: Record<string, number> = {
   'AuraFx.tsx': 8,
   'FocusLight.tsx': 1,
-  'Board3D.tsx': 44, // +3: the creature stand-in's body, horns and acting ring (Bestial Forces); +1 the Genie's attack flash
+  'Board3D.tsx': 45, // +3: the creature stand-in's body, horns and acting ring (Bestial Forces); +1 the Genie's attack flash; +1 the Wall of Shadow stand-in
   'Cues3D.tsx': 3,
   'cardRender.ts': 49, // +5: the Custom and Variant badges and the variant frame (specs/012-card-creator); +3: the Malefic Curses schools' colours; +1: Mythology's colour; +1: Grimoire's
   'FeedbackFx.tsx': 13,

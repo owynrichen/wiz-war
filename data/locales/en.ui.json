@@ -782,5 +782,6 @@
   "offline.drafts.inDeck": "({n, plural, one {# card} other {# cards}} ready to play)",
   "library.section.left-out": "Left out",
   "game.matchRules": "This match's rules",
-  "game.matchRules.none": "Standard rules: no optional rules or expansions."
+  "game.matchRules.none": "Standard rules: no optional rules or expansions.",
+  "board.wallOfShadow": "Wall of Shadow"
 }
