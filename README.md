@@ -307,6 +307,7 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
 |-------|-------|
 | Engine, data contracts and network protocol | [docs/engine.md](docs/engine.md) |
 | Security and threat model, abuse limits | [docs/security.md](docs/security.md) |
+| Self-hosting (Docker, Compose, Kubernetes, config) | [docs/self-hosting.md](docs/self-hosting.md) |
 | Deploying (Docker, HTTPS) | [docs/deploy.md](docs/deploy.md) |
 | Localization: how text is keyed, checks, adding a language | [docs/localization.md](docs/localization.md) |
 | Art pipeline: Blender, ComfyUI, the shared folder, illustrations, icons | [docs/art-pipeline.md](docs/art-pipeline.md) |
