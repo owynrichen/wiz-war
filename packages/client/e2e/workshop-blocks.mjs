@@ -1,7 +1,9 @@
 // Workshop building blocks from card format versions 6-12 (specs/012-card-creator): one representative card per group,
 // built in the editor, with its rules text, power estimate and "Uses <expansion>" notice checked, then played in "Try it"
-// against the sandbox AI, and the effect asserted: a creature summoned (Bestial Forces), an object placed (Malefic
-// Curses Boneyard), powers shown (Classic Grimoire Ugly and damage reduction). VIEWPORT=390x844 runs the phone layout.
+// against a sandbox opponent that holds no counters (the set-up's own option), and the effect asserted: Ugly and damage
+// reduction, a Shadow curtain, Trade Lairs, mist with a Skull Servant, a same-sector range and a marker on the board, a
+// Totem Spirit summoned. The lifesteal Relic item, a creature attack and random and flash energy are checked in the
+// editor and preview (and the energy card in hand). VIEWPORT=390x844 runs the phone layout.
 // SHOTS=dir saves screenshots. Usage: BASE=http://localhost:3000 node e2e/workshop-blocks.mjs
 import { chromium } from 'playwright';
 
@@ -20,7 +22,7 @@ const check = async (what, fn) => {
   } catch (e) {
     // a card's try-out that failed leaves the editor for the next one
     await useTool('Back to the editor').catch(() => {});
-    if (process.env.DBG) await page.screenshot({ path: `${process.env.DBG}/fail-${errors.length}.png` });
+    if (process.env.DBG) await page.screenshot({ path: `${process.env.DBG}/fail-${what.replace(/\W+/g, '-').slice(0, 30)}.png` });
     errors.push(`${what}: ${String(e.message).split('\n')[0]}`);
   }
 };
@@ -73,7 +75,7 @@ const newCard = async (name, { type = 'neutral', targets, range }) => {
   await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.value === 'New spell'), null, { timeout: 5000 });
   await page.getByLabel('Name', { exact: true }).fill(name);
   await page.getByLabel('Type', { exact: true }).selectOption(type);
-  await page.getByLabel('What it targets').selectOption(targets);
+  if (targets) await page.getByLabel('What it targets').selectOption(targets);
   if (range) await page.getByLabel('Range', { exact: true }).selectOption(range);
 };
 /** The preview: ready, the power estimate beside it, and the expansion it needs. */
@@ -81,7 +83,8 @@ const preview = async (name, expansion, power) => {
   await tab('Preview');
   await page.locator(`.workshop-preview img[alt="${name}"]`).waitFor({ timeout: 10000 });
   await page.getByText('Ready to try.').waitFor({ timeout: 5000 });
-  await page.getByText(new RegExp(`Uses ${expansion}`)).waitFor({ timeout: 5000 });
+  if (expansion) await page.getByText(new RegExp(`Uses ${expansion}`)).waitFor({ timeout: 5000 });
+  else if (await page.getByText(/^Uses /).count()) throw new Error('an expansion notice on a card that needs none');
   // the power estimate speaks up only when the card is outside what the game's cards reach
   const notes = (await page.locator('.workshop-power[role=note]').allInnerTexts()).join(' ');
   const said = /Stronger than any card/.test(notes) ? 'strong' : /Weaker than any card/.test(notes) ? 'weak' : 'fair';
@@ -117,28 +120,25 @@ const cast = async (name, target) => {
   if (process.env.DBG) console.log(name, '=>', said);
   return said;
 };
-/** A fresh practice match: far from the opponent, out of its sight. */
-const freshMatch = async () => {
+/** A fresh practice match where the opponent holds no counters (the set-up's own option, so a cast is never canceled). */
+const freshMatch = async (place = 'Your normal starting square') => {
   await useTool('Set-up');
   const dialog = page.getByRole('dialog', { name: 'Practice set-up' });
-  await dialog.getByLabel('Where you start').selectOption({ label: 'Far away, out of sight' });
+  await dialog.getByLabel('Where you start').selectOption({ label: place });
+  await dialog.getByLabel(/The opponent holds no counters/).check();
   await dialog.getByRole('button', { name: 'Start' }).click();
   await page
     .getByText(/^Turn 1\b/)
     .first()
     .waitFor({ timeout: 10000 });
 };
-/** Try it and cast the card. The practice opponent may still counter it (Negate Neutral, Absorb Spell): a fresh
- * match, a few times. */
-const tryAndCast = async (name, { target = false } = {}) => {
+/** Try it and cast the card in a calm match. */
+const tryAndCast = async (name, { target = false, place } = {}) => {
   await page.getByRole('button', { name: 'Try it' }).click({ timeout: 10000 });
   await page.locator(`img[alt="${name}"]`).first().waitFor({ state: 'attached', timeout: 30000 });
-  let said = '';
-  for (let tries = 0; tries < 5; tries++) {
-    await freshMatch();
-    said = await cast(name, target);
-    if (!/canceled/.test(said)) break;
-  }
+  await freshMatch(place);
+  const said = await cast(name, target);
+  if (/canceled/.test(said)) throw new Error(`the opponent countered the spell: ${said}`);
   return said;
 };
 const backToEditor = async () => {
@@ -151,30 +151,6 @@ await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 2000
 await page.getByRole('button', { name: 'Card Workshop' }).click();
 await page.getByRole('heading', { name: 'Card Workshop' }).waitFor({ timeout: 15000 });
 
-if (only('grendel'))
-  await check('summons (Bestial Forces): Call Grendel', async () => {
-    await newCard('Call Grendel', { targets: 'square', range: 'adjacent' });
-    await page.getByLabel('Step 1', { exact: true }).selectOption('summon');
-    await page.getByLabel('Creature', { exact: true }).selectOption('grendel');
-    if (!/Grendel/.test(await rules())) throw new Error(`text ${await rules()}`);
-    await preview('Call Grendel', 'Bestial Forces', 'fair');
-    const said = await tryAndCast('Call Grendel', { target: true });
-    await page.locator('[data-creature]').first().waitFor({ state: 'attached', timeout: 20000 });
-    if (!/summons a Grendel/.test(said)) throw new Error(`panel: ${said}`);
-    if (!/Grendel/.test((await page.locator('[data-creature]').first().getAttribute('aria-label')) ?? '')) throw new Error(`creature label; panel: ${said}`);
-    await backToEditor();
-  });
-if (only('bone'))
-  await check('objects (Malefic Curses): Bone Garden', async () => {
-    await newCard('Bone Garden', { targets: 'square', range: 'adjacent' });
-    await page.getByLabel('Step 1', { exact: true }).selectOption('createObject');
-    await page.getByLabel('Object', { exact: true }).selectOption('boneyard');
-    if (!/Boneyard/i.test(await rules())) throw new Error(`text ${await rules()}`);
-    await preview('Bone Garden', 'Malefic Curses', 'fair');
-    const said = await tryAndCast('Bone Garden', { target: true });
-    if (!/A Boneyard appeared/.test(said)) throw new Error(`panel: ${said}`);
-    await backToEditor();
-  });
 if (only('glamour'))
   await check('powers (Classic Grimoire): Fading Glamour', async () => {
     await newCard('Fading Glamour', { targets: 'self' });
@@ -187,6 +163,87 @@ if (only('glamour'))
     if (!/too hideous/.test(said) || !/1 less damage/.test(said) || !/for 2 turns/.test(said)) throw new Error(`panel: ${said}`);
     await backToEditor();
   });
+if (only('doors'))
+  await check('walls and doors (Classic Grimoire): Shadow Passage', async () => {
+    await newCard('Shadow Passage', { targets: 'edge', range: 'adjacent' });
+    await page.getByLabel('Step 1', { exact: true }).selectOption('shadowWall');
+    if (!/curtain of shadow/.test(await rules())) throw new Error(`text ${await rules()}`);
+    await preview('Shadow Passage', 'Classic Grimoire', 'fair');
+    const said = await tryAndCast('Shadow Passage', { target: true });
+    if (!/curtain|shadow/i.test(said)) throw new Error(`panel: ${said}`);
+    await backToEditor();
+  });
+if (only('lairs'))
+  await check('Trade Lairs (Classic Grimoire)', async () => {
+    await newCard('Lair Swap', { targets: 'wizard', range: 'anywhere' });
+    await page.getByLabel('Step 1', { exact: true }).selectOption('tradeLairs');
+    if (!/home/i.test(await rules())) throw new Error(`text ${await rules()}`);
+    await preview('Lair Swap', 'Classic Grimoire', 'fair');
+    const said = await tryAndCast('Lair Swap', { target: true, place: 'Next to the opponent' });
+    if (!/trade home bases/.test(said)) throw new Error(`panel: ${said}`);
+    await backToEditor();
+  });
+if (only('item'))
+  await check('lifesteal item with the Relic trait', async () => {
+    await newCard('Vampire Ring', { type: 'item' });
+    await page.getByRole('button', { name: 'Add a stat' }).click();
+    await page.getByLabel('Stat 1', { exact: true }).selectOption('lifesteal');
+    await page.getByLabel('Relic', { exact: true }).check();
+    if (!/heals you/i.test(await rules())) throw new Error(`text ${await rules()}`);
+    await preview('Vampire Ring', 'Bestial Forces', 'fair');
+  });
+
+if (only('mist'))
+  await check('mist, Skull Servant, same-sector range and a marker (Malefic Curses): Grave Mist', async () => {
+    await newCard('Grave Mist', { targets: 'square', range: 'sector' });
+    await page.getByLabel('Step 1', { exact: true }).selectOption('createMist');
+    await page.getByRole('button', { name: 'Add a step' }).click();
+    await page.getByLabel('Step 2', { exact: true }).selectOption('createObject');
+    await page.getByLabel('Object', { exact: true }).selectOption('skull-servant');
+    await page.getByLabel('Marker on what it leaves').selectOption({ label: 'Trap rune' });
+    if (!/Prismatic Mist/i.test(await rules()) || !/Skull Servant/i.test(await rules())) throw new Error(`text ${await rules()}`);
+    await preview('Grave Mist', 'Malefic Curses', 'fair');
+    const said = await tryAndCast('Grave Mist', { target: true });
+    if (!/Skull Servant appeared/.test(said) || !/mist/i.test(said)) throw new Error(`panel: ${said}`);
+    // the marker over what the card left
+    await page.locator('.card-marker:not(.card-marker-global)').first().waitFor({ state: 'attached', timeout: 10000 });
+    await backToEditor();
+  });
+if (only('totem'))
+  await check('Totem spirit and creature attacks (Bestial Forces)', async () => {
+    await newCard('Spirit Call', { targets: 'square', range: 'adjacent' });
+    await page.getByLabel('Step 1', { exact: true }).selectOption('summon');
+    await page.getByLabel('Creature', { exact: true }).selectOption('totem-spirit');
+    if (!/Totem Spirit/.test(await rules())) throw new Error(`text ${await rules()}`);
+    await preview('Spirit Call', 'Bestial Forces', 'fair');
+    const said = await tryAndCast('Spirit Call', { target: true });
+    if (!/summons a Totem Spirit/.test(said)) throw new Error(`panel: ${said}`);
+    await page.locator('[data-creature]').first().waitFor({ state: 'attached', timeout: 20000 });
+    await backToEditor();
+    await newCard('Beast Bolt', { type: 'attack', targets: 'wizard', range: 'los' });
+    await page.getByLabel(/Also a creature attack/).check();
+    await preview('Beast Bolt', 'Bestial Forces', 'fair');
+  });
+if (only('energy'))
+  await check('random and flash energy cards', async () => {
+    await tab('Cards');
+    await page.getByRole('button', { name: 'Clone a card' }).click();
+    await page.getByLabel('Search by name or school').fill('Energy 4');
+    await page
+      .getByRole('button', { name: /^Clone Energy 4/ })
+      .first()
+      .click();
+    await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 5000 });
+    await page.getByLabel('Name', { exact: true }).fill('Wild Surge');
+    await page.getByLabel('Kind of energy').selectOption('random');
+    await preview('Wild Surge', 'Malefic Curses', 'fair');
+    await page.getByLabel('Kind of energy').selectOption('flash');
+    await preview('Wild Surge', 'Bestial Forces', 'fair');
+    await page.getByRole('button', { name: 'Try it' }).click({ timeout: 10000 });
+    await page.locator('img[alt="Wild Surge"]').first().waitFor({ state: 'attached', timeout: 30000 });
+    await backToEditor();
+  });
+
 await browser.close();
 if (errors.length) {
   console.error(`workshop-blocks${phone ? ' (phone)' : ''}: FAIL\n- ${errors.join('\n- ')}`);

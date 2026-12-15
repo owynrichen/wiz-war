@@ -98,6 +98,10 @@ export default function SandboxSetupDialog({ value, onStart, onClose }: { value:
           <input type="checkbox" checked={v.speed} onChange={(e) => setV({ ...v, speed: e.target.checked })} />
           {t('workshop.setup.speed')}
         </label>
+        <label className="sandbox-setup-check">
+          <input type="checkbox" checked={v.calm} onChange={(e) => setV({ ...v, calm: e.target.checked })} />
+          {t('workshop.setup.calm')}
+        </label>
       </div>
     </Dialog>
   );

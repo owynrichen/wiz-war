@@ -9,7 +9,7 @@ import {
   LIMITS,
   newCustomId,
   powerWarning,
-  behaviourExpansions,
+  packUsesExpansions,
   rangeOf,
   SCHOOLS,
   TRAITS,
@@ -523,7 +523,8 @@ function Preview({ card, issues, version }: { card: CustomCard; issues: CustomIs
   const phone = usePhone();
   const text = card.text.trim() ? card.text : plain(generatedText(card));
   const power = card.behavior.kind === 'blocks' ? powerWarning(card.behavior) : null;
-  const needs = card.behavior.kind === 'blocks' ? behaviourExpansions(card.behavior) : [];
+  // the steps' expansions, and the Relic trait, creature attacks and random or flash energy
+  const needs = packUsesExpansions({ cards: [card] });
   return (
     <Panel as="section" className="workshop-preview" aria-labelledby="workshop-preview-title">
       <h2 id="workshop-preview-title">{t('workshop.preview')}</h2>
