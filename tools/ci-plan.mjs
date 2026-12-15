@@ -18,7 +18,7 @@ export const SHARDS = {
     lane: 'pr',
     suites: ['tutorialPhoneWide', 'tutorialPhoneShort', 'playPhone', 'playPhoneShort', 'creaturesPhone', 'dicePhone', 'spellbookPhone', 'expansionsPhone'],
   },
-  '2d-cues': { lane: 'pr', suites: ['cardActions', 'dirCues', 'destPicker', 'destPickerPhone', 'motion', 'workshopPhone'] },
+  '2d-cues': { lane: 'pr', suites: ['cardActions', 'dirCues', 'destPicker', 'destPickerPhone', 'motion', 'workshopPhone', 'workshopBlocks', 'workshopBlocksPhone'] },
   visual: { lane: 'pr', suites: ['visual'] },
   '3d-game': { lane: 'pr', suites: ['play3d', 'rotateSector', 'turnClock', 'soloWait', 'catchUp', 'dice3d', 'dice3dNoGl', 'resize'] },
   // Bestial Forces creatures picked on the 3D board; apart from play3d, whose turns ran out of time beside them
