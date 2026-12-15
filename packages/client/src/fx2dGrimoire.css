@@ -1,0 +1,310 @@
+/* Classic Grimoire effects on the 2D board (Fx2DGrimoire.tsx, wiz-war-420k.18): olive and parchment gold */
+.fx2d-gr .gr-frame,
+.fx2d-gr .gr-ring,
+.fx2d-gr .gr-wave,
+.fx2d-gr .gr-line,
+.fx2d-gr .gr-link,
+.fx2d-gr .gr-band,
+.fx2d-gr .gr-speed,
+.fx2d-gr .gr-pane,
+.fx2d-gr .gr-glint,
+.fx2d-gr .gr-face,
+.fx2d-gr .gr-shackle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px currentColor);
+  opacity: 0;
+}
+.fx2d-gr .gr-frame {
+  stroke-width: 4;
+  animation: gr-slide 1.2s ease-in-out forwards;
+}
+.fx2d-gr .gr-ring,
+.fx2d-gr .gr-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fx2d-sign-turn 1.1s ease-out forwards;
+}
+.fx2d-gr .gr-wave {
+  stroke-width: 4;
+  animation-name: gr-wave;
+  animation-duration: 1.2s;
+}
+.fx2d-gr .gr-line,
+.fx2d-gr .gr-link,
+.fx2d-gr .gr-speed {
+  stroke-width: 5;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation: fx2d-gush 1.1s ease-out forwards;
+}
+.fx2d-gr .gr-link {
+  stroke-width: 6;
+  stroke-dasharray: 0.04 0.03;
+  stroke-dashoffset: 0;
+  animation: gr-fade-in-out 1.3s ease-out forwards;
+}
+.fx2d-gr .gr-line-late {
+  animation-delay: 0.35s;
+}
+.fx2d-gr .gr-band {
+  stroke-width: 4;
+  stroke-dasharray: 0.03 0.05;
+  stroke-dashoffset: 0;
+  animation: gr-band-in 1.1s ease-in forwards;
+}
+.fx2d-gr-open .gr-band {
+  animation-name: gr-band-out;
+  animation-timing-function: ease-out;
+}
+.fx2d-gr .gr-pop {
+  fill: currentColor;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fx2d-hit 0.8s ease-out 0.5s forwards;
+}
+.fx2d-gr-open .gr-pop,
+.fx2d-gr .gr-pop-late {
+  animation-delay: 0.1s;
+}
+.fx2d-gr .gr-pop-late {
+  animation-delay: 0.7s;
+}
+.fx2d-gr .gr-veil {
+  fill: currentColor;
+  fill-opacity: 0.7;
+  stroke: #1c1b0e;
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: gr-veil 1.4s ease-out forwards;
+}
+.fx2d-gr .gr-lock {
+  fill: currentColor;
+  fill-opacity: 0.8;
+  stroke: #fff;
+  stroke-width: 1.5;
+  opacity: 0;
+  animation: fx2d-hit 1.1s ease-out forwards;
+}
+.fx2d-gr .gr-shackle {
+  stroke-width: 4;
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: gr-shackle 1.1s ease-out forwards;
+}
+.fx2d-gr .gr-pane {
+  stroke-width: 7;
+  stroke: #fff4c8;
+  animation: gr-fade-in-out 0.9s ease-out forwards;
+}
+.fx2d-gr .gr-glint {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 0.3 1;
+  animation: gr-glint 0.8s ease-out forwards;
+}
+.fx2d-gr .gr-face {
+  stroke-width: 4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gr-face 1s ease-out forwards;
+}
+.fx2d-gr .gr-tint {
+  fill: #e04848;
+  fill-opacity: 0.35;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gr-tint 1.3s ease-in-out forwards;
+}
+@keyframes gr-slide {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  75%,
+  90% {
+    opacity: 0.9;
+    transform: translate(var(--dx), var(--dy));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@keyframes gr-wave {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes gr-fade-in-out {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes gr-band-in {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 0.4;
+  }
+  20%,
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -0.4;
+  }
+}
+@keyframes gr-band-out {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: -0.4;
+  }
+  20%,
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0.4;
+  }
+}
+@keyframes gr-veil {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.1);
+  }
+  25%,
+  65% {
+    opacity: 0.9;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(1.15);
+  }
+}
+@keyframes gr-shackle {
+  0% {
+    opacity: 0.9;
+    transform: none;
+  }
+  40% {
+    opacity: 0.9;
+    transform: translateY(-5px) rotate(-35deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(12px) rotate(-60deg);
+  }
+}
+@keyframes gr-glint {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 0.6;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -0.6;
+  }
+}
+@keyframes gr-face {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.15) rotate(-4deg);
+  }
+  40% {
+    transform: scale(1) rotate(4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+@keyframes gr-tint {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  60% {
+    opacity: 0.8;
+    transform: scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx2d-gr .gr-frame,
+  .fx2d-gr .gr-ring,
+  .fx2d-gr .gr-wave,
+  .fx2d-gr .gr-line,
+  .fx2d-gr .gr-link,
+  .fx2d-gr .gr-band,
+  .fx2d-gr .gr-speed,
+  .fx2d-gr .gr-pane,
+  .fx2d-gr .gr-glint,
+  .fx2d-gr .gr-face,
+  .fx2d-gr .gr-shackle,
+  .fx2d-gr .gr-pop,
+  .fx2d-gr .gr-veil,
+  .fx2d-gr .gr-lock,
+  .fx2d-gr .gr-tint {
+    animation: fx2d-fade 0.9s ease-out forwards;
+    animation-delay: 0s;
+    stroke-dasharray: none;
+    transform: none;
+  }
+}
+
+/* seam portal markers (Board.tsx, with play.css): they shrink and dim as Abolish Portals closes the seam, and spring back open */
+.portal.seam circle {
+  transition:
+    stroke 0.5s,
+    fill 0.5s,
+    transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 0.5s;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.portal.seam.closed circle {
+  transform: scale(0.6);
+  opacity: 0.7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal.seam circle {
+    transition: none;
+  }
+}

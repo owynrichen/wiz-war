@@ -1,6 +1,6 @@
 # Audio engine (wiz-war-nzy.1)
 
-Last reviewed: 2026-12-14
+Last reviewed: 2026-12-15
 
 `packages/client/src/audio/`:
 
@@ -139,10 +139,13 @@ went to 24 MB for it, Owyn 2026-12-13): the school's cast swell `cast-mythology`
 Astrolabe's reroll plays the die's tumble and then `astrolabe-reroll`, its gears whirring into a chime (a `die` event
 with `rerolled`, wiz-war-ca86). Review page: `review/art/mythology/sounds.html`.
 
-Classic Grimoire (wiz-war-420k.11) adds the sheet `sfx-grimoire` (`GRIMOIRE` in `sfx-batch2.mjs`): the school's swell
-`cast-grimoire`, and its cards' own sounds after it through `CARD_SOUND` (`lair-whoosh`, `seam-slam`, `portal-chime`,
-`wave-crash`, `shadow-hiss`, `lock-clank`, `shrink-zip`, `ugly-shriek`, `chain-rattle`, `mirror-chime`, `power-run`;
-Swap Sectors plays `rotate`, Teleport Foe `teleport`, Heal `heal`). Throwing the Dagger plays `dagger-throw`. Review
+Classic Grimoire (wiz-war-420k.11) adds the sheet `sfx-grimoire` (`GRIMOIRE` in `sfx-batch2.mjs`, listed in `SOUNDS`
+under its own Library group): the school's swell `cast-grimoire`, then each card's own sound. The cards with a bespoke
+effect (wiz-war-420k.18) play it through `EFFECT_SOUND`, where and when the effect lands, so the ones that act when they
+resolve sound then (`lair-whoosh` on Trade Lairs, `seam-slam` and `portal-chime` on the seams closing and opening, `rotate`
+on Swap Sectors) and the rest at the cast (`wave-crash`, `shadow-hiss`, `lock-clank`, `chain-rattle`, `mirror-chime`,
+`ugly-shriek`, `power-run`, Teleport Foe `teleport`); Shrink (`shrink-zip`) and Heal (`heal`) keep `CARD_SOUND`. Each
+plays once. Throwing the Dagger plays `dagger-throw`. Review
 page: `review/art/grimoire/sounds.html`.
 
 Player-made cards (specs/016-workshop-improvements WS-2) pick their sounds by id from the library: a cast sound from

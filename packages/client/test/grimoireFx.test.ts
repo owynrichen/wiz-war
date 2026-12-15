@@ -3,7 +3,7 @@ import { newGame, viewFor, type GameEvent, type Target } from '@wizwar/engine';
 import { fxFor } from '../src/Board3D';
 import { spells2dFor } from '../src/Fx2D';
 import { targetSquare } from '../src/Board';
-import { effectCues } from '../src/sfx';
+import { effectCues, soundsFor } from '../src/sfx';
 import { sampleEvent, sampleView } from '../src/libraryFx2d';
 import { cardSlug, GRIMOIRE_GOLD, GRIMOIRE_OLIVE, SPELL_EFFECTS, spellCues } from '../src/spellFxData';
 import { GRIMOIRE_2D } from '../src/Fx2DGrimoire';
@@ -47,6 +47,23 @@ describe('Classic Grimoire bespoke effects (wiz-war-420k.18)', () => {
     // the resolving ones only cast at the cast and play when they resolve
     for (const c of ['grimoire-swap-sectors', 'grimoire-trade-lairs', 'grimoire-abolish-portals', 'grimoire-renew-portals']) expect(effects(v, cast(c, { kind: 'none' })), c).toEqual(['cast']);
   });
+  it('plays each card its approved sfx-grimoire sound once, where and when its effect lands', () => {
+    const v = view();
+    const base = { seq: 2, turn: 1, playerId: 'p0', text: '' };
+    expect(effectCues(v, { ...base, type: 'tradeLairs', data: { with: 'p1' } }).map((c) => c.id)).toEqual(['lair-whoosh']);
+    expect(effectCues(v, { ...base, type: 'global', msg: { key: 'grimoire.renew.log' } }).map((c) => c.id)).toEqual(['portal-chime']);
+    const own = { 'grimoire-wall-of-water': 'wave-crash', 'grimoire-ugly': 'ugly-shriek', 'grimoire-power-run': 'power-run', 'grimoire-drag': 'chain-rattle' };
+    for (const [c, id] of Object.entries(own)) {
+      expect(
+        effectCues(v, cast(c, foe)).map((x) => x.id),
+        c,
+      ).toContain(id);
+      expect(
+        soundsFor(v, cast(c, foe), 'p0').map((x) => x.id),
+        c,
+      ).not.toContain(id);
+    }
+  });
   it('slides sectors, swirls lairs and runs a band along each portal marker of a seam', () => {
     const v = view();
     const base = { seq: 2, turn: 1, playerId: 'p0', text: '' };
@@ -70,7 +87,7 @@ describe('Classic Grimoire bespoke effects (wiz-war-420k.18)', () => {
     const signs = spells2dFor(v, ev, (t) => targetSquare(v, t));
     expect(signs.length).toBe(fx3.length);
     expect(signs[0]).toMatchObject({ shape: 'band', dir: expect.any(String) });
-    expect(effectCues(v, ev).filter((c) => c.id === 'door-close')).toHaveLength(1);
+    expect(effectCues(v, ev).map((c) => c.id)).toEqual(['seam-slam']);
   });
   it('draws a 2D shape for each, two-point ones between the wizards', () => {
     const v = view();

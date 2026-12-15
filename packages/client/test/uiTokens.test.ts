@@ -25,6 +25,8 @@ const SCENE: Record<string, number> = {
   'cardRender.ts': 49, // +5: the Custom and Variant badges and the variant frame (specs/012-card-creator); +3: the Malefic Curses schools' colours; +1: Mythology's colour; +1: Grimoire's
   'FeedbackFx.tsx': 13,
   'Fx2D.tsx': 8,
+  // the Classic Grimoire's 2D effect signs and seam marker motion: effect colours and timings (wiz-war-420k.18)
+  'fx2dGrimoire.css': 28,
   'Fx3D.tsx': 7,
   'FxProjectiles.tsx': 14,
   'GuideWizard.tsx': 3,
@@ -37,8 +39,8 @@ const SCENE: Record<string, number> = {
   'portalColors.ts': 5,
   'seamPortals.ts': 3, // the Classic Grimoire's seam portal colours (blue, gold, closed)
   'SectorSpin3D.tsx': 1,
-  'SpellFx.tsx': 66,
-  'spellFxData.ts': 90, // +3: the Malefic Curses schools' effect colours; +1: Mythology's; +1: Grimoire's, and the Shadowstone's glow
+  'SpellFx.tsx': 70, // +4: the Classic Grimoire effects' veil, mirror and face (wiz-war-420k.18)
+  'spellFxData.ts': 97, // +3: the Malefic Curses schools' effect colours; +1: Mythology's; +1: Grimoire's, and the Shadowstone's glow; +7: Grimoire's effect colours (wiz-war-420k.18)
   'Spells3D.tsx': 17,
   'TableDressing.tsx': 1,
   'TablePiles.tsx': 6,

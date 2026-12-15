@@ -1,8 +1,9 @@
 // The Classic Grimoire's bespoke effects on the 2D board (spec 019 §6, wiz-war-420k.18): simple SVG signs of the 3D
-// effects in SpellFx.tsx, in the school's olive and parchment gold. Animated by CSS (play.css, "Classic Grimoire");
+// effects in SpellFx.tsx, in the school's olive and parchment gold. Animated by CSS (fx2dGrimoire.css);
 // with reduced motion each just fades.
 import type { SpellEffect } from './spellFxData';
 import { GRIMOIRE_GOLD, GRIMOIRE_OLIVE } from './spellFxData';
+import './fx2dGrimoire.css';
 
 export type GrimoireShape = 'slide' | 'swirl' | 'band' | 'ring' | 'veil' | 'hasp' | 'chain' | 'mirror' | 'face' | 'trail' | 'tint';
 

@@ -16,7 +16,7 @@ export { sfx, variantsOf, VARIANTS } from './audio/sfx';
 
 type V3 = [number, number, number];
 
-export type SoundGroup = 'ui' | 'cards' | 'board' | 'combat' | 'casting' | 'projectiles' | 'outcome' | 'counters' | 'area' | 'movement' | 'conjured' | 'objects' | 'ambience';
+export type SoundGroup = 'ui' | 'cards' | 'board' | 'combat' | 'casting' | 'projectiles' | 'outcome' | 'counters' | 'area' | 'movement' | 'conjured' | 'objects' | 'ambience' | 'grimoire';
 const group = (g: SoundGroup, sheet: string, ids: string[]) => ids.map((id) => ({ id, group: g, sheet }));
 /** Every sound by base name (variations folded) with its sheet, for the Library's Sounds section. */
 export const SOUNDS: { id: string; group: SoundGroup; sheet: string }[] = [
@@ -53,6 +53,22 @@ export const SOUNDS: { id: string; group: SoundGroup; sheet: string }[] = [
     'fools-gold',
   ]),
   ...group('ambience', 'sfx-ambience', ['fog-loop', 'flood-loop', 'fire-wall-loop', 'flies-loop']),
+  // Classic Grimoire (spec 019 §2, approved 2026-12-14)
+  ...group('grimoire', 'sfx-grimoire', [
+    'cast-grimoire',
+    'lair-whoosh',
+    'seam-slam',
+    'portal-chime',
+    'wave-crash',
+    'shadow-hiss',
+    'lock-clank',
+    'shrink-zip',
+    'ugly-shriek',
+    'dagger-throw',
+    'chain-rattle',
+    'mirror-chime',
+    'power-run',
+  ]),
 ];
 
 /** The sound each spell effect plays where it lands (batch 2); projectiles and the cast swell have their own. */
@@ -119,19 +135,20 @@ export const EFFECT_SOUND: Record<string, string> = {
   bloodshard: 'drain',
   'gem-pulse': 'gem-pulse',
   'null-powder': 'powder',
-  // Classic Grimoire effects (their cards' own sounds follow the cast, CARD_SOUND)
+  // Classic Grimoire: each effect plays its card's approved sfx-grimoire pick where it lands, when it lands (the
+  // resolving ones when the card resolves, like rotate-sector), so CARD_SOUND leaves these cards out
   'sector-slide': 'rotate',
-  'lair-swirl': 'swap',
-  'seam-close': 'door-close',
-  'seam-open': 'portal',
-  'wave-ring': 'portal',
-  'shadow-veil': 'vanish',
-  'hasp-decal': 'lockpick',
-  'spectral-chain': 'snatch',
-  'mirror-flash': 'backlash',
-  'face-flash': 'stun',
-  'speed-trail': 'dash',
-  'foe-tint': 'mark',
+  'lair-swirl': 'lair-whoosh',
+  'seam-close': 'seam-slam',
+  'seam-open': 'portal-chime',
+  'wave-ring': 'wave-crash',
+  'shadow-veil': 'shadow-hiss',
+  'hasp-decal': 'lock-clank',
+  'spectral-chain': 'chain-rattle',
+  'mirror-flash': 'mirror-chime',
+  'face-flash': 'ugly-shriek',
+  'speed-trail': 'power-run',
+  'foe-tint': 'teleport',
 };
 
 /** The ambience loop of a lasting effect (by card, without the school), while it is in play. */
@@ -194,21 +211,9 @@ const CARD_SOUND: Record<string, string> = {
   'necromancy-drain-life': 'life-drain',
   'necromancy-enervate': 'life-drain',
   'necromancy-delay-death': 'life-drain',
-  // Classic Grimoire (spec 019 §2, sheet sfx-grimoire); Swap Sectors, Teleport Foe and Heal reuse the base sounds
-  'grimoire-swap-sectors': 'rotate',
-  'grimoire-trade-lairs': 'lair-whoosh',
-  'grimoire-abolish-portals': 'seam-slam',
-  'grimoire-renew-portals': 'portal-chime',
-  'grimoire-wall-of-water': 'wave-crash',
-  'grimoire-wall-of-shadow': 'shadow-hiss',
-  'grimoire-remove-lock': 'lock-clank',
+  // Classic Grimoire (spec 019 §2, sheet sfx-grimoire): the cards with their own effect sound there (EFFECT_SOUND)
   'grimoire-shrink': 'shrink-zip',
-  'grimoire-ugly': 'ugly-shriek',
-  'grimoire-teleport-foe': 'teleport',
-  'grimoire-drag': 'chain-rattle',
-  'grimoire-reflection': 'mirror-chime',
   'grimoire-heal': 'heal',
-  'grimoire-power-run': 'power-run',
 };
 
 /** The cast swell for a card's school. */
