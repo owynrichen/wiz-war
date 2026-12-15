@@ -16,8 +16,10 @@ export interface SandboxSetup {
   place: Place;
   energy: EnergyLevel;
   speed: boolean;
+  /** the opponent starts holding only energy, so it has no counter to answer the first spell with */
+  calm: boolean;
 }
-export const DEFAULT_SETUP: SandboxSetup = { place: 'start', energy: 'some', speed: false };
+export const DEFAULT_SETUP: SandboxSetup = { place: 'start', energy: 'some', speed: false, calm: false };
 
 const ENERGY_CARDS: Record<EnergyLevel, string[]> = {
   none: [],
@@ -46,7 +48,7 @@ export function sandboxConfig(card: CustomCard, names: { me: string; ai: string 
       first: HUMAN,
       players: {
         [HUMAN]: { hand: [card.id, card.id, ...energy], turnsTaken: 2, ...(setup.speed ? { items: ['alchemy-speedstone'] } : {}) },
-        [AI]: { turnsTaken: 2 },
+        [AI]: { turnsTaken: 2, ...(setup.calm ? { hand: ['elemental-energy-4'] } : {}) },
       },
       deckTop: [card.id],
     },

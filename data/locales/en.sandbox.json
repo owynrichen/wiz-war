@@ -13,6 +13,7 @@
   "workshop.setup.energy.some": "Some (4 and 5)",
   "workshop.setup.energy.lots": "Lots (4, 4, 5 and 5)",
   "workshop.setup.speed": "Extra speed (carry the Speedstone)",
+  "workshop.setup.calm": "The opponent holds no counters (so it can't cancel the first spell)",
   "workshop.result.title": "What {card} did",
   "workshop.result.close": "Close",
   "workshop.result.nothing": "Nothing has changed yet.",

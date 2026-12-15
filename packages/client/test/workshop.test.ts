@@ -179,7 +179,7 @@ describe('Card Workshop', () => {
   it('set-ups place the wizard next to, in sight of, far from or behind a wall from the opponent', () => {
     const c = fireball();
     for (const place of PLACES) {
-      const s = newGame(setupConfig(c, { me: 'You', ai: 'AI' }, 'setup', { place, energy: 'lots', speed: true }));
+      const s = newGame(setupConfig(c, { me: 'You', ai: 'AI' }, 'setup', { place, energy: 'lots', speed: true, calm: false }));
       const me = s.players.find((p) => p.id === HUMAN)!;
       const foe = s.players.find((p) => p.id === AI)!;
       const d = Math.abs(me.pos.x - foe.pos.x) + Math.abs(me.pos.y - foe.pos.y);
@@ -192,10 +192,19 @@ describe('Card Workshop', () => {
     }
   });
 
+  // a calm opponent holds only energy, so it has no counter for the first spell (wiz-war-bny1)
+  it('a calm set-up leaves the opponent no counters in hand', () => {
+    const c = fireball();
+    const calm = newGame(setupConfig(c, { me: 'You', ai: 'AI' }, 'calm', { place: 'start', energy: 'some', speed: false, calm: true }));
+    const hand = calm.players.find((p) => p.id === AI)!.hand.map((id) => calm.cards[id].defId);
+    expect(hand.length).toBeGreaterThan(0);
+    expect(hand.every((d) => d.includes('energy'))).toBe(true);
+  });
+
   // WS-1.1: what the card did, from the match before the cast and after
   it('reports the damage a cast dealt', () => {
     const c = fireball();
-    const s = newGame(setupConfig(c, { me: 'You', ai: 'AI' }, 'result', { place: 'adjacent', energy: 'some', speed: false }));
+    const s = newGame(setupConfig(c, { me: 'You', ai: 'AI' }, 'result', { place: 'adjacent', energy: 'some', speed: false, calm: false }));
     const cast = listActions(s, HUMAN).find((a) => a.action.type === 'cast' && s.cards[a.action.cardId].defId === c.id && a.action.target.kind === 'wizard' && a.action.target.playerId === AI)!;
     expect(cast).toBeTruthy();
     const at = snapshot(s, c.id);
