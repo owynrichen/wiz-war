@@ -33,7 +33,7 @@ import { hasProjectileArt, PROJECTILES, type ProjectileEffect } from './fxArt';
 import { cardMarkers, playsAs, type CardMarker } from './cardFx';
 import { SpellView, type SpellFx } from './SpellFx';
 import { Auras } from './AuraFx';
-import { SCHOOL_FX, spellCues, type Anchor } from './spellFxData';
+import { SCHOOL_FX, SEAM_OFFSET, spellCues, type Anchor } from './spellFxData';
 import { casterColor, doorAway, formOf, ITEM_GLOW, ITEM_GLOW_AT, objectModelId, treasureModel, treasureSpots, wizardModel, type TreasureSpot } from './pieceModels';
 import { useCreatureGhosts, type CreatureGhost as CreatureGhostData } from './creatureGhosts';
 import { clipForEvent, clipSeconds, type Clip, WALK_SPEED } from './animation';
@@ -349,6 +349,25 @@ function Homes({ view }: { view: GameView }) {
   );
 }
 
+/** A seam portal marker: it shrinks as its seam closes and springs back open (still under reduced motion). */
+function SeamMarker({ closed, children }: { closed: boolean; children: ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  const k = useRef(closed ? 0.5 : 1);
+  useFrame((_, dt) => {
+    const goal = closed ? 0.5 : 1;
+    const to = reducedMotion ? goal : k.current + (goal - k.current) * Math.min(1, dt * 7);
+    // opening overshoots a little before it settles
+    k.current = to;
+    const over = !closed && !reducedMotion ? Math.sin(Math.PI * Math.min(1, (to - 0.5) / 0.5)) * 0.12 : 0;
+    ref.current?.scale.setScalar(0.8 * (to + over));
+  });
+  return (
+    <group ref={ref} scale={0.8 * (closed ? 0.5 : 1)}>
+      {children}
+    </group>
+  );
+}
+
 function Portals({ view }: { view: GameView }) {
   return (
     <group>
@@ -368,8 +387,10 @@ function Portals({ view }: { view: GameView }) {
         const d = { N: [0, -0.5], S: [0, 0.5], E: [0.5, 0], W: [-0.5, 0] }[sp.dir];
         const vertical = sp.dir === 'N' || sp.dir === 'S';
         return (
-          <group key={`seam-${sp.pos.x}-${sp.pos.y}-${sp.dir}`} position={[sp.pos.x + 0.5 + d[0], 0, sp.pos.y + 0.5 + d[1]]} rotation={[0, vertical ? 0 : Math.PI / 2, 0]} scale={0.8}>
-            <Portal color={sp.color} />
+          <group key={`seam-${sp.pos.x}-${sp.pos.y}-${sp.dir}`} position={[sp.pos.x + 0.5 + d[0], 0, sp.pos.y + 0.5 + d[1]]} rotation={[0, vertical ? 0 : Math.PI / 2, 0]}>
+            <SeamMarker closed={sp.closed}>
+              <Portal color={sp.color} />
+            </SeamMarker>
           </group>
         );
       })}
@@ -1413,6 +1434,12 @@ export function fxFor(view: GameView, ev: GameEvent, nextId: () => number): Fx[]
   const spells: Fx[] = (spellCues(view, ev) ?? []).flatMap((cue) => {
     const a = anchorAt(view, cue.at);
     if (!a) return [];
+    // a seam portal marker stands on the board's edge, and its band runs along it
+    if (cue.dir) {
+      const o = SEAM_OFFSET[cue.dir];
+      a.at = [a.at[0] + o[0], 0.05, a.at[2] + o[1]];
+      a.yaw = cue.dir === 'N' || cue.dir === 'S' ? 0 : Math.PI / 2;
+    }
     const b = cue.to ? anchorAt(view, cue.to) : null;
     return [
       {
@@ -1424,7 +1451,7 @@ export function fxFor(view: GameView, ev: GameEvent, nextId: () => number): Fx[]
         ...(b ? { to: b.at } : {}),
         ...(a.yaw !== undefined ? { yaw: a.yaw } : {}),
         ...(cue.delay ? { delay: cue.delay } : {}),
-        ...(cue.effect === 'rotate-sector' ? { size: SECTOR_SIZE / 2 } : {}),
+        ...(cue.effect === 'rotate-sector' || cue.effect === 'sector-slide' ? { size: SECTOR_SIZE / 2 } : {}),
       },
     ];
   });

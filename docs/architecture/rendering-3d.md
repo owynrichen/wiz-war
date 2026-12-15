@@ -1,6 +1,6 @@
 # 3D rendering pipeline
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-15
 
 How the client draws the board in 3D, and how the 2D board gets the same models. The code is in `packages/client/src`.
 For how pieces should look, see [../3d-style-guide.md](../3d-style-guide.md). Effects are covered in
@@ -219,6 +219,7 @@ pure and unit tested in `cameraFraming.ts` (`test/camera.test.ts`).
   (desktop) and 301 ms (phone) building 22 to 23 programs; after, 26 to 28 ms and no new programs, the same as an
   untouched frame. Team pattern rings (`TeamRing3D.tsx`) all use one basic, mapped material, so turning patterns on
   builds nothing new either.
+- **Classic Grimoire effects** (wiz-war-420k.18): twelve bespoke spell effects in `SpellFx.tsx` (`sector-slide` … `foe-tint`), built from the shared layers plus a few small pieces (`SlideFrame`, `Veil`, `Hasp`, `Mirror`, `Face`); the seam band takes a `dir` on the cue, which `fxFor` turns into an edge position and yaw.
 - **Graphics settings** (Settings → Graphics, [settings.md](settings.md)): `graphics.shadows` and
   `graphics.resolution` (the Canvas `dpr` cap) on top of the tier; `graphics.fpsCap` (30 or 60 caps `FramePacer`,
   below; the frame-rate watch only runs uncapped); `graphics.effects` and

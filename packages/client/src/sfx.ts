@@ -119,6 +119,19 @@ export const EFFECT_SOUND: Record<string, string> = {
   bloodshard: 'drain',
   'gem-pulse': 'gem-pulse',
   'null-powder': 'powder',
+  // Classic Grimoire effects (their cards' own sounds follow the cast, CARD_SOUND)
+  'sector-slide': 'rotate',
+  'lair-swirl': 'swap',
+  'seam-close': 'door-close',
+  'seam-open': 'portal',
+  'wave-ring': 'portal',
+  'shadow-veil': 'vanish',
+  'hasp-decal': 'lockpick',
+  'spectral-chain': 'snatch',
+  'mirror-flash': 'backlash',
+  'face-flash': 'stun',
+  'speed-trail': 'dash',
+  'foe-tint': 'mark',
 };
 
 /** The ambience loop of a lasting effect (by card, without the school), while it is in play. */
@@ -398,7 +411,13 @@ function anchorAt(view: GameView, a: Anchor): V3 | undefined {
 export function effectCues(view: GameView, ev: GameEvent): Cue[] {
   // the author's impact sound ('none': silent) replaces the effect's own where it lands
   const impact = ev.type === 'cast' || ev.type === 'counter' ? fxOf(ev.data?.defId as string | undefined)?.impactSound : undefined;
+  // a seam closing or opening has a cue at each of its portal markers, but sounds once
+  const seamSeen = new Set<string>();
   return (spellCues(view, ev) ?? []).flatMap((c) => {
+    if (c.dir) {
+      if (seamSeen.has(c.effect)) return [];
+      seamSeen.add(c.effect);
+    }
     const id = impact && c.effect !== 'cast' ? (impact === 'none' ? undefined : impact) : EFFECT_SOUND[c.effect];
     // projectiles sound on their flight (projectileSounds); stone walls on their 'create' event
     if (!id || projectileFamily(c.effect) || c.effect === 'stone-block') return [];

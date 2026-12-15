@@ -206,17 +206,26 @@ function sampleFx(effect: string, id: number): Fx[] {
   const spell = spellForLibrary(effect);
   if (spell) {
     const color = colorOf(spell, 'Conjuring');
-    const at: [number, number, number] = TWO_POINT.includes(spell) ? from : ON_EDGE.includes(spell) ? [0, 0.05, 0] : spell === 'rotate-sector' ? [0, 0.05, 0] : [0, 0.45, 0];
+    const at: [number, number, number] = TWO_POINT.includes(spell)
+      ? from
+      : ON_EDGE.includes(spell)
+        ? [0, 0.05, 0]
+        : spell === 'rotate-sector'
+          ? [0, 0.05, 0]
+          : spell === 'sector-slide'
+            ? [-1.1, 0.05, 0]
+            : [0, 0.45, 0];
     const fx: Fx = {
       id,
       kind: 'spell',
       effect: spell,
       color,
       at,
-      ...(TWO_POINT.includes(spell) ? { to } : {}),
+      ...(TWO_POINT.includes(spell) ? { to: spell === 'sector-slide' ? ([1.1, 0.05, 0] as [number, number, number]) : to } : {}),
       ...(ON_EDGE.includes(spell) ? { yaw: 0 } : {}),
       ...(AREA.includes(spell) ? { scale: 0.45 } : {}),
       ...(spell === 'rotate-sector' ? { size: 2 } : {}),
+      ...(spell === 'sector-slide' ? { size: 1 } : {}),
     };
     const rocks: Fx[] =
       effect === 'erupt-earth'
