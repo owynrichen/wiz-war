@@ -34,7 +34,7 @@ const Library = lazy(() => withText(Promise.all([import('./Library'), ensureExpa
 // the rules' Malefic Curses figures draw expansion cards (wiz-war-pjh.3)
 const Rules = lazy(() => withText(Promise.all([import('./Rules'), ensureExpansions()]).then(([m]) => m)));
 const Credits = lazy(() => import('./Credits'));
-const Workshop = lazy(() => withText(import('./workshop/Workshop')));
+const Workshop = lazy(() => withText(Promise.all([import('./workshop/Workshop'), ensureExpansions()]).then(([m]) => m)));
 const TutorialGame = lazy(() => withText(import('./TutorialGame')));
 const ViewHintDialog = lazy(() => import('./ViewHintDialog'));
 const SlowOffer = lazy(() => import('./SlowOffer'));
