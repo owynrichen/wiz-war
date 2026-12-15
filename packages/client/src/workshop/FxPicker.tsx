@@ -18,12 +18,13 @@ import {
   type GameEvent,
   type Target,
 } from '@wizwar/engine';
-import { useId, useMemo, useState } from 'react';
+import { Component, lazy, type ReactNode, Suspense, useId, useMemo, useState } from 'react';
 import { play } from '../audio';
 import { Board } from '../Board';
 import { cardName, hasKey, registerMessages, t } from '../i18n';
 import { CROP, sampleView } from '../libraryFx2d';
 import { SCHOOL_FX } from '../spellFxData';
+import { webglAvailable } from '../viewMode';
 import { Button } from '../ui';
 import { colorWarnings, ILLUSTRATIONS_BY_EFFECT } from './fxChoices';
 import enFx from '../../../../data/locales/en.fx.json';
@@ -214,6 +215,22 @@ function SoundChoice({
   );
 }
 
+class Boundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+const FxStage3D = lazy(() => import('./FxStage3D'));
+const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /** The card cast on a small board, from one wizard at the other (again at each press). */
 export function FxPreview({ card }: { card: CustomCard; version?: number }) {
   const color = fxColorHex(card.fx?.color, (s) => SCHOOL_FX[s]) ?? SCHOOL_FX[card.look.school] ?? SCHOOL_FX['White Cantrip'];
@@ -223,15 +240,33 @@ export function FxPreview({ card }: { card: CustomCard; version?: number }) {
   const ev: GameEvent | null = seq ? { seq, turn: 1, type: 'cast', playerId: 'p0', text: '', data: { defId: card.id, target } } : null;
   const view = useMemo(() => ({ ...base, log: ev ? [ev] : [] }), [base, seq]); // eslint-disable-line react-hooks/exhaustive-deps
   const none = useMemo(() => new Set<string>(), []);
+  // 3D only where WebGL works and motion is welcome (the 2D board plays the same effect still)
+  const can3d = useMemo(() => webglAvailable() && !calm(), []);
+  const [on3d, setOn3d] = useState(false);
+  const [broken, setBroken] = useState(false);
+  const show3d = can3d && on3d && !broken;
   return (
     <figure className="workshop-fx-preview">
-      <Board view={view} highlights={none} moveSquares={none} onTarget={() => {}} me="p0" crop={CROP} />
+      {show3d ? (
+        <Boundary onError={() => setBroken(true)}>
+          <Suspense fallback={null}>
+            <FxStage3D cardId={card.id} seq={seq} />
+          </Suspense>
+        </Boundary>
+      ) : (
+        <Board view={view} highlights={none} moveSquares={none} onTarget={() => {}} me="p0" crop={CROP} />
+      )}
       <figcaption className="small">
         <span className="workshop-swatch-chip" style={{ background: color }} aria-hidden="true" /> {t('fx.preview.caption')}
       </figcaption>
       <Button size="sm" onClick={() => setSeq((n) => n + 1)}>
         {t('fx.preview.play')}
       </Button>
+      {can3d && !broken && (
+        <Button size="sm" aria-pressed={on3d} onClick={() => setOn3d((v) => !v)}>
+          {t('fx.preview.view3d')}
+        </Button>
+      )}
     </figure>
   );
 }

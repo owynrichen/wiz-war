@@ -40,7 +40,7 @@ board beside the card preview (WS-3.2: 2D; a 3D vignette is left for later, the 
 
 - [x] **WS-3.1** "In play" section (lazy `FxPicker`): effect, colour palette plus free picker with contrast and
   colour-blind warnings, cast and impact (or silent) sounds with play. (M, 2 d)
-- [ ] **WS-3.2** "Play effect" preview on the card preview (2D and 3D), reduced motion still. (M, 1.5 d) 2D done.
+- [x] **WS-3.2** "Play effect" preview on the card preview (2D and 3D), reduced motion still. (M, 1.5 d) 2D and 3D done (wiz-war-1ve4.8).
 - [x] **WS-3.3** Phone layout, axe, RTL, `soak:i18n`. (S, 0.5 d)
 - [x] **WS-3.4** Art picker grouped by effect; picking an effect suggests its illustrations (stand-ins until
   `wiz-war-1ve4.1`). (S, 1 d)

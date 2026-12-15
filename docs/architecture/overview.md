@@ -1,6 +1,6 @@
 # Architecture overview
 
-Last reviewed: 2026-12-14
+Last reviewed: 2026-12-16
 
 ## System context
 
@@ -182,6 +182,7 @@ painted main menu, and the board, game, Library, rules, settings and picker styl
 | `Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)` | 15 KB |
 | `sandbox result panel and set-ups (SandboxResult-*.js + SandboxSetup-*.js, lazy)` | 4 KB |
 | `look-in-play picker (FxPicker-*.js, lazy)` | 6 KB |
+| `look-in-play 3D vignette (FxStage3D-*.js, lazy; the 3D effect code is shared chunks)` | 3 KB |
 | `block editor (BlockEditor-*.js, lazy: cards built from blocks)` | 6 KB |
 | `Malefic Curses shared code (engine-malefic-*.js, the hexes)` | 2 KB |
 | `Hexcraft (engine-hexcraft-*.js, on demand)` | 5 KB |

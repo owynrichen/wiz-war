@@ -102,6 +102,17 @@ await check('look in play: effect, paintings, colour, sounds, preview', async ()
   await page.locator('.workshop-preview').getByRole('button', { name: 'Play effect' }).click({ timeout: 10000 });
   await page.locator('.workshop-fx-preview svg').first().waitFor({ timeout: 10000 });
   await shot('fx-preview');
+  // the 3D vignette (workshop3d runs with WebGL): the same effect on a 3D stage, its own lazy chunk; 2D keeps the board
+  if (process.env.VIEW === '3d') {
+    const view3d = page.locator('.workshop-preview').getByRole('button', { name: '3D view' });
+    await view3d.click({ timeout: 10000 });
+    await page.locator('.workshop-fx-stage canvas').waitFor({ timeout: 20000 });
+    await page.locator('.workshop-preview').getByRole('button', { name: 'Play effect' }).click();
+    if (await page.locator('.workshop-fx-preview svg').count()) throw new Error('the 2D board stays beside the 3D stage');
+    await shot('fx-preview-3d');
+    await view3d.click();
+    await page.locator('.workshop-fx-preview svg').first().waitFor({ timeout: 10000 });
+  }
   await tab('Edit');
 });
 await check('accessible', axe);

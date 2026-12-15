@@ -429,3 +429,8 @@
   max-inline-size: 100%;
   block-size: auto;
 }
+
+.workshop-fx-stage {
+  inline-size: min(100%, 28rem);
+  aspect-ratio: 4 / 3;
+}
