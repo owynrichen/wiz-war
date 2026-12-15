@@ -33,6 +33,7 @@ check them.
 | [dice.md](dice.md) | Dice rolls: the one roll helper and its `die` event, and how clients show every roll | 2026-12-14 |
 | [expansions.md](expansions.md) | Malefic Curses and Bestial Forces: expansion data and loading, the match option, protocols 2 and 4, hexes, teleportation, flash energy, creatures; the Classic Grimoire design; the Library's Left out section | 2026-12-14 |
 | [offline.md](offline.md) | Offline play (design): the shared MatchHost, the in-browser host and transport, service worker and packs, IndexedDB, vs AI and pass-and-play, mobile, stale-tab updates | 2026-12-14 |
+| [../self-hosting.md](../self-hosting.md) | Generic self-hosting guide: Docker, Compose with Caddy, Kubernetes base, every env var, backups, upgrades, PWA (no personal infrastructure) | 2026-12-15 |
 | [deploy-selfhosted.md](deploy-selfhosted.md) | Self-hosted deploy plan: k3s + Argo CD vs Proxmox LXC, the recommended k3s design, implementation beads | 2026-12-14 |
 
 ## Keeping these docs current
