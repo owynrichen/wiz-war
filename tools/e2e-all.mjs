@@ -81,6 +81,12 @@ const SUITES = {
     env: { VIEW: '3d', VIEWPORT: '1024x700', DIE_GL_FAIL: '1' },
     server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dice-scenario.json', import.meta.url), 'utf8') },
   },
+  // the page's CPU slowed 4 times: the landing must show before the die goes (wiz-war-mn0m)
+  dice3dSlow: {
+    script: 'dice',
+    env: { VIEW: '3d', VIEWPORT: '1024x700', CPU_THROTTLE: '4' },
+    server: { E2E_SCENARIO: readFileSync(new URL('../packages/client/e2e/dice-scenario.json', import.meta.url), 'utf8') },
+  },
   creatures3d: {
     script: 'creatures',
     env: { VIEW: '3d', VIEWPORT: '1024x700' },

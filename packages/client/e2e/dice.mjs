@@ -76,6 +76,11 @@ const url = `${base}/?view=${view}${view === '3d' ? '&quality=low' : ''}`;
 const a = await (await ctx()).newPage();
 a.setDefaultTimeout(30000 * SLOW);
 watch(a);
+// console errors and warnings (React reports a caught render error there, not as a page error), for the die-state dump
+const consoleSeen = [];
+a.on('console', (m) => ['error', 'warning'].includes(m.type()) && consoleSeen.push(`${m.type()}: ${m.text().slice(0, 300)}`));
+// CPU_THROTTLE=n: slow the page n times (Chromium only), to approach CI's loaded runners locally
+if (process.env.CPU_THROTTLE) await (await a.context().newCDPSession(a)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CPU_THROTTLE) });
 await record(a);
 let matchId = null;
 a.on('websocket', (ws) =>
@@ -164,8 +169,16 @@ async function seesTheRoll(page, who) {
     .waitForFunction(() => window.__dice?.some((d) => d.landedAt), null, { timeout: 30000 * SLOW })
     .catch(async (e) => {
       // what the die did instead of landing (wiz-war-mn0m: shown, then never landed, once on CI)
-      const seen = await page.evaluate(() => ({ dice: window.__dice.map(({ el, ...x }) => ({ ...x, attached: el.isConnected, cls: el.className })), now: performance.now() })).catch(() => null);
-      throw new Error(`${e.message.split('\n')[0]} ${JSON.stringify(seen)}`);
+      const seen = await page
+        .evaluate(() => ({
+          dice: window.__dice.map(({ el, ...x }) => ({ ...x, attached: el.isConnected, cls: el.className })),
+          now: performance.now(),
+          game: !!document.querySelector('.game'),
+          board3d: !!document.querySelector('.board3d canvas'),
+          screen: document.body.innerText.slice(0, 200),
+        }))
+        .catch(() => null);
+      throw new Error(`${e.message.split('\n')[0]} ${JSON.stringify({ ...seen, console: consoleSeen.slice(-8) })}`);
     });
   const d = await page.evaluate(() => {
     const { el, ...x } = window.__dice.find((d) => d.landedAt);
