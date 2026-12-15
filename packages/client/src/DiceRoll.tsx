@@ -75,15 +75,25 @@ export default function DiceRoll({ view, since, view3d, budgetMs = DIE_SHOW_MS }
   const budget = Math.max(300, budgetMs);
   const tumbleMs = reduced ? 0 : Math.min(TUMBLE_MAX_MS, budget * 0.6);
 
+  // how long the landed die stays up
+  const rest = useRef(0);
   const land = useCallback(
-    (rest: number) => {
+    (ms: number) => {
       clear();
+      rest.current = ms;
       setLanded(true);
-      timers.current.push(setTimeout(() => setDice([]), rest));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
+  // the landed die's time on screen counts from when it is shown, not from when it was asked for: on a busy page
+  // (software GL, the die's first render) the landing could otherwise render together with the removal, and the result
+  // was never on screen (wiz-war-mn0m)
+  useEffect(() => {
+    if (!landed || !dice.length) return;
+    const id = setTimeout(() => setDice([]), rest.current);
+    return () => clearTimeout(id);
+  }, [landed, dice]);
 
   useEffect(() => {
     const end = view.log.length ? view.log[view.log.length - 1].seq : -1;
