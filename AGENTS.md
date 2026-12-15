@@ -76,6 +76,24 @@ shared main checkout:
 - **Exceptions**: docs-only or art-only work that doesn't build or run tests may use the main checkout, committing only
   its own files by path.
 
+## Choosing a model for subagents
+
+Pick the cheapest model that can do the task well; CI, review pages and Owyn's approvals are the safety net.
+Look up exact IDs with OpenCode's `models` tool (prices in USD per million tokens, input / output, as of 2026-12):
+
+| Tier | Models | Use for |
+| --- | --- | --- |
+| Top ($4–8 / $20–40) | Claude Opus 5.5, GPT-6.3 Astra | The coordinating session; long-running helpers that carry a lot of history (the art pipeline); hard debugging (races, flaky root causes, engine rules bugs); rules and spec design; reviewing big changes from cheaper models |
+| Mid ($1–3 / $5–15) | **Claude Sonnet 5.5 (default)**, GPT-6.2 Sol, Gemini 4 Neon, GPT-5.3 Codex, Grok 4.7 | Most build work: features that follow existing patterns, VFX and UI, e2e/unit tests, docs, CI tweaks, refactors |
+| Low-mid ($1 / $5) | GPT-6.1 Terra, MAI Code 2 | Mechanical, well-specified changes: renames, string/locale moves, small fixes with a clear repro |
+| Cheap ($0.10 / $0.50) | Claude Haiku 5.5, GPT-6 Luna, MAI Code 2 Flash | Read-only exploration and searches, log/CI triage, summarising, bead bookkeeping, recording approvals |
+
+- Default subagents to **Sonnet**; escalate to Opus when a task has failed twice on a cheaper model, touches security
+  or secrets in a non-obvious way, or needs judgement across many systems.
+- Have an Opus pass review large Sonnet-built changes (big VFX or engine work) before they go to Owyn.
+- Don't use the cheap tier for anything that writes engine rules, security-sensitive config, or public docs about the
+  deployment (what not to publish matters).
+
 ## Publisher reference material
 
 The published card/board scans and the official rules/FAQ PDFs are copyrighted and must never be committed: they
