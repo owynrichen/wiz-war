@@ -20,14 +20,8 @@ is in [deploy.md](deploy.md).
 
 ## Quickest path: one container
 
-Build from a checkout (the published image, if you have access to one, works the same way):
-
-```sh
-git clone https://github.com/owynrichen/wiz-war.git && cd wiz-war
-docker build --build-arg APP_VERSION="$(node scripts/version.mjs)" -t wizwar .   # or just: docker build -t wizwar .
-```
-
-Run it. The image sets `NODE_ENV=production`, which makes the server **refuse to start** unless
+The image is published publicly to GitHub Container Registry as `ghcr.io/owynrichen/wiz-war`; no login is needed to
+pull it. Run it. The image sets `NODE_ENV=production`, which makes the server **refuse to start** unless
 `ANALYTICS_ID_SECRET` is set (or `ANALYTICS=0`), so generate one:
 
 ```sh
@@ -38,8 +32,28 @@ docker run -d --name wizwar --restart unless-stopped \
   -e ANALYTICS_ID_SECRET="$(openssl rand -hex 32)" \
   -e TRUST_PROXY=1 \
   -e ALLOWED_ORIGINS=https://wizwar.example.com \
-  wizwar
+  ghcr.io/owynrichen/wiz-war:<tag>
 curl http://127.0.0.1:8080/api/health
+```
+
+**Picking a tag.** CI publishes an image for every commit that passes on `main`, with these tags:
+
+| Tag | Meaning |
+| --- | --- |
+| `<sha7>` (for example `0f6c656`) | One exact commit. Immutable: the best choice for a server you maintain |
+| `<version>-<build>.<sha7>` (for example `0.1.0-618.0f6c656`) | The same commit, with the build number so tags sort by age |
+| `main` | Moves to the newest passing commit; fine to try out, but a restart can pick up a new version |
+| `latest` | Only moves on a `v*` release tag; none has been published yet, so it may not exist |
+
+Pick a specific commit tag from the package page (https://github.com/owynrichen/wiz-war/pkgs/container/wiz-war), pin it,
+and upgrade by choosing a newer one (see [Upgrading](#upgrading)). The published image is `linux/amd64` only; on ARM
+(Raspberry Pi, Apple silicon without emulation) build locally.
+
+**Or build it yourself** from a checkout, and run the same command with `wizwar` in place of the registry name:
+
+```sh
+git clone https://github.com/owynrichen/wiz-war.git && cd wiz-war
+docker build --build-arg APP_VERSION="$(node scripts/version.mjs)" -t wizwar .   # or just: docker build -t wizwar .
 ```
 
 Keep the same `ANALYTICS_ID_SECRET` across restarts (store it in a file or secret manager; it is not required to be
@@ -56,7 +70,7 @@ WebSockets. A minimal version:
 ```yaml
 services:
   game:
-    build: .
+    image: ghcr.io/owynrichen/wiz-war:<tag> # or `build: .` to build from a checkout
     restart: unless-stopped
     environment:
       TRUST_PROXY: '1'
@@ -251,8 +265,8 @@ against the PVC.
 
 ### Upgrading
 
-1. `git pull` (or pull a newer image), rebuild with a fresh `APP_VERSION`, and recreate the container:
-   `docker compose up -d --build`. Back up first.
+1. `git pull` (if building), pick a newer image tag (or rebuild with a fresh `APP_VERSION`), and recreate the container: `docker rm -f wizwar` and
+   the `docker run` again with the new tag, or `docker compose up -d --build`. Back up first.
 2. Stored matches keep working across upgrades: each records the **rules version** that produced it, and the protocol
    between browser and server is versioned (`PROTOCOL_VERSION`). Clients and server on different protocol versions are
    not guaranteed to interoperate, which is why the stale-tab reload below matters.
