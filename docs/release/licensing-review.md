@@ -77,6 +77,20 @@ owners).
 
 If a rights holder objects, the owner will comply (re-word, rename or take down).
 
+## Code licence (Owyn Richen, 2026-12-15, wiz-war-7l1r)
+
+The source code is licensed under **Apache-2.0** (`LICENSE`, `NOTICE`, `"license"` in every `package.json`). Scope
+and exclusions are in [LICENSING.md](../../LICENSING.md): art, audio and generated media stay all rights reserved;
+the name, the game, and publisher material are not licensed. Open points for the owner:
+
+- Card text is transcribed verbatim (#5) and `data/cards`, `data/boards` follow the publisher's game; they are
+  excluded from the grant, but they sit in a repo whose root licence is Apache-2.0. Keep them excluded, or
+  paraphrase/replace them before relying on the grant.
+- MusicGen output is CC-BY-NC 4.0, so the music can't be offered commercially by anyone; all rights reserved
+  does not change that.
+- Apache-2.0 allows commercial reuse of the code, while the project is a non-commercial fan project. That's fine
+  for code only.
+
 ## Release gate
 
 - [x] Decisions on questions 1–5 have been recorded in this file, with the

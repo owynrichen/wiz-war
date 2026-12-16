@@ -335,6 +335,12 @@ completion) are in [AGENTS.md](AGENTS.md); the project principles are in
 Task tracking uses [beads](https://github.com/gastownhall/beads) (`bd ready`,
 `bd list`). `specs/001-wizwar-multiplayer/tasks.md` mirrors the bead IDs.
 
+## Licence
+
+The source code is under the [Apache License 2.0](LICENSE) (© 2026 Owyn Richen). The art, audio and generated media
+are all rights reserved, and the "Wiz-War" name and the game belong to their rights holders. See
+[LICENSING.md](LICENSING.md).
+
 ## Credits
 
 - **Original game:** Wiz-War was designed by **Tom Jolly**. This app follows the Fantasy Flight Games edition

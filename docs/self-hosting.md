@@ -285,7 +285,8 @@ but offline play and installation are unavailable. See [architecture/offline.md]
 
 ## Licensing and content
 
-- The repository has no top-level licence file yet; read
+- The source code is Apache-2.0 ([LICENSE](../LICENSE), [NOTICE](../NOTICE)). Art, audio, media, the name and the game
+  are not covered: see [LICENSING.md](../LICENSING.md) and
   [release/licensing-review.md](release/licensing-review.md) before running a public service.
 - **No publisher material is included.** The scanned card and board images and the official rules PDFs of the original
   board game are copyrighted, are never committed, and are not needed to run the server. The build uses only the
