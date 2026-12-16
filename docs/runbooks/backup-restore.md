@@ -6,7 +6,7 @@ each node, so a node loss fails over without a restore). The design is in
 
 ## How the backup works
 
-- CronJob `wizwar-backup` (`deploy/k8s/base/backup-cronjob.yaml`), nightly at 03:30 Pacific, on the game pod's node (`podAffinity`),
+- CronJob `wizwar-backup` (`deploy/k8s/components/home/backup-cronjob.yaml`), nightly at 03:30 Pacific, on the game pod's node (`podAffinity`),
   with the PVC mounted read-only.
 - A native sidecar runs `rclone serve restic NAS:backups/wizwar` on `127.0.0.1:8000`, talking SMB to the UNAS
   (`192.168.1.245`, share `backups`, folder `wizwar`) entirely in user space. The `restic` container backs up

@@ -120,64 +120,38 @@ players can spoof their address for rate limits.
 ## Kubernetes (optional)
 
 [deploy/k8s/base/](../deploy/k8s/base/) is a plain Kustomize base: Namespace (pod security `restricted`), ConfigMap,
-PVC, Deployment (1 replica, `Recreate`, read-only root filesystem, non-root, health probes on `/api/health`), Service,
-NetworkPolicy, Ingress and a backup CronJob. The Deployment is single-replica with `Recreate` on purpose (single-writer
-store). Make your own overlay and leave the repository's `overlays/` alone; they hold the maintainer's values.
+PVC, Deployment (1 replica, `Recreate`, read-only root filesystem, non-root, health probes on `/api/health`), Service
+and Ingress. It is generic: the cluster's default ingress class and StorageClass, no telemetry, no GitHub issues, no
+backup job and no NetworkPolicy. The Deployment is single-replica with `Recreate` on purpose (single-writer
+store). Start from [deploy/k8s/examples/generic/](../deploy/k8s/examples/generic/) (host `example.com`, default storage
+class, no extras; CI renders it) and leave the repository's `overlays/` and `components/` alone; they hold the
+maintainer's values.
 
-`kustomization.yaml` for your own overlay directory (`my-cluster/`):
+Copy the example to your own directory (`my-cluster/`) and edit it:
 
-```yaml
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-resources:
-  - github.com/owynrichen/wiz-war//deploy/k8s/base?ref=main # or a path to your checkout's deploy/k8s/base
-images:
-  - name: ghcr.io/owynrichen/wiz-war
-    newName: registry.example.com/you/wiz-war # your own build; pin a tag or digest
-    newTag: '1.2.3'
-configMapGenerator:
-  - name: wizwar-env
-    behavior: merge
-    literals:
-      - ALLOWED_ORIGINS=https://wizwar.example.com
-      - PROMETHEUS_METRICS=0
-      - OTEL_EXPORTER_OTLP_ENDPOINT=
-patches:
-  - target: { kind: Ingress, name: wizwar }
-    patch: |-
-      - op: replace
-        path: /spec/rules/0/host
-        value: wizwar.example.com
-      - op: replace
-        path: /spec/ingressClassName
-        value: nginx # your ingress class
-  - target: { kind: PersistentVolumeClaim, name: wizwar-data }
-    patch: |-
-      - op: replace
-        path: /spec/storageClassName
-        value: standard # your storage class
-secretGenerator:
-  - name: wizwar-secrets
-    literals:
-      - ANALYTICS_ID_SECRET=replace-with-openssl-rand-hex-32
+```sh
+cp -r deploy/k8s/examples/generic my-cluster
+kubectl kustomize my-cluster   # render and check
+kubectl apply -k my-cluster
 ```
 
-Things to adjust, none of them specific to any one cluster:
+Things to set, none of them specific to any one cluster:
 
-- **Hostname, ingress class, TLS.** The base Ingress has no TLS section and a Traefik `web`-entrypoint annotation
-  (TLS is assumed to end upstream). For cert-manager, replace the annotation and add `spec.tls` and a
-  `cert-manager.io/cluster-issuer` annotation for your issuer.
-- **Storage class.** The base names `longhorn`; patch it to a class that is `ReadWriteOnce` and block storage. Avoid NFS
-  for the data directory (file locking).
-- **Metrics and telemetry.** The base ConfigMap turns on `PROMETHEUS_METRICS=1` and an OTLP endpoint for an in-cluster
-  collector that you likely don't have. With `PROMETHEUS_METRICS=1` production mode also requires
-  `PROMETHEUS_METRICS_TOKEN`. Switch both off as above, or follow [Observability](#optional-observability).
-- **Problem reports to GitHub.** The base sets `GITHUB_ISSUES=1`, which only takes effect with a real
-  `GITHUB_ISSUES_TOKEN`; set `GITHUB_ISSUES=0` (or `REPORTS=0`), or point `GITHUB_ISSUES_REPO` at your own repository.
+- **Hostname and image.** Replace `example.com` (the Ingress host and `ALLOWED_ORIGINS`) and point `images:` at your own
+  build, pinned to a tag or digest. The example references `../../base`; from outside the repository use
+  `github.com/owynrichen/wiz-war//deploy/k8s/base?ref=<tag>`.
+- **Ingress class and TLS (optional).** The base Ingress uses the cluster's default class and has no TLS section (TLS
+  is assumed to end upstream). For cert-manager, add `spec.tls` and a `cert-manager.io/cluster-issuer` annotation.
+- **Storage class (optional).** The PVC uses the default StorageClass, which must be `ReadWriteOnce` block storage.
+  Avoid NFS for the data directory (file locking).
+- **Metrics and telemetry (optional).** Off by default. To enable, add `PROMETHEUS_METRICS=1` (production mode then
+  also requires `PROMETHEUS_METRICS_TOKEN`) and `OTEL_EXPORTER_OTLP_ENDPOINT` to the `wizwar-env` literals; see
+  [Observability](#optional-observability).
+- **Problem reports to GitHub (optional).** Off by default; set `GITHUB_ISSUES=1` with a real `GITHUB_ISSUES_TOKEN`
+  secret, and `GITHUB_ISSUES_REPO` for your own repository.
 - **Secrets.** The example uses a plain generator for brevity; use SOPS, Sealed Secrets or External Secrets so secrets
   stay out of git. The Deployment reads `wizwar-secrets` with `envFrom`.
-- **Backups.** The base's backup CronJob targets the maintainer's backup storage and is intended as a pattern; drop it
-  (`$patch: delete`) and back up the PVC your own way, see [Backups](#backups-and-restore).
+- **Backups.** The base has no backup job; back up the PVC your own way, see [Backups](#backups-and-restore).
 - **Argo CD / Flux** are optional; `kubectl apply -k my-cluster/` is enough. `npm run k8s:validate` checks manifests.
 
 ## Configuration

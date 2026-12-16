@@ -1,5 +1,5 @@
-# Longhorn keeps 2 replicas (one per node, set by the longhorn StorageClass), so the game is not pinned to a node:
-# if its node goes down, the Recreate Deployment's new pod attaches the volume on the other node.
+# The cluster's default StorageClass; it must be ReadWriteOnce block storage (not NFS: file locking). components/home
+# sets Longhorn, which keeps 2 replicas so the game is not pinned to a node.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -8,7 +8,6 @@ metadata:
     # never let an Argo CD prune or app deletion remove the game's data
     argocd.argoproj.io/sync-options: Delete=false,Prune=false
 spec:
-  storageClassName: longhorn
   accessModes: [ReadWriteOnce]
   resources:
     requests:

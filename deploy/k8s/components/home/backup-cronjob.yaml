@@ -6,6 +6,9 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: wizwar-backup
+  namespace: wizwar
+  labels:
+    app.kubernetes.io/part-of: wizwar
 spec:
   schedule: '30 3 * * *'
   timeZone: America/Los_Angeles

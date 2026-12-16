@@ -1,5 +1,5 @@
-# Wiz-War game server on k3s (docs/architecture/deploy-selfhosted.md). The prod overlay pins the image tag,
-# the hostname and the secrets; render with `kustomize build deploy/k8s/overlays/prod`.
+# Wiz-War game server on k3s (docs/architecture/deploy-selfhosted.md). Generic: no storage class, ingress class, telemetry or
+# backups. overlays/prod pins the image tag, the hostname and the secrets on top of components/home; render with `kustomize build deploy/k8s/overlays/prod`.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: wizwar
@@ -12,7 +12,4 @@ resources:
   - pvc.yaml
   - deployment.yaml
   - service.yaml
-  - networkpolicy.yaml
   - ingress.yaml
-  - backup-cronjob.yaml
-  - backup-networkpolicy.yaml

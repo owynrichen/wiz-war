@@ -5,6 +5,9 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: default-deny
+  namespace: wizwar
+  labels:
+    app.kubernetes.io/part-of: wizwar
 spec:
   podSelector: {}
   policyTypes: [Ingress, Egress]
@@ -13,6 +16,9 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: wizwar
+  namespace: wizwar
+  labels:
+    app.kubernetes.io/part-of: wizwar
 spec:
   podSelector:
     matchLabels:
@@ -94,6 +100,9 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: wizwar-smoke
+  namespace: wizwar
+  labels:
+    app.kubernetes.io/part-of: wizwar
 spec:
   podSelector:
     matchLabels:
