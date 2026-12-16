@@ -147,13 +147,15 @@ on separate runners give the parallelism instead.
 ## Mutation workflow
 
 `.github/workflows/mutation.yml` (nightly at 10:47 UTC, 02:47 Pacific, and manual runs; never on pull requests) is the
-engine mutation score ([change-safety.md](change-safety.md#mutation-testing)): the property tests with a bigger budget
-(`PROP_RUNS=150 PROP_STEPS=500`, seed = run number), then `npx stryker run --concurrency 2` on the engine's key modules
-(`stryker.config.json`; about 770 mutants, 90 minutes or more, 240-minute timeout), then `tools/mutation-floor.mjs`,
-which fails the run when a module is under `tools/mutation-floors.json` and prints the scores to the job summary.
-`reports/mutation/` is uploaded as `mutation-report`. It is a workflow of its own, not a `ci.yml` job, so a 4-hour run
-never holds the nightly `ci` run open and a score dip or timeout never turns that run red. Promote's "Nightly slow
-lane gate" therefore never sees it; promote's summary only prints the last `mutation` run's result as a warning.
+engine mutation score ([change-safety.md](change-safety.md#mutation-testing)). Four parallel jobs, one per set
+(`core`, `board`, `creatures`, `grimoire`: the modules are in the matrix), each a `npx stryker run --concurrency 2 --mutate <set>`
+followed by `tools/mutation-floor.mjs`, which fails the job when a module of that set is under `tools/mutation-floors.json`
+and prints the scores to the job summary (the `core` job first runs the property tests with a bigger budget,
+`PROP_RUNS=150 PROP_STEPS=500`, seed = run number). The longest is `board` (about 45 minutes); the job timeout is 240.
+Each uploads `reports/mutation/` as `mutation-report-<set>`. To get a full report for a branch,
+`gh workflow run mutation.yml --ref <branch>`. It is a workflow of its own, not a `ci.yml` job, so a long run never holds
+the nightly `ci` run open and a score dip or timeout never turns that run red. Promote's "Nightly slow lane gate"
+therefore never sees it; promote's summary only prints the last `mutation` run's result as a warning.
 
 ## Repo hygiene
 
