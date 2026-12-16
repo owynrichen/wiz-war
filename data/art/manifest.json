@@ -3728,9 +3728,9 @@
       "status": "approved",
       "approval": {
         "by": "Owyn Richen",
-        "date": "2026-12-13",
+        "date": "2026-12-16",
         "checklist": "docs/3d-style-guide.md",
-        "notes": "Totem spirit model and idle approved with the Totem animations (wiz-war-pjh.1.23); wired as the board object 2026-12-15."
+        "notes": "Totem spirit model and idle, drawn as the board object; confirmed approved (wiz-war-pjh.1.23)."
       },
       "rev": "ce15d5c41d"
     },
@@ -3743,9 +3743,9 @@
       "status": "approved",
       "approval": {
         "by": "Owyn Richen",
-        "date": "2026-12-13",
+        "date": "2026-12-16",
         "checklist": "docs/3d-style-guide.md",
-        "notes": "Totem spirit model and idle approved with the Totem animations (wiz-war-pjh.1.23); wired as the board object 2026-12-15."
+        "notes": "Totem spirit model and idle, drawn as the board object; confirmed approved (wiz-war-pjh.1.23)."
       },
       "rev": "6c54d1402f"
     },
@@ -3758,9 +3758,9 @@
       "status": "approved",
       "approval": {
         "by": "Owyn Richen",
-        "date": "2026-12-13",
+        "date": "2026-12-16",
         "checklist": "docs/3d-style-guide.md",
-        "notes": "Totem spirit model and idle approved with the Totem animations (wiz-war-pjh.1.23); wired as the board object 2026-12-15."
+        "notes": "Totem spirit model and idle, drawn as the board object; confirmed approved (wiz-war-pjh.1.23)."
       },
       "rev": "60f4dbf7a2"
     },
@@ -3773,9 +3773,9 @@
       "status": "approved",
       "approval": {
         "by": "Owyn Richen",
-        "date": "2026-12-13",
+        "date": "2026-12-16",
         "checklist": "docs/3d-style-guide.md",
-        "notes": "Totem spirit model and idle approved with the Totem animations (wiz-war-pjh.1.23); wired as the board object 2026-12-15."
+        "notes": "Totem spirit model and idle, drawn as the board object; confirmed approved (wiz-war-pjh.1.23)."
       },
       "rev": "dee1db0568"
     },
@@ -3788,9 +3788,9 @@
       "status": "approved",
       "approval": {
         "by": "Owyn Richen",
-        "date": "2026-12-13",
+        "date": "2026-12-16",
         "checklist": "docs/3d-style-guide.md",
-        "notes": "Totem spirit model and idle approved with the Totem animations (wiz-war-pjh.1.23); wired as the board object 2026-12-15."
+        "notes": "Totem spirit model and idle, drawn as the board object; confirmed approved (wiz-war-pjh.1.23)."
       },
       "rev": "875e06e64a"
     },
@@ -3803,9 +3803,9 @@
       "status": "approved",
       "approval": {
         "by": "Owyn Richen",
-        "date": "2026-12-13",
+        "date": "2026-12-16",
         "checklist": "docs/3d-style-guide.md",
-        "notes": "Totem spirit model and idle approved with the Totem animations (wiz-war-pjh.1.23); wired as the board object 2026-12-15."
+        "notes": "Totem spirit model and idle, drawn as the board object; confirmed approved (wiz-war-pjh.1.23)."
       },
       "rev": "37b02eafaf"
     },
@@ -6811,170 +6811,296 @@
     {
       "id": "spirit-of-the-bear",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/spirit-of-the-bear.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Totem card illustration (wiz-war-pjh.1.23)."
+      },
+      "rev": "7fe7c3387d"
     },
     {
       "id": "spirit-of-the-cat",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/spirit-of-the-cat.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Totem card illustration (wiz-war-pjh.1.23)."
+      },
+      "rev": "0b5f7d38c1"
     },
     {
       "id": "spirit-of-the-owl",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/spirit-of-the-owl.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Totem card illustration (wiz-war-pjh.1.23)."
+      },
+      "rev": "7eebc5af2a"
     },
     {
       "id": "spirit-of-the-raven",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/spirit-of-the-raven.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Totem card illustration (wiz-war-pjh.1.23)."
+      },
+      "rev": "7c016cf80f"
     },
     {
       "id": "spirit-of-the-serpent",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/spirit-of-the-serpent.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Totem card illustration (wiz-war-pjh.1.23)."
+      },
+      "rev": "2dae503208"
     },
     {
       "id": "spirit-of-the-wolf",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/spirit-of-the-wolf.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Totem card illustration (wiz-war-pjh.1.23)."
+      },
+      "rev": "c87ee9c8d8"
     },
     {
       "id": "feral-strike",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/feral-strike.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Totem card illustration (wiz-war-pjh.1.23)."
+      },
+      "rev": "04af8972dc"
     },
     {
       "id": "primal-scream",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/primal-scream.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Totem card illustration (wiz-war-pjh.1.23)."
+      },
+      "rev": "7a971b1096"
     },
     {
       "id": "spiritual-infusion",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/spiritual-infusion.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Totem card illustration (wiz-war-pjh.1.23)."
+      },
+      "rev": "cd2342a7f3"
     },
     {
       "id": "summon-totem-spirit",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/summon-totem-spirit.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Totem card illustration (wiz-war-pjh.1.23)."
+      },
+      "rev": "fe4005004c"
     },
     {
       "id": "wrath-of-the-ancestors",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/wrath-of-the-ancestors.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Totem card illustration (wiz-war-pjh.1.23)."
+      },
+      "rev": "f7467d19be"
     },
     {
       "id": "dragon-scales",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/dragon-scales.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Draconic card illustration (wiz-war-pjh.1.24)."
+      },
+      "rev": "a61b5c9af3"
     },
     {
       "id": "fearsome-bite",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/fearsome-bite.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Draconic card illustration (wiz-war-pjh.1.24)."
+      },
+      "rev": "bde0cedbc8"
     },
     {
       "id": "flame-breath",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/flame-breath.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Draconic card illustration (wiz-war-pjh.1.24)."
+      },
+      "rev": "06f197077d"
     },
     {
       "id": "magic-resistance",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/magic-resistance.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Draconic card illustration (wiz-war-pjh.1.24)."
+      },
+      "rev": "72944e0cc1"
     },
     {
       "id": "raking-talons",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/raking-talons.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Draconic card illustration (wiz-war-pjh.1.24)."
+      },
+      "rev": "1744fcc8d7"
     },
     {
       "id": "regeneration",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/regeneration.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Draconic card illustration (wiz-war-pjh.1.24)."
+      },
+      "rev": "f7c1d8e707"
     },
     {
       "id": "summon-drake",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/summon-drake.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Draconic card illustration (wiz-war-pjh.1.24)."
+      },
+      "rev": "af3dbbbf55"
     },
     {
       "id": "tail-slap",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/tail-slap.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Draconic card illustration (wiz-war-pjh.1.24)."
+      },
+      "rev": "5260b92bda"
     },
     {
       "id": "treasure-lust",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/treasure-lust.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Draconic card illustration (wiz-war-pjh.1.24)."
+      },
+      "rev": "94c5c18a9e"
     },
     {
       "id": "winged-strike",
       "kind": "illustration",
-      "image": null,
-      "source": "procedural",
-      "status": "placeholder",
-      "approval": null
+      "image": "assets/cards/illustrations/winged-strike.webp",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/release/art-replacement-brief.md",
+        "notes": "Draconic card illustration (wiz-war-pjh.1.24)."
+      },
+      "rev": "3573923c1a"
     },
     {
       "id": "frame",
@@ -7559,6 +7685,22 @@
         "notes": "Classic Grimoire cast swell and card sounds (wiz-war-420k.11)."
       },
       "rev": "3e05fc5ed5"
+    },
+    {
+      "id": "sfx-bestial",
+      "kind": "audio",
+      "image": null,
+      "audio": "assets/audio/sfx-bestial.webm",
+      "source": "original",
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): cast-totem (seed 8808), cast-draconic (seed 8808), totem-spirit-summon (seed 7707), totem-spirit-attack (seed 9909), totem-spirit-hit (seed 7707), totem-spirit-death (seed 7707), drake-summon (seed 8808), drake-attack (seed 8808), drake-hit (seed 9909), drake-death (seed 7707), spirit-appear (seed 7707), feral-strike (seed 9909), primal-scream (seed 7707), ancestors-wrath (seed 7707), flame-breath (seed 7707), dragon-bite (seed 7707), talon-rake (seed 9909), tail-slap (seed 7707), wing-strike (seed 9909); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-16",
+        "checklist": "docs/architecture/audio.md",
+        "notes": "Totem and Draconic cast swells, creature and card sounds; Tail Slap uses the Winged Strike set's 7707 (wiz-war-pjh.1.23/1.24)."
+      },
+      "rev": "8ed71c6b2e"
     },
     {
       "id": "music-menu",

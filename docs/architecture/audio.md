@@ -1,6 +1,6 @@
 # Audio engine (wiz-war-nzy.1)
 
-Last reviewed: 2026-12-15
+Last reviewed: 2026-12-16
 
 `packages/client/src/audio/`:
 
@@ -147,6 +147,13 @@ on Swap Sectors) and the rest at the cast (`wave-crash`, `shadow-hiss`, `lock-cl
 `ugly-shriek`, `power-run`, Teleport Foe `teleport`); Shrink (`shrink-zip`) and Heal (`heal`) keep `CARD_SOUND`. Each
 plays once. Throwing the Dagger plays `dagger-throw`. Review
 page: `review/art/grimoire/sounds.html`.
+
+Totem and Draconic (wiz-war-pjh.1.23, pjh.1.24) add the sheet `sfx-bestial` (`BESTIAL` in `sfx-batch2.mjs`): the
+schools' swells `cast-totem` and `cast-draconic`, the Totem Spirit's and Drake's `<kind>-summon`, `-attack`, `-hit` and
+`-death` (`VOICED` in `sfx.ts`), `spirit-appear` when a Spirit card is cast, and the cards' own cues through
+`CARD_SOUND` (`feral-strike`, `primal-scream`, `ancestors-wrath`, `flame-breath`, `dragon-bite`, `talon-rake`,
+`tail-slap`, `wing-strike`). Tail Slap's sprite is the Winged Strike set's seed 7707 (Owyn's pick). Review pages:
+`review/art/totem/sounds.html` and `review/art/draconic/sounds.html`.
 
 Player-made cards (specs/016-workshop-improvements WS-2) pick their sounds by id from the library: a cast sound from
 `CAST_SOUNDS` (`castSound` plays it instead of the school's swell) and an impact sound from `IMPACT_SOUNDS` or `none`

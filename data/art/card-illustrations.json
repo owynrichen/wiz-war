@@ -13432,7 +13432,9 @@
      ],
      "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in red calls up a great glowing amber bear spirit, translucent, rearing on its stake, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: wide golden grass plains under a huge stormy sky."
     }
-   ]
+   ],
+   "pick": "v1-751929633779",
+   "imported": "v1-751929633779"
   },
   "Spirit of the Cat": {
    "ids": [
@@ -13518,7 +13520,9 @@
      ],
      "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue calls up a sleek glowing violet cat spirit, translucent, curling its tail, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: an ancient misty pine forest with a ring of carved totem poles."
     }
-   ]
+   ],
+   "pick": "v1-317060681130",
+   "imported": "v1-317060681130"
   },
   "Spirit of the Owl": {
    "ids": [
@@ -13604,7 +13608,9 @@
      ],
      "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and long robes in green calls up a wise glowing golden owl spirit, translucent, ear tufts raised, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: an ancient misty pine forest with a ring of carved totem poles."
     }
-   ]
+   ],
+   "pick": "v2-1018957387283",
+   "imported": "v2-1018957387283"
   },
   "Spirit of the Raven": {
    "ids": [
@@ -13690,7 +13696,9 @@
      ],
      "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in orange calls up a glowing blue raven spirit, translucent, wings half spread, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: an ancient misty pine forest with a ring of carved totem poles."
     }
-   ]
+   ],
+   "pick": "v2-366473360544",
+   "imported": "v2-366473360544"
   },
   "Spirit of the Serpent": {
    "ids": [
@@ -13776,7 +13784,9 @@
      ],
      "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple calls up a glowing green serpent spirit, translucent, coiled and swaying, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: an ancient misty pine forest with a ring of carved totem poles."
     }
-   ]
+   ],
+   "pick": "v1-1094606902216",
+   "imported": "v1-1094606902216"
   },
   "Spirit of the Wolf": {
    "ids": [
@@ -13862,7 +13872,9 @@
      ],
      "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal calls up a glowing ice-blue wolf spirit, translucent, howling at the sky, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: an ancient misty pine forest with a ring of carved totem poles."
     }
-   ]
+   ],
+   "pick": "v1-605453262575",
+   "imported": "v1-605453262575"
   },
   "Feral Strike": {
    "ids": [
@@ -13923,7 +13935,9 @@
      "setting": "longhouse",
      "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and robes and a cloak in orange lunges with the glowing ghostly claws of a bear spirit wrapped around his arm, raking at a red-haired chibi wizard in a tall crumpled pointed hat and long robes in blue, who reels back as amber claw marks of light slash the air. Setting: a smoky firelit longhouse hung with furs and carved masks. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v1-934976076312",
+   "imported": "v1-934976076312"
   },
   "Primal Scream": {
    "ids": [
@@ -14017,7 +14031,9 @@
      ],
      "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in red throws back her head and lets out a primal scream; the totem spirits on their stakes around her howl and roar with her, a shockwave of sound rippling outward and every wizard nearby clutching their ears. Setting: an ancient misty pine forest with a ring of carved totem poles."
     }
-   ]
+   ],
+   "pick": "v1-799464351877",
+   "imported": "v1-799464351877"
   },
   "Spiritual Infusion": {
    "ids": [
@@ -14085,7 +14101,9 @@
      "setting": "longhouse",
      "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and long robes in teal sits between glowing totem spirits on their stakes, streams of their spirit light flowing into him as he glows with power. Setting: a smoky firelit longhouse hung with furs and carved masks."
     }
-   ]
+   ],
+   "pick": "v1-653762797195",
+   "imported": "v1-653762797195"
   },
   "Summon Totem Spirit": {
    "ids": [
@@ -14111,7 +14129,7 @@
      0.5,
      0.45,
      -20,
-     1.0,
+     1,
      "summon-in",
      22
     ]
@@ -14147,7 +14165,9 @@
      "setting": "plains",
      "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in purple summons a great walking carved totem pole spirit, its stacked bear, owl and raven faces painted red, teal and white, thunderbird wings spreading as it strides out of the ground. Setting: wide golden grass plains under a huge stormy sky. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v1-934170963217",
+   "imported": "v1-934170963217"
   },
   "Wrath of the Ancestors": {
    "ids": [
@@ -14217,7 +14237,9 @@
      "setting": "forest",
      "prompt": "As a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in red grabs a treasure chest, the giant ghostly faces of the ancestors rise out of the totem poles behind a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in green and strike her with a blast of glowing spirit fire. Setting: an ancient misty pine forest with a ring of carved totem poles."
     }
-   ]
+   ],
+   "pick": "v2-1052191737034",
+   "imported": "v2-1052191737034"
   },
   "Dragon Scales": {
    "ids": [
@@ -14268,7 +14290,9 @@
      "setting": "lair",
      "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in red's skin hardens into thick overlapping red-gold dragon scales spreading over his arms and face, a sword and arrows glancing off him in sparks. Setting: a dragon's cave lair heaped with gold coins and treasure, lit by lava glow."
     }
-   ]
+   ],
+   "pick": "v2-664721472411",
+   "imported": "v2-664721472411"
   },
   "Fearsome Bite": {
    "ids": [
@@ -14329,7 +14353,9 @@
      "setting": "peaks",
      "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange conjures the huge ghostly head of a dragon that lunges forward and snaps its glowing jaws shut on a white-bearded chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue, who cowers. Setting: jagged snowy mountain peaks above the clouds. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v1-81964934712",
+   "imported": "v1-81964934712"
   },
   "Flame Breath": {
    "ids": [
@@ -14365,7 +14391,7 @@
      0.1,
      0.5,
      0,
-     1.0
+     1
     ]
    ],
    "setting": "volcano",
@@ -14399,7 +14425,9 @@
      "setting": "lair",
      "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red breathes a roaring torrent of dragon fire from her mouth like a dragon, engulfing a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in green's square in flames. Setting: a dragon's cave lair heaped with gold coins and treasure, lit by lava glow. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v1-959964894743",
+   "imported": "v1-959964894743"
   },
   "Magic Resistance": {
    "ids": [
@@ -14486,7 +14514,9 @@
      ],
      "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and robes and a cloak in slate shrugs off a crackling violet spell from a red-haired chibi wizard in a tall crumpled pointed hat and long robes in violet: a shimmering dragon-scale aura flares around him and the spell splashes off it harmlessly. Setting: jagged snowy mountain peaks above the clouds."
     }
-   ]
+   ],
+   "pick": "v1-347874402005",
+   "imported": "v1-347874402005"
   },
   "Raking Talons": {
    "ids": [
@@ -14547,7 +14577,9 @@
      "setting": "canyon",
      "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple's hands become huge curved dragon talons that rake across a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange in three glowing slashes. Setting: a red rock canyon with a river far below. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v1-925899576702",
+   "imported": "v1-925899576702"
   },
   "Regeneration": {
    "ids": [
@@ -14624,7 +14656,9 @@
      ],
      "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and long robes in green glows with ancient dragon blood, ember-red light coursing through his veins as his wounds close over with shimmering scales. Setting: a dragon's cave lair heaped with gold coins and treasure, lit by lava glow."
     }
-   ]
+   ],
+   "pick": "v2-46091698410",
+   "imported": "v2-46091698410"
   },
   "Summon Drake": {
    "ids": [
@@ -14686,7 +14720,9 @@
      "setting": "volcano",
      "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in orange summons a fierce green drake that swoops down out of the sky on leathery red wings, landing in a crouch with smoke curling from its jaws. Setting: the black rocky slopes of a smouldering volcano under an ash-red sky."
     }
-   ]
+   ],
+   "pick": "v1-848614028698",
+   "imported": "v1-848614028698"
   },
   "Tail Slap": {
    "ids": [
@@ -14739,7 +14775,7 @@
       "shot": "high",
       "az": 30,
       "el": 35,
-      "dist": 2.0,
+      "dist": 2,
       "lens": 26,
       "roll": 4,
       "focus": "center"
@@ -14747,7 +14783,9 @@
      "setting": "ruins",
      "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal summons a huge spectral dragon tail that sweeps across the ground and slaps a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in red off her feet. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy."
     }
-   ]
+   ],
+   "pick": "v1-245644071533",
+   "imported": "v1-245644071533"
   },
   "Treasure Lust": {
    "ids": [
@@ -14807,7 +14845,9 @@
      "setting": "lair",
      "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and long robes in yellow's eyes glow dragon gold with greed as she stalks toward a heaped treasure chest, a ghostly dragon's shadow looming behind her on the wall. Setting: a dragon's cave lair heaped with gold coins and treasure, lit by lava glow. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v1-989885791825",
+   "imported": "v1-989885791825"
   },
   "Winged Strike": {
    "ids": [
@@ -14868,7 +14908,9 @@
      "setting": "plains",
      "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and a belted tunic in blue swoops down on huge spectral dragon wings and slams into a white-bearded chibi wizard in a tall crumpled pointed hat and long robes in orange, knocking him flat in a gust of wind and motes of light. Setting: wide golden grass plains under a huge stormy sky. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
     }
-   ]
+   ],
+   "pick": "v1-672036412834",
+   "imported": "v1-672036412834"
   }
  }
 }

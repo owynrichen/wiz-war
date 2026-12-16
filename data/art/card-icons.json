@@ -79,12 +79,16 @@
   "school-totem": {
    "kind": "school",
    "key": "Totem",
-   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a carved wooden totem pole face with a bear's snout, painted red and teal markings and two eagle feathers, on warm cedar brown."
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a carved wooden totem pole face with a bear's snout, painted red and teal markings and two eagle feathers, on warm cedar brown.",
+   "pick": "44651291938",
+   "approval": { "by": "Owyn Richen", "date": "2026-12-16", "notes": "Totem school seal (wiz-war-pjh.1.23)." }
   },
   "school-draconic": {
    "kind": "school",
    "key": "Draconic",
-   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a fierce coiled dragon's head in profile breathing a small golden flame, its scales gleaming, on deep wine red."
+   "prompt": "A round school seal: an engraved bronze ring around a domed enamel centre, showing a fierce coiled dragon's head in profile breathing a small golden flame, its scales gleaming, on deep wine red.",
+   "pick": "1024859174722",
+   "approval": { "by": "Owyn Richen", "date": "2026-12-16", "notes": "Draconic school seal (wiz-war-pjh.1.24)." }
   },
   "type-attack": {
    "kind": "type",

@@ -1,0 +1,80 @@
+{
+  "sprites": {
+    "cast-totem": [
+      0.05,
+      2.4941
+    ],
+    "cast-draconic": [
+      2.6941,
+      2.4962
+    ],
+    "totem-spirit-summon": [
+      5.3404,
+      2.0336
+    ],
+    "totem-spirit-attack": [
+      7.524,
+      0.4627
+    ],
+    "totem-spirit-hit": [
+      8.1367,
+      0.9997
+    ],
+    "totem-spirit-death": [
+      9.2864,
+      2.0205
+    ],
+    "drake-summon": [
+      11.4569,
+      2.035
+    ],
+    "drake-attack": [
+      13.6419,
+      1.4815
+    ],
+    "drake-hit": [
+      15.2734,
+      1.0104
+    ],
+    "drake-death": [
+      16.4338,
+      2.0298
+    ],
+    "spirit-appear": [
+      18.6136,
+      1.4787
+    ],
+    "feral-strike": [
+      20.2424,
+      0.9211
+    ],
+    "primal-scream": [
+      21.3135,
+      2.0297
+    ],
+    "ancestors-wrath": [
+      23.4931,
+      2.0351
+    ],
+    "flame-breath": [
+      25.6782,
+      1.481
+    ],
+    "dragon-bite": [
+      27.3092,
+      1.0133
+    ],
+    "talon-rake": [
+      28.4725,
+      1.0169
+    ],
+    "tail-slap": [
+      29.6393,
+      1.4554
+    ],
+    "wing-strike": [
+      31.2447,
+      1.4516
+    ]
+  }
+}

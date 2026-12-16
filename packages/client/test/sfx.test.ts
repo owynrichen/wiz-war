@@ -83,7 +83,7 @@ describe('Mythology creature and relic sounds (wiz-war-pjh.1.21)', () => {
     expect(soundsFor(view, ev('creatureAttack', { creatureId: 'c1' }), null)[0].id).toBe('genie-attack');
     expect(soundsFor(view, ev('creatureDamage', { creatureId: 'c1' }), null)[0].id).toBe('genie-hit');
     expect(soundsFor(view, ev('creatureDeath', { creatureId: 'c9', kind: 'boggart' }), null)[0].id).toBe('boggart-death');
-    expect(soundsFor(view, ev('summon', { creatureId: 'c2', kind: 'drake' }), null)).toEqual([]);
+    expect(soundsFor(view, ev('summon', { creatureId: 'c2', kind: 'unknown-beast' }), null)).toEqual([]);
   });
 });
 
@@ -98,5 +98,18 @@ describe('Classic Grimoire and relic sounds (wiz-war-420k.11)', () => {
   it('plays the relic sounds by their card ids', () => {
     expect(soundsFor(view, ev('use', { defId: 'mythology-thors-hammer' }), 'p0').map((c) => c.id)).toContain('hammer-throw');
     expect(soundsFor(view, ev('pickup', {}, { key: 'log.pickUp', params: { card: { key: 'card', params: { id: 'mythology-eye-of-horus' } } } }), 'p0')[0].id).toBe('relic-pickup');
+  });
+});
+
+describe('Totem and Draconic sounds (wiz-war-pjh.1.23, pjh.1.24)', () => {
+  const view = { players: [{ id: 'p0', pos: { x: 1, y: 1 } }], creatures: [{ id: 'd1', kind: 'drake', pos: { x: 2, y: 2 } }] } as never;
+  const ev = (type: string, data: object) => ({ seq: 1, turn: 1, type, text: '', playerId: 'p0', data }) as never;
+  it('casts with each school swell, adds the card cue, and voices the Totem Spirit and the Drake', () => {
+    expect(castSound('totem-feral-strike')).toBe('cast-totem');
+    expect(castSound('draconic-tail-slap')).toBe('cast-draconic');
+    expect(soundsFor(view, ev('cast', { defId: 'totem-spirit-of-the-owl' }), 'p0').map((c) => c.id)).toContain('spirit-appear');
+    expect(soundsFor(view, ev('cast', { defId: 'draconic-tail-slap' }), 'p0').map((c) => c.id)).toContain('tail-slap');
+    expect(soundsFor(view, ev('creatureAttack', { creatureId: 'd1' }), 'p0')[0].id).toBe('drake-attack');
+    expect(soundsFor(view, ev('summon', { creatureId: 't1', kind: 'totem-spirit' }), 'p0')[0].id).toBe('totem-spirit-summon');
   });
 });

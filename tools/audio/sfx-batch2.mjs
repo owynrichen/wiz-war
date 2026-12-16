@@ -225,7 +225,7 @@ export const GRIMOIRE = [
   'mirror-chime',
   'power-run',
 ];
-/** Totem and Draconic sounds (wiz-war-pjh.1.23/1.24), for sheet sfx-bestial once they're picked */
+/** Totem and Draconic sounds (wiz-war-pjh.1.23/1.24, sheet sfx-bestial) */
 export const BESTIAL = [
   'cast-totem',
   'cast-draconic',
@@ -276,5 +276,16 @@ export const SHEETS2 = {
   'sfx-curses': { bus: 'sfx', channels: 1, sprites: Object.fromEntries(CURSES.map((id) => [id, saSprite(id, undefined, LOUD[id])])) },
   'sfx-creatures': { bus: 'sfx', channels: 1, sprites: Object.fromEntries(CREATURES.map((id) => [id, saSprite(id, undefined, LOUD[id])])) },
   'sfx-grimoire': { bus: 'sfx', channels: 1, sprites: Object.fromEntries(GRIMOIRE.map((id) => [id, saSprite(id, undefined, LOUD[id])])) },
+  'sfx-bestial': {
+    bus: 'sfx',
+    channels: 1,
+    sprites: Object.fromEntries(
+      BESTIAL.map((id) => [
+        id,
+        // Owyn picked the Winged Strike set's 7707 (a heavy whip-like swoosh and slam) for Tail Slap (2026-12-16)
+        id === 'tail-slap' ? { ...saSprite('wing-strike', 7707, LOUD[id]), layers: [{ sa: 'wing-strike', seed: 7707 }] } : saSprite(id, undefined, LOUD[id]),
+      ]),
+    ),
+  },
   'sfx-ambience': { bus: 'ambience', channels: 1, sprites: Object.fromEntries(['fog-loop', 'flood-loop', 'fire-wall-loop', 'flies-loop'].map((id) => [id, saSprite(id)])) },
 };

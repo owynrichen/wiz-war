@@ -1,6 +1,6 @@
 # Expansions
 
-Last reviewed: 2026-12-15
+Last reviewed: 2026-12-16
 
 How the Malefic Curses and Bestial Forces expansions plug into the engine, server and client. Specs:
 [013-malefic-curses](../../specs/013-malefic-curses/spec.md), [014-bestial-forces](../../specs/014-bestial-forces/spec.md),
@@ -30,7 +30,7 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   The client draws each spirit with its model, `spirit-of-the-<animal>` (by the object's kind, `objectModelId`), a
   carved stake banded in the owner's colour with the translucent spirit on it, hovering in its `idle` loop
   (`tools/blender/bf_rig.py`). Totem's card colour is `#8a5a3c` and effect colour `#d9b38c`; Draconic's `#7a1f3d` and
-  `#ffb43d`. Their seals, illustrations and sounds are in review (wiz-war-pjh.1.23, pjh.1.24).
+  `#ffb43d`. Their seals (`school-totem`, `school-draconic`), illustrations and sounds (sheet `sfx-bestial`) are approved.
   Spirits draw as their stand-in until their models are approved.
 - **Built (wiz-war-pjh.1.11)**: Draconic (`packages/engine/src/cards/draconic.ts`): the Drake (guards the treasure in its
   square through `CARRY_BLOCKED`; summoned as a counter on a pick-up in your home sector), the creature attack spells
