@@ -195,6 +195,7 @@ export function doorUnlockedFor(s: GameState, e: Edge, pid: PlayerId): boolean {
   if (e.sealed) return false;
   if (e.heldBy || e.unlocked) return true;
   if (e.homeOf === pid) return true;
+  // Stryker disable next-line all: the fallback array is thrown away, whatever it holds
   const unlocked: string[] = s.turn.flags.unlocked ?? [];
   return unlocked.includes(e.key);
 }
@@ -214,6 +215,7 @@ export function checkStep(s: GameState, p: PlayerState, dir: Dir, opts: { ignore
   const slime = f === 'slime-form';
   for (const k of st.edges) {
     const e = getEdge(s.board, k);
+    // Stryker disable next-line all: an open edge falls through every check below, so skipping it is only a shortcut
     if (!e || e.kind === 'open') continue;
     if (opts.ignoreWalls) {
       if (e.outer) return { ok: false, reason: 'outer wall' };
@@ -221,6 +223,7 @@ export function checkStep(s: GameState, p: PlayerState, dir: Dir, opts: { ignore
     }
     if (s.config.expansions && !e.outer && STEP_THROUGH.some((h) => h(s, p, e))) continue;
     if (e.kind === 'wall') return { ok: false, reason: 'wall' };
+    // Stryker disable next-line all: a wall has returned above and an open edge was skipped, so only doors reach here
     if (e.kind === 'door') {
       if (opts.noDoors && form(s, p) !== 'mist-body') return { ok: false, reason: 'closed door' };
       if (doorUnlockedFor(s, e, p.id)) continue;

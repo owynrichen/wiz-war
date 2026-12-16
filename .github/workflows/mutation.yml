@@ -1,7 +1,7 @@
 name: mutation
 
 # Mutation testing of the engine core (docs/architecture/change-safety.md#mutation-testing, G19). Its own workflow, not
-# a job of ci.yml: it takes 90+ minutes, and in ci.yml it would hold the nightly run open and a failure would turn the
+# a job of ci.yml: it takes an hour or more per set (the sets run in parallel), and in ci.yml it would hold the nightly run open and a failure would turn the
 # nightly red, which promote.yml's "Nightly slow lane gate" refuses. promote only reports this workflow's last result
 # as a warning. Never runs on pull requests.
 on:
@@ -18,9 +18,24 @@ permissions:
 
 jobs:
   mutation:
-    name: engine mutation score
+    name: engine mutation score (${{ matrix.set }})
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - set: core
+            # rules.ts is mutated by line range (checkStep, moveOne, damageWizard, healWizard, killWizard): move them with the code
+            mutate: 'packages/engine/src/rules.ts:210-312,packages/engine/src/rules.ts:460-553,packages/engine/src/rules.ts:622-671,packages/engine/src/rng.ts,packages/engine/src/hooks.ts,packages/engine/src/moves.ts,packages/engine/src/modifiers.ts,packages/engine/src/statuses.ts,packages/engine/src/viewPatch.ts'
+            properties: true
+          - set: board
+            # board.ts by line range (edge keys, onBoard, portals, seams, step, neighbors): the line of sight code is hit by every test and is too slow to mutate
+            mutate: 'packages/engine/src/board.ts:32-110,packages/engine/src/board.ts:263-330,packages/engine/src/hexes.ts'
+          - set: creatures
+            mutate: 'packages/engine/src/creatures.ts'
+          - set: grimoire
+            mutate: 'packages/engine/src/cards/grimoire.ts'
     steps:
       - uses: actions/checkout@v7
 
@@ -34,6 +49,7 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Property tests, bigger budget
+        if: matrix.properties
         env:
           PROP_RUNS: '150'
           PROP_STEPS: '500'
@@ -41,7 +57,7 @@ jobs:
         run: npx vitest run packages/engine/test/properties.test.ts
 
       - name: Stryker
-        run: npx stryker run --concurrency 2
+        run: npx stryker run --concurrency 2 --mutate "${{ matrix.mutate }}"
 
       - name: Score floors
         run: node tools/mutation-floor.mjs | tee -a "$GITHUB_STEP_SUMMARY"
@@ -49,6 +65,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: mutation-report
+          name: mutation-report-${{ matrix.set }}
           path: reports/mutation/
           retention-days: 30

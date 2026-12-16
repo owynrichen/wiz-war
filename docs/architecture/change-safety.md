@@ -66,7 +66,7 @@ push has already landed on `main`.
 | `docker` | the image builds, refuses `E2E_SCENARIO` in production, serves `/api/health`, `/api/version` for server and client, an asset, the SPA, `/data` writable | that every runtime directory is in the image (only one asset path is probed: `assets/rules` was missed, `19d9dcd`), or how the image behaves under the k8s security context and NetworkPolicy |
 | `e2e` PR shards (`2d-game`, `2d-a11y`, `2d-tutorial`, `2d-phone`, `2d-phone-rtl`, `2d-phone-sizes`, `2d-cues`, `3d-game`, `3d-creatures`, `visual`, `webkit-phone`, `webkit-phone-ui`, `webkit-phone-layout`) | the main flows in Chromium at desktop and phone sizes, catch-up, turn clock; the phone suites in WebKit as an iPhone, and the scene clock at 30/60/120 Hz | real iOS Safari and devices (ProMotion, GPU), Safari's own audio and keyboard behaviour |
 | `e2e` main shards (camera, `perf3d`, tutorial sync and focus) | camera framing, follow, replay, 3D perf budgets on software GL | real-GPU performance, ProMotion 120 Hz |
-| `mutation.yml` (own workflow, nightly and manual runs only) | Stryker mutates the engine's key modules and fails when a module's score drops under `tools/mutation-floors.json` ([mutation testing](#mutation-testing)) | the rest of the engine (cards, engine.ts) and the AI; **never blocks a promote**: promote only prints its last result as a warning |
+| `mutation.yml` (own workflow, nightly and manual runs only) | Stryker mutates the engine's key modules (rules, rng, hooks, board, hexes, creatures, the Grimoire) and fails when a module's score drops under `tools/mutation-floors.json` ([mutation testing](#mutation-testing)) | the rest of the engine (cards, engine.ts) and the AI; **never blocks a promote**: promote only prints its last result as a warning |
 | slow lane (nightly, `full-e2e`): `counter-prompt`, `i18n-soak`, `ai-slow` | counter prompts at five sizes, pseudo and RTL soak, AI styles | **not a gate for the image**: a nightly failure doesn't block a promote |
 | `k8s` (only when `deploy/k8s` changes) | manifests valid | runtime effect of a policy change |
 | `image` (main push, all jobs green) | only images from a green main push are published, with SBOM and provenance attestations | Trivy scans the image and SBOM in the `docker` job (fixable CRITICAL fails, wiz-war-czh.14) |
@@ -192,29 +192,54 @@ StrykerJS (`stryker.config.json`, vitest runner, `vitest.stryker.config.ts` runs
 fuzz, golden or property files) changes the code (flips a condition, drops a statement, blanks a string) and checks that
 some test fails. A mutant no test catches shows an assertion that would not notice that rule going wrong.
 
-Scope: the movement and damage rules (`rules.ts` lines 209-312 `checkStep` and `moveOne`, 457-552 `damageWizard`,
-619-670 `healWizard` and `killWizard`), `rng.ts` (RNG, dice, shuffle, die events), `hooks.ts` and `moves.ts`. Line
-ranges keep a run to about 770 mutants; move them when those functions move. A run takes about 90 minutes on a laptop
-with 2 workers: run it in CI (the `mutation` workflow, [ci.md](ci.md#mutation-workflow), nightly and manual only) and locally only on one
-module: `npx stryker run --mutate packages/engine/src/rng.ts --concurrency 2`.
+Scope, in four sets that `mutation.yml` runs as parallel jobs ([ci.md](ci.md#mutation-workflow)):
 
-Score is killed or timed out over valid mutants (no-coverage mutants count against it). Run of 2026-12-16:
-
-| Module | Before | After the new tests | Floor (`tools/mutation-floors.json`) |
+| Set | Modules | Mutants | About |
 |---|---|---|---|
-| `rules.ts` (ranges above) | 44.2 % | 57.0 % | 52 % |
-| `rng.ts` | 78.8 % | 90.0 % | 85 % |
-| `moves.ts` | 60.9 % | 84.8 % | 80 % |
-| `hooks.ts` | 0 % (one mutant covered nowhere) | 73.7 % | 68 % |
+| `core` | `rules.ts` by line range (`checkStep` and `moveOne`, `damageWizard`, `healWizard` to `killWizard`), `rng.ts`, `hooks.ts`, `moves.ts`, `modifiers.ts`, `statuses.ts`, `viewPatch.ts` | about 1,000 | 30 minutes |
+| `board` | `board.ts` by line range (edge keys, `onBoard`, portals and seams, `step`, `neighbors`), `hexes.ts` | about 400 | 45 minutes |
+| `creatures` | `creatures.ts` | about 1,500 | 7 minutes |
+| `grimoire` | `cards/grimoire.ts` (Swap Sectors, Trade Lairs, Abolish and Renew Portals, Drag, Wall of Water, Shrink, ...) | about 1,800 | 6 minutes |
 
-New tests: `mutants-rng-moves.test.ts` (die events, `rulesSeq`, `withoutDieEvents`, `shuffle`, `queueMove`, `addHook`)
-and `mutants-rules.test.ts` (why `checkStep` refuses a step, doors passed and relocked, Wall of Fire, damage, the
-scenario floor, kills, Fire Cloak, healing). What still survives in `rules.ts`: the exact log text of moves and
-damage, big-man pushing, the expansion hooks (`STEP_THROUGH`, `DAMAGE_IMMUNE`, `AFTER_DAMAGE`), Featherweight
-knockback, Pain Link and `destroyMagicStones`; those are open as `wiz-war-czh.19.1`. Equivalent mutants (the
-defensive guard in `dieEvent` for test fakes) stay in the count, so the floors sit under the scores. The `mutation`
-workflow fails when a module drops under its floor, and that is only a warning in promote's summary (the workflow is
-separate from `ci.yml`, so promote's nightly gate never sees it, and its 90-minute run never delays the nightly); raise a floor in the same change that adds tests.
+Line ranges keep `rules.ts` and `board.ts` to a size CI can run (the line-of-sight code is hit by nearly every test, so
+mutating it would take hours): move the ranges in `mutation.yml` and `stryker.config.json` when those functions move.
+Locally a run on the Mac is hot (the first, 770 mutants, took 90 minutes): dispatch the workflow instead
+(`gh workflow run mutation.yml --ref <branch>`, then `gh run download <id> -n mutation-report-<set>`) or run one small
+module, `npx stryker run --mutate packages/engine/src/rng.ts --concurrency 2`.
+
+Score is killed or timed out over valid mutants (no-coverage mutants count against it). The first run (wiz-war-czh.19,
+2026-12-16) and the run after the second round of tests (wiz-war-czh.19.1):
+
+| Module | First run | After czh.19 tests | After czh.19.1 | Floor (`tools/mutation-floors.json`) |
+|---|---|---|---|---|
+| `rules.ts` (ranges above) | 44.2 % | 57.0 % | 91.1 % | 87 % |
+| `rng.ts` | 78.8 % | 90.0 % | 98.6 % | 94 % |
+| `moves.ts` | 60.9 % | 84.8 % | 84.8 % | 80 % |
+| `hooks.ts` | 0 % | 73.7 % | 73.7 % | 68 % |
+| `modifiers.ts` | | | 66.7 % | 62 % |
+| `statuses.ts` | | | 94.4 % | 90 % |
+| `viewPatch.ts` | 0 % (no engine test reached it) | | 94.7 % | 90 % |
+| `board.ts` (ranges) | | | 87.2 % | 83 % |
+| `hexes.ts` | | | 83.6 % (69.1 % before the tests) | 79 % |
+| `creatures.ts` | | | 69.7 % (42.5 % before) | 65 % |
+| `cards/grimoire.ts` | | | 63.6 % (49.8 % before) | 59 % |
+
+Tests added: `mutants-rng-moves`, `mutants-rules`, `mutants-damage` (modifiers, Featherweight, Pain Link, stones, Fire
+Cloak, lifesteal, killing), `mutants-movement` (forms, doors, big-man pushes, expansion hooks), `mutants-board-patch`
+(edge keys, `step` and seams, the exact patch ops), `mutants-grimoire-board` and `mutants-grimoire-cards` (the seam,
+sector and lair cards, Power Run, Drag, Wall of Water, Remove Lock, Shrink), `mutants-creatures` (damage, summoning,
+steps, activation, errors, labels) and `mutants-hexes`. Log events are asserted by their message key and params, never
+their English. Equivalent mutants are ignored in the source with `// Stryker disable next-line ...: why`
+(three in `rules.ts`, two in `rng.ts`); the others stay in the count, so each floor sits about four points under its
+score. What still survives is mostly the Grimoire's other cards (Wave's creature branch, Teleport Foe, Wall of Shadow,
+Reflect, Dagger, Heal), creature `castVia`, the printed attack lists and hex arithmetic: the follow-up is
+`wiz-war-czh.19.2`.
+
+The `mutation` workflow fails when a module drops under its floor, and that is only a warning in promote's summary (the
+workflow is separate from `ci.yml`, so promote's nightly gate never sees it, and its runs never delay the nightly).
+Raise a floor in the same change that adds tests. No engine bug was found by the properties or by either mutation round
+(no `RULES_VERSION` change); a mutant that survives because the code is wrong is a P1 bug, fixed with a regression
+test.
 
 ## Process
 
@@ -294,7 +319,7 @@ a small player base, Owyn mostly on an iPhone).
 | G16 | Bundle budgets near their limits | 2D first screen 149.5/152 KB, Workshop 13.5/14 (raised for spec 016), sandbox worker 82.8/85 KB (expansions load on demand: wiz-war-pjh.5): the next feature fails the build, and the fix is rushed | High | Low | `wiz-war-czh.17`: 90% warning and trend done; headroom itself is open |
 | G17 | No visual regression | the redesign changes every screen; screenshots are review-only | Medium | Medium | `wiz-war-830.7.5.7` (in progress) |
 | G18 | No load or soak before promote | `npm run load-test:staging` (15 min hold, AI matches across the base game and both expansions plus human pairs) runs from promote on risky changes (`load_test`, [deploy-selfhosted.md](deploy-selfhosted.md#load-testing)) and fails on errors, restarts, an actions count under 80% of the baseline, or a server-side regression (action/message p95, event loop, AI decision, RSS, CPU) against `docs/perf/load-baseline.json`; the runner's round trip is informational (wiz-war-zeqe) | Low | Medium | `wiz-war-czh.18`: done |
-| G19 | Engine correctness rests on example tests and fuzz, no mutation or property checks. **Mitigated** (czh.19): fast-check [properties](#property-tests) in the unit lane and a nightly [mutation score](#mutation-testing) with floors | coverage ≥ 90 % proves lines ran, not that assertions would catch a wrong rule; the mutation run covers only the key modules and the score of `rules.ts` is still 57 % | Medium | Medium | `wiz-war-czh.19` (done) |
+| G19 | Engine correctness rests on example tests and fuzz, no mutation or property checks. **Mitigated** (czh.19): fast-check [properties](#property-tests) in the unit lane and a nightly [mutation score](#mutation-testing) with floors | coverage ≥ 90 % proves lines ran, not that assertions would catch a wrong rule; the mutation run covers only the key modules and the scores are 63 to 99 % per module and only the listed modules are mutated | Medium | Medium | `wiz-war-czh.19` (done) |
 | G20 | Docs drift | deploy-selfhosted.md said "Image scanned in CI" and that stored matches carry the engine version: both false (corrected in this review); `tools/docs-drift.mjs` (the `plan` job) now checks CI jobs, shards, suites, bundle, model and audio budgets, alerts, secrets, promote inputs and server env vars against the code ([ci.md](ci.md#docs-drift)); its first run found stale shard, suite, bundle budget, alert and secrets claims (fixed) | Low | Low | `wiz-war-czh.20` (closed) |
 | G21 | Secrets | push protection and secret scanning on; SOPS for cluster secrets; the ntfy topic URL is the only access control for alerts; inventory, rotation steps and a monthly expiry check in [secrets.md](secrets.md) | Low | High | `wiz-war-czh.21` (closed) |
 | G22 | No promote readiness summary | Owyn reconstructs readiness by hand from several runs (main, nightly, migrations, open P0/P1 bugs) | High | Low | `wiz-war-czh.22`: done, promote's readiness summary (migration risk and open bugs still by hand) |
