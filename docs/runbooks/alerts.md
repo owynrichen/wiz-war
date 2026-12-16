@@ -129,6 +129,25 @@ A Longhorn volume has fewer healthy replicas than configured (`LonghornVolumeDeg
 Check `kubectl -n longhorn-system get volumes.longhorn.io,nodes.longhorn.io` and the Longhorn UI; usually a node is
 down or out of disk. Faulted: the PVC's data is at risk; see [backup-restore.md](backup-restore.md).
 
+## WizwarPrometheusStorageFailing
+
+Our own Prometheus (`observability/prometheus-0`) cannot write to its volume (`WizwarPrometheusStorageFailing`: WAL, compaction
+or checkpoint failures, critical) or has stored nothing for 15 minutes (`WizwarPrometheusStorageNotAppending`), or the
+prod game is being played but no `wizwar_client_*` samples exist for 3 hours (`WizwarClientMetricsMissing`, warning).
+On 2026-12-15 the filesystem under `prometheus-0` returned EIO on every write while Longhorn showed the volume
+attached and healthy (bead `wiz-war-op6w`); client metrics from about 23:46 UTC were lost.
+
+**EIO on prometheus: restart the pod and check Longhorn.**
+
+1. `kubectl -n observability logs prometheus-0 | tail` (look for `input/output error`).
+2. `kubectl -n observability delete pod prometheus-0`: the remount fixes it; the StatefulSet recreates the pod. Confirm
+   `kubectl -n observability exec prometheus-0 -- touch /prometheus/.w` succeeds.
+3. Find why: `kubectl -n longhorn-system get volumes.longhorn.io,replicas.longhorn.io` and the instance-manager logs
+   (`kubectl -n longhorn-system logs <instance-manager pod> | grep <pvc-id>`; `r/w timeout`, `Setting replica ... to ERR`
+   mean a replica stalled and the engine re-opened). Longhorn events expire after an hour, so read logs early.
+4. If only `WizwarClientMetricsMissing` fires, check the collector (`kubectl -n observability logs deploy/otel-collector`)
+   and that clients are sending telemetry before blaming storage.
+
 ## WizwarClientErrorSpike
 
 More than 10 browser error reports in 15 minutes (`wizwar_client_errors_total`, by `wizwar_client_error_kind`).

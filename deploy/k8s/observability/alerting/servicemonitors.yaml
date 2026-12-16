@@ -99,3 +99,34 @@ spec:
   endpoints:
     - port: manager
       interval: 60s
+---
+# Our own Prometheus (observability): its health metrics, and a federated copy of the one client series the
+# no-client-samples alert needs (docs/runbooks/alerts.md#wizwarprometheusstoragefailing)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: wizwar-prometheus
+  labels:
+    release: prometheus-stack
+spec:
+  namespaceSelector:
+    matchNames: [observability]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: prometheus
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+      relabelings:
+        - targetLabel: wizwar_prometheus
+          replacement: observability
+    - port: http
+      path: /federate
+      interval: 60s
+      honorLabels: true
+      params:
+        match[]: ['wizwar_client_frame_duration_seconds_count']
+      relabelings:
+        - targetLabel: wizwar_prometheus
+          replacement: observability
