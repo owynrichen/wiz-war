@@ -5,7 +5,23 @@ import globals from 'globals';
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/**', '**/dist/**', 'coverage/**', 'var/**', 'data/**', 'assets/**', 'art-source/**', 'specs/**', 'docs/**', '.specify/**', '.beads/**', '.claude/**', '.opencode/**', '.stryker-tmp/**', 'reports/**'],
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      'coverage/**',
+      'var/**',
+      'data/**',
+      'assets/**',
+      'art-source/**',
+      'specs/**',
+      'docs/**',
+      '.specify/**',
+      '.beads/**',
+      '.claude/**',
+      '.opencode/**',
+      '.stryker-tmp/**',
+      'reports/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
