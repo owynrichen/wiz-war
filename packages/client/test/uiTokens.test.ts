@@ -22,7 +22,7 @@ const SCENE: Record<string, number> = {
   'FocusLight.tsx': 1,
   'Board3D.tsx': 45, // +3: the creature stand-in's body, horns and acting ring (Bestial Forces); +1 the Genie's attack flash; +1 the Wall of Shadow stand-in
   'Cues3D.tsx': 3,
-  'cardRender.ts': 49, // +5: the Custom and Variant badges and the variant frame (specs/012-card-creator); +3: the Malefic Curses schools' colours; +1: Mythology's colour; +1: Grimoire's
+  'cardRender.ts': 51, // +5: the Custom and Variant badges and the variant frame (specs/012-card-creator); +3: the Malefic Curses schools' colours; +1: Mythology's colour; +1: Grimoire's; +2: Totem's and Draconic's
   'FeedbackFx.tsx': 13,
   'Fx2D.tsx': 8,
   // the Classic Grimoire's 2D effect signs and seam marker motion: effect colours and timings (wiz-war-420k.18)
@@ -40,7 +40,7 @@ const SCENE: Record<string, number> = {
   'seamPortals.ts': 3, // the Classic Grimoire's seam portal colours (blue, gold, closed)
   'SectorSpin3D.tsx': 1,
   'SpellFx.tsx': 70, // +4: the Classic Grimoire effects' veil, mirror and face (wiz-war-420k.18)
-  'spellFxData.ts': 97, // +3: the Malefic Curses schools' effect colours; +1: Mythology's; +1: Grimoire's, and the Shadowstone's glow; +7: Grimoire's effect colours (wiz-war-420k.18)
+  'spellFxData.ts': 99, // +3: the Malefic Curses schools' effect colours; +1: Mythology's; +1: Grimoire's, and the Shadowstone's glow; +7: Grimoire's effect colours (wiz-war-420k.18); +2: Totem's and Draconic's
   'Spells3D.tsx': 17,
   'TableDressing.tsx': 1,
   'TablePiles.tsx': 6,

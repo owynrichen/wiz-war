@@ -134,6 +134,8 @@ for (const c of JSON.parse(readFileSync(join(REPO_ROOT, 'data/cards/expansions/g
   if (c.type === 'item') MODELS.push(`item-${c.id}`);
 }
 MODELS.push('edge-shadow');
+// the Totem spirits (wiz-war-pjh.1.23, tools/blender/bf_rig.py): board objects named by their engine kind, with an idle loop
+MODELS.push(...['bear', 'cat', 'owl', 'raven', 'serpent', 'wolf'].map((a) => `spirit-of-the-${a}`));
 for (const m of [...new Set(MODELS)]) add({ id: m, kind: 'model', image: null, model: null, source: 'procedural', status: 'placeholder', approval: null });
 
 // Special effects assets (specs/003-special-effects, docs/3d-style-guide.md "Effects"): painted flipbook sheets

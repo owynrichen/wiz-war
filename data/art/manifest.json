@@ -3720,6 +3720,96 @@
       "rev": "685629974b"
     },
     {
+      "id": "spirit-of-the-bear",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/spirit-of-the-bear.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Totem spirit model and idle approved with the Totem animations (wiz-war-pjh.1.23); wired as the board object 2026-12-15."
+      },
+      "rev": "ce15d5c41d"
+    },
+    {
+      "id": "spirit-of-the-cat",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/spirit-of-the-cat.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Totem spirit model and idle approved with the Totem animations (wiz-war-pjh.1.23); wired as the board object 2026-12-15."
+      },
+      "rev": "6c54d1402f"
+    },
+    {
+      "id": "spirit-of-the-owl",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/spirit-of-the-owl.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Totem spirit model and idle approved with the Totem animations (wiz-war-pjh.1.23); wired as the board object 2026-12-15."
+      },
+      "rev": "60f4dbf7a2"
+    },
+    {
+      "id": "spirit-of-the-raven",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/spirit-of-the-raven.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Totem spirit model and idle approved with the Totem animations (wiz-war-pjh.1.23); wired as the board object 2026-12-15."
+      },
+      "rev": "dee1db0568"
+    },
+    {
+      "id": "spirit-of-the-serpent",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/spirit-of-the-serpent.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Totem spirit model and idle approved with the Totem animations (wiz-war-pjh.1.23); wired as the board object 2026-12-15."
+      },
+      "rev": "875e06e64a"
+    },
+    {
+      "id": "spirit-of-the-wolf",
+      "kind": "model",
+      "image": null,
+      "model": "assets/models/spirit-of-the-wolf.glb",
+      "source": "original",
+      "status": "approved",
+      "approval": {
+        "by": "Owyn Richen",
+        "date": "2026-12-13",
+        "checklist": "docs/3d-style-guide.md",
+        "notes": "Totem spirit model and idle approved with the Totem animations (wiz-war-pjh.1.23); wired as the board object 2026-12-15."
+      },
+      "rev": "37b02eafaf"
+    },
+    {
       "id": "fx-fire-burst",
       "kind": "fx",
       "image": "assets/fx/fx-fire-burst.webp",
@@ -6717,6 +6807,174 @@
         "notes": "Generic caster illustration for Workshop cards (wiz-war-1ve4.1)."
       },
       "rev": "1a6239bc67"
+    },
+    {
+      "id": "spirit-of-the-bear",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "spirit-of-the-cat",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "spirit-of-the-owl",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "spirit-of-the-raven",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "spirit-of-the-serpent",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "spirit-of-the-wolf",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "feral-strike",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "primal-scream",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "spiritual-infusion",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "summon-totem-spirit",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "wrath-of-the-ancestors",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "dragon-scales",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "fearsome-bite",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "flame-breath",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "magic-resistance",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "raking-talons",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "regeneration",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "summon-drake",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "tail-slap",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "treasure-lust",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
+    },
+    {
+      "id": "winged-strike",
+      "kind": "illustration",
+      "image": null,
+      "source": "procedural",
+      "status": "placeholder",
+      "approval": null
     },
     {
       "id": "frame",

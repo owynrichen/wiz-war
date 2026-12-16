@@ -13347,6 +13347,1528 @@
    "effect": "drain",
    "pick": "v2-469275382916",
    "imported": "v2-469275382916"
+  },
+  "Spirit of the Bear": {
+   "ids": [
+    "totem-spirit-of-the-bear"
+   ],
+   "name": "Spirit of the Bear",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#c0392b",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "cast-target"
+   },
+   "props": [
+    [
+     "bf-rigged.blend",
+     "spirit-bear",
+     0.45,
+     0.45,
+     -20,
+     1.6
+    ]
+   ],
+   "setting": "forest",
+   "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in red calls up a great glowing amber bear spirit, translucent, rearing on its stake, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: an ancient misty pine forest with a ring of carved totem poles.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 8,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "forest",
+     "rings": [
+      {
+       "at": [
+        0.45,
+        0.45,
+        0.05
+       ],
+       "radius": 0.3,
+       "colour": "#ffb347",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in red calls up a great glowing amber bear spirit, translucent, rearing on its stake, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: an ancient misty pine forest with a ring of carved totem poles."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -30,
+      "el": 14,
+      "dist": 1.6,
+      "lens": 26,
+      "roll": 4,
+      "focus": "center"
+     },
+     "setting": "plains",
+     "rings": [
+      {
+       "at": [
+        0.45,
+        0.45,
+        0.05
+       ],
+       "radius": 0.3,
+       "colour": "#ffb347",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in red calls up a great glowing amber bear spirit, translucent, rearing on its stake, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: wide golden grass plains under a huge stormy sky."
+    }
+   ]
+  },
+  "Spirit of the Cat": {
+   "ids": [
+    "totem-spirit-of-the-cat"
+   ],
+   "name": "Spirit of the Cat",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#2e86c1",
+    "look": {
+     "body": "male",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "book"
+    },
+    "clip": "cast-target"
+   },
+   "props": [
+    [
+     "bf-rigged.blend",
+     "spirit-cat",
+     0.45,
+     0.45,
+     -20,
+     1.6
+    ]
+   ],
+   "setting": "ruins",
+   "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue calls up a sleek glowing violet cat spirit, translucent, curling its tail, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 8,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "ruins",
+     "rings": [
+      {
+       "at": [
+        0.45,
+        0.45,
+        0.05
+       ],
+       "radius": 0.3,
+       "colour": "#d69cff",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue calls up a sleek glowing violet cat spirit, translucent, curling its tail, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -30,
+      "el": 14,
+      "dist": 1.6,
+      "lens": 26,
+      "roll": 4,
+      "focus": "center"
+     },
+     "setting": "forest",
+     "rings": [
+      {
+       "at": [
+        0.45,
+        0.45,
+        0.05
+       ],
+       "radius": 0.3,
+       "colour": "#d69cff",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in blue calls up a sleek glowing violet cat spirit, translucent, curling its tail, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: an ancient misty pine forest with a ring of carved totem poles."
+    }
+   ]
+  },
+  "Spirit of the Owl": {
+   "ids": [
+    "totem-spirit-of-the-owl"
+   ],
+   "name": "Spirit of the Owl",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#27ae60",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "long",
+     "prop": "lantern"
+    },
+    "clip": "cast-target"
+   },
+   "props": [
+    [
+     "bf-rigged.blend",
+     "spirit-owl",
+     0.45,
+     0.45,
+     -20,
+     1.6
+    ]
+   ],
+   "setting": "snowfield",
+   "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and long robes in green calls up a wise glowing golden owl spirit, translucent, ear tufts raised, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: a snowy pine forest at blue dusk.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 8,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "snowfield",
+     "rings": [
+      {
+       "at": [
+        0.45,
+        0.45,
+        0.05
+       ],
+       "radius": 0.3,
+       "colour": "#ffe082",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and long robes in green calls up a wise glowing golden owl spirit, translucent, ear tufts raised, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: a snowy pine forest at blue dusk."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -30,
+      "el": 14,
+      "dist": 1.6,
+      "lens": 26,
+      "roll": 4,
+      "focus": "center"
+     },
+     "setting": "forest",
+     "rings": [
+      {
+       "at": [
+        0.45,
+        0.45,
+        0.05
+       ],
+       "radius": 0.3,
+       "colour": "#ffe082",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and long robes in green calls up a wise glowing golden owl spirit, translucent, ear tufts raised, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: an ancient misty pine forest with a ring of carved totem poles."
+    }
+   ]
+  },
+  "Spirit of the Raven": {
+   "ids": [
+    "totem-spirit-of-the-raven"
+   ],
+   "name": "Spirit of the Raven",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#d68910",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "cast-target"
+   },
+   "props": [
+    [
+     "bf-rigged.blend",
+     "spirit-raven",
+     0.45,
+     0.45,
+     -20,
+     1.6
+    ]
+   ],
+   "setting": "peaks",
+   "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in orange calls up a glowing blue raven spirit, translucent, wings half spread, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: jagged snowy mountain peaks above the clouds.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 8,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "peaks",
+     "rings": [
+      {
+       "at": [
+        0.45,
+        0.45,
+        0.05
+       ],
+       "radius": 0.3,
+       "colour": "#8fa8ff",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in orange calls up a glowing blue raven spirit, translucent, wings half spread, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: jagged snowy mountain peaks above the clouds."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -30,
+      "el": 14,
+      "dist": 1.6,
+      "lens": 26,
+      "roll": 4,
+      "focus": "center"
+     },
+     "setting": "forest",
+     "rings": [
+      {
+       "at": [
+        0.45,
+        0.45,
+        0.05
+       ],
+       "radius": 0.3,
+       "colour": "#8fa8ff",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in orange calls up a glowing blue raven spirit, translucent, wings half spread, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: an ancient misty pine forest with a ring of carved totem poles."
+    }
+   ]
+  },
+  "Spirit of the Serpent": {
+   "ids": [
+    "totem-spirit-of-the-serpent"
+   ],
+   "name": "Spirit of the Serpent",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#8e44ad",
+    "look": {
+     "body": "female",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "book"
+    },
+    "clip": "cast-target"
+   },
+   "props": [
+    [
+     "bf-rigged.blend",
+     "spirit-serpent",
+     0.45,
+     0.45,
+     -20,
+     1.6
+    ]
+   ],
+   "setting": "canyon",
+   "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple calls up a glowing green serpent spirit, translucent, coiled and swaying, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: a red rock canyon with a river far below.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 8,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "canyon",
+     "rings": [
+      {
+       "at": [
+        0.45,
+        0.45,
+        0.05
+       ],
+       "radius": 0.3,
+       "colour": "#7dffb0",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple calls up a glowing green serpent spirit, translucent, coiled and swaying, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: a red rock canyon with a river far below."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -30,
+      "el": 14,
+      "dist": 1.6,
+      "lens": 26,
+      "roll": 4,
+      "focus": "center"
+     },
+     "setting": "forest",
+     "rings": [
+      {
+       "at": [
+        0.45,
+        0.45,
+        0.05
+       ],
+       "radius": 0.3,
+       "colour": "#7dffb0",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in purple calls up a glowing green serpent spirit, translucent, coiled and swaying, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: an ancient misty pine forest with a ring of carved totem poles."
+    }
+   ]
+  },
+  "Spirit of the Wolf": {
+   "ids": [
+    "totem-spirit-of-the-wolf"
+   ],
+   "name": "Spirit of the Wolf",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#16a085",
+    "look": {
+     "body": "male",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "flame"
+    },
+    "clip": "cast-target"
+   },
+   "props": [
+    [
+     "bf-rigged.blend",
+     "spirit-wolf",
+     0.45,
+     0.45,
+     -20,
+     1.6
+    ]
+   ],
+   "setting": "snowfield",
+   "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal calls up a glowing ice-blue wolf spirit, translucent, howling at the sky, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: a snowy pine forest at blue dusk.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 8,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "snowfield",
+     "rings": [
+      {
+       "at": [
+        0.45,
+        0.45,
+        0.05
+       ],
+       "radius": 0.3,
+       "colour": "#bfe8ff",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal calls up a glowing ice-blue wolf spirit, translucent, howling at the sky, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: a snowy pine forest at blue dusk."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -30,
+      "el": 14,
+      "dist": 1.6,
+      "lens": 26,
+      "roll": 4,
+      "focus": "center"
+     },
+     "setting": "forest",
+     "rings": [
+      {
+       "at": [
+        0.45,
+        0.45,
+        0.05
+       ],
+       "radius": 0.3,
+       "colour": "#bfe8ff",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in teal calls up a glowing ice-blue wolf spirit, translucent, howling at the sky, rising from a carved wooden totem stake banded in the wizard's colour, its spirit light washing over the ground. Setting: an ancient misty pine forest with a ring of carved totem poles."
+    }
+   ]
+  },
+  "Feral Strike": {
+   "ids": [
+    "totem-feral-strike"
+   ],
+   "name": "Feral Strike",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#d68910",
+    "look": {
+     "body": "male",
+     "hat": "floppy",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "punch"
+   },
+   "target": {
+    "colour": "#2e86c1",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "long",
+     "prop": "book"
+    },
+    "clip": "hit"
+   },
+   "props": [],
+   "setting": "forest",
+   "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and robes and a cloak in orange lunges with the glowing ghostly claws of a bear spirit wrapped around his arm, raking at a red-haired chibi wizard in a tall crumpled pointed hat and long robes in blue, who reels back as amber claw marks of light slash the air. Setting: an ancient misty pine forest with a ring of carved totem poles.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -25,
+      "el": 14,
+      "dist": 1.4,
+      "lens": 26,
+      "roll": -5,
+      "focus": "center"
+     },
+     "setting": "forest",
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and robes and a cloak in orange lunges with the glowing ghostly claws of a bear spirit wrapped around his arm, raking at a red-haired chibi wizard in a tall crumpled pointed hat and long robes in blue, who reels back as amber claw marks of light slash the air. Setting: an ancient misty pine forest with a ring of carved totem poles."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": 55,
+      "el": 16,
+      "dist": 1.6,
+      "lens": 24,
+      "roll": 14,
+      "focus": "center"
+     },
+     "setting": "longhouse",
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and robes and a cloak in orange lunges with the glowing ghostly claws of a bear spirit wrapped around his arm, raking at a red-haired chibi wizard in a tall crumpled pointed hat and long robes in blue, who reels back as amber claw marks of light slash the air. Setting: a smoky firelit longhouse hung with furs and carved masks. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ]
+  },
+  "Primal Scream": {
+   "ids": [
+    "totem-primal-scream"
+   ],
+   "name": "Primal Scream",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#c0392b",
+    "look": {
+     "body": "female",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "lantern"
+    },
+    "clip": "victory"
+   },
+   "props": [
+    [
+     "bf-rigged.blend",
+     "spirit-wolf",
+     0.6,
+     0.6,
+     -30,
+     1.3
+    ],
+    [
+     "bf-rigged.blend",
+     "spirit-bear",
+     -0.6,
+     0.7,
+     20,
+     1.3
+    ]
+   ],
+   "setting": "plains",
+   "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in red throws back her head and lets out a primal scream; the totem spirits on their stakes around her howl and roar with her, a shockwave of sound rippling outward and every wizard nearby clutching their ears. Setting: wide golden grass plains under a huge stormy sky.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 10,
+      "el": 6,
+      "dist": 1.4,
+      "lens": 22,
+      "roll": -4,
+      "focus": "caster"
+     },
+     "setting": "plains",
+     "rings": [
+      {
+       "at": [
+        0,
+        0,
+        0.06
+       ],
+       "radius": 0.6,
+       "colour": "#ffb27a",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in red throws back her head and lets out a primal scream; the totem spirits on their stakes around her howl and roar with her, a shockwave of sound rippling outward and every wizard nearby clutching their ears. Setting: wide golden grass plains under a huge stormy sky."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "wide",
+      "az": 25,
+      "el": 20,
+      "dist": 2.4,
+      "lens": 24,
+      "roll": 3,
+      "focus": "caster"
+     },
+     "setting": "forest",
+     "rings": [
+      {
+       "at": [
+        0,
+        0,
+        0.06
+       ],
+       "radius": 0.6,
+       "colour": "#ffb27a",
+       "turn": 0,
+       "flat": true
+      }
+     ],
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in red throws back her head and lets out a primal scream; the totem spirits on their stakes around her howl and roar with her, a shockwave of sound rippling outward and every wizard nearby clutching their ears. Setting: an ancient misty pine forest with a ring of carved totem poles."
+    }
+   ]
+  },
+  "Spiritual Infusion": {
+   "ids": [
+    "totem-spiritual-infusion"
+   ],
+   "name": "Spiritual Infusion",
+   "layout": "item",
+   "camera": "overhead",
+   "caster": {
+    "colour": "#16a085",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "long",
+     "prop": "book"
+    },
+    "clip": "maintain"
+   },
+   "props": [
+    [
+     "bf-rigged.blend",
+     "spirit-owl",
+     0.6,
+     0.5,
+     -20,
+     1.3
+    ],
+    [
+     "bf-rigged.blend",
+     "spirit-raven",
+     -0.5,
+     0.6,
+     20,
+     1.3
+    ]
+   ],
+   "setting": "forest",
+   "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and long robes in teal sits between glowing totem spirits on their stakes, streams of their spirit light flowing into him as he glows with power. Setting: an ancient misty pine forest with a ring of carved totem poles.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 8,
+      "dist": 1.4,
+      "lens": 24,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "forest",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and long robes in teal sits between glowing totem spirits on their stakes, streams of their spirit light flowing into him as he glows with power. Setting: an ancient misty pine forest with a ring of carved totem poles."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "high",
+      "az": 30,
+      "el": 35,
+      "dist": 1.8,
+      "lens": 26,
+      "roll": 4,
+      "focus": "center"
+     },
+     "setting": "longhouse",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and long robes in teal sits between glowing totem spirits on their stakes, streams of their spirit light flowing into him as he glows with power. Setting: a smoky firelit longhouse hung with furs and carved masks."
+    }
+   ]
+  },
+  "Summon Totem Spirit": {
+   "ids": [
+    "totem-summon-totem-spirit"
+   ],
+   "name": "Summon Totem Spirit",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#8e44ad",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "cast"
+   },
+   "props": [
+    [
+     "bf-rigged.blend",
+     "creature-totem-spirit",
+     0.5,
+     0.45,
+     -20,
+     1.0,
+     "summon-in",
+     22
+    ]
+   ],
+   "setting": "forest",
+   "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in purple summons a great walking carved totem pole spirit, its stacked bear, owl and raven faces painted red, teal and white, thunderbird wings spreading as it strides out of the ground. Setting: an ancient misty pine forest with a ring of carved totem poles.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 6,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "forest",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in purple summons a great walking carved totem pole spirit, its stacked bear, owl and raven faces painted red, teal and white, thunderbird wings spreading as it strides out of the ground. Setting: an ancient misty pine forest with a ring of carved totem poles."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "worms-eye",
+      "az": 20,
+      "el": -4,
+      "dist": 1.2,
+      "lens": 20,
+      "roll": 6,
+      "focus": "center"
+     },
+     "setting": "plains",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in purple summons a great walking carved totem pole spirit, its stacked bear, owl and raven faces painted red, teal and white, thunderbird wings spreading as it strides out of the ground. Setting: wide golden grass plains under a huge stormy sky. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ]
+  },
+  "Wrath of the Ancestors": {
+   "ids": [
+    "totem-wrath-of-the-ancestors"
+   ],
+   "name": "Wrath of the Ancestors",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#27ae60",
+    "look": {
+     "body": "male",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "staff"
+    },
+    "clip": "counterspell"
+   },
+   "target": {
+    "colour": "#c0392b",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "lantern"
+    },
+    "clip": "hit"
+   },
+   "props": [
+    [
+     "treasure.blend",
+     "treasure",
+     0.25,
+     0.85,
+     0,
+     0.8
+    ]
+   ],
+   "setting": "longhouse",
+   "prompt": "As a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in red grabs a treasure chest, the giant ghostly faces of the ancestors rise out of the totem poles behind a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in green and strike her with a blast of glowing spirit fire. Setting: a smoky firelit longhouse hung with furs and carved masks.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -25,
+      "el": 14,
+      "dist": 1.4,
+      "lens": 26,
+      "roll": -5,
+      "focus": "target"
+     },
+     "setting": "longhouse",
+     "prompt": "As a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in red grabs a treasure chest, the giant ghostly faces of the ancestors rise out of the totem poles behind a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in green and strike her with a blast of glowing spirit fire. Setting: a smoky firelit longhouse hung with furs and carved masks."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "reverse",
+      "az": 160,
+      "el": 14,
+      "dist": 1.5,
+      "lens": 26,
+      "roll": 5,
+      "focus": "caster"
+     },
+     "setting": "forest",
+     "prompt": "As a red-haired chibi wizard in a tall crumpled pointed hat and robes and a cloak in red grabs a treasure chest, the giant ghostly faces of the ancestors rise out of the totem poles behind a white-bearded chibi wizard in a wide mushroom-shaped hat and a belted tunic in green and strike her with a blast of glowing spirit fire. Setting: an ancient misty pine forest with a ring of carved totem poles."
+    }
+   ]
+  },
+  "Dragon Scales": {
+   "ids": [
+    "draconic-dragon-scales"
+   ],
+   "name": "Dragon Scales",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#c0392b",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "belted",
+     "prop": "staff"
+    },
+    "clip": "block"
+   },
+   "props": [],
+   "setting": "volcano",
+   "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in red's skin hardens into thick overlapping red-gold dragon scales spreading over his arms and face, a sword and arrows glancing off him in sparks. Setting: the black rocky slopes of a smouldering volcano under an ash-red sky.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 8,
+      "dist": 1.2,
+      "lens": 24,
+      "roll": -4,
+      "focus": "caster"
+     },
+     "setting": "volcano",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in red's skin hardens into thick overlapping red-gold dragon scales spreading over his arms and face, a sword and arrows glancing off him in sparks. Setting: the black rocky slopes of a smouldering volcano under an ash-red sky."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "close-up",
+      "az": -25,
+      "el": 12,
+      "dist": 1.2,
+      "lens": 32,
+      "roll": 3,
+      "focus": "caster"
+     },
+     "setting": "lair",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in red's skin hardens into thick overlapping red-gold dragon scales spreading over his arms and face, a sword and arrows glancing off him in sparks. Setting: a dragon's cave lair heaped with gold coins and treasure, lit by lava glow."
+    }
+   ]
+  },
+  "Fearsome Bite": {
+   "ids": [
+    "draconic-fearsome-bite"
+   ],
+   "name": "Fearsome Bite",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#d68910",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "book"
+    },
+    "clip": "cast-target"
+   },
+   "target": {
+    "colour": "#2e86c1",
+    "look": {
+     "body": "male",
+     "hat": "mushroom",
+     "robe": "cloak",
+     "prop": "lantern"
+    },
+    "clip": "hit"
+   },
+   "props": [],
+   "setting": "lair",
+   "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange conjures the huge ghostly head of a dragon that lunges forward and snaps its glowing jaws shut on a white-bearded chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue, who cowers. Setting: a dragon's cave lair heaped with gold coins and treasure, lit by lava glow.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -25,
+      "el": 14,
+      "dist": 1.4,
+      "lens": 26,
+      "roll": -5,
+      "focus": "center"
+     },
+     "setting": "lair",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange conjures the huge ghostly head of a dragon that lunges forward and snaps its glowing jaws shut on a white-bearded chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue, who cowers. Setting: a dragon's cave lair heaped with gold coins and treasure, lit by lava glow."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": -55,
+      "el": 16,
+      "dist": 1.6,
+      "lens": 24,
+      "roll": -12,
+      "focus": "center"
+     },
+     "setting": "peaks",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and long robes in orange conjures the huge ghostly head of a dragon that lunges forward and snaps its glowing jaws shut on a white-bearded chibi wizard in a wide mushroom-shaped hat and robes and a cloak in blue, who cowers. Setting: jagged snowy mountain peaks above the clouds. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ]
+  },
+  "Flame Breath": {
+   "ids": [
+    "draconic-flame-breath"
+   ],
+   "name": "Flame Breath",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#c0392b",
+    "look": {
+     "body": "female",
+     "hat": "mushroom",
+     "robe": "cloak",
+     "prop": "flame"
+    },
+    "clip": "cast-target"
+   },
+   "target": {
+    "colour": "#27ae60",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "belted",
+     "prop": "staff"
+    },
+    "clip": "hit"
+   },
+   "props": [
+    [
+     "fx-fire.blend",
+     "fx-fireball",
+     0.1,
+     0.5,
+     0,
+     1.0
+    ]
+   ],
+   "setting": "volcano",
+   "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red breathes a roaring torrent of dragon fire from her mouth like a dragon, engulfing a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in green's square in flames. Setting: the black rocky slopes of a smouldering volcano under an ash-red sky.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "side",
+      "az": -80,
+      "el": 10,
+      "dist": 1.7,
+      "lens": 26,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "volcano",
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red breathes a roaring torrent of dragon fire from her mouth like a dragon, engulfing a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in green's square in flames. Setting: the black rocky slopes of a smouldering volcano under an ash-red sky."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "worms-eye",
+      "az": 30,
+      "el": -5,
+      "dist": 1.1,
+      "lens": 20,
+      "roll": 8,
+      "focus": "target"
+     },
+     "setting": "lair",
+     "prompt": "a red-haired chibi wizard in a wide mushroom-shaped hat and robes and a cloak in red breathes a roaring torrent of dragon fire from her mouth like a dragon, engulfing a white-bearded chibi wizard in a tall crumpled pointed hat and a belted tunic in green's square in flames. Setting: a dragon's cave lair heaped with gold coins and treasure, lit by lava glow. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ]
+  },
+  "Magic Resistance": {
+   "ids": [
+    "draconic-magic-resistance"
+   ],
+   "name": "Magic Resistance",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#34495e",
+    "look": {
+     "body": "male",
+     "hat": "floppy",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "block"
+   },
+   "target": {
+    "colour": "#9b59b6",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "long",
+     "prop": "book"
+    },
+    "clip": "cast-target"
+   },
+   "props": [],
+   "setting": "ruins",
+   "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and robes and a cloak in slate shrugs off a crackling violet spell from a red-haired chibi wizard in a tall crumpled pointed hat and long robes in violet: a shimmering dragon-scale aura flares around him and the spell splashes off it harmlessly. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "reverse",
+      "az": 160,
+      "el": 14,
+      "dist": 1.5,
+      "lens": 26,
+      "roll": 5,
+      "focus": "caster"
+     },
+     "setting": "ruins",
+     "rings": [
+      {
+       "at": [
+        0,
+        0,
+        0.35
+       ],
+       "radius": 0.32,
+       "colour": "#ffb43d",
+       "turn": 0,
+       "flat": false
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and robes and a cloak in slate shrugs off a crackling violet spell from a red-haired chibi wizard in a tall crumpled pointed hat and long robes in violet: a shimmering dragon-scale aura flares around him and the spell splashes off it harmlessly. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -25,
+      "el": 14,
+      "dist": 1.4,
+      "lens": 26,
+      "roll": -5,
+      "focus": "caster"
+     },
+     "setting": "peaks",
+     "rings": [
+      {
+       "at": [
+        0,
+        0,
+        0.35
+       ],
+       "radius": 0.32,
+       "colour": "#ffb43d",
+       "turn": 0,
+       "flat": false
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a floppy wide-brimmed hat and robes and a cloak in slate shrugs off a crackling violet spell from a red-haired chibi wizard in a tall crumpled pointed hat and long robes in violet: a shimmering dragon-scale aura flares around him and the spell splashes off it harmlessly. Setting: jagged snowy mountain peaks above the clouds."
+    }
+   ]
+  },
+  "Raking Talons": {
+   "ids": [
+    "draconic-raking-talons"
+   ],
+   "name": "Raking Talons",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#8e44ad",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "belted",
+     "prop": "staff"
+    },
+    "clip": "punch"
+   },
+   "target": {
+    "colour": "#d68910",
+    "look": {
+     "body": "male",
+     "hat": "floppy",
+     "robe": "long",
+     "prop": "lantern"
+    },
+    "clip": "hit"
+   },
+   "props": [],
+   "setting": "lair",
+   "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple's hands become huge curved dragon talons that rake across a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange in three glowing slashes. Setting: a dragon's cave lair heaped with gold coins and treasure, lit by lava glow.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "over-shoulder",
+      "az": -25,
+      "el": 14,
+      "dist": 1.4,
+      "lens": 26,
+      "roll": -5,
+      "focus": "center"
+     },
+     "setting": "lair",
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple's hands become huge curved dragon talons that rake across a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange in three glowing slashes. Setting: a dragon's cave lair heaped with gold coins and treasure, lit by lava glow."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": 55,
+      "el": 16,
+      "dist": 1.6,
+      "lens": 24,
+      "roll": 14,
+      "focus": "center"
+     },
+     "setting": "canyon",
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and a belted tunic in purple's hands become huge curved dragon talons that rake across a white-bearded chibi wizard in a floppy wide-brimmed hat and long robes in orange in three glowing slashes. Setting: a red rock canyon with a river far below. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ]
+  },
+  "Regeneration": {
+   "ids": [
+    "draconic-regeneration"
+   ],
+   "name": "Regeneration",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#27ae60",
+    "look": {
+     "body": "male",
+     "hat": "mushroom",
+     "robe": "long",
+     "prop": "book"
+    },
+    "clip": "heal"
+   },
+   "props": [],
+   "setting": "volcano",
+   "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and long robes in green glows with ancient dragon blood, ember-red light coursing through his veins as his wounds close over with shimmering scales. Setting: the black rocky slopes of a smouldering volcano under an ash-red sky.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 8,
+      "dist": 1.2,
+      "lens": 24,
+      "roll": -4,
+      "focus": "caster"
+     },
+     "setting": "volcano",
+     "rings": [
+      {
+       "at": [
+        0,
+        0,
+        0.35
+       ],
+       "radius": 0.3,
+       "colour": "#ff7a5a",
+       "turn": 0,
+       "flat": false
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and long robes in green glows with ancient dragon blood, ember-red light coursing through his veins as his wounds close over with shimmering scales. Setting: the black rocky slopes of a smouldering volcano under an ash-red sky."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "close-up",
+      "az": -25,
+      "el": 12,
+      "dist": 1.3,
+      "lens": 32,
+      "roll": 3,
+      "focus": "caster"
+     },
+     "setting": "lair",
+     "rings": [
+      {
+       "at": [
+        0,
+        0,
+        0.35
+       ],
+       "radius": 0.3,
+       "colour": "#ff7a5a",
+       "turn": 0,
+       "flat": false
+      }
+     ],
+     "prompt": "a white-bearded chibi wizard in a wide mushroom-shaped hat and long robes in green glows with ancient dragon blood, ember-red light coursing through his veins as his wounds close over with shimmering scales. Setting: a dragon's cave lair heaped with gold coins and treasure, lit by lava glow."
+    }
+   ]
+  },
+  "Summon Drake": {
+   "ids": [
+    "draconic-summon-drake"
+   ],
+   "name": "Summon Drake",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#d68910",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "cast"
+   },
+   "props": [
+    [
+     "bf-rigged.blend",
+     "creature-drake",
+     0.5,
+     0.45,
+     -25,
+     1.1,
+     "summon-in",
+     14
+    ]
+   ],
+   "setting": "peaks",
+   "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in orange summons a fierce green drake that swoops down out of the sky on leathery red wings, landing in a crouch with smoke curling from its jaws. Setting: jagged snowy mountain peaks above the clouds.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 6,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "peaks",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in orange summons a fierce green drake that swoops down out of the sky on leathery red wings, landing in a crouch with smoke curling from its jaws. Setting: jagged snowy mountain peaks above the clouds."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "wide",
+      "az": -20,
+      "el": 20,
+      "dist": 2.2,
+      "lens": 24,
+      "roll": 3,
+      "focus": "center"
+     },
+     "setting": "volcano",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and robes and a cloak in orange summons a fierce green drake that swoops down out of the sky on leathery red wings, landing in a crouch with smoke curling from its jaws. Setting: the black rocky slopes of a smouldering volcano under an ash-red sky."
+    }
+   ]
+  },
+  "Tail Slap": {
+   "ids": [
+    "draconic-tail-slap"
+   ],
+   "name": "Tail Slap",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#16a085",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "cloak",
+     "prop": "staff"
+    },
+    "clip": "cast-target"
+   },
+   "target": {
+    "colour": "#c0392b",
+    "look": {
+     "body": "female",
+     "hat": "mushroom",
+     "robe": "belted",
+     "prop": "book"
+    },
+    "clip": "knockback"
+   },
+   "props": [],
+   "setting": "canyon",
+   "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal summons a huge spectral dragon tail that sweeps across the ground and slaps a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in red off her feet. Setting: a red rock canyon with a river far below.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "side",
+      "az": -80,
+      "el": 10,
+      "dist": 1.8,
+      "lens": 26,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "canyon",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal summons a huge spectral dragon tail that sweeps across the ground and slaps a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in red off her feet. Setting: a red rock canyon with a river far below."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "high",
+      "az": 30,
+      "el": 35,
+      "dist": 2.0,
+      "lens": 26,
+      "roll": 4,
+      "focus": "center"
+     },
+     "setting": "ruins",
+     "prompt": "a white-bearded chibi wizard in a tall crumpled pointed hat and robes and a cloak in teal summons a huge spectral dragon tail that sweeps across the ground and slaps a red-haired chibi wizard in a wide mushroom-shaped hat and a belted tunic in red off her feet. Setting: crumbling moonlit ruins with fallen pillars and creeping ivy."
+    }
+   ]
+  },
+  "Treasure Lust": {
+   "ids": [
+    "draconic-treasure-lust"
+   ],
+   "name": "Treasure Lust",
+   "layout": "solo",
+   "camera": "low",
+   "caster": {
+    "colour": "#f1c40f",
+    "look": {
+     "body": "female",
+     "hat": "pointed",
+     "robe": "long",
+     "prop": "lantern"
+    },
+    "clip": "walk"
+   },
+   "props": [
+    [
+     "treasure.blend",
+     "treasure",
+     0.4,
+     0.3,
+     10,
+     0.9
+    ]
+   ],
+   "setting": "lair",
+   "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and long robes in yellow's eyes glow dragon gold with greed as she stalks toward a heaped treasure chest, a ghostly dragon's shadow looming behind her on the wall. Setting: a dragon's cave lair heaped with gold coins and treasure, lit by lava glow.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "low-hero",
+      "az": 15,
+      "el": 8,
+      "dist": 1.3,
+      "lens": 22,
+      "roll": -4,
+      "focus": "center"
+     },
+     "setting": "lair",
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and long robes in yellow's eyes glow dragon gold with greed as she stalks toward a heaped treasure chest, a ghostly dragon's shadow looming behind her on the wall. Setting: a dragon's cave lair heaped with gold coins and treasure, lit by lava glow."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": -50,
+      "el": 16,
+      "dist": 1.6,
+      "lens": 24,
+      "roll": -12,
+      "focus": "center"
+     },
+     "setting": "lair",
+     "prompt": "a red-haired chibi wizard in a tall crumpled pointed hat and long robes in yellow's eyes glow dragon gold with greed as she stalks toward a heaped treasure chest, a ghostly dragon's shadow looming behind her on the wall. Setting: a dragon's cave lair heaped with gold coins and treasure, lit by lava glow. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ]
+  },
+  "Winged Strike": {
+   "ids": [
+    "draconic-winged-strike"
+   ],
+   "name": "Winged Strike",
+   "layout": "duel",
+   "camera": "over",
+   "caster": {
+    "colour": "#2e86c1",
+    "look": {
+     "body": "female",
+     "hat": "floppy",
+     "robe": "belted",
+     "prop": "staff"
+    },
+    "clip": "weapon-attack"
+   },
+   "target": {
+    "colour": "#d68910",
+    "look": {
+     "body": "male",
+     "hat": "pointed",
+     "robe": "long",
+     "prop": "book"
+    },
+    "clip": "hit"
+   },
+   "props": [],
+   "setting": "peaks",
+   "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and a belted tunic in blue swoops down on huge spectral dragon wings and slams into a white-bearded chibi wizard in a tall crumpled pointed hat and long robes in orange, knocking him flat in a gust of wind and motes of light. Setting: jagged snowy mountain peaks above the clouds.",
+   "variants": [
+    {
+     "id": "v1",
+     "camera": {
+      "shot": "worms-eye",
+      "az": 15,
+      "el": -4,
+      "dist": 1.2,
+      "lens": 20,
+      "roll": -6,
+      "focus": "center"
+     },
+     "setting": "peaks",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and a belted tunic in blue swoops down on huge spectral dragon wings and slams into a white-bearded chibi wizard in a tall crumpled pointed hat and long robes in orange, knocking him flat in a gust of wind and motes of light. Setting: jagged snowy mountain peaks above the clouds. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    },
+    {
+     "id": "v2",
+     "camera": {
+      "shot": "dutch",
+      "az": 55,
+      "el": 16,
+      "dist": 1.6,
+      "lens": 24,
+      "roll": 14,
+      "focus": "center"
+     },
+     "setting": "plains",
+     "prompt": "a red-haired chibi wizard in a floppy wide-brimmed hat and a belted tunic in blue swoops down on huge spectral dragon wings and slams into a white-bearded chibi wizard in a tall crumpled pointed hat and long robes in orange, knocking him flat in a gust of wind and motes of light. Setting: wide golden grass plains under a huge stormy sky. Make it feel like a frozen moment of fast action: painterly motion blur on everything moving, sweeping directional brushstrokes, dynamic perspective."
+    }
+   ]
   }
  }
 }
