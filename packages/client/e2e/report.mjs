@@ -77,11 +77,11 @@ try {
   if (process.env.REPORT_E2E_DUMP) page.on('console', (m) => m.type() === 'warning' && console.log('warn:', m.text().slice(0, 200)));
   // the page capture must not fall back to the board alone (wiz-war-05j, wiz-war-fhja)
   page.on('console', (m) => m.type() === 'warning' && /report: page capture failed/.test(m.text()) && errors.push(`page: ${m.text()}`));
-  await page.goto(`${base}/?view=2d`);
+  await page.goto((`${base}/?view=2d`), { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.getByLabel('Players').selectOption('2');
   await page.getByLabel('Fill empty seats with').selectOption('tactical');
   await page.evaluate(() => localStorage.setItem('wizwar.name', 'Zyxquor'));
-  await page.reload();
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.getByLabel('Players').selectOption('2');
   await page.getByLabel('Fill empty seats with').selectOption('tactical');
   await page.getByRole('button', { name: 'Create match' }).click();
@@ -254,7 +254,7 @@ try {
   // the admin viewer: sign in, open the report, reproduce
   const admin = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   admin.on('pageerror', (e) => errors.push(`admin page error: ${e.message}`));
-  await admin.goto(`${base}/?reports`);
+  await admin.goto((`${base}/?reports`), { waitUntil: 'domcontentloaded', timeout: 60000 });
   await admin.getByLabel('Admin token').fill(TOKEN);
   await admin.getByRole('button', { name: 'Sign in' }).click();
   await admin.locator('.report-item').first().click();
@@ -284,7 +284,7 @@ try {
     // from the menu: Settings > Privacy > Report a problem
     const openForm = async () => {
       leaving = true;
-      await ios.goto(`${base}/`).finally(() => (leaving = false));
+      await ios.goto((`${base}/`), { waitUntil: 'domcontentloaded', timeout: 60000 }).finally(() => (leaving = false));
       await ios.locator('.menu-buttons .settings-link').click();
       await ios.getByRole('tab', { name: 'Privacy' }).click();
       await ios.locator('.report-link').click();

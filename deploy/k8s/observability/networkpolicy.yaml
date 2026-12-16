@@ -123,6 +123,14 @@ spec:
         - podSelector:
             matchLabels:
               app.kubernetes.io/name: grafana
+        # the cluster's kube-prometheus-stack Prometheus scrapes our Prometheus' own metrics and federates the
+        # client series (alerting/servicemonitors.yaml) so it can alert when this one stops storing samples
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: default
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
       ports:
         - port: 9090
           protocol: TCP

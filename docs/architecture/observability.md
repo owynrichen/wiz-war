@@ -1,6 +1,6 @@
 # Observability and analytics
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-16
 
 ## What exists today
 
@@ -391,6 +391,12 @@ existing kube-prometheus-stack Prometheus and sent to its Alertmanager: see
 [deploy-selfhosted.md#alerting](deploy-selfhosted.md#alerting) and the runbook
 [../runbooks/alerts.md](../runbooks/alerts.md). The `wizwar.ai.pool.*` gauges and the windowed event-loop gauges
 exist for those alerts.
+
+The cluster Prometheus also scrapes our own Prometheus (`wizwar-prometheus` ServiceMonitor, plus a `/federate` of
+`wizwar_client_frame_duration_seconds_count`; the `prometheus` NetworkPolicy admits it from `default`) so it can alert
+when ours cannot store data: `PrometheusStorageFailing`, `PrometheusStorageNotAppending` and `WizwarClientMetricsMissing`
+([runbook](../runbooks/alerts.md#prometheusstoragefailing)). Cause of the 2026-12-15 incident: the volume returned EIO
+while Longhorn looked healthy; fix is to restart the pod (remount) and check Longhorn.
 
 ## Gameplay analytics
 
