@@ -1,6 +1,6 @@
 # Offline play
 
-Last reviewed: 2026-12-14
+Last reviewed: 2026-12-16
 
 **Status: approved 2026-12-12; phases 1 (the shared `MatchHost`), 2 (the in-browser host), 3 (the service worker and install), 4 (packs, saves, replays, vs AI offline), 5 (pass-and-play), 6 (mobile: eviction notice, iOS offline smoke) and 7 (offline UI, outbox, shared results) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
 How Wiz-War plays with no network: one match host shared by the server and the browser, a service worker and offline
@@ -196,6 +196,12 @@ marked `outdated` and its save is dropped. The page's offline guest token is `wi
   refuses other rules versions (409), custom packs and malformed records, replays the actions with the server's
   engine (each through `validateAction`), requires a winner, and records it in the gameplay statistics only
   (`analytics.recordMatch`, id `off-…`); it is never a server match or replay.
+
+Seats and faults (GH #315): nobody else can sit at an open seat in the in-browser host, so the waiting room offers no
+"Open for a human", and a seat still open at the start is played by the AI (`openSeatsAreAi`, Casual unless "Empty
+seats at start" says otherwise). Blank or non-numeric numeric settings fall back to their defaults. A bug inside the
+host replies `server.local-fault` with its reason and is logged with `console.error`, so it reaches telemetry and
+reports instead of a bare "Something went wrong".
 
 ## Mobile
 

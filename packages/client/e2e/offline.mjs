@@ -51,8 +51,12 @@ try {
   await page.getByRole('button', { name: 'Create match' }).waitFor({ timeout: 30000 });
   result.offlineReload = true;
   await page.getByLabel('Players').selectOption('2');
-  await page.getByLabel('Fill empty seats with').selectOption('casual');
+  // GH #315: no AI fill chosen, so the open seat is the AI's offline; and a blank reconnect window is the default
+  await page.getByLabel('Fill empty seats with').selectOption('none');
   await page.getByRole('button', { name: 'Create match' }).click();
+  await page.getByRole('button', { name: 'Start match' }).waitFor({ timeout: 20000 });
+  if ((await page.getByRole('option', { name: 'Open for a human' }).count()) > 0) errors.push('offline waiting room offers an open seat for a human');
+  await page.getByLabel(/Reconnect window/).fill('');
   await page.getByRole('button', { name: 'Start match' }).click({ timeout: 20000 });
   // the board appears: the first state came from the in-browser host, and the game's chunks from the cache
   await page.locator('svg.board').waitFor({ timeout: 60000 });

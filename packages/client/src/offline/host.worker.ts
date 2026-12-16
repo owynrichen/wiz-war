@@ -65,7 +65,7 @@ async function start(version: string): Promise<MatchHost> {
     },
     saveGuests: (list) => void write(() => dbPut('settings', structuredClone(list), 'guests')),
   };
-  host = new MatchHost({ send: hub.send, version, store, packs: draftPacks });
+  host = new MatchHost({ send: hub.send, version, store, packs: draftPacks, openSeatsAreAi: true });
   // a save this build can't continue (the rules changed since): kept as a replay, which plays up to where they differ
   for (const rec of saves)
     if (!host.matches.has(rec.id))

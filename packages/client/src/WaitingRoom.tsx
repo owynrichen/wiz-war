@@ -87,7 +87,7 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
                   value={seat.kind === 'ai' ? seat.style : 'open'}
                   onChange={(e) => api.configure(m.id, { seats: [{ index: i, seat: e.target.value }] })}
                 >
-                  <option value="open">{t('wait.seatOpenHuman')}</option>
+                  {!OFFLINE_MODE && <option value="open">{t('wait.seatOpenHuman')}</option>}
                   {STYLES.map((v) => (
                     <option key={v} value={v}>
                       {t(`ai.${v}`)}
@@ -162,7 +162,15 @@ export function WaitingRoom({ st, api, nav }: { st: St; api: Api; nav?: MenuNav 
           </label>
           <label>
             {t('wait.reconnect')}
-            <input disabled={!host} type="number" min={5} max={600} value={s.reconnectSeconds} onChange={(e) => set({ reconnectSeconds: Number(e.target.value) })} />
+            <input
+              key={host ? 'host' : s.reconnectSeconds}
+              disabled={!host}
+              type="number"
+              min={5}
+              max={600}
+              defaultValue={s.reconnectSeconds}
+              onChange={(e) => e.target.value !== '' && set({ reconnectSeconds: Number(e.target.value) })}
+            />
           </label>
         </div>
         {offered.length > 0 && (

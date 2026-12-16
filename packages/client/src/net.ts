@@ -160,6 +160,7 @@ export function applyServerMessage(s: NetState, msg: any, sameMatch = false, now
     case 'catchup':
       return { ...s, catchUp: { from: msg.from, views: msg.views, missed: msg.missed }, missed: { from: msg.from, count: msg.missed } };
     case 'error':
+      if (msg.msg?.key === 'server.local-fault') console.error(msgText(msg.msg));
       return { ...s, error: msg.msg ? msgText(msg.msg) : msg.message };
     case 'reload':
       return { ...s, reloadRequired: true };
