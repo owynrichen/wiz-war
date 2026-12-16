@@ -1,6 +1,6 @@
 # CI and test suites
 
-Last reviewed: 2026-12-15
+Last reviewed: 2026-12-16
 
 `.github/workflows/ci.yml` runs on pull requests, merge queue runs (`merge_group`), pushes to `main` and `v*` tags, nightly (`schedule`) and by hand
 (`workflow_dispatch`). A `plan` job (`tools/ci-plan.mjs`) decides the lane and whether the change is docs-only; the
@@ -143,6 +143,17 @@ and remove the entry in the same change. An expired entry is extended only with 
 **Vitest on 2-vCPU runners**: vitest's default of one worker per shard runner (CPUs minus one) is kept. Two workers
 fight the main process for the second CPU, which is what starved its RPC (`onTaskUpdate`, wiz-war-3cd); two shards
 on separate runners give the parallelism instead.
+
+## Mutation workflow
+
+`.github/workflows/mutation.yml` (nightly at 10:47 UTC, 02:47 Pacific, and manual runs; never on pull requests) is the
+engine mutation score ([change-safety.md](change-safety.md#mutation-testing)): the property tests with a bigger budget
+(`PROP_RUNS=150 PROP_STEPS=500`, seed = run number), then `npx stryker run --concurrency 2` on the engine's key modules
+(`stryker.config.json`; about 770 mutants, 90 minutes or more, 240-minute timeout), then `tools/mutation-floor.mjs`,
+which fails the run when a module is under `tools/mutation-floors.json` and prints the scores to the job summary.
+`reports/mutation/` is uploaded as `mutation-report`. It is a workflow of its own, not a `ci.yml` job, so a 4-hour run
+never holds the nightly `ci` run open and a score dip or timeout never turns that run red. Promote's "Nightly slow
+lane gate" therefore never sees it; promote's summary only prints the last `mutation` run's result as a warning.
 
 ## Repo hygiene
 

@@ -27,3 +27,5 @@ tools/artpc.local.json
 # decrypted SOPS secrets (deploy/k8s): never commit
 deploy/k8s/**/*.dec.yaml
 deploy/k8s/**/secret.yaml
+.stryker-tmp/
+/reports/

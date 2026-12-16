@@ -1,6 +1,6 @@
 # Change safety: how a change is proven safe to ship
 
-Last reviewed: 2026-12-14
+Last reviewed: 2026-12-16
 
 How we show today that a change is safe, good to promote and won't cause significant regressions, from the commit to
 production, and an adversarial review of where that chain can let a bad change through (bead `wiz-war-czh`, epic
@@ -47,6 +47,7 @@ commits that follow them.
 | `npm run typecheck` | the four packages type-check against each other (engine, AI, server, client) | anything about runtime behaviour, JSON data files, or the wire protocol between two different versions |
 | `npm run -s lint`, `npm run format:check` | no lint errors, Prettier-clean | warnings are reported, not failed |
 | `npm test` (vitest) | engine rules and card tests, fuzz (`packages/engine/test/fuzz.test.ts`), AI, server (persistence, replay, security, telemetry, `docs.test.ts`, `ciPlan.test.ts`, `k8sValidate.test.ts`), client pure modules, `rawStrings.test.ts`, the i18n message soak; coverage ≥ 90 % lines on engine, AI, server | the client's coverage (no gate), the browser, real timing, old stored data (tests build their own fixtures), restore across versions |
+| `packages/engine/test/properties.test.ts` (in `npm test`) | random matches (2 to 4 players; base, each expansion, all three, the 9th edition deck; random optional rules) stay valid after every legal action: no throw, cards neither lost nor duplicated, treasures consistent, life in bounds, wizards and objects on the board; the same seed and actions give the same digest and replay equals live play; every view patch rebuilds the next view | rules that are wrong but consistent; only about 60 steps per case in the unit lane, deeper nightly |
 | `npm run test:ai-slow` | the AI styles still classify (SC-003); the AI finishes expansion games and avoids its own hexes | only run in the slow lane: a regression lands first and shows up nightly |
 | `npm run build`, `tools/check-bundle.mjs` | the client builds and each chunk is under its gzipped budget | the 2D first screen is at 149.5 of 152 KB (the expansion schools load on demand), the Workshop 11.5 of 12, the sandbox worker 82.8 of 85: a feature can be forced into trimming at the worst time. Budgets over 90% warn, and promote shows the size trend ([ci.md](ci.md#bundle-headroom)) |
 | `tools/check-models.mjs`, `tools/check-audio.mjs`, `npm run art:check` | model, audio budgets and the art manifest are consistent | that the files a manifest lists were not deleted by an import that also rewrote the manifest |
@@ -65,6 +66,7 @@ push has already landed on `main`.
 | `docker` | the image builds, refuses `E2E_SCENARIO` in production, serves `/api/health`, `/api/version` for server and client, an asset, the SPA, `/data` writable | that every runtime directory is in the image (only one asset path is probed: `assets/rules` was missed, `19d9dcd`), or how the image behaves under the k8s security context and NetworkPolicy |
 | `e2e` PR shards (`2d-game`, `2d-a11y`, `2d-tutorial`, `2d-phone`, `2d-phone-rtl`, `2d-phone-sizes`, `2d-cues`, `3d-game`, `3d-creatures`, `visual`, `webkit-phone`, `webkit-phone-ui`, `webkit-phone-layout`) | the main flows in Chromium at desktop and phone sizes, catch-up, turn clock; the phone suites in WebKit as an iPhone, and the scene clock at 30/60/120 Hz | real iOS Safari and devices (ProMotion, GPU), Safari's own audio and keyboard behaviour |
 | `e2e` main shards (camera, `perf3d`, tutorial sync and focus) | camera framing, follow, replay, 3D perf budgets on software GL | real-GPU performance, ProMotion 120 Hz |
+| `mutation.yml` (own workflow, nightly and manual runs only) | Stryker mutates the engine's key modules and fails when a module's score drops under `tools/mutation-floors.json` ([mutation testing](#mutation-testing)) | the rest of the engine (cards, engine.ts) and the AI; **never blocks a promote**: promote only prints its last result as a warning |
 | slow lane (nightly, `full-e2e`): `counter-prompt`, `i18n-soak`, `ai-slow` | counter prompts at five sizes, pseudo and RTL soak, AI styles | **not a gate for the image**: a nightly failure doesn't block a promote |
 | `k8s` (only when `deploy/k8s` changes) | manifests valid | runtime effect of a policy change |
 | `image` (main push, all jobs green) | only images from a green main push are published, with SBOM and provenance attestations | Trivy scans the image and SBOM in the `docker` job (fixable CRITICAL fails, wiz-war-czh.14) |
@@ -163,6 +165,57 @@ grouped by release (`<version>/`, or `build-<version>/` for a staging build that
   version bump must add one. They are not in the nightly `golden-synth` job: settings are pure client code, read
   from git, so no release image is needed.
 
+## Property tests and mutation testing
+
+### Property tests
+
+`packages/engine/test/properties.test.ts` uses [fast-check](https://fast-check.dev). A case is a match config (seed, 2 to
+4 players, a school set from the base game, Malefic Curses, Bestial Forces, the Classic Grimoire, all three, or the 9th
+edition deck with the Grimoire, and any mix of the optional rules) and a list of picks; each pick chooses one of
+`listActions` for whoever must act. After every step the test checks the invariants (`checkInvariants`): the action did
+not throw, no card is in two piles and none is unknown (and none is lost when nothing is on the stack), treasures are
+either on a square or carried by exactly their carrier, life is at most 20 and positive for the living, wizards and
+objects stand on real squares, and two stone blocks never share a square. Other properties: the same seed and actions
+give the same digest and `replayMatch` equals live play; `applyViewPatch(prev, diffView(prev, next))` equals the next
+view for every viewer and never modifies `prev`; `copyState` is independent of its source; a base match holds no
+expansion card.
+
+The seed is fixed (`PROP_SEED`, default 20261215) and the budget small (12 runs of up to 60 steps, about 5 seconds), so
+the unit lane stays quick and reproducible; a failure prints the shrunk case. A bigger search is
+`PROP_RUNS=150 PROP_STEPS=500 PROP_SEED=<n> npx vitest run packages/engine/test/properties.test.ts` (about 40 seconds).
+The `mutation` workflow runs it first with that budget and the run number as the seed, so each night searches new cases.
+First runs found no engine bug. Add a regression test and follow the [`RULES_VERSION` policy](#process) when one does.
+
+### Mutation testing
+
+StrykerJS (`stryker.config.json`, vitest runner, `vitest.stryker.config.ts` runs the engine's example tests only, not the
+fuzz, golden or property files) changes the code (flips a condition, drops a statement, blanks a string) and checks that
+some test fails. A mutant no test catches shows an assertion that would not notice that rule going wrong.
+
+Scope: the movement and damage rules (`rules.ts` lines 209-312 `checkStep` and `moveOne`, 457-552 `damageWizard`,
+619-670 `healWizard` and `killWizard`), `rng.ts` (RNG, dice, shuffle, die events), `hooks.ts` and `moves.ts`. Line
+ranges keep a run to about 770 mutants; move them when those functions move. A run takes about 90 minutes on a laptop
+with 2 workers: run it in CI (the `mutation` workflow, [ci.md](ci.md#mutation-workflow), nightly and manual only) and locally only on one
+module: `npx stryker run --mutate packages/engine/src/rng.ts --concurrency 2`.
+
+Score is killed or timed out over valid mutants (no-coverage mutants count against it). Run of 2026-12-16:
+
+| Module | Before | After the new tests | Floor (`tools/mutation-floors.json`) |
+|---|---|---|---|
+| `rules.ts` (ranges above) | 44.2 % | 57.0 % | 52 % |
+| `rng.ts` | 78.8 % | 90.0 % | 85 % |
+| `moves.ts` | 60.9 % | 84.8 % | 80 % |
+| `hooks.ts` | 0 % (one mutant covered nowhere) | 73.7 % | 68 % |
+
+New tests: `mutants-rng-moves.test.ts` (die events, `rulesSeq`, `withoutDieEvents`, `shuffle`, `queueMove`, `addHook`)
+and `mutants-rules.test.ts` (why `checkStep` refuses a step, doors passed and relocked, Wall of Fire, damage, the
+scenario floor, kills, Fire Cloak, healing). What still survives in `rules.ts`: the exact log text of moves and
+damage, big-man pushing, the expansion hooks (`STEP_THROUGH`, `DAMAGE_IMMUNE`, `AFTER_DAMAGE`), Featherweight
+knockback, Pain Link and `destroyMagicStones`; those are open as `wiz-war-czh.19.1`. Equivalent mutants (the
+defensive guard in `dieEvent` for test fakes) stay in the count, so the floors sit under the scores. The `mutation`
+workflow fails when a module drops under its floor, and that is only a warning in promote's summary (the workflow is
+separate from `ci.yml`, so promote's nightly gate never sees it, and its 90-minute run never delays the nightly); raise a floor in the same change that adds tests.
+
 ## Process
 
 - Agents work in parallel git worktrees and push straight to `main` (`git push origin HEAD:main`); `main` has no
@@ -241,7 +294,7 @@ a small player base, Owyn mostly on an iPhone).
 | G16 | Bundle budgets near their limits | 2D first screen 149.5/152 KB, Workshop 13.5/14 (raised for spec 016), sandbox worker 82.8/85 KB (expansions load on demand: wiz-war-pjh.5): the next feature fails the build, and the fix is rushed | High | Low | `wiz-war-czh.17`: 90% warning and trend done; headroom itself is open |
 | G17 | No visual regression | the redesign changes every screen; screenshots are review-only | Medium | Medium | `wiz-war-830.7.5.7` (in progress) |
 | G18 | No load or soak before promote | `npm run load-test:staging` (15 min hold, AI matches across the base game and both expansions plus human pairs) runs from promote on risky changes (`load_test`, [deploy-selfhosted.md](deploy-selfhosted.md#load-testing)) and fails on errors, restarts, an actions count under 80% of the baseline, or a server-side regression (action/message p95, event loop, AI decision, RSS, CPU) against `docs/perf/load-baseline.json`; the runner's round trip is informational (wiz-war-zeqe) | Low | Medium | `wiz-war-czh.18`: done |
-| G19 | Engine correctness rests on example tests and fuzz, no mutation or property checks | coverage ≥ 90 % proves lines ran, not that assertions would catch a wrong rule | Medium | Medium | `wiz-war-czh.19` |
+| G19 | Engine correctness rests on example tests and fuzz, no mutation or property checks. **Mitigated** (czh.19): fast-check [properties](#property-tests) in the unit lane and a nightly [mutation score](#mutation-testing) with floors | coverage ≥ 90 % proves lines ran, not that assertions would catch a wrong rule; the mutation run covers only the key modules and the score of `rules.ts` is still 57 % | Medium | Medium | `wiz-war-czh.19` (done) |
 | G20 | Docs drift | deploy-selfhosted.md said "Image scanned in CI" and that stored matches carry the engine version: both false (corrected in this review); `tools/docs-drift.mjs` (the `plan` job) now checks CI jobs, shards, suites, bundle, model and audio budgets, alerts, secrets, promote inputs and server env vars against the code ([ci.md](ci.md#docs-drift)); its first run found stale shard, suite, bundle budget, alert and secrets claims (fixed) | Low | Low | `wiz-war-czh.20` (closed) |
 | G21 | Secrets | push protection and secret scanning on; SOPS for cluster secrets; the ntfy topic URL is the only access control for alerts; inventory, rotation steps and a monthly expiry check in [secrets.md](secrets.md) | Low | High | `wiz-war-czh.21` (closed) |
 | G22 | No promote readiness summary | Owyn reconstructs readiness by hand from several runs (main, nightly, migrations, open P0/P1 bugs) | High | Low | `wiz-war-czh.22`: done, promote's readiness summary (migration risk and open bugs still by hand) |
