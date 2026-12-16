@@ -8,6 +8,8 @@ Findings from the live telemetry ([observability.md](../architecture/observabili
 - [live-telemetry-2026-12-12.md](live-telemetry-2026-12-12.md): phone reply/render after deflate (no gain visible;
   phones not seen since `+563`), slow-interaction causes, and browser metrics overcounted across open tabs (fixed with
   a per-page `service.instance.id`).
+- [live-telemetry-2026-12-16.md](live-telemetry-2026-12-16.md): the phone reply/render and Hybrid paint re-read could
+  not be done (Prometheus volume failing, client history lost); proposes a re-read.
 - [expansion-soak-2026-12-10.md](expansion-soak-2026-12-10.md): 200 AI-only Malefic Curses games against the base
   game (`tools/expansion-soak.ts`, MC-5.2). No regression, nothing stuck or crashed.
 - [bestial-forces-2026-12-12.md](bestial-forces-2026-12-12.md): 200 AI-only Bestial Forces games against the base
