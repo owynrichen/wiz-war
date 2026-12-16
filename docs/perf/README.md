@@ -10,6 +10,8 @@ Findings from the live telemetry ([observability.md](../architecture/observabili
   a per-page `service.instance.id`).
 - [live-telemetry-2026-12-16.md](live-telemetry-2026-12-16.md): the phone reply/render and Hybrid paint re-read could
   not be done (Prometheus volume failing, client history lost); proposes a re-read.
+- [perf-audit-2026-12-16.md](perf-audit-2026-12-16.md): download, start-up and rendering audit of production, with a
+  ranked list of optimizations.
 - [expansion-soak-2026-12-10.md](expansion-soak-2026-12-10.md): 200 AI-only Malefic Curses games against the base
   game (`tools/expansion-soak.ts`, MC-5.2). No regression, nothing stuck or crashed.
 - [bestial-forces-2026-12-12.md](bestial-forces-2026-12-12.md): 200 AI-only Bestial Forces games against the base
