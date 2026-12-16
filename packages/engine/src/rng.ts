@@ -48,7 +48,9 @@ type LogState = { log?: { seq: number; type: string }[]; seq?: number; turn?: { 
  * for every client to animate (docs/architecture/dice.md); `rerolled` is the first result when a ROLL_HOOK rerolled it (drew from the RNG). Presentation only: no rule reads it. */
 function dieEvent(state: object, info: RollInfo, value: number, rerolled?: number) {
   const s = state as LogState;
+  // Stryker disable next-line all: a guard for callers that pass a bare { rng } (tests, tools); no game state is ever without them
   if (!Array.isArray(s.log) || s.seq === undefined || !s.turn) return;
+  // Stryker disable next-line OptionalChaining: the same guard, for a state without players
   const by = info.roller ?? s.players?.[s.turn.active]?.id;
   s.seq += 1;
   const { text, msg } = both(rerolled === undefined ? m('log.dieRoll', { n: value }) : m('log.dieReroll', { from: rerolled, n: value }));

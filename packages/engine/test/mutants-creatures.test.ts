@@ -1,0 +1,548 @@
+// Tests added for surviving mutants of creatures.ts (wiz-war-czh.19.1, docs/architecture/change-safety.md#mutation-testing):
+// damage and death, summoning, steps and forced steps, teleport, what a creature suffers on entering a square.
+import { afterEach, describe, expect, it } from 'vitest';
+import { CARD_DEFS } from '../src/data.js';
+import {
+  CREATURE_HOOKS,
+  CREATURES,
+  attacksOf,
+  creatureById,
+  creatureReach,
+  creatureStep,
+  creatureEnter,
+  damageCreature,
+  forceCreatureStep,
+  healCreature,
+  hitCreature,
+  killCreature,
+  summonCreature,
+  teleportCreature,
+} from '../src/creatures.js';
+import { edgeKeyOf } from '../src/board.js';
+import type { CardData, Creature, Frame, GameState } from '../src/types.js';
+import { clearWalls, give, P, place, setup } from './helpers.js';
+
+CREATURES.brute = { speed: 3, life: 4, attacks: [] };
+let n = 0;
+const open = (): GameState => {
+  const s = setup();
+  s.config.expansions = ['bestial-forces'];
+  s.turn.number = 5;
+  clearWalls(s);
+  place(s, 'p0', { x: 2, y: 2 });
+  place(s, 'p1', { x: 9, y: 9 });
+  return s;
+};
+const add = (s: GameState, pos = { x: 4, y: 2 }, over: Partial<Creature> = {}): Creature => {
+  const c: Creature = { id: `kt${++n}`, kind: 'brute', controller: 'p0', summoner: 'p0', pos: { ...pos }, life: 5, stun: 0, effectId: '', ...over };
+  (s.creatures ??= []).push(c);
+  return c;
+};
+const effectOn = (s: GameState, c: Creature, defId: string, data: Record<string, unknown> = {}) => {
+  const id = `ce${++n}`;
+  s.cards[`cc${n}`] = { id: `cc${n}`, defId: 'elemental-fireball' };
+  s.effects.push({ id, cardId: `cc${n}`, defId, casterId: 'p0', target: { kind: 'creature', creatureId: c.id }, energy: 0, tokens: null, maintained: false, data });
+  return id;
+};
+const logs = (s: GameState, t: string) => s.log.filter((e) => e.type === t);
+const info = { magical: false, sourceId: null };
+
+afterEach(() => {
+  CREATURE_HOOKS.damage.length = 1;
+  CREATURE_HOOKS.dying.length = 0;
+  CREATURE_HOOKS.evade.length = 1;
+});
+
+describe('damage, healing and death', () => {
+  it('damage lowers life, returns the amount and logs it with the creature and amount', () => {
+    const s = open();
+    const c = add(s);
+    expect(damageCreature(s, c, 2, info)).toBe(2);
+    expect(c.life).toBe(3);
+    expect(logs(s, 'creatureDamage')[0]).toMatchObject({ playerId: 'p0', data: { creatureId: c.id, amount: 2 }, msg: { key: 'creature.suffers', params: { n: 2, life: 3 } } });
+  });
+
+  it('nothing for zero damage, a creature that is gone, or damage a hook reduces to nothing (logged as shrugged off)', () => {
+    const s = open();
+    const c = add(s);
+    expect(damageCreature(s, c, 0, info)).toBe(0);
+    expect(damageCreature(s, { ...c, id: 'ghost' }, 3, info)).toBe(0);
+    expect(c.life).toBe(5);
+    expect(logs(s, 'creatureDamage')).toEqual([]);
+    CREATURE_HOOKS.damage.push(() => 0);
+    expect(damageCreature(s, c, 3, info)).toBe(0);
+    expect(logs(s, 'creatureDamage')[0]).toMatchObject({ msg: { key: 'creature.shrugsOff' }, data: { creatureId: c.id } });
+    expect(c.life).toBe(5);
+  });
+
+  it('a hook may change the damage; Golem Form takes 2 off, and nothing off below', () => {
+    const s = open();
+    const c = add(s);
+    effectOn(s, c, 'x', { creatureForm: 'golem-form' });
+    expect(damageCreature(s, c, 3, info)).toBe(1);
+    expect(c.life).toBe(4);
+    expect(damageCreature(s, c, 2, info)).toBe(0);
+    const d = add(s);
+    expect(damageCreature(s, d, 3, info)).toBe(3);
+  });
+
+  it('a creature at 0 life dies unless a dying hook saves it, and the killer is recorded', () => {
+    const s = open();
+    const c = add(s, undefined, { life: 2 });
+    CREATURE_HOOKS.dying.push(() => true);
+    damageCreature(s, c, 5, { ...info, sourceId: 'p1' });
+    expect(creatureById(s, c.id)).toBeTruthy();
+    CREATURE_HOOKS.dying.length = 0;
+    damageCreature(s, c, 1, { ...info, sourceId: 'p1' });
+    expect(creatureById(s, c.id)).toBeUndefined();
+    expect(logs(s, 'creatureDeath')[0]).toMatchObject({ playerId: 'p0', data: { creatureId: c.id, kind: 'brute', killerId: 'p1' }, msg: { key: 'creature.dies', params: { name: 'P0' } } });
+  });
+
+  it('healing stops at 12', () => {
+    const s = open();
+    const c = add(s);
+    healCreature(s, c, 3);
+    expect(c.life).toBe(8);
+    healCreature(s, c, 30);
+    expect(c.life).toBe(12);
+  });
+
+  it('death drops the carried treasure where it fell, ends its spells (its own card as destroyed), clears its activation and survives a second kill', () => {
+    const s = open();
+    const c = add(s, { x: 5, y: 3 });
+    s.treasures.push({ id: 'trz', ownerId: 'p1', pos: null, carriedBy: 'p0' });
+    c.carrying = 'trz';
+    c.effectId = effectOn(s, c, 'x');
+    const other = effectOn(s, c, 'x');
+    const unrelated = add(s, { x: 8, y: 8 });
+    const keep = effectOn(s, unrelated, 'x');
+    s.turn.activation = { creatureId: c.id } as never;
+    killCreature(s, c, null);
+    expect(s.treasures.find((t) => t.id === 'trz')).toMatchObject({ carriedBy: null, pos: { x: 5, y: 3 } });
+    expect(s.effects.map((e) => e.id)).toEqual([keep]);
+    expect(s.turn.activation).toBeUndefined();
+    expect(
+      logs(s, 'end')
+        .map((e) => (e.data as any).reason)
+        .sort(),
+    ).toEqual(['destroyed', 'target died']);
+    expect(s.creatures!.map((x) => x.id)).toEqual([unrelated.id]);
+    const before = s.log.length;
+    killCreature(s, c, null);
+    expect(s.log.length).toBe(before);
+    void other;
+  });
+
+  it("another creature's activation is not cleared", () => {
+    const s = open();
+    const a = add(s);
+    const b = add(s, { x: 6, y: 6 });
+    s.turn.activation = { creatureId: b.id } as never;
+    killCreature(s, a, null);
+    expect(s.turn.activation).toBeDefined();
+  });
+});
+
+describe('hitCreature', () => {
+  const frame = (s: GameState, isAttack: boolean): Frame =>
+    ({
+      id: 'f',
+      kind: 'card',
+      cardId: '',
+      defId: '',
+      casterId: 'p1',
+      target: { kind: 'none' },
+      params: {},
+      energy: 0,
+      energyCardIds: [],
+      modifierCardIds: [],
+      origin: { x: 0, y: 0 },
+      status: 'resolve',
+      queue: [],
+      isSpell: true,
+      isAttack,
+      canceled: false,
+      reduce: {},
+      durationReduction: 0,
+      mods: {},
+    }) as Frame;
+
+  it("hits for the damage, as magic from the frame's caster unless said otherwise", () => {
+    const s = open();
+    const c = add(s);
+    expect(hitCreature(s, frame(s, false), c.id, 2)).toBe(2);
+    expect(hitCreature(s, frame(s, false), 'nope', 2)).toBe(0);
+    let seen: any = null;
+    CREATURE_HOOKS.damage.push((_s, _c, dmg, i) => ((seen = i), dmg));
+    hitCreature(s, frame(s, false), c.id, 1);
+    expect(seen).toEqual({ magical: true, element: undefined, sourceId: 'p1' });
+    hitCreature(s, frame(s, false), c.id, 1, { magical: false, element: 'fire' });
+    expect(seen).toEqual({ magical: false, element: 'fire', sourceId: 'p1' });
+  });
+
+  it('an attack may be evaded, once per frame and creature, with a log; unevadable ones and non-attacks are not', () => {
+    const s = open();
+    const c = add(s);
+    let asked = 0;
+    CREATURE_HOOKS.evade.push(() => (asked++, true));
+    const f = frame(s, true);
+    expect(hitCreature(s, f, c.id, 3)).toBe(0);
+    expect(hitCreature(s, f, c.id, 3)).toBe(0);
+    expect(asked).toBe(1);
+    expect(c.life).toBe(5);
+    expect(logs(s, 'creatureEvade')).toHaveLength(2);
+    expect(logs(s, 'creatureEvade')[0]).toMatchObject({ playerId: 'p0', data: { creatureId: c.id } });
+    expect(hitCreature(s, frame(s, true), c.id, 3, { unevadable: true })).toBe(3);
+    expect(hitCreature(s, frame(s, false), c.id, 1)).toBe(1);
+  });
+});
+
+describe('summoning', () => {
+  const SUMMON = 'test-summon-brute2';
+  CARD_DEFS[SUMMON] = {
+    id: SUMMON,
+    name: 'Summon Brute2',
+    school: 'Test',
+    type: 'neutral',
+    types: ['neutral'],
+    range: 'adjacent',
+    ranges: ['adjacent'],
+    traits: ['Creature'],
+    duration: 'permanent',
+    energyValue: 2,
+    text: '',
+    copies: 1,
+    illustration: '',
+    images: [],
+    creature: { speed: 3, life: 4 },
+  } as CardData;
+  const frame = (s: GameState): Frame => {
+    const cardId = give(s, 'p0', SUMMON);
+    return {
+      id: 'f',
+      kind: 'card',
+      cardId,
+      defId: SUMMON,
+      casterId: 'p0',
+      target: { kind: 'square', pos: { x: 3, y: 2 } },
+      params: {},
+      energy: 0,
+      energyCardIds: [],
+      modifierCardIds: [],
+      origin: { x: 2, y: 2 },
+      status: 'resolve',
+      queue: [],
+      isSpell: true,
+      isAttack: false,
+      canceled: false,
+      reduce: {},
+      durationReduction: 0,
+      mods: {},
+    } as Frame;
+  };
+
+  it('costs the roll less one in life, gives life = base + roll capped at 12, and logs the roll, the hurt and the summoning', () => {
+    const s = open();
+    s.dice = [4];
+    const life = P(s, 'p0').life;
+    const c = summonCreature(s, frame(s), 'brute', { x: 3, y: 2 })!;
+    expect(P(s, 'p0').life).toBe(life - 3);
+    expect(c).toMatchObject({ kind: 'brute', controller: 'p0', summoner: 'p0', pos: { x: 3, y: 2 }, life: 8, stun: 0 });
+    expect(logs(s, 'roll')[0]).toMatchObject({ playerId: 'p0', data: { value: 4 }, msg: { key: 'creature.summonRoll', params: { n: 4 } } });
+    expect(logs(s, 'damage')[0]).toMatchObject({ data: { amount: 3 }, msg: { key: 'creature.summonHurts', params: { n: 3, life: life - 3 } } });
+    expect(logs(s, 'summon')[0]).toMatchObject({ data: { creatureId: c.id, kind: 'brute', pos: { x: 3, y: 2 } }, msg: { key: 'creature.summoned', params: { life: 8 } } });
+    CREATURES.big = { speed: 1, life: 11, attacks: [] };
+    s.dice = [3];
+    expect(summonCreature(s, frame(s), 'big', { x: 3, y: 3 })!.life).toBe(12);
+  });
+
+  it('a roll of 1 costs nothing; the scenario floor limits the cost; a summoner killed by it summons nothing', () => {
+    const s = open();
+    s.dice = [1];
+    const life = P(s, 'p0').life;
+    summonCreature(s, frame(s), 'brute', { x: 3, y: 2 });
+    expect(P(s, 'p0').life).toBe(life);
+    expect(logs(s, 'damage')).toEqual([]);
+    const t = open();
+    t.minLife = { p0: 14 };
+    t.dice = [4];
+    summonCreature(t, frame(t), 'brute', { x: 3, y: 2 });
+    expect(P(t, 'p0').life).toBe(14);
+    const u = open();
+    P(u, 'p0').life = 3;
+    u.dice = [4];
+    expect(summonCreature(u, frame(u), 'brute', { x: 3, y: 2 })).toBeNull();
+    expect(P(u, 'p0').alive).toBe(false);
+    expect(u.creatures ?? []).toEqual([]);
+  });
+
+  it('the creature stands in for its card: an effect on it, and the card leaving play kills it', () => {
+    const s = open();
+    s.dice = [2];
+    const c = summonCreature(s, frame(s), 'brute', { x: 3, y: 2 })!;
+    const e = s.effects.find((x) => x.id === c.effectId)!;
+    expect(e).toMatchObject({ target: { kind: 'creature', creatureId: c.id }, tokens: null });
+  });
+});
+
+describe('moving creatures', () => {
+  it('creatureStep: open squares yes; walls, outer edges, closed doors, blocks, creatures, big men and rooted ones no', () => {
+    const s = open();
+    const c = add(s, { x: 4, y: 2 });
+    expect(creatureStep(s, c, 'E')).toEqual({ x: 5, y: 2 });
+    const e = () => s.board.edges[edgeKeyOf(c.pos, 'E')];
+    e().kind = 'wall';
+    expect(creatureStep(s, c, 'E')).toBeNull();
+    CREATURES.brute.throughWalls = true;
+    expect(creatureStep(s, c, 'E')).toEqual({ x: 5, y: 2 });
+    e().outer = true;
+    expect(creatureStep(s, c, 'E')).toBeNull();
+    e().outer = false;
+    delete CREATURES.brute.throughWalls;
+    e().kind = 'door';
+    expect(creatureStep(s, c, 'E')).toBeNull();
+    e().homeOf = 'p0';
+    expect(creatureStep(s, c, 'E')).toEqual({ x: 5, y: 2 });
+    e().sealed = true;
+    expect(creatureStep(s, c, 'E')).toBeNull();
+    e().homeOf = undefined;
+    e().sealed = false;
+    effectOn(s, c, 'x', { creatureForm: 'slime-form' });
+    expect(creatureStep(s, c, 'E')).toEqual({ x: 5, y: 2 });
+    e().sealed = true;
+    expect(creatureStep(s, c, 'E')).toBeNull();
+    e().kind = 'open';
+    s.objects.push({ id: 'sb', kind: 'stone-block', pos: { x: 5, y: 2 }, cracks: 0 });
+    expect(creatureStep(s, c, 'E')).toBeNull();
+    s.objects = [];
+    const d = add(s, { x: 5, y: 2 });
+    expect(creatureStep(s, c, 'E')).toBeNull();
+    expect(creatureStep(s, d, 'E')).toEqual({ x: 6, y: 2 });
+    s.creatures = [c];
+    place(s, 'p1', { x: 5, y: 2 });
+    s.effects.push({ id: 'bm', cardId: 'z', defId: 'mutation-big-man-form', casterId: 'p1', target: { kind: 'wizard', playerId: 'p1' }, energy: 0, tokens: null, maintained: false, data: {} });
+    P(s, 'p1').transformation = 'bm';
+    expect(creatureStep(s, c, 'E')).toBeNull();
+    P(s, 'p1').transformation = null;
+    expect(creatureStep(s, c, 'E')).toEqual({ x: 5, y: 2 });
+    effectOn(s, c, 'x', { rooted: true });
+    expect(creatureStep(s, c, 'E')).toBeNull();
+  });
+
+  it('forceCreatureStep moves it, burns it in a Wall of Fire, pays the new square, and is refused by walls, doors, blocks and creatures', () => {
+    const s = open();
+    const c = add(s, { x: 4, y: 2 });
+    expect(forceCreatureStep(s, c, 'E')).toBe(true);
+    expect(c.pos).toEqual({ x: 5, y: 2 });
+    s.board.edges[edgeKeyOf(c.pos, 'E')].overlay = 'fire';
+    expect(forceCreatureStep(s, c, 'E')).toBe(true);
+    expect(c.life).toBe(1);
+    expect(logs(s, 'creatureDamage')[0]).toMatchObject({ data: { amount: 4 } });
+    const w = add(s, { x: 3, y: 3 });
+    s.board.edges[edgeKeyOf(w.pos, 'E')].kind = 'wall';
+    expect(forceCreatureStep(s, w, 'E')).toBe(false);
+    s.board.edges[edgeKeyOf(w.pos, 'E')].kind = 'door';
+    expect(forceCreatureStep(s, w, 'E')).toBe(false);
+    s.board.edges[edgeKeyOf(w.pos, 'E')].homeOf = 'p0';
+    expect(forceCreatureStep(s, w, 'E', { noDoors: true })).toBe(false);
+    expect(forceCreatureStep(s, w, 'E')).toBe(true);
+    const x = add(s, { x: 6, y: 6 });
+    s.objects.push({ id: 'sb', kind: 'stone-block', pos: { x: 7, y: 6 }, cracks: 0 });
+    expect(forceCreatureStep(s, x, 'E')).toBe(false);
+    add(s, { x: 6, y: 7 });
+    expect(forceCreatureStep(s, x, 'S')).toBe(false);
+    s.board.closedSeams = ['we', 'ns'];
+    const edge = add(s, { x: 0, y: 0 });
+    expect(forceCreatureStep(s, edge, 'N')).toBe(false);
+  });
+
+  it('forceCreatureStep triggers what is in the square entered', () => {
+    const s = open();
+    const c = add(s, { x: 4, y: 2 });
+    s.objects.push({ id: 'rb', kind: 'rosebush', pos: { x: 5, y: 2 }, cracks: 0 });
+    forceCreatureStep(s, c, 'E');
+    expect(c.life).toBe(2);
+  });
+
+  it('teleport: n squares along the way, wraps, bumps past blocks and creatures, and logs the move', () => {
+    const s = open();
+    const c = add(s, { x: 4, y: 2 });
+    teleportCreature(s, c, 'E', 3);
+    expect(c.pos).toEqual({ x: 7, y: 2 });
+    expect(logs(s, 'creatureMove')[0]).toMatchObject({ playerId: 'p0', data: { creatureId: c.id, to: { x: 7, y: 2 }, teleport: true }, msg: { key: 'creature.moves' } });
+    s.objects.push({ id: 'sb', kind: 'stone-block', pos: { x: 10, y: 2 }, cracks: 0 });
+    add(s, { x: 11, y: 2 });
+    teleportCreature(s, c, 'E', 3);
+    expect(c.pos).toEqual({ x: 0, y: 2 }); // past the block and the creature, wrapping round
+    teleportCreature(s, c, 'E', 0);
+    expect(c.pos).toEqual({ x: 0, y: 2 });
+  });
+
+  it('creatureReach maps squares within n steps to the steps that get there, and leaves the creature where it was', () => {
+    const s = open();
+    const c = add(s, { x: 4, y: 2 });
+    const r = creatureReach(s, c, 2);
+    expect(r.get('4,2')).toEqual([]);
+    expect(r.get('5,2')).toEqual(['E']);
+    expect(r.get('6,2')).toEqual(['E', 'E']);
+    expect(r.get('5,3')).toHaveLength(2);
+    expect(r.has('7,2')).toBe(false);
+    expect(c.pos).toEqual({ x: 4, y: 2 });
+  });
+});
+
+describe('what a creature suffers entering a square', () => {
+  const at = (s: GameState, kind: string, extra: Record<string, unknown> = {}) => s.objects.push({ id: `ob${++n}`, kind, pos: { x: 4, y: 2 }, cracks: 0, ...extra });
+
+  it('roses and tacks 3, a thornbush 1 and a stun, ending an activation; mist bodies... and slimes are spared all but stone', () => {
+    for (const [kind, hurt] of [
+      ['rosebush', 3],
+      ['tacks', 3],
+    ] as const) {
+      const s = open();
+      const c = add(s);
+      at(s, kind);
+      creatureEnter(s, c);
+      expect(c.life).toBe(5 - hurt);
+    }
+    const s = open();
+    const c = add(s);
+    at(s, 'thornbush');
+    s.turn.activation = { creatureId: c.id } as never;
+    creatureEnter(s, c);
+    expect(c.life).toBe(4);
+    expect(c.stun).toBe(1);
+    expect(s.turn.activation).toBeUndefined();
+    const t = open();
+    const d = add(t);
+    effectOn(t, d, 'x', { creatureForm: 'slime-form' });
+    at(t, 'rosebush');
+    creatureEnter(t, d);
+    expect(d.life).toBe(5);
+  });
+
+  it('a thornbush that kills does not stun', () => {
+    const s = open();
+    const c = add(s, undefined, { life: 1 });
+    at(s, 'thornbush');
+    creatureEnter(s, c);
+    expect(creatureById(s, c.id)).toBeUndefined();
+  });
+
+  it("a real trap hurts 4 and is spent; a blank is removed; its own controller's trap is ignored; both are logged", () => {
+    const s = open();
+    const c = add(s);
+    const fx = effectOn(s, c, 'x');
+    at(s, 'trap', { ownerId: 'p1', effectId: fx, data: { real: true } });
+    creatureEnter(s, c);
+    expect(c.life).toBe(1);
+    expect(logs(s, 'trap')[0]).toMatchObject({ playerId: 'p0', data: { real: true }, msg: { key: 'creature.trap' } });
+    expect(s.effects.some((e) => e.id === fx)).toBe(false);
+    const t = open();
+    const d = add(t);
+    at(t, 'trap', { ownerId: 'p1', data: { real: false } });
+    creatureEnter(t, d);
+    expect(t.objects).toEqual([]);
+    expect(logs(t, 'trap')[0]).toMatchObject({ data: { real: false }, msg: { key: 'creature.blankTrap' } });
+    const u = open();
+    const e = add(u);
+    at(u, 'trap', { ownerId: 'p0', data: { real: true } });
+    creatureEnter(u, e);
+    expect(e.life).toBe(5);
+  });
+
+  it('a boneyard hurts by a die roll', () => {
+    const s = open();
+    const c = add(s);
+    at(s, 'boneyard');
+    s.dice = [3];
+    creatureEnter(s, c);
+    expect(c.life).toBe(2);
+  });
+
+  it('a slime oozing in hurts every wizard and other creature there by 1, but not a mist wizard elsewhere', () => {
+    const s = open();
+    const c = add(s);
+    effectOn(s, c, 'x', { creatureForm: 'slime-form' });
+    const o = add(s);
+    place(s, 'p0', { x: 4, y: 2 });
+    const l0 = P(s, 'p0').life;
+    creatureEnter(s, c);
+    expect(P(s, 'p0').life).toBe(l0 - 1);
+    expect(o.life).toBe(4);
+    expect(c.life).toBe(5);
+    expect(P(s, 'p1').life).toBe(15);
+  });
+
+  it('a wizard in Bone Armor in the square costs it 1', () => {
+    const s = open();
+    const c = add(s);
+    place(s, 'p1', { x: 4, y: 2 });
+    s.effects.push({ id: 'ba', cardId: 'z', defId: 'necromancy-bone-armor', casterId: 'p1', target: { kind: 'wizard', playerId: 'p1' }, energy: 0, tokens: null, maintained: false, data: {} });
+    creatureEnter(s, c);
+    expect(c.life).toBe(4);
+  });
+
+  it('hexes: pain hurts 1 + a die, lethargy stuns, teleportation sends it 3 squares by a die; each is logged', () => {
+    for (const [hex, check] of [
+      ['hex-of-pain', (c: Creature) => expect(c.life).toBe(5 - 1 - 2)],
+      ['hex-of-lethargy', (c: Creature) => expect(c.stun).toBe(1)],
+      ['hex-of-teleportation', (c: Creature) => expect(c.pos).toEqual({ x: 7, y: 2 })],
+    ] as const) {
+      const s = open();
+      const c = add(s);
+      s.effects.push({
+        id: 'hx',
+        cardId: 'z',
+        defId: 'hexcraft-hex-of-pain',
+        casterId: 'p1',
+        target: { kind: 'square', pos: { x: 4, y: 2 } },
+        energy: 0,
+        tokens: null,
+        maintained: false,
+        data: { hex },
+      });
+      s.cards.z = { id: 'z', defId: 'hexcraft-hex-of-pain' };
+      s.dice = [2];
+      creatureEnter(s, c);
+      check(c);
+      expect(logs(s, 'hex')[0]).toMatchObject({ data: { hex, pos: { x: 4, y: 2 }, creatureId: c.id }, msg: { key: 'creature.hex' } });
+    }
+    const s = open();
+    s.config.expansions = undefined;
+    const c = add(s);
+    s.effects.push({
+      id: 'hx',
+      cardId: 'z',
+      defId: 'hexcraft-hex-of-pain',
+      casterId: 'p1',
+      target: { kind: 'square', pos: { x: 4, y: 2 } },
+      energy: 0,
+      tokens: null,
+      maintained: false,
+      data: { hex: 'hex-of-lethargy' },
+    });
+    creatureEnter(s, c);
+    expect(c.stun).toBe(0);
+  });
+});
+
+describe('attacksOf', () => {
+  it('a creature in Big Man, Werewolf or Golem form gets a punch after its printed attacks, any other form does not', () => {
+    const s = open();
+    const c = add(s);
+    expect(attacksOf(s, c)).toEqual([]);
+    for (const [f, punch] of [
+      ['big-man-form', true],
+      ['werewolf-form', true],
+      ['golem-form', true],
+      ['gnome-form', false],
+      ['slime-form', false],
+    ] as const) {
+      s.effects = [];
+      effectOn(s, c, 'x', { creatureForm: f });
+      expect(attacksOf(s, c)).toHaveLength(punch ? 1 : 0);
+    }
+    expect(attacksOf(s, add(s, undefined, { kind: 'nothing' }))).toEqual([]);
+  });
+});

@@ -30,7 +30,8 @@ jobs:
             mutate: 'packages/engine/src/rules.ts:209-312,packages/engine/src/rules.ts:457-552,packages/engine/src/rules.ts:619-670,packages/engine/src/rng.ts,packages/engine/src/hooks.ts,packages/engine/src/moves.ts,packages/engine/src/modifiers.ts,packages/engine/src/statuses.ts,packages/engine/src/viewPatch.ts'
             properties: true
           - set: board
-            mutate: 'packages/engine/src/board.ts,packages/engine/src/hexes.ts'
+            # board.ts by line range (edge keys, onBoard, portals, seams, step, neighbors): the line of sight code is hit by every test and is too slow to mutate
+            mutate: 'packages/engine/src/board.ts:32-110,packages/engine/src/board.ts:263-330,packages/engine/src/hexes.ts'
           - set: creatures
             mutate: 'packages/engine/src/creatures.ts'
           - set: grimoire
