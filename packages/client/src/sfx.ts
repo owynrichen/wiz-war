@@ -16,7 +16,7 @@ export { sfx, variantsOf, VARIANTS } from './audio/sfx';
 
 type V3 = [number, number, number];
 
-export type SoundGroup = 'ui' | 'cards' | 'board' | 'combat' | 'casting' | 'projectiles' | 'outcome' | 'counters' | 'area' | 'movement' | 'conjured' | 'objects' | 'ambience' | 'grimoire';
+export type SoundGroup = 'ui' | 'cards' | 'board' | 'combat' | 'casting' | 'projectiles' | 'outcome' | 'counters' | 'area' | 'movement' | 'conjured' | 'objects' | 'ambience' | 'grimoire' | 'bestial';
 const group = (g: SoundGroup, sheet: string, ids: string[]) => ids.map((id) => ({ id, group: g, sheet }));
 /** Every sound by base name (variations folded) with its sheet, for the Library's Sounds section. */
 export const SOUNDS: { id: string; group: SoundGroup; sheet: string }[] = [
@@ -53,6 +53,21 @@ export const SOUNDS: { id: string; group: SoundGroup; sheet: string }[] = [
     'fools-gold',
   ]),
   ...group('ambience', 'sfx-ambience', ['fog-loop', 'flood-loop', 'fire-wall-loop', 'flies-loop']),
+  // Totem and Draconic (Bestial Forces, approved 2026-12-16)
+  ...group('bestial', 'sfx-bestial', [
+    'cast-totem',
+    'cast-draconic',
+    ...['totem-spirit', 'drake'].flatMap((c) => ['summon', 'attack', 'hit', 'death'].map((a) => `${c}-${a}`)),
+    'spirit-appear',
+    'feral-strike',
+    'primal-scream',
+    'ancestors-wrath',
+    'flame-breath',
+    'dragon-bite',
+    'talon-rake',
+    'tail-slap',
+    'wing-strike',
+  ]),
   // Classic Grimoire (spec 019 §2, approved 2026-12-14)
   ...group('grimoire', 'sfx-grimoire', [
     'cast-grimoire',
@@ -192,6 +207,8 @@ const SCHOOL_SOUND: Record<string, string> = {
   Necromancy: 'cast-necromancy',
   Mythology: 'cast-mythology',
   Grimoire: 'cast-grimoire',
+  Totem: 'cast-totem',
+  Draconic: 'cast-draconic',
 };
 
 /** Chaos and Necromancy spells' own sounds after the cast swell (Malefic Curses, sheet sfx-curses). */
@@ -211,6 +228,16 @@ const CARD_SOUND: Record<string, string> = {
   'necromancy-drain-life': 'life-drain',
   'necromancy-enervate': 'life-drain',
   'necromancy-delay-death': 'life-drain',
+  // Totem and Draconic (Bestial Forces, sheet sfx-bestial): a spirit rising onto its stake, and the cards' own cues
+  ...Object.fromEntries(['bear', 'cat', 'owl', 'raven', 'serpent', 'wolf'].map((a) => [`totem-spirit-of-the-${a}`, 'spirit-appear'])),
+  'totem-feral-strike': 'feral-strike',
+  'totem-primal-scream': 'primal-scream',
+  'totem-wrath-of-the-ancestors': 'ancestors-wrath',
+  'draconic-flame-breath': 'flame-breath',
+  'draconic-fearsome-bite': 'dragon-bite',
+  'draconic-raking-talons': 'talon-rake',
+  'draconic-tail-slap': 'tail-slap',
+  'draconic-winged-strike': 'wing-strike',
   // Classic Grimoire (spec 019 §2, sheet sfx-grimoire): the cards with their own effect sound there (EFFECT_SOUND)
   'grimoire-shrink': 'shrink-zip',
   'grimoire-heal': 'heal',
@@ -252,8 +279,8 @@ export interface Cue {
 
 const sq = (p: Pos, h = 0.3): V3 => [p.x + 0.5, h, p.y + 0.5];
 
-/** Creatures with their own sounds (sheet sfx-creatures, Mythology); the others are silent until theirs are made. */
-const VOICED = new Set(['grendel', 'genie', 'boggart', 'minotaur']);
+/** Creatures with their own sounds (sheets sfx-creatures, Mythology, and sfx-bestial, the Totem Spirit and Drake). */
+const VOICED = new Set(['grendel', 'genie', 'boggart', 'minotaur', 'totem-spirit', 'drake']);
 /** The Mythology relics (pick-up chime, sheet sfx-creatures). */
 const RELICS = new Set(['mythology-eye-of-horus', 'mythology-hermes-sandals', 'mythology-ilmarinens-astrolabe', 'mythology-thors-hammer']);
 

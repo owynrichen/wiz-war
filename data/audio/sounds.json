@@ -127,6 +127,16 @@
         "m4a": "assets/audio/sfx-grimoire.m4a"
       },
       "offsets": "assets/audio/sfx-grimoire.json"
+    },
+    "sfx-bestial": {
+      "bus": "sfx",
+      "licence": "Stable Audio Open 1.0 (Stability AI Community License): cast-totem (seed 8808), cast-draconic (seed 8808), totem-spirit-summon (seed 7707), totem-spirit-attack (seed 9909), totem-spirit-hit (seed 7707), totem-spirit-death (seed 7707), drake-summon (seed 8808), drake-attack (seed 8808), drake-hit (seed 9909), drake-death (seed 7707), spirit-appear (seed 7707), feral-strike (seed 9909), primal-scream (seed 7707), ancestors-wrath (seed 7707), flame-breath (seed 7707), dragon-bite (seed 7707), talon-rake (seed 9909), tail-slap (seed 7707), wing-strike (seed 9909); 100 steps, cfg 7, dpmpp_3m_sde_gpu/exponential, prompts in tools/audio/sfx-sa.mjs",
+      "source": "Stable Audio Open 1.0 (Stability AI Community License)",
+      "files": {
+        "webm": "assets/audio/sfx-bestial.webm",
+        "m4a": "assets/audio/sfx-bestial.m4a"
+      },
+      "offsets": "assets/audio/sfx-bestial.json"
     }
   },
   "music": {
