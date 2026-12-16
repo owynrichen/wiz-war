@@ -709,3 +709,45 @@ describe('activation and its rules', () => {
     expect(listActions(s, 'p0').map((a) => a.kind)).toContain('endActivation');
   });
 });
+
+describe('attack labels name their targets', () => {
+  it('a wizard by name, a creature by its name, an object by its kind, an edge by its kind', () => {
+    const s = open();
+    s.turn.phase = 'moveCast';
+    s.turn.movement = 5;
+    s.turnsTaken = { p0: 2, p1: 2 };
+    const c = add(s, { x: 4, y: 2 });
+    const other = add(s, { x: 8, y: 4 }, { controller: 'p1' });
+    s.objects.push({ id: 'rb', kind: 'rosebush', pos: { x: 5, y: 2 }, cracks: 0 });
+    s.board.edges['v:5,2'].kind = 'wall';
+    CREATURES.brute.attacks = [
+      {
+        label: { key: 'creature.attack.claw' } as never,
+        targets: () => [
+          { kind: 'wizard', playerId: 'p1' },
+          { kind: 'creature', creatureId: other.id },
+          { kind: 'object', objectId: 'rb' },
+          { kind: 'edge', key: 'v:5,2' },
+          { kind: 'creature', creatureId: 'gone' },
+          { kind: 'none' },
+        ],
+        resolve: () => {},
+      },
+    ];
+    try {
+      applyActionMut(s, { playerId: 'p0', action: { type: 'activateCreature', creatureId: c.id } });
+      const labels = listActions(s, 'p0')
+        .filter((a) => a.kind === 'creatureAttack')
+        .map((a) => String(a.label));
+      expect(labels).toHaveLength(6);
+      expect(labels[0]).toBe('creature: claw at P1');
+      expect(labels[1]).toBe('creature: claw at creature');
+      expect(labels[2]).toBe('creature: claw at rosebush');
+      expect(labels[3]).toBe('creature: claw at wall');
+      expect(labels[4]).toBe('creature: claw at ');
+      expect(labels[5]).toBe('creature: claw at ');
+    } finally {
+      CREATURES.brute.attacks = [];
+    }
+  });
+});

@@ -178,3 +178,194 @@ describe('Drag', () => {
     expect(tr.pos).toEqual({ x: 4, y: 2 });
   });
 });
+
+describe('Wall of Water', () => {
+  const water = (s: ReturnType<typeof setup>) => {
+    const c = give(s, 'p0', 'grimoire-wall-of-water');
+    act(s, 'p0', { type: 'cast', cardId: c, target: { kind: 'wizard', playerId: 'p0' } });
+    pass(s);
+  };
+
+  it('washes everyone within 2 squares in view 2 squares straight away, along the longer offset, and not those farther or unseen', () => {
+    const s = open();
+    place(s, 'p0', { x: 4, y: 2 });
+    place(s, 'p1', { x: 5, y: 2 });
+    water(s);
+    expect(P(s, 'p1').pos).toEqual({ x: 7, y: 2 });
+    expect(P(s, 'p0').pos).toEqual({ x: 4, y: 2 });
+    expect(events(s, 'wave')[0]).toMatchObject({ playerId: 'p0', msg: { key: 'grimoire.wave.log', params: { name: 'P0' } } });
+    for (const [at, to] of [
+      [
+        { x: 3, y: 2 },
+        { x: 1, y: 2 },
+      ],
+      [
+        { x: 4, y: 3 },
+        { x: 4, y: 4 }, // stopped by the outer wall after one square
+      ],
+      [
+        { x: 4, y: 1 },
+        { x: 4, y: 0 },
+      ],
+    ] as const) {
+      const t = open();
+      place(t, 'p0', { x: 4, y: 2 });
+      place(t, 'p1', at);
+      water(t);
+      expect(P(t, 'p1').pos).toEqual(to);
+    }
+    const far = open();
+    place(far, 'p0', { x: 0, y: 2 });
+    place(far, 'p1', { x: 3, y: 2 });
+    water(far);
+    expect(P(far, 'p1').pos).toEqual({ x: 3, y: 2 });
+    const wall = open();
+    place(wall, 'p0', { x: 0, y: 2 });
+    place(wall, 'p1', { x: 2, y: 2 });
+    wall.board.edges[edgeKeyOf({ x: 1, y: 2 }, 'E')].kind = 'wall';
+    water(wall);
+    expect(P(wall, 'p1').pos).toEqual({ x: 2, y: 2 });
+  });
+
+  it('a diagonal neighbour goes sideways on a tie; squares it cannot move cost 1 damage each, logged with the number', () => {
+    const s = open();
+    place(s, 'p0', { x: 4, y: 2 });
+    place(s, 'p1', { x: 5, y: 3 });
+    water(s);
+    expect(P(s, 'p1').pos).toEqual({ x: 7, y: 3 });
+    const t = open();
+    place(t, 'p0', { x: 4, y: 2 });
+    place(t, 'p1', { x: 5, y: 2 });
+    t.board.edges[edgeKeyOf({ x: 5, y: 2 }, 'E')].kind = 'wall';
+    water(t);
+    expect(P(t, 'p1').pos).toEqual({ x: 5, y: 2 });
+    expect(P(t, 'p1').life).toBe(13);
+    expect(events(t, 'wave')[1]).toMatchObject({ playerId: 'p1', msg: { key: 'grimoire.wave.crush', params: { name: 'P1', n: 2 } } });
+    const u = open();
+    place(u, 'p0', { x: 4, y: 2 });
+    place(u, 'p1', { x: 5, y: 2 });
+    u.board.edges[edgeKeyOf({ x: 6, y: 2 }, 'E')].kind = 'wall';
+    water(u);
+    expect(P(u, 'p1').pos).toEqual({ x: 6, y: 2 });
+    expect(P(u, 'p1').life).toBe(14);
+    expect(events(u, 'wave')[1].msg).toMatchObject({ params: { n: 1 } });
+  });
+
+  it('does not wash the dead or the caster', () => {
+    const s = open();
+    place(s, 'p0', { x: 4, y: 2 });
+    place(s, 'p1', { x: 5, y: 2 });
+    P(s, 'p1').alive = false;
+    water(s);
+    expect(P(s, 'p1').pos).toEqual({ x: 5, y: 2 });
+    expect(P(s, 'p0').pos).toEqual({ x: 4, y: 2 });
+  });
+});
+
+describe('Remove Lock', () => {
+  const doorAt = (s: ReturnType<typeof setup>) => {
+    const k = edgeKeyOf(P(s, 'p0').pos, 'E');
+    s.board.edges[k].kind = 'door';
+    return s.board.edges[k];
+  };
+
+  it('is offered for each closed door on your square, not for sealed, unlocked, destroyed or far ones', () => {
+    const s = open();
+    place(s, 'p0', { x: 4, y: 2 });
+    const c = give(s, 'p0', 'grimoire-remove-lock');
+    expect(variants(s, c)).toEqual([]);
+    const d = doorAt(s);
+    expect(variants(s, c).map((v) => v.target)).toEqual([{ kind: 'edge', key: d.key }]);
+    expect((variants(s, c)[0].label as { key: string }).key).toBe('grimoire.removeLock.variant');
+    d.sealed = true;
+    expect(variants(s, c)).toEqual([]);
+    d.sealed = false;
+    d.unlocked = true;
+    expect(variants(s, c)).toEqual([]);
+    d.unlocked = false;
+    d.destroyed = true;
+    expect(variants(s, c)).toEqual([]);
+    d.destroyed = false;
+    s.board.edges[edgeKeyOf({ x: 6, y: 2 }, 'E')].kind = 'door';
+    expect(variants(s, c)).toHaveLength(1);
+  });
+
+  it('unlocks the door for everyone and logs it; a sealed door stays shut', () => {
+    const s = open();
+    place(s, 'p0', { x: 4, y: 2 });
+    const d = doorAt(s);
+    const c = give(s, 'p0', 'grimoire-remove-lock');
+    act(s, 'p0', { type: 'cast', cardId: c, target: { kind: 'edge', key: d.key } });
+    pass(s);
+    expect(d.unlocked).toBe(true);
+    expect(events(s, 'door').at(-1)).toMatchObject({ playerId: 'p0', data: { key: d.key, action: 'unlock' }, msg: { key: 'grimoire.removeLock.log', params: { name: 'P0' } } });
+    const t = open();
+    place(t, 'p0', { x: 4, y: 2 });
+    const e = doorAt(t);
+    e.sealed = true;
+    IMPLS['remove-lock'].resolve!(t, { id: 'f', kind: 'card', cardId: '', defId: 'grimoire-remove-lock', casterId: 'p0', target: { kind: 'edge', key: e.key }, params: {} } as unknown as Frame);
+    expect(e.unlocked).toBeFalsy();
+    IMPLS['remove-lock'].resolve!(t, { id: 'f', kind: 'card', cardId: '', defId: 'grimoire-remove-lock', casterId: 'p0', target: { kind: 'edge', key: 'h:99,99' }, params: {} } as unknown as Frame);
+    IMPLS['remove-lock'].resolve!(t, { id: 'f', kind: 'card', cardId: '', defId: 'grimoire-remove-lock', casterId: 'p0', target: { kind: 'none' }, params: {} } as unknown as Frame);
+  });
+});
+
+describe('Shrink', () => {
+  it('slows you by 1, makes you drop and not carry a treasure, and says so; only once and not while transformed', () => {
+    const s = open();
+    place(s, 'p0', { x: 4, y: 2 });
+    const tr = s.treasures.find((t) => t.ownerId === 'p1')!;
+    tr.carriedBy = 'p0';
+    tr.pos = null;
+    P(s, 'p0').treasure = tr.id;
+    const base = s.turn.baseSpeed;
+    const mv = s.turn.movement;
+    const c = give(s, 'p0', 'grimoire-shrink');
+    act(s, 'p0', { type: 'cast', cardId: c, target: { kind: 'wizard', playerId: 'p0' } });
+    pass(s);
+    expect(s.turn.baseSpeed).toBe(base - 1);
+    expect(s.turn.movement).toBe(mv - 1);
+    expect(P(s, 'p0').treasure).toBeNull();
+    expect(tr).toMatchObject({ carriedBy: null, pos: { x: 4, y: 2 } });
+    expect(events(s, 'shrink')[0]).toMatchObject({ playerId: 'p0', msg: { key: 'grimoire.shrink.log', params: { name: 'P0' } } });
+    const c2 = give(s, 'p0', 'grimoire-shrink');
+    expect(variants(s, c2).length).toBeGreaterThan(0);
+    IMPLS.shrink.resolve!(s, {
+      id: 'f',
+      kind: 'card',
+      cardId: c2,
+      defId: 'grimoire-shrink',
+      casterId: 'p0',
+      target: { kind: 'wizard', playerId: 'p0' },
+      params: {},
+      energy: 0,
+      energyCardIds: [],
+      modifierCardIds: [],
+      origin: { x: 0, y: 0 },
+      status: 'resolve',
+      queue: [],
+      isSpell: true,
+      isAttack: false,
+      canceled: false,
+      reduce: {},
+      durationReduction: 0,
+      mods: {},
+    } as unknown as Frame);
+    expect(s.effects.filter((e) => e.data?.status === 'shrink' || e.defId === 'grimoire-shrink')).toHaveLength(1);
+    P(s, 'p0').transformation = 'x';
+    expect(variants(s, c2)).toEqual([]);
+  });
+
+  it('a Transformation ends it, and the speed comes back', () => {
+    const s = open();
+    const c = give(s, 'p0', 'grimoire-shrink');
+    act(s, 'p0', { type: 'cast', cardId: c, target: { kind: 'wizard', playerId: 'p0' } });
+    pass(s);
+    expect(s.turn.baseSpeed).toBe(2);
+    const t = give(s, 'p0', 'mutation-big-man-form');
+    act(s, 'p0', { type: 'cast', cardId: t, target: { kind: 'wizard', playerId: 'p0' } });
+    pass(s);
+    expect(s.effects.some((e) => e.defId === 'grimoire-shrink')).toBe(false);
+    expect(events(s, 'end').some((e) => (e.data as { reason?: string }).reason === 'replaced')).toBe(true);
+  });
+});
