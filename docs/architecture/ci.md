@@ -27,7 +27,7 @@ flowchart LR
 |---|---|---|
 | PR (fast) | every pull request | the PR shards below |
 | main | every push to `main` and merge queue runs | the PR and main shards |
-| slow | nightly (09:17 UTC), **Run workflow** on the Actions tab (`gh workflow run ci --ref <branch>`), or the `full-e2e` label on a PR | every shard, plus the `mutation` job (Stryker on the engine core) and the `ai-slow` job (`npm run test:ai-slow`: the AI style classification, SC-003, a few minutes of CPU, see [ai.md](ai.md#tests)) and the `webkit-macos` job (when the `MACOS_SMOKE` variable is on) |
+| slow | nightly (09:17 UTC), **Run workflow** on the Actions tab (`gh workflow run ci --ref <branch>`), or the `full-e2e` label on a PR | every shard, plus the `ai-slow` job (`npm run test:ai-slow`: the AI style classification, SC-003, a few minutes of CPU, see [ai.md](ai.md#tests)) and the `webkit-macos` job (when the `MACOS_SMOKE` variable is on) |
 
 The e2e shards (`tools/ci-plan.mjs` `SHARDS`; `tools/docs-drift.mjs` checks this table against it):
 
@@ -136,7 +136,6 @@ and remove the entry in the same change. An expired entry is extended only with 
 | `staging-bump` (pushes to `main`) | after `image`, when the commit staging runs is an ancestor of this one (so a late older run never rolls staging back, and a newer commit with no image, docs only or a red e2e, never strands staging on an older one: wiz-war-b84b): force-pushes the `staging-deploy` branch (main's commit plus a `staging: wizwar <tag> [skip ci]` commit setting the image in `deploy/k8s/overlays/staging`), which Argo CD's `wizwar-staging` app deploys; `staging-e2e` (only when this run deployed) then posts `staging/e2e` on the commit, which promote requires ([deploy-selfhosted.md](deploy-selfhosted.md#staging)). `GITHUB_TOKEN` with `contents: write` |
 | `staging-e2e` (after `staging-bump`) | waits for `https://wizwar-staging.owynrichen.com` to run the image, then the smoke test (with the `STAGING_METRICS_TOKEN` secret, staging's own metrics token, for the `/api/health?deep=1` dependency check), the robots/staging checks and a 1-turn 2D AI match (`play.mjs`) through the public path; records the `staging/e2e` commit status promote requires (`statuses: write`). Not part of `ci-ok` ([deploy-selfhosted.md](deploy-selfhosted.md#staging)) |
 | `e2e` (matrix) | one runner per shard: downloads `client-dist`, then `node tools/e2e-all.mjs <suites>` with `E2E_PARALLEL=1` (software WebGL on 2 CPUs is timing-sensitive, so a shard's suites run one at a time), `APP_VERSION` from the build job (so the server and bundle agree without git history). The runner starts the servers each suite needs (no-win, fixed-start, fixed-seed). On failure it uploads `e2e-logs/` (every server's log and every suite's full output) as `e2e-logs-<shard>` |
-| `mutation` (nightly and manual runs) | the property tests with a bigger budget (`PROP_RUNS=150 PROP_STEPS=500`, seed = run number), then `npx stryker run --concurrency 2` on the engine's key modules (`stryker.config.json`: movement, damage, kills and healing in `rules.ts`, `rng.ts`, `hooks.ts`, `moves.ts`; about 770 mutants, 90 minutes or more; 240-minute timeout), then `tools/mutation-floor.mjs` fails the job when a module's score is under `tools/mutation-floors.json` and prints the scores to the job summary; uploads `reports/mutation/` as `mutation-report`. Not a `ci-ok` gate ([change-safety.md](change-safety.md#mutation-testing)) |
 | `golden-synth` (nightly and manual runs) | each new `release/*` image plays a seeded match; its save and replay become golden fixtures; it fails only if today's engine reaches a different outcome. Publishing (a `golden/<run>` branch pushed with `PROMOTE_DEPLOY_KEY`, then a PR, or a job-summary link when Actions may not open PRs) is a non-failing step (wiz-war-cnx5) ([change-safety.md](change-safety.md#golden-fixtures)). Not a `ci-ok` gate |
 | `webkit-macos` (nightly and manual runs, when `MACOS_SMOKE` is `true`) | on `macos-latest`: Playwright's WebKit on macOS as an iPhone (frameTiming, menuTourPhone, playPhone, dialogs), [WebKit and iOS](#webkit-and-ios) |
 | `deploy-bump` (`v*` tags only) | after `image`: calls `.github/workflows/promote.yml` with the version tag, which commits `deploy: wizwar <tag> [skip ci]` to `deploy/k8s/overlays/prod` (Argo CD deploys it) and tags the image's commit `release/<tag>` ([deploy-selfhosted.md](deploy-selfhosted.md#release-tags); not `v*`, so it triggers nothing). The same workflow runs by hand for `main` builds (empty tag: the newest image a successful main run published; `wait` waits for HEAD's run). Its push uses `GITHUB_TOKEN`, so it starts no CI run ([deploy-selfhosted.md](deploy-selfhosted.md#cicd)). Promote refuses a commit without a green `staging/e2e` status unless `skip_staging_gate` is set ([deploy-selfhosted.md](deploy-selfhosted.md#staging)) |
@@ -144,6 +143,17 @@ and remove the entry in the same change. An expired entry is extended only with 
 **Vitest on 2-vCPU runners**: vitest's default of one worker per shard runner (CPUs minus one) is kept. Two workers
 fight the main process for the second CPU, which is what starved its RPC (`onTaskUpdate`, wiz-war-3cd); two shards
 on separate runners give the parallelism instead.
+
+## Mutation workflow
+
+`.github/workflows/mutation.yml` (nightly at 10:47 UTC, 02:47 Pacific, and manual runs; never on pull requests) is the
+engine mutation score ([change-safety.md](change-safety.md#mutation-testing)): the property tests with a bigger budget
+(`PROP_RUNS=150 PROP_STEPS=500`, seed = run number), then `npx stryker run --concurrency 2` on the engine's key modules
+(`stryker.config.json`; about 770 mutants, 90 minutes or more, 240-minute timeout), then `tools/mutation-floor.mjs`,
+which fails the run when a module is under `tools/mutation-floors.json` and prints the scores to the job summary.
+`reports/mutation/` is uploaded as `mutation-report`. It is a workflow of its own, not a `ci.yml` job, so a 4-hour run
+never holds the nightly `ci` run open and a score dip or timeout never turns that run red. Promote's "Nightly slow
+lane gate" therefore never sees it; promote's summary only prints the last `mutation` run's result as a warning.
 
 ## Repo hygiene
 

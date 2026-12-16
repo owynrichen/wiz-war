@@ -66,7 +66,7 @@ push has already landed on `main`.
 | `docker` | the image builds, refuses `E2E_SCENARIO` in production, serves `/api/health`, `/api/version` for server and client, an asset, the SPA, `/data` writable | that every runtime directory is in the image (only one asset path is probed: `assets/rules` was missed, `19d9dcd`), or how the image behaves under the k8s security context and NetworkPolicy |
 | `e2e` PR shards (`2d-game`, `2d-a11y`, `2d-tutorial`, `2d-phone`, `2d-phone-rtl`, `2d-phone-sizes`, `2d-cues`, `3d-game`, `3d-creatures`, `visual`, `webkit-phone`, `webkit-phone-ui`, `webkit-phone-layout`) | the main flows in Chromium at desktop and phone sizes, catch-up, turn clock; the phone suites in WebKit as an iPhone, and the scene clock at 30/60/120 Hz | real iOS Safari and devices (ProMotion, GPU), Safari's own audio and keyboard behaviour |
 | `e2e` main shards (camera, `perf3d`, tutorial sync and focus) | camera framing, follow, replay, 3D perf budgets on software GL | real-GPU performance, ProMotion 120 Hz |
-| `mutation` (nightly and manual runs only) | Stryker mutates the engine's key modules and fails when a module's score drops under `tools/mutation-floors.json` ([mutation testing](#mutation-testing)) | the rest of the engine (cards, engine.ts) and the AI; not a `ci-ok` gate |
+| `mutation.yml` (own workflow, nightly and manual runs only) | Stryker mutates the engine's key modules and fails when a module's score drops under `tools/mutation-floors.json` ([mutation testing](#mutation-testing)) | the rest of the engine (cards, engine.ts) and the AI; **never blocks a promote**: promote only prints its last result as a warning |
 | slow lane (nightly, `full-e2e`): `counter-prompt`, `i18n-soak`, `ai-slow` | counter prompts at five sizes, pseudo and RTL soak, AI styles | **not a gate for the image**: a nightly failure doesn't block a promote |
 | `k8s` (only when `deploy/k8s` changes) | manifests valid | runtime effect of a policy change |
 | `image` (main push, all jobs green) | only images from a green main push are published, with SBOM and provenance attestations | Trivy scans the image and SBOM in the `docker` job (fixable CRITICAL fails, wiz-war-czh.14) |
@@ -183,7 +183,7 @@ expansion card.
 The seed is fixed (`PROP_SEED`, default 20261215) and the budget small (12 runs of up to 60 steps, about 5 seconds), so
 the unit lane stays quick and reproducible; a failure prints the shrunk case. A bigger search is
 `PROP_RUNS=150 PROP_STEPS=500 PROP_SEED=<n> npx vitest run packages/engine/test/properties.test.ts` (about 40 seconds).
-The nightly `mutation` job runs it first with that budget and the run number as the seed, so each night searches new cases.
+The `mutation` workflow runs it first with that budget and the run number as the seed, so each night searches new cases.
 First runs found no engine bug. Add a regression test and follow the [`RULES_VERSION` policy](#process) when one does.
 
 ### Mutation testing
@@ -195,7 +195,7 @@ some test fails. A mutant no test catches shows an assertion that would not noti
 Scope: the movement and damage rules (`rules.ts` lines 209-312 `checkStep` and `moveOne`, 457-552 `damageWizard`,
 619-670 `healWizard` and `killWizard`), `rng.ts` (RNG, dice, shuffle, die events), `hooks.ts` and `moves.ts`. Line
 ranges keep a run to about 770 mutants; move them when those functions move. A run takes about 90 minutes on a laptop
-with 2 workers: run it in CI (`mutation` job in [ci.md](ci.md#jobs), nightly and manual only) and locally only on one
+with 2 workers: run it in CI (the `mutation` workflow, [ci.md](ci.md#mutation-workflow), nightly and manual only) and locally only on one
 module: `npx stryker run --mutate packages/engine/src/rng.ts --concurrency 2`.
 
 Score is killed or timed out over valid mutants (no-coverage mutants count against it). Run of 2026-12-16:
@@ -212,8 +212,9 @@ and `mutants-rules.test.ts` (why `checkStep` refuses a step, doors passed and re
 scenario floor, kills, Fire Cloak, healing). What still survives in `rules.ts`: the exact log text of moves and
 damage, big-man pushing, the expansion hooks (`STEP_THROUGH`, `DAMAGE_IMMUNE`, `AFTER_DAMAGE`), Featherweight
 knockback, Pain Link and `destroyMagicStones`; those are open as `wiz-war-czh.19.1`. Equivalent mutants (the
-defensive guard in `dieEvent` for test fakes) stay in the count, so the floors sit under the scores. The nightly
-`mutation` job fails when a module drops under its floor; raise a floor in the same change that adds tests.
+defensive guard in `dieEvent` for test fakes) stay in the count, so the floors sit under the scores. The `mutation`
+workflow fails when a module drops under its floor, and that is only a warning in promote's summary (the workflow is
+separate from `ci.yml`, so promote's nightly gate never sees it, and its 90-minute run never delays the nightly); raise a floor in the same change that adds tests.
 
 ## Process
 

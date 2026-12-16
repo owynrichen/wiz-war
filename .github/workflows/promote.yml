@@ -187,6 +187,20 @@ jobs:
             echo "::error::nightly $id on ${nsha::7} is $concl: refusing (re-run with ignore_nightly to override)"; exit 1
           fi
 
+      # change-safety.md G19: the mutation score runs in its own workflow and never blocks a promote, it is only reported
+      - name: Mutation score (warning only)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          r=$(gh api "repos/$REPO/actions/workflows/mutation.yml/runs?status=completed&per_page=1" \
+            --jq '.workflow_runs[0] | "\(.id) \(.conclusion) \(.head_sha)"' 2>/dev/null || true)
+          if [ -z "$r" ] || [ "$r" = "null null null" ]; then echo "- mutation score: no run yet" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          read -r id concl msha <<< "$r"
+          echo "- mutation score: $concl ([run $id]($GITHUB_SERVER_URL/$REPO/actions/runs/$id) on \`${msha::7}\`, not a gate)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$concl" != success ]; then echo "::warning::the last mutation run $id is $concl (not a gate)"; fi
+
       # change-safety.md G22: what a promoter would otherwise reconstruct by hand
       - name: Readiness summary
         env:
