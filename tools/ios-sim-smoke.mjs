@@ -174,8 +174,27 @@ await step(
   },
   true,
 );
+if (OFFLINE)
+  // GH #315: Owyn's waiting-room settings (Casual AI fill, no turn limit, blank reconnect window)
+  await step('offline-settings', () =>
+    browser.execute(() => {
+      const field = (re) => [...document.querySelectorAll('label')].find((l) => re.test(l.textContent.trim()))?.control;
+      const set = (el, v) => {
+        if (!el) return 'missing';
+        const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+        Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
+        el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
+        return v;
+      };
+      return [set(field(/^Empty seats/), 'casual'), set(field(/^Turn time/), '0'), set(field(/^Reconnect/), '')].join(' ');
+    }),
+  );
+// the error toast (a host fault shows its reason offline, GH #315)
+const toast = () => browser.execute(() => [...document.querySelectorAll('.toast, [class*=toast]')].map((t) => t.textContent.trim()).join(' | '));
 await step('quick-match', async () => {
-  await tap('^Start match', () => browser.execute(() => !!document.querySelector('svg.board, .board3d canvas')));
+  await tap('^Start match', () => browser.execute(() => !!document.querySelector('svg.board, .board3d canvas'))).catch(async (e) => {
+    throw new Error(`${e.message}; toast: ${await toast()}`);
+  });
   await browser.waitUntil(() => browser.execute(() => !!document.querySelector('svg.board, .board3d canvas')), { timeout: 60_000, timeoutMsg: 'no board' });
   return browser.execute(() => (document.querySelector('.board3d canvas') ? '3d' : '2d'));
 });
