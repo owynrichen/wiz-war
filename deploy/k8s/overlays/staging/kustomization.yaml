@@ -1,4 +1,4 @@
-# Staging (docs/architecture/deploy-selfhosted.md#staging): the base in the wizwar-staging namespace, with small
+# Staging, on the home component (docs/architecture/deploy-selfhosted.md#staging): the base in the wizwar-staging namespace, with small
 # resources, its own small volume of synthetic data only, its own secrets, no backups, no GitHub issues, telemetry
 # tagged deployment.environment=staging, and the staging gate hook (gate-hook.yaml). The image tag below is only a
 # placeholder on main: CI's staging-bump job sets the newest main image on the staging-deploy branch, which the
@@ -10,6 +10,8 @@ resources:
   - ../../base
   - gate-hook.yaml
   - ingress-lan.yaml
+components:
+  - ../../components/home
 generators:
   - secret-generator.yaml
 configMapGenerator:
@@ -98,9 +100,11 @@ patches:
       kind: CronJob
       metadata:
         name: wizwar-backup
+        namespace: wizwar
   - patch: |-
       $patch: delete
       apiVersion: networking.k8s.io/v1
       kind: NetworkPolicy
       metadata:
         name: wizwar-backup
+        namespace: wizwar

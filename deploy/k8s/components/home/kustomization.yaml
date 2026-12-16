@@ -1,0 +1,65 @@
+# Owyn's home cluster (k3s, Longhorn, Traefik behind a Cloudflare tunnel, the observability stack, nightly restic
+# backup to the NAS), layered on the generic base by overlays/prod and overlays/staging. Not for other clusters:
+# start from examples/generic (docs/self-hosting.md).
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - networkpolicy.yaml
+  - backup-cronjob.yaml
+  - backup-networkpolicy.yaml
+patches:
+  # Longhorn keeps 2 replicas (one per node, set by the longhorn StorageClass), so the game is not pinned to a node:
+  # if its node goes down, the Recreate Deployment's new pod attaches the volume on the other node.
+  - patch: |-
+      - op: add
+        path: /spec/storageClassName
+        value: longhorn
+    target:
+      kind: PersistentVolumeClaim
+      name: wizwar-data
+  # k3s' Traefik on the web entrypoint (port 80) only: TLS ends at Cloudflare, and Owyn's cloudflared LXC forwards
+  # plain HTTP to a node IP:80 with httpHostHeader set to the host. Traefik passes the WebSocket upgrade on /ws
+  # through natively; no buffering middleware on this route.
+  - patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          traefik.ingress.kubernetes.io/router.entrypoints: web
+      - op: add
+        path: /spec/ingressClassName
+        value: traefik
+    target:
+      kind: Ingress
+      name: wizwar
+  - patch: |-
+      - op: add
+        path: /data/GITHUB_ISSUES
+        value: '1'
+      - op: add
+        path: /data/PROMETHEUS_METRICS
+        value: '1'
+      - op: add
+        path: /data/OTEL_EXPORTER_OTLP_ENDPOINT
+        value: http://otel-collector.observability.svc:4318
+      # Prometheus scrapes /metrics; OTLP carries traces, logs and the relayed browser telemetry only
+      - op: add
+        path: /data/OTEL_METRICS_EXPORTER
+        value: none
+      - op: add
+        path: /data/OTEL_SERVICE_NAME
+        value: wizwar-server
+      # tags traces, logs and relayed browser telemetry; the staging overlay replaces it
+      - op: add
+        path: /data/OTEL_RESOURCE_ATTRIBUTES
+        value: deployment.environment=prod
+      # traffic is low, so keep every server trace (health and scrape requests aren't traced); logs only carry the
+      # trace ids of sampled traces either way (wiz-war-e8u). Lower the ratio if span volume ever matters.
+      - op: add
+        path: /data/OTEL_TRACES_SAMPLER
+        value: parentbased_traceidratio
+      - op: add
+        path: /data/OTEL_TRACES_SAMPLER_ARG
+        value: '1'
+    target:
+      kind: ConfigMap
+      name: wizwar-env

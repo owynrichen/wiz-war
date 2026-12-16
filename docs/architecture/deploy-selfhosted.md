@@ -1,6 +1,6 @@
 # Self-hosted deployment: k3s (Argo CD) or Proxmox LXC
 
-Last reviewed: 2026-12-14
+Last reviewed: 2026-12-15
 
 The plan and decision record for running Wiz-War at home (bead `wiz-war-s4v.10`). Nothing here is deployed yet; the
 implementation beads are listed at the end. Today's deploy is the single-VM Docker Compose stack in
@@ -137,16 +137,24 @@ sequenceDiagram
 ### GitOps layout
 
 **Built (wiz-war-s4v.13):** `deploy/k8s/base` (namespace with the `restricted` Pod Security level, ConfigMap
-`wizwar-env`, PVC `wizwar-data`, Deployment, Service, NetworkPolicies) and `deploy/k8s/overlays/prod` (image tag via
-the `images:` stanza, the hostname in `ALLOWED_ORIGINS`).
+`wizwar-env`, PVC `wizwar-data`, Deployment, Service, Ingress; generic, with no storage class, ingress class, telemetry or backups) and
+`deploy/k8s/overlays/prod` (image tag via the `images:` stanza, the hostname in `ALLOWED_ORIGINS`). The home
+cluster's specifics (Longhorn, Traefik annotations, Prometheus and OTLP on, GitHub issues on, the NetworkPolicies and
+the backup CronJob) live in the shared Kustomize Component `deploy/k8s/components/home`, which prod and staging both
+list under `components:`. `deploy/k8s/examples/generic` is a minimal overlay with `example.com`, the default storage
+class and no extras, for anyone else (docs/self-hosting.md). Moving a setting between base and component must leave
+the prod and staging renders unchanged: diff `kustomize build` before and after.
 
 Kustomize, not Helm: there is one app and one environment, Argo CD renders Kustomize natively, and a chart's
 templating would add indirection with nothing to parameterize.
 
 ```
 deploy/k8s/
-  base/                 kustomization.yaml, namespace, deployment, service, pvc, networkpolicy,
-                        configmap (non-secret env), ingress, backup cronjob
+  base/                 generic: kustomization.yaml, namespace, deployment, service, pvc, configmap (non-secret
+                        env), ingress
+  components/home/      Owyn's cluster: Longhorn, Traefik, Prometheus/OTLP/GitHub issues env, NetworkPolicies,
+                        backup cronjob
+  examples/generic/     minimal overlay for other clusters (host example.com, default storage class)
   overlays/prod/        kustomization.yaml (images: tag, hostname), secret.example.yaml, secret.enc.yaml (KSOPS)
   observability/        collector, tempo, prometheus, grafana (or a kube-prometheus-stack values file)
   argocd/               AppProject, Applications wizwar-prod and wizwar-observability, root.yaml (app-of-apps),
@@ -609,8 +617,8 @@ its table into the readiness summary and refuses the bump on a failure. Baseline
   DaemonSet) and the pod itself is unprivileged under the `restricted` Pod Security level; the cost is an obscured
   password in the Secret (`rclone obscure`). Restic gives dedup, encryption (`RESTIC_PASSWORD`) and verifiable
   snapshots. NetworkPolicy `wizwar-backup`: DNS and TCP 445 to `192.168.1.245` only.
-- **Manifests:** `deploy/k8s/base/backup-cronjob.yaml` (03:30 `America/Los_Angeles`, `concurrencyPolicy: Forbid`),
-  `deploy/k8s/base/backup-networkpolicy.yaml`, and two Jobs applied by hand, never by Argo CD:
+- **Manifests:** `deploy/k8s/components/home/backup-cronjob.yaml` (03:30 `America/Los_Angeles`, `concurrencyPolicy: Forbid`),
+  `deploy/k8s/components/home/backup-networkpolicy.yaml`, and two Jobs applied by hand, never by Argo CD:
   `deploy/k8s/ops/restore-test-job.yaml` (the restore drill: `restic check --read-data-subset=10%` plus a verified
   restore into scratch space) and `deploy/k8s/ops/restore-job.yaml` (restore onto the live PVC with `--delete`).
 - **Runbook:** [../runbooks/backup-restore.md](../runbooks/backup-restore.md) (run now, test the backups, restore,
@@ -767,7 +775,7 @@ flowchart LR
 ### Validation
 
 `npm run k8s:validate` (`tools/k8s-validate.mjs`) renders each target in `deploy/k8s` (`overlays/prod`,
-`observability`, `argocd`, `argocd/root.yaml`, `traefik`, `ops`) with `kustomize build` and validates it with `kubeconform -strict`, using the datreeio
+`overlays/staging`, `examples/generic`, `observability`, `argocd`, `argocd/root.yaml`, `traefik`, `ops`) with `kustomize build` and validates it with `kubeconform -strict`, using the datreeio
 CRDs-catalog for Argo CD, Traefik and k3s' `HelmChartConfig`. Encrypted secrets can't be decrypted there, so in a
 temporary copy each target's KSOPS generator (`generators: [secret-generator.yaml]`) is replaced by its plaintext
 placeholder template `secret.example.yaml`. The CI `k8s` job runs it whenever the manifests change ([ci.md](ci.md#jobs)).

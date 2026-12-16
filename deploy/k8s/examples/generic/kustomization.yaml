@@ -1,0 +1,27 @@
+# A minimal, cluster-neutral overlay on the generic base: the cluster's default ingress class and StorageClass, no
+# telemetry, no GitHub issues, no backup job and no NetworkPolicy. Copy it, change example.com, the image and the
+# secret, and apply with `kubectl apply -k` (docs/self-hosting.md#kubernetes-optional). CI renders it
+# (tools/k8s-validate.mjs) so it keeps working.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # from outside this repository: github.com/owynrichen/wiz-war//deploy/k8s/base?ref=main
+  - ../../base
+images:
+  - name: ghcr.io/owynrichen/wiz-war
+    newTag: main # pin a release tag or digest
+configMapGenerator:
+  - name: wizwar-env
+    behavior: merge
+    literals:
+      - ALLOWED_ORIGINS=https://example.com
+patches:
+  - target: { kind: Ingress, name: wizwar }
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: example.com
+secretGenerator:
+  - name: wizwar-secrets
+    literals:
+      - ANALYTICS_ID_SECRET=replace-with-openssl-rand-hex-32
