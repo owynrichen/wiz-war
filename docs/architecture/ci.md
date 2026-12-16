@@ -382,7 +382,9 @@ and no action was sent for `--stall` seconds (default 90).
   staging: the page loads, Create match opens the lobby, Start match starts a 3D match vs AI, the board's WebGL canvas
   renders (or the 2D fallback), End Move & Cast. Then the same smoke offline (specs/017-offline-play, `OFFLINE=1`):
   the service worker installs, `tools/ios-sim-net.sh on <host>` drops traffic to the site with the macOS packet
-  filter (safaridriver on localhost keeps working), and the match runs against the in-browser host in 2D; the
+  filter (safaridriver on localhost keeps working), and the match runs against the in-browser host in 3D with the
+  settings from GH #315 (Casual AI fill, no turn limit, a blank reconnect window); it runs even when the online smoke
+  fails, and a failed Start records the error toast's text. The
   network is always restored after. Screenshots per step, `result.json` and `safaridriver.log` are the
   `ios-sim-shots` artifact (`offline/` for the second run); the job summary has a table for each.
 
