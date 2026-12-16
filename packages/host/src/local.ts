@@ -77,7 +77,11 @@ export class LocalHub {
           if (!dispatch(host, guestId, msg as { t: string })) reply(errorMsg(m('server.unknown-message', { t })));
         } catch (e) {
           if (e instanceof RuleError || e instanceof ValidationError) reply({ t: 'error', message: e.message, ...(e.msg ? { msg: e.msg } : {}) });
-          else reply(errorMsg(m('server.something-went-wrong')));
+          else {
+            // the in-browser host: say what broke (it is this device's own code), and log it for the page's telemetry
+            console.error('offline host fault', e);
+            reply(errorMsg(m('server.local-fault', { detail: e instanceof Error ? e.message : String(e) })));
+          }
         }
       },
       close: detach,

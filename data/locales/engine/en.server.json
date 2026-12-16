@@ -21,6 +21,7 @@
   "server.too-many-new-players-from-your-address-t": "Too many new players from your address; try again later",
   "server.authenticate-first": "Authenticate first",
   "server.something-went-wrong": "Something went wrong",
+  "server.local-fault": "Something went wrong: {detail}",
   "server.unknown-message": "Unknown message {t}",
   "_doc": "Server messages sent to players (errors), specs/005-localization.",
   "server.unknown-language": "Unknown language",

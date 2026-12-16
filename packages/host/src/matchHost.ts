@@ -292,6 +292,8 @@ export interface HostOptions {
   /** how long the previous token keeps working after a rotation (default 10 minutes) */
   tokenGraceMs?: number;
   /** matches with AI seats in play at once, per host guest and per creating address (wiz-war-39c) */
+  /** the in-browser host: nobody else can sit at an open seat, so one still open at the start is played by the AI */
+  openSeatsAreAi?: boolean;
   aiMatchesPerGuest?: number;
   aiMatchesPerIp?: number;
   /** AI decisions for AI seats run in this worker pool, off the event loop (wiz-war-x0f.5); without it they run inline */
@@ -1082,7 +1084,8 @@ export class MatchHost {
     const m = this.mustMatch(matchId);
     if (m.hostId !== guestId) throw new RuleError(msg('server.only-the-host-can-start-the-match'));
     if (m.status !== 'lobby') throw new RuleError(msg('server.already-started'));
-    const seats = m.seats.map((s) => (s.kind === 'open' && m.settings.aiFill ? ({ kind: 'ai', style: m.settings.aiFill, name: '' } as Seat) : s));
+    const fill = m.settings.aiFill ?? (this.opts.openSeatsAreAi ? 'casual' : null);
+    const seats = m.seats.map((s) => (s.kind === 'open' && fill ? ({ kind: 'ai', style: fill, name: '' } as Seat) : s));
     if (seats.filter((s) => s.kind !== 'open').length < 2) throw new RuleError(msg('server.need-at-least-2-players'));
     if (seats.some((s) => s.kind === 'ai')) {
       const n = this.aiMatchCounts(m.hostId, m.hostIp);
@@ -1688,12 +1691,14 @@ export function sanitizeSettings(p: Partial<MatchSettings>): Partial<MatchSettin
     const mc = (p.optionalRules as any).minotaurCharge;
     if (mc === 'always' || mc === 'never') out.optionalRules.minotaurCharge = mc;
   }
-  if (p.victoryPoints !== undefined) out.victoryPoints = Math.min(4, Math.max(2, Math.floor(Number(p.victoryPoints))));
-  if (p.reconnectSeconds !== undefined) out.reconnectSeconds = Math.min(600, Math.max(5, Math.floor(Number(p.reconnectSeconds))));
+  // a blank or non-numeric value means the default, not NaN
+  const num = (v: unknown, fallback: number) => (v === '' || v === null || v === undefined || !Number.isFinite(Number(v)) ? fallback : Math.floor(Number(v)));
+  if (p.victoryPoints !== undefined) out.victoryPoints = Math.min(4, Math.max(2, num(p.victoryPoints, DEFAULT_SETTINGS.victoryPoints)));
+  if (p.reconnectSeconds !== undefined) out.reconnectSeconds = Math.min(600, Math.max(5, num(p.reconnectSeconds, DEFAULT_SETTINGS.reconnectSeconds)));
   if (p.disconnectPolicy === 'ai' || p.disconnectPolicy === 'forfeit') out.disconnectPolicy = p.disconnectPolicy;
-  if (p.responseSeconds !== undefined) out.responseSeconds = Math.min(300, Math.max(0, Math.floor(Number(p.responseSeconds))));
+  if (p.responseSeconds !== undefined) out.responseSeconds = Math.min(300, Math.max(0, num(p.responseSeconds, DEFAULT_SETTINGS.responseSeconds)));
   if (p.turnSeconds !== undefined) {
-    const t = Math.floor(Number(p.turnSeconds));
+    const t = num(p.turnSeconds, 0);
     out.turnSeconds = !t || t <= 0 ? 0 : Math.min(900, Math.max(30, t));
   }
   if (p.smoke === true) out.smoke = true;
