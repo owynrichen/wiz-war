@@ -507,7 +507,20 @@ async function basic() {
   }
   // Why? opens the rules over the tutorial, and closing them comes back to the same lesson
   await page.locator('.guide-why').click();
-  await page.locator('.rules-body h2').first().waitFor({ timeout: 15000 });
+  await page
+    .locator('.rules-body h2')
+    .first()
+    .waitFor({ timeout: 15000 })
+    .catch(async (e) => {
+      // wiz-war-3ctg: seen once in webkit-phone; say where the page was and what it showed
+      const seen = await page
+        .evaluate(
+          () =>
+            `${location.pathname} main: ${document.querySelector('main')?.className} h2s: ${[...document.querySelectorAll('h2')].map((h) => h.className + ':' + h.textContent).join('|')} loading: ${!!document.querySelector('.loading')}`,
+        )
+        .catch(() => 'page gone');
+      throw new Error(`${e.message}\nafter Why?: ${seen}`);
+    });
   await page.goBack();
   await lesson(page, 'welcome', t0);
   // Leave asks first

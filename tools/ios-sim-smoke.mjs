@@ -84,7 +84,8 @@ const STRATEGIES = {
   click: (el) => el.click(),
   js: (el) => browser.execute((e) => e.click(), el),
 };
-let strategy = process.env.TAP;
+const forced = process.env.TAP;
+let strategy = forced;
 const tapWith = async (name, re) => {
   await browser.waitUntil(() => byText(re), { timeout: 30_000, timeoutMsg: `no button ${re}` });
   const el = await browser.$(await browser.execute(FIND, re, true));
@@ -92,7 +93,9 @@ const tapWith = async (name, re) => {
 };
 // tap `re`, then wait for `done` (a function); the first time, try each strategy until one works
 const tap = async (re, done = async () => true) => {
-  for (const name of strategy ? [strategy] : Object.keys(STRATEGIES)) {
+  // the strategy that worked last goes first, but a tap it misses (a touch that only cleared a text selection left by
+  // the audio-unlock long press) falls back to the others
+  for (const name of forced ? [forced] : [...new Set([strategy, ...Object.keys(STRATEGIES)].filter(Boolean))]) {
     await tapWith(name, re).catch((e) => console.log(`tap ${name}: ${e.message}`));
     const ok = await browser.waitUntil(done, { timeout: 8_000 }).catch(() => false);
     console.log(`tap ${re} via ${name}: ${ok ? 'worked' : 'no effect'}`);

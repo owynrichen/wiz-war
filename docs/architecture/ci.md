@@ -54,6 +54,8 @@ The e2e shards (`tools/ci-plan.mjs` `SHARDS`; `tools/docs-drift.mjs` checks this
 | `3d-tutorial-focus` | main | chromium | `tutorialFocus3d` | the 2D focus checks in 3D, the camera letting go on a drag and cutting under reduced motion |
 | `3d-tutorial-mc` | main | chromium | `tutorialMc3d` | the Malefic Curses lesson in 3D, every target it asks for lit and tappable |
 | `3d-tutorial-mc-phone` | main | chromium | `tutorialMc3dPhone` | the same at phone size |
+| `webkit-mc-desktop` | main | webkit | `tutorialExpansions`, `tutorialMc3d` | the Malefic Curses lesson's targets in WebKit at 1280x800, 2D and 3D (wiz-war-g1bi) |
+| `webkit-mc-phone-3d` | main | webkit | `tutorialMc3dPhone` | the same in 3D on the iPhone; the 2D phone run is `webkit-phone-layout`'s `tutorialExpansionsPhone` |
 | `counter-prompt` | slow | chromium | `counterPrompt` | about 10 minutes |
 | `i18n-soak` | slow | chromium | `pseudo`, `tutorialPseudo`, `tutorialPseudoRtl` |  |
 

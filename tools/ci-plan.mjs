@@ -52,6 +52,10 @@ export const SHARDS = {
   '3d-tutorial-focus': { lane: 'main', suites: ['tutorialFocus3d'] },
   '3d-tutorial-mc': { lane: 'main', suites: ['tutorialMc3d'] },
   '3d-tutorial-mc-phone': { lane: 'main', suites: ['tutorialMc3dPhone'] },
+  // the Malefic Curses lesson's targets in Safari's engine, 2D and 3D, desktop (1280x800) and phone (wiz-war-g1bi);
+  // the 2D phone run is webkit-phone-layout's tutorialExpansionsPhone
+  'webkit-mc-desktop': { lane: 'main', browser: 'webkit', env: { TOUCH: '1' }, suites: ['tutorialExpansions', 'tutorialMc3d'] },
+  'webkit-mc-phone-3d': { lane: 'main', browser: 'webkit', env: { E2E_PHONE: '440x796', TOUCH: '1' }, suites: ['tutorialMc3dPhone'] },
   // the slow lane: nightly, workflow_dispatch, or a pull request labelled full-e2e
   'counter-prompt': { lane: 'slow', suites: ['counterPrompt'] },
   'i18n-soak': { lane: 'slow', suites: ['pseudo', 'tutorialPseudo', 'tutorialPseudoRtl'] },
