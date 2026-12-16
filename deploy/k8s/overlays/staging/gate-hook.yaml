@@ -88,11 +88,11 @@ spec:
       containers:
         - name: gate
           # keep in step with playwright in package-lock.json (a test checks)
-          image: mcr.microsoft.com/playwright:v1.65.0-noble
+          image: mcr.microsoft.com/playwright:v1.66.0-noble
           command: ['node', '/gate/staging-gate.mjs']
           env:
             - name: PW_VERSION
-              value: 1.65.0
+              value: 1.66.0
             - name: HOME
               value: /tmp
             - name: WORK
