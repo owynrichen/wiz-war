@@ -228,6 +228,8 @@ export const SCHOOL_FX: Record<string, string> = {
   Necromancy: '#9cf0d0',
   Mythology: '#7fd4ff',
   Grimoire: '#e8d48a',
+  Totem: '#d9b38c',
+  Draconic: '#ffb43d',
   'White Cantrip': '#eceff1',
 };
 export const ENERGY = '#ffe082';

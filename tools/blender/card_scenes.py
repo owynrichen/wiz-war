@@ -456,13 +456,15 @@ def prop(blend, collection, x, y, rot, scale):
     col = bpy.data.collections.get(collection) or append(blend, collection)
     if col.name in bpy.context.scene.collection.children:
         bpy.context.scene.collection.children.unlink(col)
-    if collection.startswith("relic-"):
-        # the relics sit side by side in their file: instance each about its own centre
+    if collection.startswith(("relic-", "spirit-")):
+        # the relics and the Totem spirits sit side by side in their files: instance each about its own centre
         # (centre on the vertices; matrix_world is not evaluated yet on appended objects)
         pts = [o.matrix_basis @ v.co for o in col.all_objects if o is not None and o.type == "MESH" and o.parent is None for v in o.data.vertices]
         if pts:
             c = sum(pts, Vector()) / len(pts)
-            col.instance_offset = (c.x, c.y, c.z - 0.25)  # (x the prop scale, ~1.3) they lie at floor level: float them, glowing, at chest height
+            # relics lie at floor level: float them, glowing, at chest height (x the prop scale, ~1.3); the spirits
+            # stand on their stakes on the floor
+            col.instance_offset = (c.x, c.y, 0 if collection.startswith("spirit-") else c.z - 0.25)
     hide = KIT_HIDE.get(collection, ())
     for o in [x for x in col.all_objects if x is not None]:
         n = o.name.split(".")[0]

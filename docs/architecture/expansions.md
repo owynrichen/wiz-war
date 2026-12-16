@@ -27,6 +27,10 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   hooks `DAMAGE_TAKEN` (Bear), `AFTER_MOVE` (Cat), `SEES` (Owl), `KEEP_TOKENS` (Raven), `SECTOR_ENTER` and
   `TURN_START` (Serpent) and `AFTER_HIT` (Wolf); `totemsInPlay` and `maintainedTotems` feed Spiritual Infusion
   (`ENERGY_OF.totem`), Primal Scream, Feral Strike (`f.mods.uncancelable`), Wrath of the Ancestors and the Totem Spirit.
+  The client draws each spirit with its model, `spirit-of-the-<animal>` (by the object's kind, `objectModelId`), a
+  carved stake banded in the owner's colour with the translucent spirit on it, hovering in its `idle` loop
+  (`tools/blender/bf_rig.py`). Totem's card colour is `#8a5a3c` and effect colour `#d9b38c`; Draconic's `#7a1f3d` and
+  `#ffb43d`. Their seals, illustrations and sounds are in review (wiz-war-pjh.1.23, pjh.1.24).
   Spirits draw as their stand-in until their models are approved.
 - **Built (wiz-war-pjh.1.11)**: Draconic (`packages/engine/src/cards/draconic.ts`): the Drake (guards the treasure in its
   square through `CARRY_BLOCKED`; summoned as a counter on a pick-up in your home sector), the creature attack spells

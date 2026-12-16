@@ -111,6 +111,26 @@ export const SA2 = {
   'chain-rattle': f('a heavy iron chain rattling and dragging across a stone floor', 1.5),
   'mirror-chime': f('a bright ringing of a struck glass bell and a shimmering sweep', 1.5),
   'power-run': f('a fast thumping heartbeat under quick running footsteps on stone', 1.5),
+  // Totem and Draconic (Bestial Forces, wiz-war-pjh.1.23/1.24): the schools' swells, their creatures and card cues
+  'cast-totem': f('a deep wooden drum beating slowly with a low chanting hum and a rattle of bone beads swelling', 2.5, { expect: 'swell' }),
+  'cast-draconic': f('a low rumbling dragon growl rising into a roar of fire, embers crackling', 2.5, { expect: 'swell' }),
+  'totem-spirit-summon': f('heavy wooden thuds as a great carved log rises from the earth, a deep hollow drum boom and a rush of wings', 2),
+  'totem-spirit-attack': f('a heavy wooden club smashing down with a hollow knock and a whoosh of wings', 1.2),
+  'totem-spirit-hit': f('a hollow wooden crack and creak of an old tree trunk', 1),
+  'totem-spirit-death': f('a big wooden log creaking, splitting and toppling to the ground with a heavy thud, a fading drum', 2),
+  'drake-summon': f('big leathery wings beating down from the sky and a heavy landing thump with a short snarl', 2),
+  'drake-attack': f('a dragon roar with a burst of fire breath whooshing and crackling', 1.5),
+  'drake-hit': f('a short pained reptile shriek and a hiss', 1),
+  'drake-death': f('a long falling dragon wail, wings flapping weakly and a heavy body thudding down', 2),
+  'spirit-appear': f('a soft glowing shimmer of wind chimes and a breathy animal call echoing', 1.5),
+  'feral-strike': f('a beast snarl and a quick rake of claws tearing cloth', 1),
+  'primal-scream': f('a wild human scream joined by howling wolves and a roaring bear, echoing', 2),
+  'ancestors-wrath': f('deep ghostly voices chanting and a blast of rushing spirit wind with a drum hit', 2),
+  'flame-breath': f('a roaring torrent of fire breath whooshing out and crackling', 1.5),
+  'dragon-bite': f('huge jaws snapping shut with a crunch and a growl', 1),
+  'talon-rake': f('three fast sharp claw slashes through the air and a scrape', 1),
+  'tail-slap': f('a heavy whip-like swoosh and a meaty slap thud', 1),
+  'wing-strike': f('a great rush of beating wings swooping down and a heavy body slam', 1.5),
   // the lasting effects' loops (ambience bus)
   'fog-loop': f('soft wind blowing over an empty moor, hollow and low, steady', 6, { loop: true }),
   'flood-loop': f('water lapping and trickling in a flooded stone cellar, steady', 6, { loop: true }),
@@ -204,6 +224,21 @@ export const GRIMOIRE = [
   'chain-rattle',
   'mirror-chime',
   'power-run',
+];
+/** Totem and Draconic sounds (wiz-war-pjh.1.23/1.24), for sheet sfx-bestial once they're picked */
+export const BESTIAL = [
+  'cast-totem',
+  'cast-draconic',
+  ...['totem-spirit', 'drake'].flatMap((c) => ['summon', 'attack', 'hit', 'death'].map((a) => `${c}-${a}`)),
+  'spirit-appear',
+  'feral-strike',
+  'primal-scream',
+  'ancestors-wrath',
+  'flame-breath',
+  'dragon-bite',
+  'talon-rake',
+  'tail-slap',
+  'wing-strike',
 ];
 const LOUD = { 'wall-smash': -13, boom: -13, spikes: -14, 'wall-rise': -14, backlash: -15, teleport: -15 };
 
