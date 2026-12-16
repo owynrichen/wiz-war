@@ -201,6 +201,47 @@ jobs:
       - name: AI slow tests
         run: npm run test:ai-slow
 
+  # Mutation testing of the engine core (docs/architecture/change-safety.md#mutation-testing, G19): Stryker mutates
+  # rules, rng, hooks and moves; the job fails when a module's score drops under tools/mutation-floors.json. Nightly and
+  # manual runs only, never a PR; not a ci-ok gate. The report is uploaded.
+  mutation:
+    name: engine mutation score (nightly)
+    needs: plan
+    if: needs.plan.outputs.code == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install game workspace dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Property tests, bigger budget
+        env:
+          PROP_RUNS: '150'
+          PROP_STEPS: '500'
+          PROP_SEED: ${{ github.run_number }}
+        run: npx vitest run packages/engine/test/properties.test.ts
+
+      - name: Stryker
+        run: npx stryker run --concurrency 2
+
+      - name: Score floors
+        run: node tools/mutation-floor.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-report
+          path: reports/mutation/
+          retention-days: 30
+
   # Golden fixtures (docs/architecture/change-safety.md#golden-fixtures, G7): each release tag's own image plays a
   # seeded match; its save and replay become fixtures in a PR, and the job fails if today's engine reaches a different
   # outcome than the release did. Nightly lane only; not a ci-ok gate.
