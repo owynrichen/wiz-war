@@ -2,7 +2,8 @@
 // docs/architecture/change-safety.md#mutation-testing): modifiers, Featherweight knockback, Pain Link, Magic Stones,
 // Fire Cloak, lifesteal. Log events are checked by type, key and params, never by their English.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CREATURE_RULES } from '../src/hooks.js';
+import { CARD_DEFS } from '../src/data.js';
+import { CREATURE_RULES, DAMAGE_TAKEN, FIRE_IN } from '../src/hooks.js';
 import { damageWizard, destroyMagicStones, featherMove, healWizard, killWizard } from '../src/rules.js';
 import type { Effect, GameState, PlayerId } from '../src/types.js';
 import { clearWalls, give, P, place, setup } from './helpers.js';
@@ -400,5 +401,119 @@ describe('killWizard in detail', () => {
     const s = open();
     killWizard(s, 'p0', 'p1');
     expect(s.pending).toEqual([]);
+  });
+});
+
+describe('the remaining damage rules', () => {
+  it('a hook may add to the damage taken and a hook hears fire, both only in an expansion match and never for exact damage', () => {
+    const s = open();
+    s.config.expansions = ['malefic-curses'];
+    const fire: unknown[] = [];
+    FIRE_IN.push((_s, pos) => void fire.push(pos));
+    DAMAGE_TAKEN.push(() => 2);
+    try {
+      expect(damageWizard(s, 'p0', 1, { ...phys, magical: true, element: 'fire' })).toBe(3);
+      expect(fire).toEqual([{ x: 4, y: 2 }]);
+      damageWizard(s, 'p0', 1, { ...phys, magical: true, element: 'water' });
+      expect(fire).toHaveLength(1);
+      expect(damageWizard(s, 'p0', 1, { ...phys, exact: true })).toBe(1);
+      s.config.expansions = undefined;
+      expect(damageWizard(s, 'p0', 1, { ...phys, magical: true, element: 'fire' })).toBe(1);
+      expect(fire).toHaveLength(1);
+    } finally {
+      FIRE_IN.length = 0;
+      DAMAGE_TAKEN.length = 0;
+    }
+  });
+
+  it('an effect on the wizard that carries no reduction changes nothing', () => {
+    const s = open();
+    addEffect(s, 'mutation-featherweight', 'p1');
+    addEffect(s, 'elemental-fireball', 'p0');
+    expect(damageWizard(s, 'p0', 3, phys)).toBe(3);
+  });
+
+  it('a Featherweight blow absorbed completely is not also logged as suffered', () => {
+    const s = open();
+    addEffect(s, 'mutation-featherweight', 'p0');
+    corridor(s);
+    s.board.edges['h:4,2'].kind = 'open';
+    damageWizard(s, 'p0', 1, { ...phys, sourcePos: { x: 3, y: 2 } });
+    expect(P(s, 'p0').life).toBe(15);
+    expect(keys(s, 'damage')).not.toContain('log.suffers');
+  });
+
+  it('lifesteal: physical damage a carrier deals to someone else heals them as much, with a log; not self, not magic', () => {
+    const s = open();
+    CARD_DEFS['u-lifesteal-test'] = { id: 'u-lifesteal-test', name: 'Leech', school: 'Custom', type: 'attack', types: ['item'], traits: [], itemMods: { lifesteal: 1 } } as never;
+    const c = carry(s, 'p1', 'u-lifesteal-test');
+    void c;
+    P(s, 'p1').life = 10;
+    damageWizard(s, 'p0', 3, { magical: false, sourceId: 'p1', isAttack: true });
+    expect(P(s, 'p1').life).toBe(13);
+    expect(events(s, 'heal').at(-1)).toMatchObject({ playerId: 'p1', msg: { key: 'custom.lifesteal', params: { name: 'P1', n: 3 } } });
+    damageWizard(s, 'p0', 3, { magical: true, sourceId: 'p1', isAttack: true });
+    expect(P(s, 'p1').life).toBe(13);
+    damageWizard(s, 'p1', 2, { magical: false, sourceId: 'p1', isAttack: false });
+    expect(P(s, 'p1').life).toBe(11);
+    delete CARD_DEFS['u-lifesteal-test'];
+  });
+
+  it('a Pain Link echo is magical, from no one, and not an attack: two linked wizards hurt each other once', () => {
+    const s = open();
+    addEffect(s, 'mentalism-pain-link', 'p0');
+    addEffect(s, 'mentalism-pain-link', 'p1');
+    damageWizard(s, 'p0', 3, { magical: false, sourceId: 'p1', isAttack: true });
+    expect(P(s, 'p0').life).toBe(12);
+    expect(P(s, 'p1').life).toBe(12);
+    const echo = events(s, 'damage').find((e) => (e.msg as { key: string }).key === 'log.suffers' && e.playerId === 'p1')!;
+    expect(echo.msg).toMatchObject({ params: { magical: 'yes', element: 'none', n: 3 } });
+  });
+
+  it('a Fire Cloak does not scorch for water, whether the attacker is a wizard or a creature', () => {
+    const s = open();
+    place(s, 'p1', { x: 5, y: 2 });
+    carry(s, 'p0', 'elemental-fire-cloak');
+    const l = P(s, 'p1').life;
+    damageWizard(s, 'p0', 1, { magical: true, element: 'water', sourceId: 'p1', isAttack: true });
+    expect(P(s, 'p1').life).toBe(l);
+    expect(events(s, 'damage').some((e) => (e.msg as { key: string }).key === 'log.fireCloakBurns')).toBe(false);
+  });
+
+  it('the Fire Cloak scorch is magical fire damage', () => {
+    const s = open();
+    place(s, 'p1', { x: 5, y: 2 });
+    carry(s, 'p0', 'elemental-fire-cloak');
+    damageWizard(s, 'p0', 1, { magical: false, sourceId: 'p1', isAttack: true });
+    const burn = events(s, 'damage').find((e) => (e.msg as { key: string }).key === 'log.suffers' && e.playerId === 'p1')!;
+    expect(burn.msg).toMatchObject({ params: { n: 2, magical: 'yes', element: 'fire' } });
+    expect(events(s, 'damage').find((e) => (e.msg as { key: string }).key === 'log.fireCloakBurns')!.msg).toEqual({ key: 'log.fireCloakBurns', params: { name: 'P0', other: 'P1' } });
+  });
+
+  it("a Boomstone's blast is magical fire damage, and the stones' loss is logged by name", () => {
+    const s = open();
+    carry(s, 'p0', 'alchemy-boomstone');
+    damageWizard(s, 'p0', 1, { ...phys, magical: true, element: 'fire' });
+    expect(events(s, 'item').at(-1)!.msg).toEqual({ key: 'log.magicStonesShatter', params: { name: 'P0' } });
+    const blast = events(s, 'damage')
+      .filter((e) => (e.msg as { key: string }).key === 'log.suffers')
+      .at(-1)!;
+    expect(blast.msg).toMatchObject({ params: { n: 4, magical: 'yes', element: 'fire' } });
+  });
+
+  it('suicide or a death with no killer sends the hand to the discard and empties it; the log names the killer', () => {
+    const s = open();
+    for (let i = 0; i < 3; i++) give(s, 'p0', 'elemental-fireball');
+    const hand = [...P(s, 'p0').hand];
+    killWizard(s, 'p0', 'p0');
+    expect(P(s, 'p0').hand).toEqual([]);
+    expect(P(s, 'p0').killVP).toBe(0);
+    expect(s.discard).toEqual(expect.arrayContaining(hand));
+    expect(events(s, 'death').at(-1)!.msg).toEqual({ key: 'log.slainBy', params: { name: 'P0', killer: 'P0' } });
+    const t = open();
+    for (let i = 0; i < 3; i++) give(t, 'p0', 'elemental-fireball');
+    killWizard(t, 'p0', null);
+    expect(P(t, 'p0').hand).toEqual([]);
+    expect(events(t, 'death').at(-1)!.msg).toEqual({ key: 'log.slain', params: { name: 'P0' } });
   });
 });

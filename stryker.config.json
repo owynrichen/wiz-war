@@ -6,9 +6,9 @@
     "configFile": "vitest.stryker.config.ts"
   },
   "mutate": [
-    "packages/engine/src/rules.ts:209-312",
-    "packages/engine/src/rules.ts:457-552",
-    "packages/engine/src/rules.ts:619-670",
+    "packages/engine/src/rules.ts:210-312",
+    "packages/engine/src/rules.ts:460-553",
+    "packages/engine/src/rules.ts:622-671",
     "packages/engine/src/rng.ts",
     "packages/engine/src/hooks.ts",
     "packages/engine/src/moves.ts",

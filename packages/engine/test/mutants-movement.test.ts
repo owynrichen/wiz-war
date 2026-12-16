@@ -204,3 +204,41 @@ describe('Wall of Fire', () => {
     expect(hit[1].msg).toMatchObject({ key: 'log.suffers', params: { magical: 'yes', element: 'fire' } });
   });
 });
+
+describe('moveOne bookkeeping', () => {
+  it('relocks only the doors passed: other unlocked doors stay unlocked', () => {
+    const s = open();
+    s.turn.flags.unlocked = ['v:9,9', 'h:1,1'];
+    moveOne(s, P(s, 'p0'), 'E');
+    expect(s.turn.flags.unlocked).toEqual(['v:9,9', 'h:1,1']);
+  });
+
+  it('skipEnter leaves the square entered alone; otherwise what is there applies', () => {
+    const s = open();
+    s.objects.push({ id: 'rb', kind: 'rosebush', pos: { x: 5, y: 2 }, cracks: 0 });
+    const life = P(s, 'p0').life;
+    moveOne(s, P(s, 'p0'), 'E', { skipEnter: true });
+    expect(P(s, 'p0').life).toBe(life);
+    place(s, 'p0', { x: 4, y: 2 });
+    moveOne(s, P(s, 'p0'), 'E');
+    expect(P(s, 'p0').life).toBe(life - 3);
+  });
+
+  it('a Wall of Fire burn is magical fire damage from no one', () => {
+    const s = open();
+    s.board.edges[edgeKeyOf({ x: 4, y: 2 }, 'E')].overlay = 'fire';
+    moveOne(s, P(s, 'p0'), 'E');
+    const burn = logs(s, 'damage').find((e) => (e.msg as { key: string }).key === 'log.suffers')!;
+    expect(burn.msg).toMatchObject({ params: { n: 4, magical: 'yes', element: 'fire' } });
+  });
+
+  it('a wizard killed by the fire does not go on to trigger the square', () => {
+    const s = open();
+    s.board.edges[edgeKeyOf({ x: 4, y: 2 }, 'E')].overlay = 'fire';
+    s.objects.push({ id: 'rb', kind: 'rosebush', pos: { x: 5, y: 2 }, cracks: 0 });
+    P(s, 'p0').life = 4;
+    moveOne(s, P(s, 'p0'), 'E');
+    expect(P(s, 'p0').alive).toBe(false);
+    expect(logs(s, 'damage').filter((e) => (e.msg as { key: string }).key === 'log.rosebush')).toEqual([]);
+  });
+});
