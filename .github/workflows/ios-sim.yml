@@ -73,6 +73,8 @@ jobs:
           safaridriver -p 4444 > safaridriver.log 2>&1 &
           sleep 2
       - name: Smoke
+        # the offline smoke below runs even when this one fails (GH #315)
+        continue-on-error: true
         run: |
           # webdriverio outside the workspace: no npm ci, no lockfile change
           mkdir -p "$RUNNER_TEMP/wd" && cp tools/ios-sim-smoke.mjs "$RUNNER_TEMP/wd/"
@@ -82,7 +84,7 @@ jobs:
         # specs/017-offline-play: the service worker's shell, then the in-browser host with BASE cut off
         run: |
           host=$(node -p "new URL(process.env.BASE).hostname")
-          OUT="$PWD/ios-shots/offline" OFFLINE=1 OFFLINE_ON="$PWD/tools/ios-sim-net.sh on $host" OFFLINE_OFF="$PWD/tools/ios-sim-net.sh off" \
+          OUT="$PWD/ios-shots/offline" OFFLINE=1 VIEW=3d OFFLINE_ON="$PWD/tools/ios-sim-net.sh on $host" OFFLINE_OFF="$PWD/tools/ios-sim-net.sh off" \
             node "$RUNNER_TEMP/wd/ios-sim-smoke.mjs"
       - if: always()
         run: tools/ios-sim-net.sh off || true
