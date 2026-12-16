@@ -1,7 +1,9 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "vitest",
-  "plugins": ["@stryker-mutator/vitest-runner"],
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
   "vitest": {
     "configFile": "vitest.stryker.config.ts"
   },
@@ -11,10 +13,17 @@
     "packages/engine/src/rules.ts:619-670",
     "packages/engine/src/rng.ts",
     "packages/engine/src/hooks.ts",
-    "packages/engine/src/moves.ts"
+    "packages/engine/src/moves.ts",
+    "packages/engine/src/modifiers.ts",
+    "packages/engine/src/statuses.ts",
+    "packages/engine/src/viewPatch.ts"
   ],
   "coverageAnalysis": "perTest",
-  "reporters": ["clear-text", "progress-append-only", "json"],
+  "reporters": [
+    "clear-text",
+    "progress-append-only",
+    "json"
+  ],
   "jsonReporter": {
     "fileName": "reports/mutation/mutation.json"
   },
