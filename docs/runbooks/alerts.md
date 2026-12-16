@@ -129,10 +129,10 @@ A Longhorn volume has fewer healthy replicas than configured (`LonghornVolumeDeg
 Check `kubectl -n longhorn-system get volumes.longhorn.io,nodes.longhorn.io` and the Longhorn UI; usually a node is
 down or out of disk. Faulted: the PVC's data is at risk; see [backup-restore.md](backup-restore.md).
 
-## PrometheusStorageFailing
+## WizwarPrometheusStorageFailing
 
-Our own Prometheus (`observability/prometheus-0`) cannot write to its volume (`PrometheusStorageFailing`: WAL, compaction
-or checkpoint failures, critical) or has stored nothing for 15 minutes (`PrometheusStorageNotAppending`), or the
+Our own Prometheus (`observability/prometheus-0`) cannot write to its volume (`WizwarPrometheusStorageFailing`: WAL, compaction
+or checkpoint failures, critical) or has stored nothing for 15 minutes (`WizwarPrometheusStorageNotAppending`), or the
 prod game is being played but no `wizwar_client_*` samples exist for 3 hours (`WizwarClientMetricsMissing`, warning).
 On 2026-12-15 the filesystem under `prometheus-0` returned EIO on every write while Longhorn showed the volume
 attached and healthy (bead `wiz-war-op6w`); client metrics from about 23:46 UTC were lost.

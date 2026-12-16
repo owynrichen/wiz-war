@@ -366,7 +366,7 @@ spec:
     - name: wizwar.telemetry
       rules:
         # 2026-12-15: the volume under our Prometheus returned EIO on every write while Longhorn reported it healthy
-        - alert: PrometheusStorageFailing
+        - alert: WizwarPrometheusStorageFailing
           expr: |
             sum(increase(prometheus_tsdb_wal_writes_failed_total{namespace="observability"}[10m])) > 0
               or sum(increase(prometheus_tsdb_compactions_failed_total{namespace="observability"}[30m])) > 0
@@ -376,14 +376,14 @@ spec:
           labels: { severity: critical, service: wizwar, namespace: observability }
           annotations:
             summary: Our Prometheus (observability/prometheus-0) is failing to write to its volume (WAL/TSDB write errors).
-            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#prometheusstoragefailing
-        - alert: PrometheusStorageNotAppending
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarprometheusstoragefailing
+        - alert: WizwarPrometheusStorageNotAppending
           expr: sum(rate(prometheus_tsdb_head_samples_appended_total{namespace="observability"}[15m])) == 0
           for: 15m
           labels: { severity: critical, service: wizwar, namespace: observability }
           annotations:
             summary: Our Prometheus (observability/prometheus-0) has stored no samples for 15 minutes.
-            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#prometheusstoragefailing
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarprometheusstoragefailing
         - alert: WizwarClientMetricsMissing
           expr: |
             (sum(rate(wizwar_client_frame_duration_seconds_count{deployment_environment="prod"}[3h])) or vector(0)) == 0
@@ -392,4 +392,4 @@ spec:
           labels: { severity: warning, service: wizwar, namespace: observability }
           annotations:
             summary: Players took actions in the last 3 hours but our Prometheus holds no wizwar_client_* samples (collector or storage problem).
-            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#prometheusstoragefailing
+            runbook_url: https://github.com/owynrichen/wiz-war/blob/main/docs/runbooks/alerts.md#wizwarprometheusstoragefailing
