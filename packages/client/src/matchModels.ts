@@ -1,7 +1,8 @@
 // Which models a match needs, in the order to fetch them (wiz-war-8ew.38): the table and board pieces and the
 // players' own pieces first, then what is likely to turn up (forms and items in hand, traps, created walls,
-// damage), then everything else when idle. Fetching starts as soon as there is a match (the waiting room, and
-// the 2D view, whose top-down renders use the same files); the 3D board then parses them from the HTTP cache.
+// damage); every other model loads the first time a piece needs it. Fetching starts as soon as there is a match in
+// 3D (the waiting room); the 3D board then parses them from three's cache. The 2D view fetches nothing ahead:
+// its top-down renders load just the models of the pieces on the board (wiz-war-5aux).
 // No three.js here.
 import { CARD_DEFS, type GameView } from '@wizwar/engine';
 import { ART_MANIFEST } from './gameArt';
@@ -54,7 +55,8 @@ export function modelPlan(view: GameView | null, me: string | null): ModelPlan {
   } else essential.push('portal');
   const has = (id: string) => all.includes(id) && !!modelUrl(id);
   const ess = [...new Set(essential)].filter(has);
-  const later = [...new Set([...likely, ...all.filter((id) => id.startsWith('form-')), ...all])].filter((id) => has(id) && !ess.includes(id));
+  // only what this match can show; every other model loads when a piece first needs it
+  const later = [...new Set(likely)].filter((id) => has(id) && !ess.includes(id));
   return { essential: ess, later };
 }
 
@@ -63,17 +65,14 @@ const finished = new Set<string>();
 /** listeners for progress on the essential models */
 const progress = { done: 0, total: 0, listeners: new Set<() => void>() };
 
-/** Fetch one model file into the HTTP cache (once a session). */
+/** Fetch one model file into three's cache (once a session; the 3D loader reuses it). */
 function warm(id: string): Promise<void> {
   const url = modelUrl(id);
   if (!url) return Promise.resolve();
   let p = fetched.get(url);
   if (!p) {
-    p = fetch(url)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.arrayBuffer();
-      })
+    p = import('./Gltf')
+      .then((m) => m.fetchModelFile(url))
       .then(
         () => void finished.add(url),
         (e) => {
@@ -106,8 +105,9 @@ function saveData(): boolean {
 let started = '';
 /** Start fetching the match's models: the essentials now, the rest when the browser is idle (only the likely
  * ones when the user asked to save data). Safe to call on every render; restarts only when the plan changes. */
-export function prefetchMatchModels(view: GameView | null, me: string | null): void {
-  if (typeof window === 'undefined' || typeof fetch === 'undefined') return;
+export function prefetchMatchModels(view: GameView | null, me: string | null, view3d = true): void {
+  // the 2D board fetches only the models of the pieces it draws (topDown.ts); nothing to warm
+  if (!view3d || typeof window === 'undefined' || typeof fetch === 'undefined') return;
   const plan = modelPlan(view, me);
   const sig = plan.essential.join() + '|' + plan.later.join();
   if (sig === started) return;

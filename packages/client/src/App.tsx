@@ -9,6 +9,7 @@ import { reloadForUpdate, swActive, useOnline, useUpdateWaiting } from './offlin
 import { noteServedClient, promptNow, useUpdateReason } from './appUpdate';
 import { CLIENT_VERSION } from './version';
 import { useViewMode } from './viewMode';
+import { prefetchAllowed, whenIdle } from './idlePrefetch';
 import { deviceSignals, HINT_KEY, lowPerfReasons, markHintShown, shouldSuggest2D, VIEW_KEY } from './viewHint';
 import { Lobby } from './Lobby';
 import type { ReplaySource } from './Replay';
@@ -161,9 +162,26 @@ export function App() {
     if (st.match) void loadGame().catch(() => {}); // a head start: the game screen loads it again if this failed
   }, [st.match?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // fetch the match's models from the waiting room on, most needed first (wiz-war-8ew.38)
+  // only in 3D: the 2D board fetches the models of the pieces it draws, when it draws them (wiz-war-5aux). The 3D chunk
+  // and the models wait for an idle moment, and not at all on Save-Data or a 2g link (wiz-war-kj58)
+  const want3d = viewMode.mode === '3d';
   useEffect(() => {
-    if (st.match) void import('./matchModels').then((m) => m.prefetchMatchModels(st.view ?? null, st.seat ?? null)).catch(() => {});
-  }, [st.match?.id, st.view]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!st.match || !want3d) return;
+    const view = st.view ?? null;
+    const seat = st.seat ?? null;
+    const go = () => {
+      if (!view && !prefetchAllowed()) return;
+      void import('./matchModels').then((m) => m.prefetchMatchModels(view, seat, true)).catch(() => {});
+    };
+    return whenIdle(go);
+  }, [st.match?.id, st.view, want3d]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    // the waiting room: the 3D chunk (three.js and the board) at low priority
+    if (st.match && want3d && !st.view && prefetchAllowed())
+      return whenIdle(() => {
+        import('./Board3D').catch(() => {});
+      });
+  }, [st.match?.id, want3d]); // eslint-disable-line react-hooks/exhaustive-deps
   // a match with expansion schools shows once those schools' code is in (wiz-war-pjh.5); until then the menu stays up.
   // The waiting room already fetches the chosen schools (or every school of the match's expansions when they're
   // random), so the table usually opens at once.

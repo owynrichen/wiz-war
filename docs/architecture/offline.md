@@ -95,6 +95,11 @@ AI) and `playOfflineShort` (WebKit as an iPhone) play through the real worker.
   pack's cache when one has the exact URL (versioned `?v=` art, so it's the same file), else the network, else a
   plain network error; `version.json` network first. `/api/*`, `/ws` and everything else have no route: the network
   only, never cached.
+- **Models and sounds are not precached**: the precache is only the shell (`/static/*`, `index.html`, icons), so a
+  model or sound is stored once: in the browser's HTTP cache (client URLs carry `?v=<content hash>` from the art
+  manifest and are served `public, max-age=31536000, immutable`; voice lines also carry the hash in the file name) or in
+  a downloaded pack's cache. A changed file has a new `?v=`, so the old URL is never asked for again, and a pack
+  built for another release is out of date and is replaced by the next download (wiz-war-kga7).
 - **Registration** (`packages/client/src/offline/pwa.ts`, from `main.tsx`): production builds only, after `load`.
   Browser automation (`navigator.webdriver`) gets no service worker unless the page is opened with `?sw` (kept for the
   session), so the e2e suites that mock requests with `page.route` still see every request.
