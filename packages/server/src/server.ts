@@ -7,7 +7,8 @@ import { getVersion } from '../../../scripts/version.mjs';
 import { MatchManager, type ServerMessage } from './match.js';
 import { dispatch } from '@wizwar/host';
 import { buildOfflinePacks, type OfflinePacks } from './offlinePacks.js';
-import { checkOfflineResult, MAX_OFFLINE_RESULT_BYTES } from './offlineResults.js';
+import { MAX_OFFLINE_RESULT_BYTES } from './offlineResults.js';
+import { ReplayPool, type ReplayPoolOptions } from './offlineReplay.js';
 import type { MatchStore } from './store.js';
 import { geoFromHeaders, uxEventsFromOtlp, type AnalyticsStore } from './analytics.js';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
@@ -173,6 +174,8 @@ export interface ServerOptions {
   limits?: Partial<Limits>;
   /** AI worker threads (default AI_WORKERS, else one per spare core up to 4; 0 = AI decides inline on the event loop) */
   aiWorkers?: number;
+  /** offline result replays: worker count, queue, per-address and time bounds (wiz-war-vpct) */
+  offlineReplay?: ReplayPoolOptions;
   /** override the reported version (default: derived from git, or APP_VERSION) */
   version?: string;
   /** directory of the built client (default: packages/client/dist) */
@@ -294,6 +297,9 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   const limits: Limits = { ...DEFAULT_LIMITS, ...opts.limits };
   const aiWorkers = opts.aiWorkers ?? defaultAiWorkers();
   const aiPool = aiWorkers > 0 ? new AiPool({ size: aiWorkers }) : undefined;
+  let replayPool: ReplayPool | undefined;
+  const replays = () =>
+    (replayPool ??= new ReplayPool({ size: Number(process.env.OFFLINE_REPLAY_WORKERS) || 1, maxQueue: Number(process.env.OFFLINE_REPLAY_QUEUE) || undefined, ...opts.offlineReplay }));
   const manager = new MatchManager({
     send,
     aiPool,
@@ -703,13 +709,27 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
         return json(res, 429, { error: 'Too many results' });
       }
       return readJson(req, res, ip, MAX_OFFLINE_RESULT_BYTES, 'offline_result_too_large', (body) => {
-        const r = checkOfflineResult(body, `off-${randomUUID().slice(0, 8)}`);
-        if (!r.ok) {
-          securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: `offline_result_${r.reason}` }, 'INFO');
-          return json(res, r.status, { error: r.reason });
-        }
-        opts.analytics?.recordMatch(r.record);
-        return json(res, 202, { ok: true });
+        void replays()
+          .replay(ip, body, `off-${randomUUID().slice(0, 8)}`)
+          .then((o) => {
+            if (o.kind === 'busy' || o.kind === 'unavailable') {
+              securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.limit]: 'offline_replay_queue' }, 'INFO');
+              res.setHeader('Retry-After', '30');
+              return json(res, 503, { error: 'busy' });
+            }
+            if (o.kind === 'timeout') {
+              securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'offline_result_timeout' }, 'INFO');
+              return json(res, 400, { error: 'replay_timeout' });
+            }
+            const r = o.check;
+            if (!r.ok) {
+              securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: `offline_result_${r.reason}` }, 'INFO');
+              return json(res, r.status, { error: r.reason });
+            }
+            opts.analytics?.recordMatch(r.record);
+            return json(res, 202, { ok: true });
+          })
+          .catch(() => json(res, 500, { error: 'internal' }));
       });
     }
     if (path === '/api/matches') return json(res, 200, manager.list());
@@ -821,7 +841,15 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   const unobserve = observeServer(() => {
     const matchesByStatus: Record<string, number> = {};
     for (const x of manager.matches.values()) matchesByStatus[x.status] = (matchesByStatus[x.status] ?? 0) + 1;
-    return { openSockets: wss.clients.size, guestsOnline: sockets.size, matchesByStatus, aiPool: aiPool?.load, restore: manager.restoreOutcome, ...(opts.packs ? { packs: opts.packs.stats() } : {}) };
+    return {
+      openSockets: wss.clients.size,
+      guestsOnline: sockets.size,
+      matchesByStatus,
+      aiPool: aiPool?.load,
+      offlineReplay: replayPool?.load,
+      restore: manager.restoreOutcome,
+      ...(opts.packs ? { packs: opts.packs.stats() } : {}),
+    };
   });
   const alive = new WeakMap<WebSocket, boolean>();
   const heartbeat = setInterval(() => {
@@ -1010,6 +1038,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
             wss.close();
             manager.shutdown();
             void aiPool?.close();
+            void replayPool?.close();
             http.close(() => done());
             http.closeAllConnections();
           }),

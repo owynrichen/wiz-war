@@ -201,7 +201,7 @@ marked `outdated` and its save is dropped. The page's offline guest token is `wi
   oldest first, stopping at the first network failure (a 4xx other than 429 drops the item).
 - **Shared results** (decision 6, opt-in per game): offline, the end screen offers "Share this result" when the
   player allows analytics (`privacy.analytics`). The finished save goes to the outbox without names or guest ids;
-  `POST /api/offline/results` (`packages/server/src/offlineResults.ts`, same-origin, 30 a minute per address, 256 KB)
+  `POST /api/offline/results` (`packages/server/src/offlineResults.ts`, same-origin, 30 a minute per address, 256 KB; replayed in a worker thread under a server-wide cap, a bounded queue, two in flight per address and a 5 s budget, `offlineReplay.ts`, wiz-war-vpct)
   refuses other rules versions (409), custom packs and malformed records, replays the actions with the server's
   engine (each through `validateAction`), requires a winner, and records it in the gameplay statistics only
   (`analytics.recordMatch`, id `off-…`); it is never a server match or replay.
