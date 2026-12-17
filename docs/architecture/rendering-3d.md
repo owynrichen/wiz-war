@@ -1,6 +1,6 @@
 # 3D rendering pipeline
 
-Last reviewed: 2026-12-16
+Last reviewed: 2026-12-17
 
 How the client draws the board in 3D, and how the 2D board gets the same models. The code is in `packages/client/src`.
 For how pieces should look, see [../3d-style-guide.md](../3d-style-guide.md). Effects are covered in
@@ -636,7 +636,7 @@ dials, pointers and chests, 4 to 7 draws each per player; walls and columns are 
 
 The Drake's fire breath (`packages/client/src/DrakeBreath.tsx`, wiz-war-pjh.8) plays on a `creatureAttack` by a
 Drake and on Flame Breath cast through it (the `cast` event carries `via`, the creature id). `breathOf` decides who
-breathes where. In 3D a gold (`#ffb43d`) cone with an ember-red core, embers and a hit flash open with the attack
-clip's jaw frames 10-20 at 30 fps; under reduced motion only the flash plays. In 2D a matching flame wedge opens
+breathes where. In 3D one cone mesh with a flame shader (scrolling noise, a ramp from white-yellow through `SCHOOL_FX.Draconic` and `DRACONIC_CORE` to a smoky tip, a ragged soft edge, curl and widening), rising puffs and embers, a glow at the jaw and a scorch glow and hit flash on the target open with the attack
+clip's jaw frames 10-20 at 30 fps; under reduced motion only the flash plays. In 2D layered flame tongues (SVG turbulence displacement) open
 from the token over the same frames (`.fx2d-breath` in play.css, hidden under reduced motion). Its geometries and
 materials are disposed on unmount; the Library shows it as the `drake-breath` effect.
