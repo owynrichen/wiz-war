@@ -239,6 +239,9 @@ export interface Limits {
   reportsTotalPerHour: number;
   /** lobby list broadcasts are coalesced over this window, ms */
   lobbyCoalesceMs: number;
+  /** replay downloads per address per minute, and of those that found no match (guessing ids) */
+  replaysPerMinute: number;
+  replayMissesPerMinute: number;
 }
 
 export const DEFAULT_LIMITS: Limits = {
@@ -259,6 +262,8 @@ export const DEFAULT_LIMITS: Limits = {
   reportsPerHour: 5,
   reportsTotalPerHour: 60,
   lobbyCoalesceMs: 100,
+  replaysPerMinute: 30,
+  replayMissesPerMinute: 5,
 };
 
 const MAX_CLIENT_ERROR_BYTES = 8 * 1024;
@@ -387,6 +392,8 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   const proxyTrust = opts.proxyTrust ?? parseProxyTrust();
   const ipOf = (req: IncomingMessage) => clientIp(req.headers, req.socket.remoteAddress, trustProxy, proxyTrust);
   const connectionsByIp = new Map<string, number>();
+  const replaysByIp = new WindowCounter(limits.replaysPerMinute, 60_000);
+  const replayMissesByIp = new WindowCounter(limits.replayMissesPerMinute, 60_000);
   const newGuests = new WindowCounter(limits.newGuestsPerMinute, 60_000);
   const createsByIp = new WindowCounter(limits.matchCreatesPerMinute, 60_000);
   const createsByGuest = new WindowCounter(limits.matchCreatesPerMinute, 60_000);
@@ -807,7 +814,14 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     if (path === '/api/reports' || path.startsWith('/api/reports/')) return reportsAdmin(req, res, path);
     const replay = path.match(/^\/api\/matches\/([A-Za-z0-9-]{1,64})\/replay$/);
     if (replay) {
-      if (!manager.matches.has(replay[1])) return json(res, 404, { error: english(m('server.no-such-match')), msg: m('server.no-such-match') });
+      const ip = ipOf(req);
+      const miss = !manager.matches.has(replay[1]);
+      // ids are 24 bits (they double as invite codes), so guessing is made impractical by throttling it, misses hardest
+      if (!replaysByIp.hit(ip) || (miss && !replayMissesByIp.hit(ip))) {
+        securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.limit]: 'replay' });
+        return json(res, 429, { error: 'Too many requests' });
+      }
+      if (miss) return json(res, 404, { error: english(m('server.no-such-match')), msg: m('server.no-such-match') });
       try {
         res.setHeader('Content-Disposition', `attachment; filename="wizwar-replay-${replay[1]}.json"`);
         const body = manager.replayFor(replay[1]);
@@ -827,6 +841,8 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     if (siteEnv && path === '/robots.txt') return void res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-cache' }).end('User-agent: *\nDisallow: /\n');
     const isIndex = path === '/' || path === '/index.html';
     if (!isIndex && serveFile(req, res, clientDir, path.slice(1))) return;
+    // a missing build file is a 404, never the app shell under a file URL (the SPA fallback is for route-like paths)
+    if (path.startsWith('/static/') || /\.[A-Za-z0-9]{1,8}$/.test(path)) return void res.writeHead(404, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('not found');
     if (siteEnv && existsSync(join(clientDir, 'index.html'))) {
       const origin = (opts.publicUrl ?? env.PUBLIC_URL ?? allowlist[0] ?? '').replace(/\/$/, '');
       const html = envIndexHtml(readFileSync(join(clientDir, 'index.html'), 'utf8'), siteEnv, origin);
