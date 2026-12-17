@@ -22,7 +22,7 @@ updates:
       react:
         patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
       lint-types:
-        patterns: ['eslint', 'eslint-*', '@eslint/*', 'typescript-eslint', '@typescript-eslint/*', 'prettier', 'typescript']
+        patterns: ['oxlint', 'oxlint-*', 'prettier', 'typescript']
       opentelemetry:
         patterns: ['@opentelemetry/*']
       dev-minor-patch:
@@ -43,19 +43,12 @@ updates:
             'react-dom',
             '@types/react',
             '@types/react-dom',
-            'eslint',
-            'eslint-*',
-            '@eslint/*',
-            'typescript-eslint',
-            '@typescript-eslint/*',
+            'oxlint',
+            'oxlint-*',
             'prettier',
             'typescript',
             '@opentelemetry/*',
           ]
-    ignore:
-      # TypeScript 7 (native compiler) needs a planned migration (wiz-war-9q0z)
-      - dependency-name: typescript
-        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:

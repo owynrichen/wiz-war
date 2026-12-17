@@ -83,7 +83,7 @@ npm run dev           # server with auto-reload (port 3000) + Vite client (port 
 npm test              # unit, scenario, AI, server, localization and message-soak tests (Vitest)
 npm run test:changed  # only the tests affected by your uncommitted changes (fast inner loop)
 npm run typecheck     # TypeScript across all workspaces
-npm run lint          # ESLint (TypeScript + React hooks); style is Prettier's job
+npm run lint          # Oxlint (correctness, TypeScript, React hooks; not type-aware); style is Prettier's job
 npm run format        # Prettier (format:check to verify)
 npm run build         # build the web client (needed before the browser tests)
 npm run coverage      # tests with coverage (90% project target)
