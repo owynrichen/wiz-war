@@ -396,7 +396,6 @@ export class MatchHost {
   private timers = new Map<string, unknown>();
   /** what the startup restore did (the wizwar.matches.restore gauge) */
   restoreOutcome = { restored: 0, failed: 0, quarantined: 0 };
-  private busy = new Set<string>();
   protected obs: HostObserver;
   constructor(protected opts: HostOptions) {
     this.obs = opts.observer ?? noopObserver;

@@ -1,12 +1,13 @@
 # Technical architecture
 
-Last reviewed: 2026-12-15
+Last reviewed: 2026-12-17
 
 The architecture docs (beads `wiz-war-etf`). Each doc is written from the code; file paths are given so you can
 check them.
 
 | Doc | What it covers | Last reviewed |
 |---|---|---|
+| [typescript-7-migration.md](typescript-7-migration.md) | Plan to move `tsc` to TypeScript 7 while ESLint stays on the TS 6 API (wiz-war-9q0z) | 2026-12-17 |
 | [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-16 |
 | [components.md](components.md) | Components inside each package and the data contracts between them | 2026-12-14 |
 | [sequences.md](sequences.md) | Use cases and sequence diagrams for the main flows | 2026-12-07 |

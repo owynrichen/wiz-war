@@ -1,6 +1,6 @@
 # Architecture overview
 
-Last reviewed: 2026-12-16
+Last reviewed: 2026-12-17
 
 ## System context
 
@@ -87,11 +87,11 @@ flowchart TB
 
 | Area | Choice |
 |---|---|
-| Language | TypeScript 5, ES modules, npm workspaces (`engine`, `ai`, `server`, `client`) |
+| Language | TypeScript 7 (native `tsc`), ES modules, npm workspaces (`engine`, `ai`, `server`, `client`) |
 | Server | Node 26, `node:http`, `ws`, run with `tsx` (no compile step, see `Dockerfile` CMD) |
 | Client | React 18, Vite, three.js via react-three-fiber and drei |
 | Tests | Vitest (unit, coverage gate on engine/AI/server), Playwright scripts in `packages/client/e2e` |
-| Lint and format | ESLint, Prettier |
+| Lint and format | Oxlint, Prettier |
 | Hosting | Docker image, docker-compose with Caddy 2 for automatic HTTPS |
 
 ## Deployment

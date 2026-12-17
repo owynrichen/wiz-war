@@ -1,6 +1,6 @@
 # CI and test suites
 
-Last reviewed: 2026-12-16
+Last reviewed: 2026-12-17
 
 `.github/workflows/ci.yml` runs on pull requests, merge queue runs (`merge_group`), pushes to `main` and `v*` tags, nightly (`schedule`) and by hand
 (`workflow_dispatch`). A `plan` job (`tools/ci-plan.mjs`) decides the lane and whether the change is docs-only; the
@@ -237,7 +237,7 @@ wiz-war-czh.15. `.github/dependabot.yml` opens **weekly** (Monday) version-updat
 the `Dockerfile` base image, at most 5 npm, 3 Actions and 2 Docker PRs open at once (security updates are not capped).
 npm updates are grouped so packages that must move together arrive as one PR: the vitest family (`vitest`,
 `@vitest/*`, `tinypool`, `glob`; split bumps broke `npm ci` with ERESOLVE and the coverage gate, wiz-war-3gi),
-Playwright, three/react-three-fiber, React, eslint/prettier/TypeScript, OpenTelemetry, and every other dev-dependency
+Playwright, three/react-three-fiber, React, oxlint/prettier/TypeScript, OpenTelemetry, and every other dev-dependency
 minor/patch bump. npm and Docker PRs carry the `full-e2e` label so they run the full lane.
 
 - A Dependabot PR goes through the normal [PR flow](#landing-changes): it lands only when `ci-ok` is green, with no
@@ -248,8 +248,8 @@ minor/patch bump. npm and Docker PRs carry the `full-e2e` label so they run the 
   maintainer's `gh` token now has it.
 - The `dev-minor-patch` group excludes every package a named group owns, so a package never arrives in two groups
   (#102 once pulled Playwright in there, splitting it from the staging gate's pinned Playwright image).
-- **Held majors:** TypeScript 7 (the native compiler changed the `tsc` CLI; #95, wiz-war-9q0z) and the Docker `node`
-  base image (#91 wanted 26 while CI tests on 22; it moves with `setup-node`, engines and docs, wiz-war-lzul) are
+- **Held major:** the Docker `node`
+  base image (#91 wanted 26 while CI tests on 22; it moves with `setup-node`, engines and docs, wiz-war-lzul) is
   ignored until their migration beads land.
 - Playwright bumps must also bump the staging gate's image (`deploy/k8s/overlays/staging/gate-hook.yaml`,
   `mcr.microsoft.com/playwright:v<version>-noble`); `k8sValidate.test.ts` fails until they match.
