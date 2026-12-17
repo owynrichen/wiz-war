@@ -1,6 +1,6 @@
 # CI and test suites
 
-Last reviewed: 2026-12-16
+Last reviewed: 2026-12-17
 
 `.github/workflows/ci.yml` runs on pull requests, merge queue runs (`merge_group`), pushes to `main` and `v*` tags, nightly (`schedule`) and by hand
 (`workflow_dispatch`). A `plan` job (`tools/ci-plan.mjs`) decides the lane and whether the change is docs-only; the
@@ -248,7 +248,8 @@ minor/patch bump. npm and Docker PRs carry the `full-e2e` label so they run the 
   maintainer's `gh` token now has it.
 - The `dev-minor-patch` group excludes every package a named group owns, so a package never arrives in two groups
   (#102 once pulled Playwright in there, splitting it from the staging gate's pinned Playwright image).
-- **Held majors:** TypeScript 7 (the native compiler changed the `tsc` CLI; #95, wiz-war-9q0z) and the Docker `node`
+- **Held majors:** TypeScript 7 (#95 failed at `npm ci` because typescript-eslint caps its peer at TS <6.1; plan in
+  [typescript-7-migration.md](typescript-7-migration.md), wiz-war-9q0z) and the Docker `node`
   base image (#91 wanted 26 while CI tests on 22; it moves with `setup-node`, engines and docs, wiz-war-lzul) are
   ignored until their migration beads land.
 - Playwright bumps must also bump the staging gate's image (`deploy/k8s/overlays/staging/gate-hook.yaml`,
