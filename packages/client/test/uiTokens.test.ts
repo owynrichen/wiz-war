@@ -19,6 +19,7 @@ export function literals(source: string, css: boolean): string[] {
 // the 3D scene, canvas drawing and effect data: colours are part of the scene, not the UI (FR-001 allow-list)
 const SCENE: Record<string, number> = {
   'AuraFx.tsx': 8,
+  'DrakeBreath.tsx': 2,
   'FocusLight.tsx': 1,
   'Board3D.tsx': 45, // +3: the creature stand-in's body, horns and acting ring (Bestial Forces); +1 the Genie's attack flash; +1 the Wall of Shadow stand-in
   'Cues3D.tsx': 3,
@@ -59,7 +60,14 @@ const SCENE: Record<string, number> = {
 };
 // TODO(wiz-war-830.7.5.6): legacy screens, still on hard-coded values. Lower these as screens move to the tokens.
 // styles.css was split (first screen vs the lazy chunks); its legacy literals moved with the rules (139 in total)
-const LEGACY: Record<string, number> = { 'styles.css': 0, 'play.css': 96, 'library.css': 7, 'lookPicker.css': 0, 'Board.tsx': 25, 'LookPicker.tsx': 2 };
+const LEGACY: Record<string, number> = {
+  'styles.css': 0,
+  'play.css': 102, // +6: the Drake's 2D fire breath (wiz-war-pjh.8)
+  'library.css': 7,
+  'lookPicker.css': 0,
+  'Board.tsx': 25,
+  'LookPicker.tsx': 2,
+};
 
 const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
   .map((f) => f.replace(/\\/g, '/'))

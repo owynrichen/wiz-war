@@ -89,6 +89,7 @@ export const SOUNDS: { id: string; group: SoundGroup; sheet: string }[] = [
 /** The sound each spell effect plays where it lands (batch 2); projectiles and the cast swell have their own. */
 export const EFFECT_SOUND: Record<string, string> = {
   mark: 'mark',
+  'drake-breath': 'drake-attack',
   shield: 'shield',
   'full-shield': 'full-shield',
   ward: 'ward',
