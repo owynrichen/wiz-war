@@ -122,8 +122,8 @@
   },
   "bf-all-three-33-3p-tactical": {
     "seq": 161,
-    "final": "ff34ba5076359f58913ba9c1964622d6",
-    "marks": ["f4ad42385f391a9d6e68be14fe995a04", "eca828ba44f251a34d268fa840b2c1db", "6003683446452e5bee7f15c77b97507f"]
+    "final": "9a37b22fd50d67424e0ab6ff33247815",
+    "marks": ["f4ad42385f391a9d6e68be14fe995a04", "eca828ba44f251a34d268fa840b2c1db", "b669908b521f85b4bae2c8cf6ef7d552"]
   },
   "bf-with-malefic-34-2p-casual": {
     "seq": 106,
@@ -192,7 +192,7 @@
   },
   "cg-with-both-53-3p-casual": {
     "seq": 449,
-    "final": "6dff0cc4c1d2ce94d73e3a4056afadd4",
+    "final": "f0bc42d1589a8da7de0c894bce13c208",
     "marks": [
       "db4c8e4584ae38dff9ab4e1b5e11a168",
       "734b795a75f6d4d9213f6239ae0f506a",
@@ -200,8 +200,8 @@
       "2ffe71ec9341d94e7ade2f2d07015ee1",
       "5cc38f60db14fd4a20fd942655292078",
       "97ef7034283a4fcf40077a055d9dcc9e",
-      "ce3d33a9a110750fbea78d0219efc27e",
-      "6dff0cc4c1d2ce94d73e3a4056afadd4"
+      "fcd0d55ce401d6699d96421b125b23be",
+      "f0bc42d1589a8da7de0c894bce13c208"
     ]
   },
   "cg-spellbook-54-2p-casual": {

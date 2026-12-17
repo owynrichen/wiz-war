@@ -1119,7 +1119,7 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
           target: v.target.kind !== 'none' && v.target.kind !== 'self' ? m('log.castAt', { target: targetLabel(s, v.target) }) : '',
         }),
         p.id,
-        { cardId: a.cardId, defId: def.id, target: v.target, energy },
+        { cardId: a.cardId, defId: def.id, target: v.target, energy, ...(a.via ? { via: a.via } : {}) },
       );
       pushFrame(s, f);
       // choices made as the spell is cast are settled before the response window opens

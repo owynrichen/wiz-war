@@ -106,6 +106,7 @@ export const EFFECTS: { id: string; cards: string[] }[] = [
   { id: 'fireball', cards: ['fireball'] },
   { id: 'waterbolt', cards: ['waterbolt'] },
   { id: 'fire-darts', cards: ['fire-darts'] },
+  { id: 'drake-breath', cards: ['flame-breath'] },
   { id: 'lightning-bolt', cards: ['lightning-bolt'] },
   { id: 'zot', cards: ['zot'] },
   { id: 'mental-force', cards: ['mental-force'] },

@@ -238,6 +238,8 @@ function sampleFx(effect: string, id: number): Fx[] {
   switch (effect) {
     case 'fireball':
       return [fxUrl('fx-fire-burst') ? { id, kind: 'fireball', from, to } : { id, kind: 'bolt', from, to, color: '#ff6d00', size: 0.2 }];
+    case 'drake-breath':
+      return [{ id, kind: 'breath', from: [from[0], 0.5, from[2]], to }];
     case 'waterbolt':
       return [{ id, kind: 'bolt', from, to, color: '#29b6f6', size: 0.16 }];
     case 'fire-darts':
@@ -293,7 +295,7 @@ function sampleFx(effect: string, id: number): Fx[] {
 /** The 2D board version of an effect, played over a small slice of the board; `shot` 0 waits, each new shot
  * plays it again (in step with the 3D preview). */
 function Effect2D({ effect, shot }: { effect: string; shot: number }) {
-  const base = useMemo(() => sampleView(), []);
+  const base = useMemo(() => sampleView(effect === 'drake-breath'), [effect]);
   const ev = shot ? sampleEvent(effect, shot) : null;
   const view = useMemo(() => ({ ...base, log: ev ? [ev] : [] }), [base, ev?.seq]); // eslint-disable-line react-hooks/exhaustive-deps
   const none = useMemo(() => new Set<string>(), []);

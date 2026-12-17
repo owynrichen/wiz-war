@@ -27,6 +27,7 @@ import { FrameStats, qualityDowngraded, webglContextLost, webglContextRestored, 
 import { essentialProgress, essentialsReady, modelPlan, onEssentialProgress } from './matchModels';
 import { loadedModels } from './modelCache';
 import { feedbackFx, FeedbackView, type FeedbackFx } from './FeedbackFx';
+import { breathOf, DrakeBreath } from './DrakeBreath';
 import { CameraShake, Fireball, flash, FxFlash, fxQuality, fxUrl, preloadFx, shareTexture, useSheet } from './Fx3D';
 import { Projectile } from './FxProjectiles';
 import { hasProjectileArt, PROJECTILES, type ProjectileEffect } from './fxArt';
@@ -1379,6 +1380,7 @@ export type Fx =
   | { id: number; kind: 'number'; at: Vec; text: string; color?: string }
   | { id: number; kind: 'pillar'; at: Vec; color: string }
   | { id: number; kind: 'erupt'; at: Vec; color: string }
+  | { id: number; kind: 'breath'; from: Vec; to: Vec }
   | FeedbackFx
   | SpellFx;
 
@@ -1455,6 +1457,11 @@ export function fxFor(view: GameView, ev: GameEvent, nextId: () => number): Fx[]
       },
     ];
   });
+  const breath = breathOf(view, ev, (t) => {
+    const at = targetAt(view, t);
+    return at ? { x: at[0] - 0.5, y: at[2] - 0.5 } : null;
+  });
+  if (breath) return [{ id: nextId(), kind: 'breath', from: [breath.from.x + 0.72, 0.5, breath.from.y + 0.72], to: targetAt(view, ev.data?.target as Target) ?? [0, 0, 0] }];
   const feedback = feedbackFx(view, ev, { wizardAt: (pid) => wizardAt(view, pid), targetAt: (t) => targetAt(view, t), schoolColor: (school) => SCHOOL_FX[school] }, nextId);
   if (feedback) return [...feedback, ...spells];
   if ((ev.type !== 'cast' && ev.type !== 'counter') || !ev.data?.defId) return spells;
@@ -1620,6 +1627,7 @@ export function FxView({ fx: f, done }: { fx: Fx; done: () => void }) {
         <Projectile effect={f.effect} from={f.from} to={f.to} done={done} />
       </Suspense>
     );
+  if (f.kind === 'breath') return <DrakeBreath from={f.from} to={f.to} done={done} />;
   if (f.kind === 'bolt') return <Bolt fx={f} done={done} />;
   if (f.kind === 'lightning') return <Lightning fx={f} done={done} />;
   if (f.kind === 'ring') return <Ring fx={f} done={done} />;

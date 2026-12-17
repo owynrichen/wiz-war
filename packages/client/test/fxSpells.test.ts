@@ -156,12 +156,13 @@ describe('Library 2D effect samples', () => {
   it('plays every spell effect on the sample board, and has none for feedback-only effects', async () => {
     const { sampleEvent, sampleView } = await import('../src/libraryFx2d');
     const { fx2dFor } = await import('../src/Fx2D');
-    const v = sampleView();
-    const ts = (t: Target) => targetSquare(v, t);
+    const { breathOf } = await import('../src/DrakeBreath');
     for (const e of EFFECTS) {
+      const v = sampleView(e.id === 'drake-breath');
+      const ts = (t: Target) => targetSquare(v, t);
       const ev = sampleEvent(e.id, 1);
       if (!ev) continue;
-      const signs = spells2dFor(v, ev, ts).length + (fx2dFor(v, ev, ts) ? 1 : 0);
+      const signs = spells2dFor(v, ev, ts).length + (fx2dFor(v, ev, ts) ? 1 : 0) + (breathOf(v, ev, ts) ? 1 : 0);
       expect(signs, e.id).toBeGreaterThan(0);
     }
     for (const id of SPELL_EFFECTS.map((x) => LIBRARY_ID[x.id] ?? x.id)) expect(sampleEvent(id, 1), id).not.toBeNull();

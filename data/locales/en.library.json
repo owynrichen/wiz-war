@@ -5,6 +5,8 @@
   "library.entry.effect.waterbolt": "Waterbolt",
   "library.summary.effect.waterbolt": "A glowing blob of water streams spray along a low arc and bursts in a splash.",
   "library.entry.effect.fire-darts": "Fire Darts",
+  "library.entry.effect.drake-breath": "Drake Fire Breath",
+  "library.summary.effect.drake-breath": "The Drake opens its jaw and a cone of dragon-gold flame with an ember-red core rolls out to the target, throwing embers and a flash on the hit.",
   "library.summary.effect.fire-darts": "Three darts of flame fan out trailing embers and pop in small fire bursts.",
   "library.entry.effect.lightning-bolt": "Lightning Bolt",
   "library.summary.effect.lightning-bolt": "A jagged, branching bolt snaps to the target, flickering, with a flash that lights the board.",
