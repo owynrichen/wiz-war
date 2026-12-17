@@ -631,3 +631,12 @@ Not done yet (follow-ups): KTX2/Basis textures. GPU memory is not the frame-time
 export pipeline has no `toktx`/`basisu`, Basis is lossy (banding on painted gradients, so the look would change),
 and the transcoder must be self-hosted under the CSP. Also: merging the remaining multi-material props (the table's
 dials, pointers and chests, 4 to 7 draws each per player; walls and columns are already instanced) and sector culling.
+
+## Creature attack effects
+
+The Drake's fire breath (`packages/client/src/DrakeBreath.tsx`, wiz-war-pjh.8) plays on a `creatureAttack` by a
+Drake and on Flame Breath cast through it (the `cast` event carries `via`, the creature id). `breathOf` decides who
+breathes where. In 3D a gold (`#ffb43d`) cone with an ember-red core, embers and a hit flash open with the attack
+clip's jaw frames 10-20 at 30 fps; under reduced motion only the flash plays. In 2D a matching flame wedge opens
+from the token over the same frames (`.fx2d-breath` in play.css, hidden under reduced motion). Its geometries and
+materials are disposed on unmount; the Library shows it as the `drake-breath` effect.

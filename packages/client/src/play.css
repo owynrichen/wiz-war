@@ -1491,3 +1491,42 @@ span.card {
     opacity: 0;
   }
 }
+
+/* the Drake's fire breath in 2D (wiz-war-pjh.8): a wedge of flame that opens with the jaw (frames 10-20 at 30 fps) */
+.fx2d-breath-outer,
+.fx2d-breath-core {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: fx2d-breath 0.75s ease-out 0.33s forwards;
+}
+.fx2d-breath-outer {
+  fill: #ffb43d;
+  filter: drop-shadow(0 0 6px #ffb43d);
+}
+.fx2d-breath-core {
+  fill: #d8321a;
+}
+.fx2d-breath-hit {
+  animation-delay: 0.45s;
+}
+@keyframes fx2d-breath {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.1);
+  }
+  35% {
+    opacity: 0.9;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx2d-breath-outer,
+  .fx2d-breath-core {
+    display: none;
+  }
+}

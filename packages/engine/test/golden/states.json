@@ -1,234 +1,351 @@
 {
-  "1-2p-casual": {
-    "seq": 251,
-    "final": "1edb14ceb5ca1519e9a73f8eb71cadfe",
-    "marks": ["11071ecabaca3ff9ad4193bf82083bf4", "b976db9654b675cc3550e722104ecd20", "7a431703c76d3b8b41df773a313b6562", "64c91bf9029683d8569c4aab8adf6ed8"]
-  },
-  "2-3p-casual": {
-    "seq": 234,
-    "final": "f82492a3080ac0cde14c051600bfa48a",
-    "marks": ["c602258d3a626971a57d0ddfeaaeca95", "85d0bd124c437baebaaa2dfab8558ac1", "99ba721f9b5c4879bcf81c2bef306721", "a43afe78b19f5f428b86f3a68a098053"]
-  },
-  "3-4p-casual": {
-    "seq": 272,
-    "final": "6a1a4b01edd7362c8f3bd1113305cf9e",
-    "marks": ["d3c2b28679032a46ebf55fb6f758a057", "cf6d9c38f49e5249267eace5650ca8c1", "bcbb59826be46bb1a69c4c6a54e8a7f3", "e540dad60bacd3587e23d84f9a5dae74", "5c36dbcddded3de7fdb63aca50b71785"]
-  },
-  "4-2p-tactical": {
-    "seq": 59,
-    "final": "f8720a103ed25fd0a7fc8d93293b4056",
-    "marks": ["23f2984c24b8dec8859ee1948a200b4a"]
-  },
-  "5-3p-tactical": {
-    "seq": 128,
-    "final": "109021f73a36f9b2ec6e5d9e363a300f",
-    "marks": ["0886f6096495bf6ea27205c38f041759", "e58a3461f1c3066785bf842f33dfa7e9"]
-  },
-  "6-2p-competitive": {
-    "seq": 76,
-    "final": "5a731587ebe0b5e5a270efb2cf0445e2",
-    "marks": ["40601011733d843c6e6f710b9f7f8598"]
-  },
-  "7-2p-casual": {
-    "seq": 177,
-    "final": "85f83c9aadf0255a3327a402f308f691",
-    "marks": ["ac1e3118898554b4eaccf092df85492f", "6deab32af03855ad5c0e687d5a5e1510", "e54d11b0d14253046718d7fa60431e3e"]
-  },
-  "8-4p-casual": {
-    "seq": 371,
-    "final": "dbb8481b8afd26fdea320f72295c2438",
-    "marks": [
-      "3b907eca8a3b7459d602fbadbef529c4",
-      "132df91e34ac8867c1ed4d492a8edc58",
-      "658a8e90af052f1ce9a39a45b57a2831",
-      "cdcabc17b585e93c791373eb355b1ea4",
-      "e1cdcee47a5594d00c50590c5fcf406b",
-      "83ae2982330feae34d97f151c075a296",
-      "a3e3daa31d759f3d7833d51e72675cff",
-      "6e101e57edf7f0630a4e3a26e71413a2"
-    ]
-  },
-  "9-3p-tactical": {
-    "seq": 134,
-    "final": "325dca67efb292e94b6c93e14e981aa7",
-    "marks": ["0290703053cbada1d13c2e84dd58b0cb", "f83db8cfa16973ffb47da56150bc9abb"]
-  },
-  "mc-hexcraft-20-2p-casual": {
-    "seq": 159,
-    "final": "cc9ba16ef6a4f84c7826b5e578d0aa60",
-    "marks": ["82f8984d2cc6f981283206a11e8681d1", "180f82e5c5ef2cf8c76748ee201cfda6", "de17225b93c972429a3a6285aa80c96b"]
-  },
-  "mc-chaos-21-3p-casual": {
-    "seq": 252,
-    "final": "bcd2436b77b8172f16152ddad41fcbc5",
-    "marks": ["e367d840c6c04e9a8247c6faea41f5ae", "f7fbdb2ea39704659c9c56b7ccdbcedf", "330ef1f5a997fa389a807443aa4b6cb4", "19c9cc9cad1937d2de1460daecb64fcb", "3832c6a0da4693a70861e1670bdf2dd8"]
-  },
-  "mc-necromancy-22-4p-casual": {
-    "seq": 347,
-    "final": "3f8337aefb344c4bcf547ccd19382a97",
-    "marks": [
-      "8167e4dca7e367287d5c514325ef1c1d",
-      "16eaec6674544c138cdded1220a6ed79",
-      "0e3055241f8d8fe1066292f323003259",
-      "192f51e251ce2c32b85daef093f86364",
-      "df7b3eb71d74f2726bcaf71ec78bec7a",
-      "fd7537a0e52edd61388ea63255771814",
-      "62f6b375748e1da83811247c76a607b8",
-      "3f8337aefb344c4bcf547ccd19382a97"
-    ]
-  },
-  "mc-all-three-23-3p-tactical": {
-    "seq": 104,
-    "final": "80a00ff361caf9275ab55f3c84f61ca6",
-    "marks": ["ad648be4129453e4e69682154c80e0e3", "00b31431ee5c141e19b5184eb10a0ab3"]
-  },
-  "mc-mix-teleport-off-24-2p-casual": {
-    "seq": 245,
-    "final": "187ca717097b818d85a6035d2752dbdf",
-    "marks": ["0288e6c5acd96042dae63378369c654a", "4eba2f71251f522444a4d86cd6f791eb", "9ddeb8e982338d8fad2f142fb4a84a54", "8065bf9c6685e73d8506d3e1beda2bb8"]
-  },
-  "mc-mix-teleport-on-24-2p-casual": {
-    "seq": 205,
-    "final": "b58336af6f3c3a4cbaf7cdbbf3e89825",
-    "marks": ["b378b502f31fb5b8f7703611e6b05faa", "5efeca5603c9ba52a18193cf0b0a5c85", "cf4b5ce25e74e85c466ae63e62e52622", "a2dab542d7515b0d972a4a2a1ff28a09"]
-  },
-  "mc-spellbook-25-4p-casual": {
-    "seq": 315,
-    "final": "c034699ef8a244e7d2cdc8d34bdded53",
-    "marks": [
-      "a2ce6b18825624fb908ef645fb83f95f",
-      "2beaf0a0c2cbc58e00546f583ecdd005",
-      "894880026f310c5cc5b76ab333f00cea",
-      "0ec8ae9b22c0a9008c8201913348ba93",
-      "ab5b9e9291bcbac812e516d14fac377b",
-      "b752326a252dcd25dbe27c01f67ceba0",
-      "d7151c33c46d4dee58d4186d7036e341"
-    ]
-  },
-  "bf-mythology-30-2p-casual": {
-    "seq": 154,
-    "final": "89d5667df5141537966f991edd166f23",
-    "marks": ["77f5a4160f67b82344f2bdd9d67c1098", "980681565ee799b73176b7da4f94a491"]
-  },
-  "bf-totem-31-3p-casual": {
-    "seq": 173,
-    "final": "914a47a97838c1464418c06d3e229a40",
-    "marks": ["ce790ba66b97993908b595fb7700e7a0", "3b1439edbff43155e242a9cc99f32dce", "fbc11a06662c71fcaa8e64f7677b10c0"]
-  },
-  "bf-draconic-32-4p-casual": {
-    "seq": 221,
-    "final": "5d0a494905691b5db60f3e729cb30501",
-    "marks": ["5ced5e4eec08c482cfcdcfaa31f7b0d8", "59d3192d46ea57da2ff6255a4e7b9b2d", "72c72e88fe22a271e3704842acd22581", "8a6eb65c6d6404e8c8d1cf6c8970e1f7", "96ba6a22b81c88102ed5243896fc37e4"]
-  },
-  "bf-all-three-33-3p-tactical": {
-    "seq": 161,
-    "final": "ff34ba5076359f58913ba9c1964622d6",
-    "marks": ["f4ad42385f391a9d6e68be14fe995a04", "eca828ba44f251a34d268fa840b2c1db", "6003683446452e5bee7f15c77b97507f"]
-  },
-  "bf-with-malefic-34-2p-casual": {
-    "seq": 106,
-    "final": "07b466d370539f78fae25d663b6128f6",
-    "marks": ["4badc2239e847c1615ca179621721cba"]
-  },
-  "9e-refill-40-2p-casual": {
-    "seq": 117,
-    "final": "591b38bfc7a6845ff4ee576249df57a6",
-    "marks": ["e46c90024cef27eb83aa184b9f5e9d7a", "a5b3a7ea82b636f44ccf822219a06377"]
-  },
-  "9e-refill-41-3p-tactical": {
-    "seq": 137,
-    "final": "be9883cd93683ebffa37ccd0b23a0e8e",
-    "marks": ["1a9b616565a91b7e36ccc2dcf2c868f8", "3c942be54f4a82b3db7b04b2a75128d3"]
-  },
-  "9e-lair-42-2p-casual": {
-    "seq": 169,
-    "final": "d065480f41c45121f936a9533bf53a0d",
-    "marks": ["12113fa6cf0b7c70b604911a67d9a3dc", "822530681c4e817dc3b7d8c4ab46616e", "8ba9545abfba08cf68995d54b01b686c"]
-  },
-  "9e-lair-43-4p-tactical": {
-    "seq": 205,
-    "final": "92af22183f26e6c10b0898b327daef94",
-    "marks": ["1d0ec07f5d042227b6d0dfd51318830a", "66d5d7b86bceb59fa92650da75df1515", "7fd66d5ed8b23c7ebb076a7e358ac51f"]
-  },
-  "9e-reattack-44-2p-casual": {
-    "seq": 192,
-    "final": "202391d6e69ad681c7f3da32de6970b4",
-    "marks": ["30d5b474cfdd564a2c5e667665f8f031", "9d8d504d5a8dcfb4bd0b41055a75cffd", "988a78ef65bfc2171b9baef82da7ac47"]
-  },
-  "9e-reattack-45-3p-tactical": {
-    "seq": 141,
-    "final": "6d8ad602f92703093601cb302c2ff469",
-    "marks": ["473b13f8898c82e7454abe76363eb29f", "ee360824b84d2fe80e7372225e7fd265"]
-  },
-  "scripted-rotate-expansions-90": {
-    "seq": 16,
-    "final": "0588d64dd18cb988de77601980ce8749",
-    "marks": []
-  },
-  "scripted-rotate-expansions-180": {
-    "seq": 16,
-    "final": "d5a34cb7f156298a4e95adbe2d089479",
-    "marks": []
-  },
-  "scripted-rotate-expansions-270": {
-    "seq": 16,
-    "final": "d58050d3f76efb874ddc16e4c628e9b9",
-    "marks": []
-  },
-  "cg-mix-50-2p-casual": {
-    "seq": 162,
-    "final": "fcb9c04e0ece627453a9d4cbada7f472",
-    "marks": ["55e22424c434d75ca3c51834ebc8bee6", "bc1af27c918960c200c7563344abbbbb", "9ce965b49ad54031cfd37e18ff7001d4"]
-  },
-  "cg-mix-51-3p-tactical": {
-    "seq": 184,
-    "final": "21389fb7442bc67da9a3ec0ea0009c93",
-    "marks": ["7edb9e6d51934e8255c09fa241820184", "1c1a2dfab224b381fa0d50f78191c49b", "7fea658e6a35da62125f688b5d5f300a", "21389fb7442bc67da9a3ec0ea0009c93"]
-  },
-  "cg-four-52-4p-casual": {
-    "seq": 209,
-    "final": "0c40a586c9f009e5bfc59c77d484fd2d",
-    "marks": ["4e53743ae01910fe75fc10fb005cdf9e", "b6dc962a5d205d2d9c3e24a134e799da", "dd6f23d08aa3b5e127d4eebe6c4eb2f9", "dbfca78ac7fde1ea7ac1e5009ec04fc0"]
-  },
-  "cg-with-both-53-3p-casual": {
-    "seq": 449,
-    "final": "6dff0cc4c1d2ce94d73e3a4056afadd4",
-    "marks": [
-      "db4c8e4584ae38dff9ab4e1b5e11a168",
-      "734b795a75f6d4d9213f6239ae0f506a",
-      "8de98721235004f966b39488fad46ed3",
-      "2ffe71ec9341d94e7ade2f2d07015ee1",
-      "5cc38f60db14fd4a20fd942655292078",
-      "97ef7034283a4fcf40077a055d9dcc9e",
-      "ce3d33a9a110750fbea78d0219efc27e",
-      "6dff0cc4c1d2ce94d73e3a4056afadd4"
-    ]
-  },
-  "cg-spellbook-54-2p-casual": {
-    "seq": 208,
-    "final": "2fbdc9d437657379f63299ffd8123e91",
-    "marks": ["a861ca26a23d7ffe10d164b8a3267ada", "a7c35398109c2943051630fc80c01b6d", "e2c45ef6a9a10d128501877739e1d404", "b36e0b448eeac3df98f5b17d4e8b9f04", "2fbdc9d437657379f63299ffd8123e91"]
-  },
-  "cg-preset-55-2p-casual": {
-    "seq": 103,
-    "final": "033350614943a0b194620fab1e71b104",
-    "marks": ["80d22c4d8d061df64420c63a6aa4aa8f"]
-  },
-  "cg-ninth-deck-56-3p-casual": {
-    "seq": 313,
-    "final": "bfd75dfe863233f571120ab2b21cb3d0",
-    "marks": [
-      "6b33b7184bff2b49aed35dd4de571714",
-      "dd97f1e58bd7c93f584a4b6671566bb2",
-      "95a011fafbed8f50f384ecdd79e2e648",
-      "c2c4800c6c939d2e439fed035045c03d",
-      "e15dd06bc3dfe9c45204b3921239f82a",
-      "0e52f183455a376c4d9f1501a8d82211"
-    ]
-  },
-  "cg-ninth-deck-preset-57-2p-tactical": {
-    "seq": 139,
-    "final": "afd0636234707b7ccdb50fb42713d447",
-    "marks": ["dffcddeb230948722ed83302c45298dc"]
-  }
+ "1-2p-casual": {
+  "seq": 251,
+  "final": "1edb14ceb5ca1519e9a73f8eb71cadfe",
+  "marks": [
+   "11071ecabaca3ff9ad4193bf82083bf4",
+   "b976db9654b675cc3550e722104ecd20",
+   "7a431703c76d3b8b41df773a313b6562",
+   "64c91bf9029683d8569c4aab8adf6ed8"
+  ]
+ },
+ "2-3p-casual": {
+  "seq": 234,
+  "final": "f82492a3080ac0cde14c051600bfa48a",
+  "marks": [
+   "c602258d3a626971a57d0ddfeaaeca95",
+   "85d0bd124c437baebaaa2dfab8558ac1",
+   "99ba721f9b5c4879bcf81c2bef306721",
+   "a43afe78b19f5f428b86f3a68a098053"
+  ]
+ },
+ "3-4p-casual": {
+  "seq": 272,
+  "final": "6a1a4b01edd7362c8f3bd1113305cf9e",
+  "marks": [
+   "d3c2b28679032a46ebf55fb6f758a057",
+   "cf6d9c38f49e5249267eace5650ca8c1",
+   "bcbb59826be46bb1a69c4c6a54e8a7f3",
+   "e540dad60bacd3587e23d84f9a5dae74",
+   "5c36dbcddded3de7fdb63aca50b71785"
+  ]
+ },
+ "4-2p-tactical": {
+  "seq": 59,
+  "final": "f8720a103ed25fd0a7fc8d93293b4056",
+  "marks": [
+   "23f2984c24b8dec8859ee1948a200b4a"
+  ]
+ },
+ "5-3p-tactical": {
+  "seq": 128,
+  "final": "109021f73a36f9b2ec6e5d9e363a300f",
+  "marks": [
+   "0886f6096495bf6ea27205c38f041759",
+   "e58a3461f1c3066785bf842f33dfa7e9"
+  ]
+ },
+ "6-2p-competitive": {
+  "seq": 76,
+  "final": "5a731587ebe0b5e5a270efb2cf0445e2",
+  "marks": [
+   "40601011733d843c6e6f710b9f7f8598"
+  ]
+ },
+ "7-2p-casual": {
+  "seq": 177,
+  "final": "85f83c9aadf0255a3327a402f308f691",
+  "marks": [
+   "ac1e3118898554b4eaccf092df85492f",
+   "6deab32af03855ad5c0e687d5a5e1510",
+   "e54d11b0d14253046718d7fa60431e3e"
+  ]
+ },
+ "8-4p-casual": {
+  "seq": 371,
+  "final": "dbb8481b8afd26fdea320f72295c2438",
+  "marks": [
+   "3b907eca8a3b7459d602fbadbef529c4",
+   "132df91e34ac8867c1ed4d492a8edc58",
+   "658a8e90af052f1ce9a39a45b57a2831",
+   "cdcabc17b585e93c791373eb355b1ea4",
+   "e1cdcee47a5594d00c50590c5fcf406b",
+   "83ae2982330feae34d97f151c075a296",
+   "a3e3daa31d759f3d7833d51e72675cff",
+   "6e101e57edf7f0630a4e3a26e71413a2"
+  ]
+ },
+ "9-3p-tactical": {
+  "seq": 134,
+  "final": "325dca67efb292e94b6c93e14e981aa7",
+  "marks": [
+   "0290703053cbada1d13c2e84dd58b0cb",
+   "f83db8cfa16973ffb47da56150bc9abb"
+  ]
+ },
+ "mc-hexcraft-20-2p-casual": {
+  "seq": 159,
+  "final": "cc9ba16ef6a4f84c7826b5e578d0aa60",
+  "marks": [
+   "82f8984d2cc6f981283206a11e8681d1",
+   "180f82e5c5ef2cf8c76748ee201cfda6",
+   "de17225b93c972429a3a6285aa80c96b"
+  ]
+ },
+ "mc-chaos-21-3p-casual": {
+  "seq": 252,
+  "final": "bcd2436b77b8172f16152ddad41fcbc5",
+  "marks": [
+   "e367d840c6c04e9a8247c6faea41f5ae",
+   "f7fbdb2ea39704659c9c56b7ccdbcedf",
+   "330ef1f5a997fa389a807443aa4b6cb4",
+   "19c9cc9cad1937d2de1460daecb64fcb",
+   "3832c6a0da4693a70861e1670bdf2dd8"
+  ]
+ },
+ "mc-necromancy-22-4p-casual": {
+  "seq": 347,
+  "final": "3f8337aefb344c4bcf547ccd19382a97",
+  "marks": [
+   "8167e4dca7e367287d5c514325ef1c1d",
+   "16eaec6674544c138cdded1220a6ed79",
+   "0e3055241f8d8fe1066292f323003259",
+   "192f51e251ce2c32b85daef093f86364",
+   "df7b3eb71d74f2726bcaf71ec78bec7a",
+   "fd7537a0e52edd61388ea63255771814",
+   "62f6b375748e1da83811247c76a607b8",
+   "3f8337aefb344c4bcf547ccd19382a97"
+  ]
+ },
+ "mc-all-three-23-3p-tactical": {
+  "seq": 104,
+  "final": "80a00ff361caf9275ab55f3c84f61ca6",
+  "marks": [
+   "ad648be4129453e4e69682154c80e0e3",
+   "00b31431ee5c141e19b5184eb10a0ab3"
+  ]
+ },
+ "mc-mix-teleport-off-24-2p-casual": {
+  "seq": 245,
+  "final": "187ca717097b818d85a6035d2752dbdf",
+  "marks": [
+   "0288e6c5acd96042dae63378369c654a",
+   "4eba2f71251f522444a4d86cd6f791eb",
+   "9ddeb8e982338d8fad2f142fb4a84a54",
+   "8065bf9c6685e73d8506d3e1beda2bb8"
+  ]
+ },
+ "mc-mix-teleport-on-24-2p-casual": {
+  "seq": 205,
+  "final": "b58336af6f3c3a4cbaf7cdbbf3e89825",
+  "marks": [
+   "b378b502f31fb5b8f7703611e6b05faa",
+   "5efeca5603c9ba52a18193cf0b0a5c85",
+   "cf4b5ce25e74e85c466ae63e62e52622",
+   "a2dab542d7515b0d972a4a2a1ff28a09"
+  ]
+ },
+ "mc-spellbook-25-4p-casual": {
+  "seq": 315,
+  "final": "c034699ef8a244e7d2cdc8d34bdded53",
+  "marks": [
+   "a2ce6b18825624fb908ef645fb83f95f",
+   "2beaf0a0c2cbc58e00546f583ecdd005",
+   "894880026f310c5cc5b76ab333f00cea",
+   "0ec8ae9b22c0a9008c8201913348ba93",
+   "ab5b9e9291bcbac812e516d14fac377b",
+   "b752326a252dcd25dbe27c01f67ceba0",
+   "d7151c33c46d4dee58d4186d7036e341"
+  ]
+ },
+ "bf-mythology-30-2p-casual": {
+  "seq": 154,
+  "final": "89d5667df5141537966f991edd166f23",
+  "marks": [
+   "77f5a4160f67b82344f2bdd9d67c1098",
+   "980681565ee799b73176b7da4f94a491"
+  ]
+ },
+ "bf-totem-31-3p-casual": {
+  "seq": 173,
+  "final": "914a47a97838c1464418c06d3e229a40",
+  "marks": [
+   "ce790ba66b97993908b595fb7700e7a0",
+   "3b1439edbff43155e242a9cc99f32dce",
+   "fbc11a06662c71fcaa8e64f7677b10c0"
+  ]
+ },
+ "bf-draconic-32-4p-casual": {
+  "seq": 221,
+  "final": "5d0a494905691b5db60f3e729cb30501",
+  "marks": [
+   "5ced5e4eec08c482cfcdcfaa31f7b0d8",
+   "59d3192d46ea57da2ff6255a4e7b9b2d",
+   "72c72e88fe22a271e3704842acd22581",
+   "8a6eb65c6d6404e8c8d1cf6c8970e1f7",
+   "96ba6a22b81c88102ed5243896fc37e4"
+  ]
+ },
+ "bf-all-three-33-3p-tactical": {
+  "seq": 161,
+  "final": "9a37b22fd50d67424e0ab6ff33247815",
+  "marks": [
+   "f4ad42385f391a9d6e68be14fe995a04",
+   "eca828ba44f251a34d268fa840b2c1db",
+   "b669908b521f85b4bae2c8cf6ef7d552"
+  ]
+ },
+ "bf-with-malefic-34-2p-casual": {
+  "seq": 106,
+  "final": "07b466d370539f78fae25d663b6128f6",
+  "marks": [
+   "4badc2239e847c1615ca179621721cba"
+  ]
+ },
+ "9e-refill-40-2p-casual": {
+  "seq": 117,
+  "final": "591b38bfc7a6845ff4ee576249df57a6",
+  "marks": [
+   "e46c90024cef27eb83aa184b9f5e9d7a",
+   "a5b3a7ea82b636f44ccf822219a06377"
+  ]
+ },
+ "9e-refill-41-3p-tactical": {
+  "seq": 137,
+  "final": "be9883cd93683ebffa37ccd0b23a0e8e",
+  "marks": [
+   "1a9b616565a91b7e36ccc2dcf2c868f8",
+   "3c942be54f4a82b3db7b04b2a75128d3"
+  ]
+ },
+ "9e-lair-42-2p-casual": {
+  "seq": 169,
+  "final": "d065480f41c45121f936a9533bf53a0d",
+  "marks": [
+   "12113fa6cf0b7c70b604911a67d9a3dc",
+   "822530681c4e817dc3b7d8c4ab46616e",
+   "8ba9545abfba08cf68995d54b01b686c"
+  ]
+ },
+ "9e-lair-43-4p-tactical": {
+  "seq": 205,
+  "final": "92af22183f26e6c10b0898b327daef94",
+  "marks": [
+   "1d0ec07f5d042227b6d0dfd51318830a",
+   "66d5d7b86bceb59fa92650da75df1515",
+   "7fd66d5ed8b23c7ebb076a7e358ac51f"
+  ]
+ },
+ "9e-reattack-44-2p-casual": {
+  "seq": 192,
+  "final": "202391d6e69ad681c7f3da32de6970b4",
+  "marks": [
+   "30d5b474cfdd564a2c5e667665f8f031",
+   "9d8d504d5a8dcfb4bd0b41055a75cffd",
+   "988a78ef65bfc2171b9baef82da7ac47"
+  ]
+ },
+ "9e-reattack-45-3p-tactical": {
+  "seq": 141,
+  "final": "6d8ad602f92703093601cb302c2ff469",
+  "marks": [
+   "473b13f8898c82e7454abe76363eb29f",
+   "ee360824b84d2fe80e7372225e7fd265"
+  ]
+ },
+ "scripted-rotate-expansions-90": {
+  "seq": 16,
+  "final": "0588d64dd18cb988de77601980ce8749",
+  "marks": []
+ },
+ "scripted-rotate-expansions-180": {
+  "seq": 16,
+  "final": "d5a34cb7f156298a4e95adbe2d089479",
+  "marks": []
+ },
+ "scripted-rotate-expansions-270": {
+  "seq": 16,
+  "final": "d58050d3f76efb874ddc16e4c628e9b9",
+  "marks": []
+ },
+ "cg-mix-50-2p-casual": {
+  "seq": 162,
+  "final": "fcb9c04e0ece627453a9d4cbada7f472",
+  "marks": [
+   "55e22424c434d75ca3c51834ebc8bee6",
+   "bc1af27c918960c200c7563344abbbbb",
+   "9ce965b49ad54031cfd37e18ff7001d4"
+  ]
+ },
+ "cg-mix-51-3p-tactical": {
+  "seq": 184,
+  "final": "21389fb7442bc67da9a3ec0ea0009c93",
+  "marks": [
+   "7edb9e6d51934e8255c09fa241820184",
+   "1c1a2dfab224b381fa0d50f78191c49b",
+   "7fea658e6a35da62125f688b5d5f300a",
+   "21389fb7442bc67da9a3ec0ea0009c93"
+  ]
+ },
+ "cg-four-52-4p-casual": {
+  "seq": 209,
+  "final": "0c40a586c9f009e5bfc59c77d484fd2d",
+  "marks": [
+   "4e53743ae01910fe75fc10fb005cdf9e",
+   "b6dc962a5d205d2d9c3e24a134e799da",
+   "dd6f23d08aa3b5e127d4eebe6c4eb2f9",
+   "dbfca78ac7fde1ea7ac1e5009ec04fc0"
+  ]
+ },
+ "cg-with-both-53-3p-casual": {
+  "seq": 449,
+  "final": "f0bc42d1589a8da7de0c894bce13c208",
+  "marks": [
+   "db4c8e4584ae38dff9ab4e1b5e11a168",
+   "734b795a75f6d4d9213f6239ae0f506a",
+   "8de98721235004f966b39488fad46ed3",
+   "2ffe71ec9341d94e7ade2f2d07015ee1",
+   "5cc38f60db14fd4a20fd942655292078",
+   "97ef7034283a4fcf40077a055d9dcc9e",
+   "fcd0d55ce401d6699d96421b125b23be",
+   "f0bc42d1589a8da7de0c894bce13c208"
+  ]
+ },
+ "cg-spellbook-54-2p-casual": {
+  "seq": 208,
+  "final": "2fbdc9d437657379f63299ffd8123e91",
+  "marks": [
+   "a861ca26a23d7ffe10d164b8a3267ada",
+   "a7c35398109c2943051630fc80c01b6d",
+   "e2c45ef6a9a10d128501877739e1d404",
+   "b36e0b448eeac3df98f5b17d4e8b9f04",
+   "2fbdc9d437657379f63299ffd8123e91"
+  ]
+ },
+ "cg-preset-55-2p-casual": {
+  "seq": 103,
+  "final": "033350614943a0b194620fab1e71b104",
+  "marks": [
+   "80d22c4d8d061df64420c63a6aa4aa8f"
+  ]
+ },
+ "cg-ninth-deck-56-3p-casual": {
+  "seq": 313,
+  "final": "bfd75dfe863233f571120ab2b21cb3d0",
+  "marks": [
+   "6b33b7184bff2b49aed35dd4de571714",
+   "dd97f1e58bd7c93f584a4b6671566bb2",
+   "95a011fafbed8f50f384ecdd79e2e648",
+   "c2c4800c6c939d2e439fed035045c03d",
+   "e15dd06bc3dfe9c45204b3921239f82a",
+   "0e52f183455a376c4d9f1501a8d82211"
+  ]
+ },
+ "cg-ninth-deck-preset-57-2p-tactical": {
+  "seq": 139,
+  "final": "afd0636234707b7ccdb50fb42713d447",
+  "marks": [
+   "dffcddeb230948722ed83302c45298dc"
+  ]
+ }
 }

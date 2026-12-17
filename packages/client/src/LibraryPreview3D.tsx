@@ -238,6 +238,8 @@ function sampleFx(effect: string, id: number): Fx[] {
   switch (effect) {
     case 'fireball':
       return [fxUrl('fx-fire-burst') ? { id, kind: 'fireball', from, to } : { id, kind: 'bolt', from, to, color: '#ff6d00', size: 0.2 }];
+    case 'drake-breath':
+      return [{ id, kind: 'breath', from: [from[0], 0.5, from[2]], to }];
     case 'waterbolt':
       return [{ id, kind: 'bolt', from, to, color: '#29b6f6', size: 0.16 }];
     case 'fire-darts':

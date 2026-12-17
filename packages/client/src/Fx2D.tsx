@@ -9,6 +9,7 @@ import { SECTOR_SIZE, type GameView, type Pos, type Target } from '@wizwar/engin
 import { artFor, artUrl } from './gameArt';
 import { RUNE_OF, SCHOOL_FX, SEAM_OFFSET, schoolCell, spellCues, type Anchor, type SpellEffect } from './spellFxData';
 import { projectileFamily, projectileSounds } from './sfx';
+import { BreathShape2D, breathOf } from './DrakeBreath';
 import { boardSpeed } from './boardMotion';
 import { GrimoireView, GRIMOIRE_2D, type GrimoireShape } from './Fx2DGrimoire';
 
@@ -214,6 +215,13 @@ function SignView({ s, cell }: { s: Sign; cell: number }) {
   );
 }
 
+interface Breath {
+  id: number;
+  breath: true;
+  a: [number, number];
+  b: [number, number];
+}
+
 interface Shot {
   id: number;
   color: string;
@@ -395,9 +403,14 @@ function ShotView({ s }: { s: Shot }) {
   );
 }
 
+function ShotOrSign({ s, cell }: { s: Shot | Sign | Breath; cell: number }) {
+  if ('breath' in s) return <BreathShape2D a={s.a} b={s.b} />;
+  return 'sign' in s ? <SignView s={s} cell={cell} /> : <ShotView s={s} />;
+}
+
 /** Plays the 2D projectile effects for new cast events; mount inside the board's SVG. */
 export function Fx2D({ view, cell, targetSquare }: { view: GameView; cell: number; targetSquare: (t: Target) => Pos | null }) {
-  const [shots, setShots] = useState<(Shot | Sign)[]>([]);
+  const [shots, setShots] = useState<(Shot | Sign | Breath)[]>([]);
   const lastSeq = useRef(view.log.length ? view.log[view.log.length - 1].seq : -1);
   const counter = useRef(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -406,9 +419,11 @@ export function Fx2D({ view, cell, targetSquare }: { view: GameView; cell: numbe
     if (!fresh.length) return;
     lastSeq.current = fresh[fresh.length - 1].seq;
     const centre = (p: Pos): [number, number] => [p.x * cell + cell / 2, p.y * cell + cell / 2];
-    const add: (Shot | Sign)[] = [];
+    const add: (Shot | Sign | Breath)[] = [];
     const px = (p: [number, number]): [number, number] => [p[0] * cell, p[1] * cell];
     for (const e of fresh) {
+      const breath = breathOf(view, e, targetSquare);
+      if (breath) add.push({ id: ++counter.current, breath: true, a: centre(breath.from), b: centre(breath.to) });
       const hit = fx2dFor(view, e, targetSquare);
       if (hit) add.push({ id: ++counter.current, ...FX2D[hit[0]], a: centre(hit[1]), b: centre(hit[2]) });
       // the shot's sounds: it flies for 0.4 s and hits (the .fx2d-hit animation)
@@ -434,7 +449,13 @@ export function Fx2D({ view, cell, targetSquare }: { view: GameView; cell: numbe
     timers.current.push(setTimeout(() => setShots((cur) => cur.filter((s) => !ids.has(s.id))), 2000 / boardSpeed()));
   }, [view, cell, targetSquare]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  return <>{shots.map((s) => ('sign' in s ? <SignView key={s.id} s={s} cell={cell} /> : <ShotView key={s.id} s={s} />))}</>;
+  return (
+    <>
+      {shots.map((s) => (
+        <ShotOrSign key={s.id} s={s} cell={cell} />
+      ))}
+    </>
+  );
 }
 
 /** The author-chosen markers of player-made cards (specs/016-workshop-improvements WS-4): a still rune circle in
