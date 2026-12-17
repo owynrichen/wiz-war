@@ -232,6 +232,8 @@ export const SCHOOL_FX: Record<string, string> = {
   Draconic: '#ffb43d',
   'White Cantrip': '#eceff1',
 };
+/** The ember-red core of the Draconic school's fire (the Drake's breath, wiz-war-pjh.8). */
+export const DRACONIC_CORE = '#d8321a';
 export const ENERGY = '#ffe082';
 const schoolFx = (school: string): string | undefined => SCHOOL_FX[school];
 

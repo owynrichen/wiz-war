@@ -1498,17 +1498,17 @@ span.card {
   opacity: 0;
   transform-box: fill-box;
   transform-origin: left center;
-  animation: fx2d-breath 0.75s ease-out 0.33s forwards;
+  animation: fx2d-breath var(--breath-secs) ease-out var(--breath-open) forwards;
 }
 .fx2d-breath-outer {
-  fill: #ffb43d;
-  filter: drop-shadow(0 0 6px #ffb43d);
+  fill: currentColor;
+  filter: drop-shadow(0 0 6px currentColor);
 }
 .fx2d-breath-core {
-  fill: #d8321a;
+  fill: var(--breath-core);
 }
 .fx2d-breath-hit {
-  animation-delay: 0.45s;
+  animation-delay: var(--breath-hit);
 }
 @keyframes fx2d-breath {
   0% {
