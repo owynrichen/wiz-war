@@ -199,6 +199,12 @@ with a severity table in the job summary. A **critical runtime** advisory fails 
 annotations. It complements the [image scan](#image-scan): npm audit sees the lockfile, Trivy the built image
 (OS packages and the runtime `node_modules`); a finding in both is fixed once, by a lockfile or base image update.
 
+Accepted moderates (wiz-war-qipw): the root `package.json` overrides `minimatch` to `^11.0.13`, which clears the
+stryker chain. Three moderates remain, `glob` (≤ 14.0.5) under `workbox-build` under `vite-plugin-pwa`. They are
+build-time only (the service worker's precache list is globbed from our own `dist`; nothing ships and the runtime
+audit is clean), `workbox-build@7.4` requires `glob@^11` and does not run on glob 14 (tried: the build fails), and the
+only offered fix is a downgrade of workbox-build. Revisit when workbox-build updates glob.
+
 ## Bundle headroom
 
 wiz-war-czh.17. `tools/check-bundle.mjs` warns (a `::warning` annotation and a job summary list) for every budget
