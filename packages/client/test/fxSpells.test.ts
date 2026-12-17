@@ -157,9 +157,9 @@ describe('Library 2D effect samples', () => {
     const { sampleEvent, sampleView } = await import('../src/libraryFx2d');
     const { fx2dFor } = await import('../src/Fx2D');
     const { breathOf } = await import('../src/DrakeBreath');
-    const v = sampleView();
-    const ts = (t: Target) => targetSquare(v, t);
     for (const e of EFFECTS) {
+      const v = sampleView(e.id === 'drake-breath');
+      const ts = (t: Target) => targetSquare(v, t);
       const ev = sampleEvent(e.id, 1);
       if (!ev) continue;
       const signs = spells2dFor(v, ev, ts).length + (fx2dFor(v, ev, ts) ? 1 : 0) + (breathOf(v, ev, ts) ? 1 : 0);

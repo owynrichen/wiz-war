@@ -17,7 +17,7 @@ const COUNTERS: SpellEffect[] = ['shield', 'full-shield', 'ward', 'negate', 'ant
 const ON_SQUARE: SpellEffect[] = ['dust-cloud', 'glue', 'vines', 'thorns', 'stone-block', 'trap-set'];
 
 /** The board the sample plays on, with no log yet. */
-export function sampleView(): GameView {
+export function sampleView(withDrake = false): GameView {
   const s = newGame({
     seed: 1,
     side: 'A',
@@ -31,7 +31,7 @@ export function sampleView(): GameView {
   const v = viewFor(s, 'p0');
   // a Grimoire match, so the seam portal markers show
   const drake = { id: 'drake-sample', kind: 'drake', controller: 'p0', summoner: 'p0', pos: { ...CASTER }, life: 8, stun: 0, effectId: 'x' };
-  return { ...v, creatures: [drake], schools: [...(v.schools ?? []), 'Grimoire'], log: [] };
+  return { ...v, ...(withDrake ? { creatures: [drake] } : {}), schools: [...(v.schools ?? []), 'Grimoire'], log: [] };
 }
 
 /** The event that plays a Library effect on the 2D board, or null if it has no 2D version. */

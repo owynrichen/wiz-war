@@ -295,7 +295,7 @@ function sampleFx(effect: string, id: number): Fx[] {
 /** The 2D board version of an effect, played over a small slice of the board; `shot` 0 waits, each new shot
  * plays it again (in step with the 3D preview). */
 function Effect2D({ effect, shot }: { effect: string; shot: number }) {
-  const base = useMemo(() => sampleView(), []);
+  const base = useMemo(() => sampleView(effect === 'drake-breath'), [effect]);
   const ev = shot ? sampleEvent(effect, shot) : null;
   const view = useMemo(() => ({ ...base, log: ev ? [ev] : [] }), [base, ev?.seq]); // eslint-disable-line react-hooks/exhaustive-deps
   const none = useMemo(() => new Set<string>(), []);
