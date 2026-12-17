@@ -36,7 +36,7 @@ async function loadOne(school: string, load: () => Promise<unknown>): Promise<vo
     const urls = [...new Set(chunkUrls(school))];
     const text = `school code failed to load: ${school} (${urls.join(', ') || 'chunk URL unknown'}; worker ${globalThis.location?.href ?? '?'}): ${cause}`;
     console.error(text, e);
-    throw new Error(text);
+    throw new Error(text, { cause: e });
   }
 }
 
