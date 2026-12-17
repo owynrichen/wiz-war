@@ -208,21 +208,21 @@ Locally a run on the Mac is hot (the first, 770 mutants, took 90 minutes): dispa
 module, `npx stryker run --mutate packages/engine/src/rng.ts --concurrency 2`.
 
 Score is killed or timed out over valid mutants (no-coverage mutants count against it). The first run (wiz-war-czh.19,
-2026-12-16) and the run after the second round of tests (wiz-war-czh.19.1):
+2026-12-16) and the runs after the second and third rounds of tests (wiz-war-czh.19.1, wiz-war-czh.19.2):
 
-| Module | First run | After czh.19 tests | After czh.19.1 | Floor (`tools/mutation-floors.json`) |
-|---|---|---|---|---|
-| `rules.ts` (ranges above) | 44.2 % | 57.0 % | 91.1 % | 87 % |
-| `rng.ts` | 78.8 % | 90.0 % | 98.6 % | 94 % |
-| `moves.ts` | 60.9 % | 84.8 % | 84.8 % | 80 % |
-| `hooks.ts` | 0 % | 73.7 % | 73.7 % | 68 % |
-| `modifiers.ts` | | | 66.7 % | 62 % |
-| `statuses.ts` | | | 94.4 % | 90 % |
-| `viewPatch.ts` | 0 % (no engine test reached it) | | 94.7 % | 90 % |
-| `board.ts` (ranges) | | | 87.2 % | 83 % |
-| `hexes.ts` | | | 83.6 % (69.1 % before the tests) | 79 % |
-| `creatures.ts` | | | 69.7 % (42.5 % before) | 65 % |
-| `cards/grimoire.ts` | | | 63.6 % (49.8 % before) | 59 % |
+| Module | First run | After czh.19 | After czh.19.1 | After czh.19.2 | Floor (`tools/mutation-floors.json`) |
+|---|---|---|---|---|---|
+| `rules.ts` (ranges above) | 44.2 % | 57.0 % | 91.1 % | 91.1 % | 87 % |
+| `rng.ts` | 78.8 % | 90.0 % | 98.6 % | 98.6 % | 94 % |
+| `moves.ts` | 60.9 % | 84.8 % | 84.8 % | 84.8 % | 80 % |
+| `hooks.ts` | 0 % | 73.7 % | 73.7 % | 73.7 % | 68 % |
+| `modifiers.ts` | | | 66.7 % | 66.7 % | 62 % |
+| `statuses.ts` | | | 94.4 % | 94.4 % | 90 % |
+| `viewPatch.ts` | 0 % (no engine test reached it) | | 94.7 % | 94.7 % | 90 % |
+| `board.ts` (ranges) | | | 87.2 % | **95.3 %** | 91 % |
+| `hexes.ts` | | | 83.6 % (69.1 % before the tests) | **91.5 %** | 87 % |
+| `creatures.ts` | | | 69.7 % (42.5 % before) | **82.1 %** | 78 % |
+| `cards/grimoire.ts` | | | 63.6 % (49.8 % before) | **73.5 %** | 69 % |
 
 Tests added: `mutants-rng-moves`, `mutants-rules`, `mutants-damage` (modifiers, Featherweight, Pain Link, stones, Fire
 Cloak, lifesteal, killing), `mutants-movement` (forms, doors, big-man pushes, expansion hooks), `mutants-board-patch`
@@ -231,9 +231,23 @@ sector and lair cards, Power Run, Drag, Wall of Water, Remove Lock, Shrink), `mu
 steps, activation, errors, labels) and `mutants-hexes`. Log events are asserted by their message key and params, never
 their English. Equivalent mutants are ignored in the source with `// Stryker disable next-line ...: why`
 (three in `rules.ts`, two in `rng.ts`); the others stay in the count, so each floor sits about four points under its
-score. What still survives is mostly the Grimoire's other cards (Wave's creature branch, Teleport Foe, Wall of Shadow,
-Reflect, Dagger, Heal), creature `castVia`, the printed attack lists and hex arithmetic: the follow-up is
-`wiz-war-czh.19.2`.
+score. What still survives (`wiz-war-czh.19.3` tracks it): the Grimoire's Drag and Power Run resolve guards, Swap Sectors'
+edge bookkeeping and Renew Portals' counter; creature `act`, `legal` and the printed attacks in the schools' own files
+(`cards/mythology.ts`, `draconic.ts`, `totem.ts`, not mutated); interning-cache mutants in `board.ts` are ignored in the
+source as equivalent.
+
+### Line of sight is checked, not mutated
+
+`hasLos` and its helpers are hit by nearly every test, so a mutation run over them would take hours. They are pinned by
+properties instead: `packages/engine/test/losProperties.test.ts` compares `hasLos` with an independent brute-force
+reference (exact doubled-integer geometry: a wall, closed door or Wall of Fire crossed in its interior blocks, a vertex
+with a wall on it is a column) on random boards of walls, doors (held and not) and fire; and checks that sight is
+symmetric (with the wrap and portals open too), that closing an edge never gains sight and opening one never loses it,
+and that neighbours see each other exactly when the edge between them does not block. Breaking the column or crossing
+test in `board.ts` fails it. The `mutation` workflow's `core` job runs it first with a bigger budget (`PROP_RUNS=150`).
+The nightly's bigger property budget has already paid for itself twice: it found that the LOS properties had left the
+3-player portals open and that the invariant "a carried treasure is on a wizard" forgets the Boggart. Both were test
+gaps, not engine bugs.
 
 The `mutation` workflow fails when a module drops under its floor, and that is only a warning in promote's summary (the
 workflow is separate from `ci.yml`, so promote's nightly gate never sees it, and its runs never delay the nightly).

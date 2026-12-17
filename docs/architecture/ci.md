@@ -150,8 +150,8 @@ on separate runners give the parallelism instead.
 engine mutation score ([change-safety.md](change-safety.md#mutation-testing)). Four parallel jobs, one per set
 (`core`, `board`, `creatures`, `grimoire`: the modules are in the matrix), each a `npx stryker run --concurrency 2 --mutate <set>`
 followed by `tools/mutation-floor.mjs`, which fails the job when a module of that set is under `tools/mutation-floors.json`
-and prints the scores to the job summary (the `core` job first runs the property tests with a bigger budget,
-`PROP_RUNS=150 PROP_STEPS=500`, seed = run number). The longest is `board` (about 45 minutes); the job timeout is 240.
+and prints the scores to the job summary (the `core` job first runs the property tests, `properties.test.ts` and the line-of-sight reference
+check `losProperties.test.ts`, with a bigger budget, `PROP_RUNS=150 PROP_STEPS=500`, seed = run number). The longest is `board` (about 45 minutes); the job timeout is 240.
 Each uploads `reports/mutation/` as `mutation-report-<set>`. To get a full report for a branch,
 `gh workflow run mutation.yml --ref <branch>`. It is a workflow of its own, not a `ci.yml` job, so a long run never holds
 the nightly `ci` run open and a score dip or timeout never turns that run red. Promote's "Nightly slow lane gate"
