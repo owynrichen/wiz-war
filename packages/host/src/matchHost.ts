@@ -285,6 +285,11 @@ export interface HostOptions {
   clientVersion?: () => string | null;
   /** maximum matches in lobby or play at once */
   maxOpenMatches?: number;
+  /** whether a guest has a live connection: lobby lists go only to those (default: everyone) */
+  isOnline?: (guestId: string) => boolean;
+  /** lobby broadcasts within this many ms are sent once, at its end (default 0: at once). Each one lists every
+   * match for every lobby guest, so a join/leave flood would otherwise be a CPU amplifier (security review 2026-12-17) */
+  lobbyCoalesceMs?: number;
   /** a token not used for this long stops working (default 30 days) */
   tokenTtlMs?: number;
   /** tokens older than this are replaced on the next sign-in (default 1 day) */
@@ -626,6 +631,8 @@ export class MatchHost {
 
   /** Cancel all timers (server shutdown). */
   shutdown() {
+    if (this.lobbyPending) (this.opts.cancel ?? clearTimeout)(this.lobbyPending as never);
+    this.lobbyPending = null;
     for (const k of [...this.timers.keys()]) this.clearTimer(k);
     for (const id of this.matches.keys()) this.opts.aiPool?.cancel(id);
   }
@@ -905,8 +912,21 @@ export class MatchHost {
     this.opts.send(guestId, { t: 'lobby', matches: this.list(guestId) });
   }
 
+  private lobbyPending: unknown = null;
+
   broadcastLobby() {
-    for (const g of this.guests.values()) if (!g.matchId) this.sendLobby(g.id);
+    const ms = this.opts.lobbyCoalesceMs ?? 0;
+    if (ms <= 0) return this.flushLobby();
+    if (this.lobbyPending) return;
+    this.lobbyPending = (this.opts.schedule ?? ((f: () => void, t: number) => setTimeout(f, t)))(() => {
+      this.lobbyPending = null;
+      this.flushLobby();
+    }, ms);
+  }
+
+  private flushLobby() {
+    const online = this.opts.isOnline;
+    for (const g of this.guests.values()) if (!g.matchId && (!online || online(g.id))) this.sendLobby(g.id);
   }
 
   /**

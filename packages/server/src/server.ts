@@ -231,6 +231,8 @@ export interface Limits {
   /** problem reports per address and per guest per hour, and in total per hour */
   reportsPerHour: number;
   reportsTotalPerHour: number;
+  /** lobby list broadcasts are coalesced over this window, ms */
+  lobbyCoalesceMs: number;
 }
 
 export const DEFAULT_LIMITS: Limits = {
@@ -250,6 +252,7 @@ export const DEFAULT_LIMITS: Limits = {
   clientTelemetryTotalPerMinute: 1200,
   reportsPerHour: 5,
   reportsTotalPerHour: 60,
+  lobbyCoalesceMs: 100,
 };
 
 const MAX_CLIENT_ERROR_BYTES = 8 * 1024;
@@ -302,6 +305,8 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     aiMatchesPerGuest: limits.aiMatchesPerGuest,
     aiMatchesPerIp: limits.aiMatchesPerIp,
     packs: opts.packs,
+    isOnline: (id) => sockets.has(id),
+    lobbyCoalesceMs: limits.lobbyCoalesceMs,
   });
 
   const allowlist =
