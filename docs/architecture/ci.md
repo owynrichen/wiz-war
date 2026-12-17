@@ -240,6 +240,11 @@ npm updates are grouped so packages that must move together arrive as one PR: th
 Playwright, three/react-three-fiber, React, oxlint/prettier/TypeScript, OpenTelemetry, and every other dev-dependency
 minor/patch bump. npm and Docker PRs carry the `full-e2e` label so they run the full lane.
 
+Every action in `.github/workflows/*` is pinned to a full commit SHA with a `# vX.Y.Z` comment (wiz-war-9d7k), so a
+moved tag can't change what a job with `contents: write`, `packages: write` or the deploy key runs. Dependabot's
+`github-actions` ecosystem reads that comment and bumps the SHA and the comment together; `ciHygiene.test.ts` fails on
+any unpinned action.
+
 - A Dependabot PR goes through the normal [PR flow](#landing-changes): it lands only when `ci-ok` is green, with no
   direct pushes. The repo owner (or an agent acting for them) reviews and merges it with
   `gh pr merge --auto --squash --delete-branch`; a failing one is fixed on its branch or closed with a bead filed for a

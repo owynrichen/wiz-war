@@ -1,6 +1,6 @@
 // CI hygiene tools: repo-hygiene (wiz-war-u2lb), npm-audit (wiz-war-f03y), and the audit exception list.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs tools
@@ -56,5 +56,20 @@ describe('npm audit summary (tools/npm-audit.mjs)', () => {
     expect(checkExceptions([{ id: 'GHSA-1', reason: '', expires: '2027-01-01' }], now)).toHaveLength(1);
     expect(checkExceptions([{ id: 'GHSA-1', reason: 'r', expires: '2027-12-01' }], now)).toHaveLength(1);
     expect(checkExceptions(JSON.parse(readFileSync(join(__dirname, '../../../tools/audit-exceptions.json'), 'utf8')))).toEqual([]);
+  });
+});
+
+describe('workflow action pinning (wiz-war-9d7k)', () => {
+  it('pins every third-party action to a full commit SHA with a version comment', () => {
+    const dir = join(__dirname, '../../../.github/workflows');
+    const bad: string[] = [];
+    for (const f of readdirSync(dir).filter((n) => /\.ya?ml$/.test(n))) {
+      for (const line of readFileSync(join(dir, f), 'utf8').split('\n')) {
+        const m = line.match(/^\s*-?\s*uses:\s*(\S+)(.*)$/);
+        if (!m || m[1].startsWith('./')) continue;
+        if (!/@[0-9a-f]{40}$/.test(m[1]) || !/^\s+# v\d+(\.\d+)*\s*$/.test(m[2])) bad.push(`${f}: ${line.trim()}`);
+      }
+    }
+    expect(bad).toEqual([]);
   });
 });

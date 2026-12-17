@@ -85,7 +85,7 @@ jobs:
       previous: ${{ steps.bump.outputs.previous }}
       changed: ${{ steps.bump.outputs.changed }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # the version's commit count
           filter: blob:none
@@ -275,7 +275,7 @@ jobs:
           if [ "$run" = true ]; then echo "- load test: running (${MODE}; risky: ${reasons:-no})" >> "$GITHUB_STEP_SUMMARY"
           else echo "- load test: skipped (${MODE}; risky: ${reasons:-no})" >> "$GITHUB_STEP_SUMMARY"; fi
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.risk.outputs.run == 'true'
         with:
           node-version: '26'
@@ -321,7 +321,7 @@ jobs:
           echo "::error::staging/e2e is ${state:-missing} on ${SHA:-unknown commit}: let staging run this image (or fix it), or rerun with skip_staging_gate"
           exit 1
 
-      - uses: docker/login-action@v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -409,11 +409,11 @@ jobs:
       bad: ${{ steps.watch.outputs.bad }}
       reason: ${{ steps.watch.outputs.reason }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: scripts
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
 
