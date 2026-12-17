@@ -117,6 +117,21 @@ compose file.) nginx or Traefik work too if they forward the `Upgrade` and `Conn
 `X-Forwarded-For`; keep `TRUST_PROXY=1` only when a proxy you control is the sole way to reach the server, otherwise
 players can spoof their address for rate limits.
 
+### Client address behind Cloudflare
+
+With `TRUST_PROXY=1` the server uses the address your proxy puts in `X-Forwarded-For`. Behind a Cloudflare Tunnel it
+can also use `Cf-Connecting-Ip`, but any client that can reach your proxy directly (the LAN, a second ingress) can
+send that header itself and so choose the address that per-address limits apply to. Set one of these so the header is
+believed only when the request came through the tunnel:
+
+- `TRUSTED_PROXY_CIDRS=192.168.1.20` (the `cloudflared` host's address, or a CIDR): the header counts only when the
+  address your proxy saw connecting (the last `X-Forwarded-For` entry it appended, else the socket) is in the list.
+- `CF_EDGE_SECRET=<random>` plus a Cloudflare Transform Rule that sets the request header `X-Wizwar-Edge` to it.
+
+Otherwise the proxy-seen address is used. With `TRUST_PROXY=1` and neither set, the header is still trusted (the old
+behaviour) and startup warns. Also strip the headers on any ingress that doesn't come from the tunnel; the k8s staging
+overlay does this with a Traefik Middleware (`strip-cf-ip.yaml`).
+
 ## Kubernetes (optional)
 
 [deploy/k8s/base/](../deploy/k8s/base/) is a plain Kustomize base: Namespace (pod security `restricted`), ConfigMap,
@@ -166,6 +181,8 @@ Secrets are marked; generate each with `openssl rand -hex 32` (all must be at le
 | `PERSIST` | on | `0` keeps everything in memory: matches and guests vanish on restart |
 | `RETENTION_DAYS` | `30` | Days finished matches and idle guests are kept |
 | `TRUST_PROXY` | off | `1` reads the client address from `X-Forwarded-For`; set it behind your proxy only |
+| `TRUSTED_PROXY_CIDRS` | empty | Comma-separated addresses/CIDRs of the hop allowed to vouch for Cloudflare's `Cf-Connecting-Ip` (your `cloudflared` host). See [below](#client-address-behind-cloudflare) |
+| `CF_EDGE_SECRET` | empty | Alternative: a secret your Cloudflare request-header rule sends as `X-Wizwar-Edge`; the server trusts `Cf-Connecting-Ip` only when it matches |
 | `ALLOWED_ORIGINS` | empty | Comma-separated extra allowed browser origins (`https://wizwar.example.com`). The origin matching the request's `Host` is always accepted |
 | `PUBLIC_URL` | first `ALLOWED_ORIGINS` entry | Public origin used in links inside filed issues |
 | `AI_DELAY` | `600` | Milliseconds an AI player "thinks"; under 100 warns |

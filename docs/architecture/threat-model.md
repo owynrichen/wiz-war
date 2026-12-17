@@ -41,7 +41,7 @@ flowchart LR
 | S1 | Steal or guess a guest token to act as that player | B1 | Random UUID tokens; TLS via Caddy; token only sent over the socket, never logged; 30-day sliding expiry, daily rotation with a 10-minute grace, `revoke` (`MatchManager.authenticate`, `observability.test.ts` "guest tokens") | Mitigated (wiz-war-aiv) |
 | S2 | Act as another seat | B1 | Seat derived from the authenticated guest, never from the message (`MatchManager.action`) | Mitigated |
 | S3 | Cross-site WebSocket from another origin | B1 | `originAllowed` (same host or `ALLOWED_ORIGINS`); `security.test.ts` "origin policy", "rejects foreign origins" | Mitigated |
-| S4 | Spoof client IP to dodge limits | B2 | `X-Forwarded-For` trusted only with `TRUST_PROXY=1` (set behind Caddy) | Mitigated in compose; must not be set when exposed directly |
+| S4 | Spoof client IP to dodge limits | B2 | `X-Forwarded-For` trusted only with `TRUST_PROXY=1` (set behind Caddy); `Cf-Connecting-Ip` only from cloudflared (`TRUSTED_PROXY_CIDRS`/`CF_EDGE_SECRET`), and the staging LAN ingress strips it | Mitigated in compose; must not be set when exposed directly |
 | T1 | Forged or illegal actions | B1 | `validateAction` shape checks, then `applyActionMut` legality with rollback on `RuleError`; `security.test.ts` "rejects malformed actions", "accepts every action the engine lists" | Mitigated |
 | T2 | Oversized or deeply nested params | B1 | `params` ≤ 2000 bytes, depth ≤ 4; `maxPayload` 16 KiB (applies to the inflated size, so `permessage-deflate` can't smuggle a bigger message) | Mitigated |
 | T3 | Tampered replay file | B4 | Loaded only in the viewer's browser; `isReplayRecord` shape check; `replayMatch` stops at the first illegal action | Accepted (affects only the viewer) |

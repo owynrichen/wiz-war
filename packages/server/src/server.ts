@@ -1,4 +1,5 @@
 import { createReadStream, existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import net from 'node:net';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -170,6 +171,7 @@ export interface ServerOptions {
   allowedOrigins?: string[];
   /** trust X-Forwarded-For for client IPs (behind a reverse proxy) */
   trustProxy?: boolean;
+  proxyTrust?: ProxyTrust;
   limits?: Partial<Limits>;
   /** AI worker threads (default AI_WORKERS, else one per spare core up to 4; 0 = AI decides inline on the event loop) */
   aiWorkers?: number;
@@ -258,20 +260,79 @@ export const DEFAULT_LIMITS: Limits = {
 const MAX_CLIENT_ERROR_BYTES = 8 * 1024;
 const MAX_CLIENT_TELEMETRY_BYTES = 64 * 1024;
 
-/**
- * The client address for rate limits. Behind a trusted proxy (TRUST_PROXY=1) Cloudflare's `Cf-Connecting-Ip` is the
- * real client whatever the hop count (cloudflared, Traefik), so it wins over the first `X-Forwarded-For` entry.
- */
-export function clientIp(headers: IncomingMessage['headers'], remote: string | undefined, trustProxy: boolean): string {
-  if (trustProxy) {
-    const cf = String(headers['cf-connecting-ip'] ?? '').trim();
-    if (cf) return cf;
-    const fwd = String(headers['x-forwarded-for'] ?? '')
-      .split(',')[0]
-      .trim();
-    if (fwd) return fwd;
+export interface ProxyTrust {
+  /** Peers (addresses or CIDRs) that are allowed to vouch for `Cf-Connecting-Ip`: the cloudflared tunnel. */
+  cidrs?: string[];
+  /** Shared secret that the edge sends in `X-Wizwar-Edge` (a Cloudflare request-header rule); compared in constant time. */
+  edgeSecret?: string;
+}
+
+const EDGE_HEADER = 'x-wizwar-edge';
+
+const blockLists = new WeakMap<string[], net.BlockList>();
+function inCidrs(ip: string, cidrs: string[]): boolean {
+  const addr = ip.replace(/^::ffff:/i, '');
+  const family = net.isIP(addr);
+  if (!family) return false;
+  let list = blockLists.get(cidrs);
+  if (!list) {
+    list = new net.BlockList();
+    for (const c of cidrs) {
+      const [base, bits] = c.trim().split('/');
+      const f = net.isIP(base);
+      if (!f) continue;
+      const type = f === 4 ? 'ipv4' : 'ipv6';
+      if (bits === undefined) list.addAddress(base, type);
+      else if (Number.isInteger(Number(bits))) list.addSubnet(base, Number(bits), type);
+    }
+    blockLists.set(cidrs, list);
   }
-  return remote || 'unknown';
+  return list.check(addr, family === 4 ? 'ipv4' : 'ipv6');
+}
+
+export function parseProxyTrust(env: NodeJS.ProcessEnv = process.env): ProxyTrust {
+  return {
+    cidrs: (env.TRUSTED_PROXY_CIDRS ?? '')
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean),
+    edgeSecret: env.CF_EDGE_SECRET || undefined,
+  };
+}
+
+/**
+ * The client address for rate limits. With TRUST_PROXY=1 the proxy's own `X-Forwarded-For` entry is used. Cloudflare's
+ * `Cf-Connecting-Ip` (the real client whatever the hop count) is believed only when the request provably came through
+ * cloudflared: the `X-Wizwar-Edge` header carries `CF_EDGE_SECRET`, or the connecting hop (the last `X-Forwarded-For`
+ * entry the proxy appended, else the socket) is in `TRUSTED_PROXY_CIDRS`. If either is configured and neither holds,
+ * the header is ignored (a LAN client can't pick its address) and the hop's own address is used. With neither
+ * configured it keeps the older behaviour (trust the header) and startup warns.
+ */
+export function clientIp(headers: IncomingMessage['headers'], remote: string | undefined, trustProxy: boolean, trust: ProxyTrust = {}): string {
+  if (!trustProxy) return remote || 'unknown';
+  const xff = String(headers['x-forwarded-for'] ?? '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean);
+  const strict = !!(trust.cidrs?.length || trust.edgeSecret);
+  if (!strict) {
+    const cf = String(headers['cf-connecting-ip'] ?? '').trim();
+    return cf || xff[0] || remote || 'unknown';
+  }
+  const hop = xff[xff.length - 1] ?? remote;
+  let edge = false;
+  if (trust.edgeSecret) {
+    const got = Buffer.from(String(headers[EDGE_HEADER] ?? ''));
+    const want = Buffer.from(trust.edgeSecret);
+    edge = got.length === want.length && timingSafeEqual(got, want);
+  }
+  if (!edge && trust.cidrs?.length && hop) edge = inCidrs(hop, trust.cidrs);
+  if (edge) {
+    const cf = String(headers['cf-connecting-ip'] ?? '').trim();
+    if (net.isIP(cf)) return cf;
+    return xff[0] ?? remote ?? 'unknown';
+  }
+  return hop || 'unknown';
 }
 
 export function startServer(port = Number(process.env.PORT ?? 3000), opts: ServerOptions = {}) {
@@ -316,7 +377,8 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       .map((x) => x.trim())
       .filter(Boolean);
   const trustProxy = opts.trustProxy ?? process.env.TRUST_PROXY === '1';
-  const ipOf = (req: IncomingMessage) => clientIp(req.headers, req.socket.remoteAddress, trustProxy);
+  const proxyTrust = opts.proxyTrust ?? parseProxyTrust();
+  const ipOf = (req: IncomingMessage) => clientIp(req.headers, req.socket.remoteAddress, trustProxy, proxyTrust);
   const connectionsByIp = new Map<string, number>();
   const newGuests = new WindowCounter(limits.newGuestsPerMinute, 60_000);
   const createsByIp = new WindowCounter(limits.matchCreatesPerMinute, 60_000);

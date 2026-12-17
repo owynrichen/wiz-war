@@ -1,6 +1,6 @@
 # Self-hosted deployment: k3s (Argo CD) or Proxmox LXC
 
-Last reviewed: 2026-12-15
+Last reviewed: 2026-12-17
 
 The plan and decision record for running Wiz-War at home (bead `wiz-war-s4v.10`). Nothing here is deployed yet; the
 implementation beads are listed at the end. Today's deploy is the single-VM Docker Compose stack in
@@ -257,7 +257,7 @@ No cloudflared runs in k3s and there is no tunnel token to manage: Owyn's separa
   (cloudflared's ingress rules take one origin per rule, so there is no automatic failover without a VIP or DNS).
 - **Client IP:** `TRUST_PROXY=1` (Traefik and cloudflared both append `X-Forwarded-For`). Cloudflare also sets
   `Cf-Connecting-Ip`, which is the real client regardless of hop count; the server (`clientIp` in
-  `packages/server/src/server.ts`, wiz-war-s4v.13) prefers it when `TRUST_PROXY` is set, falling back to `X-Forwarded-For`. Per-IP limits
+  `packages/server/src/server.ts`, wiz-war-s4v.13) prefers it when `TRUST_PROXY` is set, falling back to `X-Forwarded-For`. Since wiz-war-dct1 it believes the header only when the request came through cloudflared (`TRUSTED_PROXY_CIDRS` contains the connecting hop, or `X-Wizwar-Edge` equals `CF_EDGE_SECRET`); the staging LAN ingress strips it with a Traefik Middleware (`overlays/staging/strip-cf-ip.yaml`), and startup warns while neither is configured ([self-hosting.md](../self-hosting.md#client-address-behind-cloudflare)). Per-IP limits
   (`CONNECTIONS_PER_IP`, `AI_MATCHES_PER_IP`) depend on this.
 - **Built (wiz-war-s4v.15):** `deploy/k8s/base/ingress.yaml` (host patched in `overlays/prod`, placeholder
   `wizwar.example.com`; annotation `traefik.ingress.kubernetes.io/router.entrypoints: web`) and the optional
@@ -296,6 +296,7 @@ Non-secret values live in a ConfigMap in the overlay; secrets in a Secret.
 |---|---|---|
 | `PORT`, `DATA_DIR`, `NODE_ENV` | image defaults | 3000, `/data`, `production` |
 | `TRUST_PROXY` | ConfigMap | `1` |
+| `TRUSTED_PROXY_CIDRS`, `CF_EDGE_SECRET` | ConfigMap, Secret | unset: set the cloudflared host's address (wiz-war-dct1) |
 | `ALLOWED_ORIGINS` | ConfigMap | `https://<hostname>` |
 | `RETENTION_DAYS`, `PERSIST` | ConfigMap | 30, default (on) |
 | `AI_DELAY` | ConfigMap | 600 |
