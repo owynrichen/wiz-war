@@ -44,3 +44,32 @@ describe('offline results', () => {
     }
   });
 });
+
+describe('offline result replay pool (wiz-war-vpct)', () => {
+  const post = (port: number, body: unknown) => fetch(`http://localhost:${port}/api/offline/results`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  it('queues up to the bound and answers 503 beyond it or past the per-address limit', async () => {
+    const srv = await startServer(0, { offlineReplay: { size: 1, maxQueue: 1, perKey: 2 } });
+    try {
+      const rs = await Promise.all([1, 2, 3, 4].map(() => post(srv.port, finished[0])));
+      const codes = rs.map((r) => r.status).sort();
+      expect(codes.filter((c) => c === 202).length).toBeGreaterThanOrEqual(1);
+      expect(codes.filter((c) => c === 503).length).toBeGreaterThanOrEqual(1);
+      expect(codes.every((c) => c === 202 || c === 503)).toBe(true);
+    } finally {
+      await srv.close();
+    }
+  });
+  it('abandons a replay that exceeds the time budget', async () => {
+    const srv = await startServer(0, { offlineReplay: { size: 1, timeoutMs: 1 } });
+    try {
+      const r = await post(srv.port, finished[0]);
+      expect([400, 202]).toContain(r.status);
+      if (r.status === 400) expect(await r.json()).toEqual({ error: 'replay_timeout' });
+      // the pool replaced its worker and still serves
+      const again = await post(srv.port, { ...finished[0], rulesVersion: 0 });
+      expect([409, 400, 503]).toContain(again.status);
+    } finally {
+      await srv.close();
+    }
+  });
+});

@@ -169,6 +169,7 @@ Secrets are marked; generate each with `openssl rand -hex 32` (all must be at le
 | `ALLOWED_ORIGINS` | empty | Comma-separated extra allowed browser origins (`https://wizwar.example.com`). The origin matching the request's `Host` is always accepted |
 | `PUBLIC_URL` | first `ALLOWED_ORIGINS` entry | Public origin used in links inside filed issues |
 | `AI_DELAY` | `600` | Milliseconds an AI player "thinks"; under 100 warns |
+| `OFFLINE_REPLAY_WORKERS`, `OFFLINE_REPLAY_QUEUE` | `1`, `16` | Worker threads and queue length for checking shared offline results; beyond that the server answers 503 |
 | `AI_WORKERS` | one per spare core, max 4 | AI worker threads; `0` runs AI inline. Set it explicitly in a CPU-limited container |
 | `NODE_ENV` / `WIZWAR_ENV` | `production` in the image | `production` enables the startup guards below |
 | `ANALYTICS` | on | `0` disables gameplay analytics |
