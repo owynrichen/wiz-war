@@ -105,7 +105,8 @@ function checkInvariants(s: GameState): void {
   expect(new Set(s.treasures.map((t) => t.id)).size).toBe(s.treasures.length);
   for (const t of s.treasures) {
     expect(!!t.pos !== !!t.carriedBy, `treasure ${t.id} is both or neither`).toBe(true);
-    if (t.carriedBy) expect(s.players.find((p) => p.id === t.carriedBy)?.treasure).toBe(t.id);
+    // carried by a wizard, or by a creature (the Boggart)
+    if (t.carriedBy) expect(s.players.find((p) => p.id === t.carriedBy)?.treasure ?? s.creatures?.find((c) => c.id === t.carriedBy)?.carrying).toBe(t.id);
   }
   for (const p of s.players) if (p.treasure) expect(s.treasures.find((t) => t.id === p.treasure)?.carriedBy).toBe(p.id);
   // board: edges stay known kinds with sane cracks; every object sits on a square

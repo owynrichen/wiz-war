@@ -249,3 +249,26 @@ describe('step, neighbors, onBoard, seamOf', () => {
 });
 
 void setup;
+
+describe('onBoard on odd boards', () => {
+  const board = (keys: string[]): BoardState => ({ width: 0, height: 0, squares: Object.fromEntries(keys.map((k) => [k, { sector: 0 }])), edges: {}, sectors: [], homes: {} });
+
+  it('a hole inside the bounding box is off the board, and the box edge is exact', () => {
+    const b = board(['0,0', '2,0', '0,2', '2,2']);
+    expect(onBoard(b, { x: 2, y: 0 })).toBe(true);
+    expect(onBoard(b, { x: 1, y: 1 })).toBe(false);
+    expect(onBoard(b, { x: 3, y: 0 })).toBe(false);
+    expect(onBoard(b, { x: 0, y: 3 })).toBe(false);
+    expect(onBoard(b, { x: -1, y: 0 })).toBe(false);
+    expect(onBoard(b, { x: 0, y: -1 })).toBe(false);
+    expect(onBoard(b, { x: 2, y: 2 })).toBe(true);
+  });
+
+  it('negative or odd square keys use the slow lookup', () => {
+    const b = board(['-1,0', '0,0', '1,1']);
+    expect(onBoard(b, { x: -1, y: 0 })).toBe(true);
+    expect(onBoard(b, { x: 1, y: 1 })).toBe(true);
+    expect(onBoard(b, { x: 1, y: 0 })).toBe(false);
+    expect(onBoard(b, { x: -2, y: 0 })).toBe(false);
+  });
+});

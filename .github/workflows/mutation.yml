@@ -31,7 +31,7 @@ jobs:
             properties: true
           - set: board
             # board.ts by line range (edge keys, onBoard, portals, seams, step, neighbors): the line of sight code is hit by every test and is too slow to mutate
-            mutate: 'packages/engine/src/board.ts:32-110,packages/engine/src/board.ts:263-330,packages/engine/src/hexes.ts'
+            mutate: 'packages/engine/src/board.ts:32-116,packages/engine/src/board.ts:269-336,packages/engine/src/hexes.ts'
           - set: creatures
             mutate: 'packages/engine/src/creatures.ts'
           - set: grimoire
@@ -54,7 +54,7 @@ jobs:
           PROP_RUNS: '150'
           PROP_STEPS: '500'
           PROP_SEED: ${{ github.run_number }}
-        run: npx vitest run packages/engine/test/properties.test.ts
+        run: npx vitest run packages/engine/test/properties.test.ts packages/engine/test/losProperties.test.ts
 
       - name: Stryker
         run: npx stryker run --concurrency 2 --mutate "${{ matrix.mutate }}"

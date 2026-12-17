@@ -134,3 +134,52 @@ describe('discardRandom, counterCursed, beguiledFrom', () => {
     expect(beguiledFrom(s, 'p0')).toBeNull();
   });
 });
+
+describe('hex lookups and the teleport chain', () => {
+  const fx = (s: GameState, id: string, target: unknown, data: Record<string, unknown>) => {
+    s.cards.hxc = { id: 'hxc', defId: 'hexcraft-hex-of-pain' };
+    s.effects.push({ id, cardId: 'hxc', defId: 'hexcraft-hex-of-pain', casterId: 'p1', target: target as never, energy: 0, tokens: null, maintained: false, data });
+  };
+
+  it('only a hex or mist effect on a square counts: not on a wizard, not without its flag', () => {
+    const s = open();
+    fx(s, 'a', { kind: 'wizard', playerId: 'p0' }, { hex: 'hex-of-lethargy' });
+    fx(s, 'b', { kind: 'square', pos: { x: 6, y: 3 } }, {});
+    place(s, 'p0', { x: 6, y: 3 });
+    expect(canHexAt(s, { x: 6, y: 3 })).toBe(false); // p0 stands there
+    place(s, 'p0', { x: 0, y: 0 });
+    expect(canHexAt(s, { x: 6, y: 3 })).toBe(true);
+    triggerHexes(s, P(s, 'p0'));
+    expect(P(s, 'p0').stun).toBe(0);
+    s.effects = [];
+    fx(s, 'm', { kind: 'none' }, { mist: 'prismatic-mist', squares: [{ x: 6, y: 3 }] });
+    expect(canHexAt(s, { x: 6, y: 3 })).toBe(false);
+    expect(canHexAt(s, { x: 7, y: 3 })).toBe(true);
+  });
+
+  it('an unknown hex or mist kind does nothing and does not log', () => {
+    const s = open();
+    fx(s, 'h', { kind: 'square', pos: { x: 2, y: 2 } }, { hex: 'no-such-hex' });
+    fx(s, 'm', { kind: 'none' }, { mist: 'no-such-mist', squares: [{ x: 2, y: 2 }] });
+    triggerHexes(s, P(s, 'p0'));
+    expect(logs(s, 'hex')).toEqual([]);
+  });
+
+  it("a Prismatic Mist square logs with the mist's card, and a wizard in it feels it", () => {
+    const s = open();
+    fx(s, 'm', { kind: 'none' }, { mist: 'prismatic-mist', squares: [{ x: 2, y: 2 }] });
+    triggerHexes(s, P(s, 'p0'));
+    expect(logs(s, 'hex')[0]).toMatchObject({ playerId: 'p0', data: { mist: 'prismatic-mist', pos: { x: 2, y: 2 } }, msg: { key: 'hex.triggered', params: { name: 'P0' } } });
+  });
+
+  it('teleport chains stop after 8 further teleports', () => {
+    const s = open();
+    for (const k of Object.keys(s.board.squares)) {
+      const [x, y] = k.split(',').map(Number);
+      fx(s, `h${x}-${y}`, { kind: 'square', pos: { x, y } }, { hex: 'hex-of-teleportation' });
+    }
+    teleportWizard(s, P(s, 'p0'), 'E', 1);
+    const moves = logs(s, 'move').filter((e) => (e.msg as { key: string }).key === 'hex.teleported');
+    expect(moves).toHaveLength(9);
+  });
+});
