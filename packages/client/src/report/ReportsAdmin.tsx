@@ -4,13 +4,12 @@
 // the moment of the report. Export to a bead runs from `npm run reports -- bead <id>` (shown as a command to copy).
 import type { ReplayRecord } from '@wizwar/engine';
 import { Loading } from '../ui';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { formatDate, t } from '../i18n';
 import './report.css';
 // registers the report text
 import './capture';
 
-const TOKEN_KEY = 'wizwar.reportsToken';
 // card pack moderation (specs/012-card-creator phase 5)
 const PackModeration = lazy(() => import('./PackModeration'));
 
@@ -72,7 +71,8 @@ export function exploreLinks(l: Links, traceId: string): { trace?: string; logs?
 const when = (n?: number) => (n ? formatDate(new Date(n), { timeStyle: 'medium' }) : '');
 
 export default function ReportsAdmin({ onReproduce, onClose }: { onReproduce: (record: ReplayRecord, step: number) => void; onClose: () => void }) {
-  const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY) ?? '');
+  // the reports token is never kept here: signing in trades it for an HttpOnly session cookie (wiz-war-atjk)
+  const [token, setToken] = useState(true);
   const [draft, setDraft] = useState('');
   const [list, setList] = useState<Summary[] | null>(null);
   const [links, setLinks] = useState<Links>({ grafana: null, tempoUid: 'tempo', logsUid: null });
@@ -82,7 +82,8 @@ export default function ReportsAdmin({ onReproduce, onClose }: { onReproduce: (r
   const [pics, setPics] = useState<string[]>([]);
   const [traceFilter, setTraceFilter] = useState<string | null>(null);
   const [tab, setTab] = useState<'reports' | 'packs'>(() => (new URLSearchParams(location.search).get('reports') === 'packs' ? 'packs' : 'reports'));
-  const get = (path: string) => fetch(path, { headers: { Authorization: `Bearer ${token}` } });
+  const signedIn = useRef(false);
+  const get = (path: string) => fetch(path, { credentials: 'same-origin' });
 
   useEffect(() => {
     if (!token) return;
@@ -90,6 +91,7 @@ export default function ReportsAdmin({ onReproduce, onClose }: { onReproduce: (r
       .then(async (r) => {
         if (!r.ok) throw new Error(t('reports.denied'));
         const body = await r.json();
+        signedIn.current = true;
         setList(body.reports);
         // ?reports=<ref or id> (the link on a GitHub issue) opens that report
         const want = new URLSearchParams(location.search).get('reports');
@@ -99,9 +101,9 @@ export default function ReportsAdmin({ onReproduce, onClose }: { onReproduce: (r
         setError(null);
       })
       .catch((e) => {
-        setError(e.message);
-        sessionStorage.removeItem(TOKEN_KEY);
-        setToken('');
+        // no session yet is the normal first visit: just ask for the token
+        setError(signedIn.current ? e.message : null);
+        setToken(false);
       });
   }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -123,8 +125,14 @@ export default function ReportsAdmin({ onReproduce, onClose }: { onReproduce: (r
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            sessionStorage.setItem(TOKEN_KEY, draft);
-            setToken(draft);
+            void fetch('/api/reports/session', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: draft }) }).then((r) => {
+              setDraft('');
+              if (r.ok) {
+                signedIn.current = false;
+                setError(null);
+                setToken(true);
+              } else setError(t('reports.denied'));
+            });
           }}
         >
           <h1>{t('reports.title')}</h1>
@@ -184,7 +192,7 @@ export default function ReportsAdmin({ onReproduce, onClose }: { onReproduce: (r
           <button onClick={onClose}>{t('common.back')}</button>
         </nav>
         <Suspense fallback={<Loading />}>
-          <PackModeration token={token} />
+          <PackModeration />
         </Suspense>
       </main>
     );
@@ -197,8 +205,10 @@ export default function ReportsAdmin({ onReproduce, onClose }: { onReproduce: (r
         <button onClick={onClose}>{t('common.back')}</button>{' '}
         <button
           onClick={() => {
-            sessionStorage.removeItem(TOKEN_KEY);
-            setToken('');
+            void fetch('/api/reports/session', { method: 'DELETE', credentials: 'same-origin' });
+            signedIn.current = false;
+            setList(null);
+            setToken(false);
           }}
         >
           {t('reports.signOut')}
