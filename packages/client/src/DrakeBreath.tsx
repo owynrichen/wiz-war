@@ -7,9 +7,10 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { GameEvent, GameView, Pos, Target } from '@wizwar/engine';
 import { flash, particles, reducedMotion } from './Fx3D';
+import { DRACONIC_CORE, SCHOOL_FX } from './spellFxData';
 
-export const BREATH_GOLD = '#ffb43d';
-export const BREATH_CORE = '#d8321a';
+export const BREATH_GOLD = SCHOOL_FX.Draconic;
+export const BREATH_CORE = DRACONIC_CORE;
 export const JAW_OPEN = 10 / 30;
 export const JAW_SHUT = 20 / 30;
 const LIFE = JAW_SHUT + 0.45;
@@ -110,7 +111,18 @@ export function BreathShape2D({ a, b }: { a: [number, number]; b: [number, numbe
   const len = Math.max(20, Math.hypot(b[0] - a[0], b[1] - a[1]) - 14);
   const wedge = (w: number) => `0,0 ${len},${-w} ${len + 8},0 ${len},${w}`;
   return (
-    <g className="fx2d fx2d-breath" pointerEvents="none" aria-hidden="true" style={{ color: BREATH_GOLD }}>
+    <g
+      className="fx2d fx2d-breath"
+      pointerEvents="none"
+      aria-hidden="true"
+      style={{
+        color: BREATH_GOLD,
+        ['--breath-core' as string]: BREATH_CORE,
+        ['--breath-open' as string]: `${JAW_OPEN}s`,
+        ['--breath-secs' as string]: `${JAW_SHUT + 0.1}s`,
+        ['--breath-hit' as string]: `${JAW_OPEN + 0.12}s`,
+      }}
+    >
       <g transform={`translate(${a[0]} ${a[1]}) rotate(${ang})`}>
         <polygon className="fx2d-breath-outer" points={wedge(len * 0.3)} />
         <polygon className="fx2d-breath-core" points={wedge(len * 0.12)} />

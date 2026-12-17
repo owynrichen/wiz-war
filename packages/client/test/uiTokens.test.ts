@@ -20,11 +20,10 @@ export function literals(source: string, css: boolean): string[] {
 const SCENE: Record<string, number> = {
   'workshop/FxStage3D.tsx': 4, // the 3D Workshop stage's backdrop, floor and two figures
   'AuraFx.tsx': 8,
-  'DrakeBreath.tsx': 2,
   'FocusLight.tsx': 1,
   'Board3D.tsx': 45, // +3: the creature stand-in's body, horns and acting ring (Bestial Forces); +1 the Genie's attack flash; +1 the Wall of Shadow stand-in
   'Cues3D.tsx': 3,
-  'cardRender.ts': 51, // +5: the Custom and Variant badges and the variant frame (specs/012-card-creator); +3: the Malefic Curses schools' colours; +1: Mythology's colour; +1: Grimoire's; +2: Totem's and Draconic's
+  'cardRender.ts': 51, // +5: the Custom and Variant badges and the variant frame (specs/012-card-creator); +3: the Malefic Curses schools' colours; +1: Mythology's colour; +1: Grimoire's; +2: Totem's and Draconic's; +1: the Draconic fire core (wiz-war-pjh.8)
   'FeedbackFx.tsx': 13,
   'Fx2D.tsx': 8,
   // the Classic Grimoire's 2D effect signs and seam marker motion: effect colours and timings (wiz-war-420k.18)
@@ -42,7 +41,7 @@ const SCENE: Record<string, number> = {
   'seamPortals.ts': 3, // the Classic Grimoire's seam portal colours (blue, gold, closed)
   'SectorSpin3D.tsx': 1,
   'SpellFx.tsx': 70, // +4: the Classic Grimoire effects' veil, mirror and face (wiz-war-420k.18)
-  'spellFxData.ts': 99, // +3: the Malefic Curses schools' effect colours; +1: Mythology's; +1: Grimoire's, and the Shadowstone's glow; +7: Grimoire's effect colours (wiz-war-420k.18); +2: Totem's and Draconic's
+  'spellFxData.ts': 100, // +3: the Malefic Curses schools' effect colours; +1: Mythology's; +1: Grimoire's, and the Shadowstone's glow; +7: Grimoire's effect colours (wiz-war-420k.18); +2: Totem's and Draconic's; +1: the Draconic fire core (wiz-war-pjh.8)
   'Spells3D.tsx': 17,
   'TableDressing.tsx': 1,
   'TablePiles.tsx': 6,
@@ -63,7 +62,7 @@ const SCENE: Record<string, number> = {
 // styles.css was split (first screen vs the lazy chunks); its legacy literals moved with the rules (139 in total)
 const LEGACY: Record<string, number> = {
   'styles.css': 0,
-  'play.css': 102, // +6: the Drake's 2D fire breath (wiz-war-pjh.8)
+  'play.css': 96,
   'library.css': 7,
   'lookPicker.css': 0,
   'Board.tsx': 25,
