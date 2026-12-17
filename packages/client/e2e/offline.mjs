@@ -54,6 +54,13 @@ try {
   // GH #315: no AI fill chosen, so the open seat is the AI's offline; and a blank reconnect window is the default
   await page.getByLabel('Fill empty seats with').selectOption('none');
   await page.getByRole('button', { name: 'Create match' }).click();
+  // expansions on, with the network cut: their school code must load in the in-browser host (wiz-war-a06e, GH #324)
+  for (const n of [/^Classic Grimoire/, /Bestial Forces/]) {
+    const box = page.getByRole('checkbox', { name: n });
+    await box.waitFor({ timeout: 20000 });
+    await box.click();
+    await page.waitForFunction((el) => el.checked, await box.elementHandle(), { timeout: 10000 });
+  }
   await page.getByRole('button', { name: 'Start match' }).waitFor({ timeout: 20000 });
   if ((await page.getByRole('option', { name: 'Open for a human' }).count()) > 0) errors.push('offline waiting room offers an open seat for a human');
   await page.getByLabel(/Reconnect window/).fill('');
@@ -61,6 +68,7 @@ try {
   // the board appears: the first state came from the in-browser host, and the game's chunks from the cache
   await page.locator('svg.board').waitFor({ timeout: 60000 });
   result.game = true;
+  if (await page.getByText(/expansion code not loaded|Something went wrong/).count()) errors.push('the host refused the expansion match');
 
   // the app is closed mid-game and opened again: the autosave brings the match back
   await page.waitForTimeout(3000);

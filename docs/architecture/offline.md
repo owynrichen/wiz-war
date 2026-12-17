@@ -1,6 +1,6 @@
 # Offline play
 
-Last reviewed: 2026-12-16
+Last reviewed: 2026-12-17
 
 **Status: approved 2026-12-12; phases 1 (the shared `MatchHost`), 2 (the in-browser host), 3 (the service worker and install), 4 (packs, saves, replays, vs AI offline), 5 (pass-and-play), 6 (mobile: eviction notice, iOS offline smoke) and 7 (offline UI, outbox, shared results) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
 How Wiz-War plays with no network: one match host shared by the server and the browser, a service worker and offline
@@ -48,7 +48,9 @@ which transport they use.
   guest token under `wizwar.offline.token` so the online guest is never replaced). `/?offline` runs the whole app
   against the local host (the offline menu replaces it in phase 4).
 - **Worker**: `packages/client/src/offline/host.worker.ts` (a lazy chunk, its own bundle budget) loads every
-  expansion school, builds one `MatchHost` and gives each connection a `LocalHub` session
+  expansion school (`offline/hostSchools.ts`: the six expansion schools and the Grimoire, awaited before the host is built and
+  any client message, so create, start and resume of saves never lack code: "expansion code not loaded", wiz-war-a06e;
+  all are `static/` chunks, so the service worker precaches them), builds one `MatchHost` and gives each connection a `LocalHub` session
   (`packages/host/src/local.ts`): what `server.ts` does for a socket (the auth message, the schema check, `dispatch`,
   error replies) without rate limits, origins or analytics. The page sends `{ type: 'connect' }` with a
   `MessagePort`; the worker answers `{ type: 'open' }`, then JSON text both ways; `{ type: 'close' }` disconnects.

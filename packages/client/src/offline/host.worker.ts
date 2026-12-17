@@ -6,17 +6,8 @@ import { INTERPRETER, PACK_SCHEMA, validatePack, type CustomCard, type CustomPac
 import { LocalHub, MatchHost, matchConfig, type HostPacks, type MatchStore, type StoredGuest, type StoredMatch } from '@wizwar/host';
 import { listDrafts } from '../workshop/drafts';
 import { DRAFTS_CODE } from './mode';
+import { loadHostSchools } from './hostSchools';
 import { dbAll, dbDelete, dbGet, dbPut } from './db';
-
-// every expansion school's code up front: a local match may use any downloaded expansion (wiz-war-pjh.5)
-const schools = Promise.all([
-  import('@wizwar/engine/src/expansions/schools/hexcraft.js'),
-  import('@wizwar/engine/src/expansions/schools/chaos.js'),
-  import('@wizwar/engine/src/expansions/schools/necromancy.js'),
-  import('@wizwar/engine/src/expansions/schools/mythology.js'),
-  import('@wizwar/engine/src/expansions/schools/totem.js'),
-  import('@wizwar/engine/src/expansions/schools/draconic.js'),
-]);
 
 /** What the page sends the worker itself (not a client's port). */
 export type HostControl = { type: 'connect'; version: string };
@@ -50,7 +41,7 @@ const draftPacks: HostPacks = {
 };
 
 async function start(version: string): Promise<MatchHost> {
-  await schools;
+  await loadHostSchools();
   const [saves, guests] = await Promise.all([dbAll<OfflineSave>('saves'), dbGet<StoredGuest[]>('settings', 'guests')]);
   const store: MatchStore = {
     load: () => ({ matches: saves.map(({ mode: _mode, ...rec }) => rec), guests: guests ?? [] }),
@@ -94,7 +85,8 @@ async function start(version: string): Promise<MatchHost> {
 self.onmessage = async (e: MessageEvent<HostControl>) => {
   if (e.data?.type !== 'connect' || !e.ports[0]) return;
   const port = e.ports[0];
-  await Promise.all([(starting ??= start(e.data.version)), loadDrafts()]);
+  // every school's code is in before the host exists, so no create, start or resume can run without it (wiz-war-a06e)
+  await Promise.all([(starting ??= start(e.data.version).catch((err) => ((starting = null), Promise.reject(err)))), loadDrafts()]);
   const session = hub.connect((text) => port.postMessage(text));
   port.onmessage = (m: MessageEvent<unknown>) => {
     if (typeof m.data === 'string') session.receive(m.data);
