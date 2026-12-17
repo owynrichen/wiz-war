@@ -32,6 +32,8 @@
   "fx.sound.play": "Play {sound}",
   "fx.preview.caption": "Your card cast at the opponent",
   "fx.preview.play": "Play effect",
+  "fx.preview.view3d": "3D view",
+  "fx.preview.stage3d": "3D stage: your card cast at the opponent",
   "fx.palette.ember": "Ember",
   "fx.palette.flame": "Flame",
   "fx.palette.gold": "Gold",

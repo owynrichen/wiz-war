@@ -41,6 +41,7 @@ const budgets = [
   { name: 'sandbox result panel and set-ups (SandboxResult-*.js + SandboxSetup-*.js, lazy)', match: /^Sandbox(Result|Setup)-.*\.js$/, max: 4 * KB },
   // the look in play and the art picker (specs/016-workshop-improvements WS-3), with their text
   { name: 'look-in-play picker (FxPicker-*.js, lazy)', match: /^FxPicker-.*\.js$/, max: 6 * KB },
+  { name: 'look-in-play 3D vignette (FxStage3D-*.js, lazy; the 3D effect code is shared chunks)', match: /^FxStage3D-.*\.js$/, max: 3 * KB },
   { name: 'block editor (BlockEditor-*.js, lazy: cards built from blocks)', match: /^BlockEditor-.*\.js$/, max: 6 * KB },
   // the expansion schools' rules and cards: one chunk per school, loaded only for the matches, replays, sandboxes and
   // packs that use it (and the Library and rules: all of them), each with its expansion's shared code (wiz-war-pjh.5)

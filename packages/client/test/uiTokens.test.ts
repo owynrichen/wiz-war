@@ -18,6 +18,7 @@ export function literals(source: string, css: boolean): string[] {
 
 // the 3D scene, canvas drawing and effect data: colours are part of the scene, not the UI (FR-001 allow-list)
 const SCENE: Record<string, number> = {
+  'workshop/FxStage3D.tsx': 4, // the 3D Workshop stage's backdrop, floor and two figures
   'AuraFx.tsx': 8,
   'FocusLight.tsx': 1,
   'Board3D.tsx': 45, // +3: the creature stand-in's body, horns and acting ring (Bestial Forces); +1 the Genie's attack flash; +1 the Wall of Shadow stand-in
