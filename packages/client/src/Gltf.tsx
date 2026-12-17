@@ -210,6 +210,14 @@ class Fader {
   }
 }
 
+// one request per model file: the match's prefetch and the glTF loader share the bytes (and an in-flight request)
+THREE.Cache.enabled = true;
+
+/** Fetch a model file into three's cache, so the loader that parses it later makes no second request. */
+export function fetchModelFile(url: string): Promise<unknown> {
+  return new THREE.FileLoader().setResponseType('arraybuffer').loadAsync(url);
+}
+
 /** Start loading a model file in the background (same loader settings as above, so it shares the cache). */
 export function preloadModel(url: string): void {
   useGLTF.preload(url, false, false, extendGltf);

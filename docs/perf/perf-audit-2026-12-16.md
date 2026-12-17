@@ -143,6 +143,39 @@ Hybrid paint's rendering cost is unknown (no telemetry yet; see the 2026-12-16 l
 Everything else (KTX2, Preact, AVIF) is a second round after these, and after a week of real phone telemetry from
 the repaired Prometheus.
 
+## After: models fetched once, only when shown (wiz-war-5aux, kj58, kga7)
+
+Measured the same way (`measure.mjs`, 390x844 DPR 2, one cold then one warm run, no throttle) against a local
+production build of the change, so JS and CSS byte counts are uncompressed and **not comparable** with the table above;
+the model and request numbers are. Timings were taken on a Mac that was also running other work: noise of 30 % or
+more.
+
+| | `.glb` requests | unique files | model bytes | board shown | fully ready |
+|---|---|---|---|---|---|
+| 2D cold, before | 90 | 90 | 9.74 MB | 1.8 s | 1.8 s |
+| **2D cold, after** | **9** | 9 | **1.58 MB** | 6.7 s (local, loaded Mac) | same |
+| 2D warm, after | 5 (HTTP cache) | 5 | 0 | 2.1 s | 2.1 s |
+| 3D cold, before | 175 | 90 | 9.80 MB | 3.4 s | 6.9 s |
+| **3D cold, after** | **46-49** | **46-49** | **3.2 MB** | 3.7 s | 5.2-5.9 s (12.9 s once, machine busy) |
+| 3D warm, after | 46-47 | 46-47 | 0 to 6 KB | 2.4 s | 4.1-5.0 s |
+
+- A 2D match now downloads about 1.6 MB of models plus 1.9 MB of card and board images (about 3.5 MB, plus the
+  compressed app code of about 0.6 MB): inside the 4-5 MB target (was about 12 MB).
+- 3D requests equal the unique files (49 of 49). The 2D board's "6.7 s" is a slow outlier on a hot machine (warm run
+  2.1 s) and needs a repeat on a cooler machine before it is compared; the 2D board never waits on model files.
+- What changed: the 2D view prefetches nothing (its top-down renders load the models of pieces on the board, one
+  promise per URL); the 3D prefetch starts only in 3D, from the waiting room, in idle time, never on Save-Data or 2g,
+  and also imports the `Board3D` chunk; the "everything else when idle" tail is gone (`later` is only the match's
+  likely pieces); the prefetch and the glTF loader share three's `Cache`, so each file is requested once.
+- **Cache versioning was already in place** and is now documented: models and sounds are requested as `?v=<content
+  hash>` (art manifest, via `artUrl` and `assetUrl`), served `public, max-age=31536000, immutable`; voice lines have the
+  hash in the file name. Untagged URLs stay `no-cache`. The service worker's precache holds only the shell
+  (253 entries, 6.2 MB of `/static`, which includes every lazy JS chunk: worth trimming, #13), never models or audio, so
+  nothing is cached twice; a changed file gets a new `?v=`, and offline packs list the same `?v=` URLs, so they refresh
+  with the release. `check-models` and `check-audio` are unchanged.
+- **Cloudflare** (set up by Owyn 2026-12-16; verified `content-encoding: zstd`, `alt-svc: h3`): text is now served
+  with zstd (falling back to br, then gzip) over HTTP/3, so opportunities #2 and #12 are done and need no code.
+
 ## Method notes and limits
 
 - Playwright with CDP network and 4x CPU throttle only for the "Fast 4G" and "Slow 4G" runs. Slow 4G = 1.6 Mbps down,

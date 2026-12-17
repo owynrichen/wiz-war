@@ -1,6 +1,6 @@
 # 3D rendering pipeline
 
-Last reviewed: 2026-12-15
+Last reviewed: 2026-12-16
 
 How the client draws the board in 3D, and how the 2D board gets the same models. The code is in `packages/client/src`.
 For how pieces should look, see [../3d-style-guide.md](../3d-style-guide.md). Effects are covered in
@@ -93,9 +93,15 @@ flowchart LR
   (real only to their owner), wall damage models, door swing direction, sector glow colours and treasure placement.
   The 2D board uses it too.
 - **Loading order** (`matchModels.ts`): `modelPlan(view, me)` splits the models into `essential` (pieces on the
-  board) and `later` (likely arrivals, then the rest). `useSettingUp` covers the board with "setting up the table"
-  until the essentials are fetched or 5 s pass. After that it hands the cached files to the loader and loads `later`
-  when the browser is idle.
+  board) and `later` (what this match is likely to show: traps, damage, the forms and items for cards in hand). Every
+  other model loads the first time a piece needs it (wiz-war-5aux); there is no "load everything when idle" tail.
+  `useSettingUp` covers the board with "setting up the table" until the essentials are fetched or 5 s pass.
+  One request per file: `Gltf.tsx` turns on `THREE.Cache`, `matchModels.warm` fetches through three's `FileLoader`
+  (`fetchModelFile`) and the glTF loader finds the bytes (or the in-flight request) there. The 2D view prefetches
+  nothing: its top-down renders (`topDown.ts`, one promise per URL) load only the models of pieces on the board.
+  `App.tsx` starts the prefetch from the waiting room in 3D only, in idle time and not on Save-Data or a 2g link
+  (wiz-war-kj58); the waiting room also imports the `Board3D` chunk then. `FileLoader` takes no `fetchpriority`, so
+  low priority here means idle scheduling, not a priority hint.
 
 ## Effects
 

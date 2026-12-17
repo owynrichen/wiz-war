@@ -11,6 +11,10 @@ Last reviewed: 2026-12-16
   the `useSound()` hook. Calls before unlock are dropped, except the wanted music track. Automation
   (`navigator.webdriver`) and `?audio=off` start muted; `?audio=on` plays under automation too and exposes
   `window.__wizwarAudio` (`musicTime`, `seekMusic`) for the `audio` e2e suite.
+- **Cache versioning** (wiz-war-kga7): every sound URL goes through `assetUrl`, which adds `?v=<hash>` from the art
+  manifest (the webm and m4a of a clip share it); the server sends such URLs `public, max-age=31536000, immutable`
+  (`cacheControl` in `server.ts`, the same rule as models), and untagged ones `no-cache`. Voice-line files carry their
+  hash in the name. The service worker does not precache audio.
 - `engine.ts` (lazy chunk) — sound loading (fetched and decoded once, cached; Opus `.webm` preferred, AAC `.m4a`
   fallback, chosen with `canPlayType`), SFX sprite sheets (one file plus an offsets JSON), positional board sounds
   (`StereoPannerNode` + gain), voice lines (bus `voice`) that duck music and ambience, streamed music
