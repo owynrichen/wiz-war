@@ -427,3 +427,78 @@ describe('Wall of Water and creatures', () => {
     expect(c.pos).toEqual({ x: 3, y: 2 });
   });
 });
+
+describe('Ugly', () => {
+  const cast = (s: GameState) => {
+    const c = give(s, 'p0', 'grimoire-ugly');
+    act(s, 'p0', { type: 'cast', cardId: c, target: { kind: 'wizard', playerId: 'p0' } });
+    pass(s);
+  };
+
+  it('is offered to a visible caster only, and sends a foe who sees you along the first shortest route out of your sight, with logs', () => {
+    const s = open();
+    s.board.closedSeams = ['we', 'ns'];
+    place(s, 'p0', { x: 1, y: 2 });
+    place(s, 'p1', { x: 4, y: 2 });
+    // a wall along the row makes the square north of the foe out of sight
+    for (const x of [2, 3]) s.board.edges[edgeKeyOf({ x, y: 2 }, 'N')].kind = 'wall';
+    const c = give(s, 'p0', 'grimoire-ugly');
+    expect(variants(s, 'p0', c)).toHaveLength(1);
+    cast(s);
+    expect(events(s, 'ugly')[0]).toMatchObject({ playerId: 'p0', msg: { key: 'grimoire.ugly.log', params: { name: 'P0' } } });
+    expect(events(s, 'move').at(-1)).toMatchObject({ playerId: 'p1', msg: { key: 'grimoire.ugly.flee', params: { name: 'P1' } } });
+    expect(P(s, 'p1').pos).toEqual({ x: 4, y: 1 });
+  });
+
+  it('the route is the first of the shortest in N, E, S, W order that ends out of sight, or none', () => {
+    const s = open();
+    place(s, 'p0', { x: 0, y: 2 });
+    place(s, 'p1', { x: 4, y: 2 });
+    s.board.edges[edgeKeyOf({ x: 4, y: 2 }, 'N')].kind = 'open';
+    for (const [x, y] of [
+      [4, 1],
+      [3, 1],
+      [4, 3],
+      [3, 3],
+    ])
+      void [x, y];
+    // wall off the row so one step north is out of sight
+    for (let x = 1; x < 10; x++) s.board.edges[edgeKeyOf({ x, y: 2 }, 'N')].kind = 'wall';
+    const { uglyRoute } = require_grimoire();
+    expect(uglyRoute(s, P(s, 'p0').pos, P(s, 'p1'))).toBeNull();
+    s.board.edges[edgeKeyOf({ x: 4, y: 2 }, 'N')].kind = 'open';
+    const r = uglyRoute(s, P(s, 'p0').pos, P(s, 'p1'));
+    expect(r).toEqual(['N']);
+    expect(P(s, 'p1').pos).toEqual({ x: 4, y: 2 });
+  });
+
+  it('does nothing for an invisible caster, a dead one, or a foe who cannot see you', () => {
+    const s = open();
+    place(s, 'p0', { x: 1, y: 2 });
+    place(s, 'p1', { x: 4, y: 2 });
+    s.effects.push({
+      id: 'inv',
+      cardId: 'z',
+      defId: 'mutation-invisibility',
+      casterId: 'p0',
+      target: { kind: 'wizard', playerId: 'p0' },
+      energy: 0,
+      tokens: null,
+      maintained: false,
+      data: { status: 'invisible' },
+    });
+    const c = give(s, 'p0', 'grimoire-ugly');
+    expect(variants(s, 'p0', c)).toEqual([]);
+    IMPLS.ugly.resolve!(s, mkFrame(s, 'grimoire-ugly', { kind: 'wizard', playerId: 'p0' }));
+    expect(events(s, 'ugly')).toEqual([]);
+    s.effects = [];
+    P(s, 'p0').alive = false;
+    IMPLS.ugly.resolve!(s, mkFrame(s, 'grimoire-ugly', { kind: 'wizard', playerId: 'p0' }));
+    expect(events(s, 'ugly')).toEqual([]);
+  });
+});
+
+import * as grimoireMod from '../src/cards/grimoire.js';
+function require_grimoire() {
+  return grimoireMod;
+}

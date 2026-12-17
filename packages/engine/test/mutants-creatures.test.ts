@@ -26,6 +26,7 @@ import {
 } from '../src/creatures.js';
 import { edgeKeyOf } from '../src/board.js';
 import { CREATURE_RULES } from '../src/hooks.js';
+import { register } from '../src/registry.js';
 import { applyActionMut } from '../src/engine.js';
 import { listActions } from '../src/legal.js';
 import type { CardData, Creature, Frame, GameState } from '../src/types.js';
@@ -978,5 +979,168 @@ describe('casting through a creature, the creature rules and turn start', () => 
     expect(ids({ own: false })).toEqual([]);
     expect(CREATURE_RULES.targets!(ctx, 'los', { own: false }).map((t) => (t as { creatureId: string }).creatureId)).toEqual([foe.id]);
     expect(CREATURE_RULES.targets!(ctx, 'los', {}).map((t) => (t as { creatureId: string }).creatureId)).toEqual([mine.id, foe.id]);
+  });
+});
+
+describe('forms on creatures: punches, gnome evasion, golem hide, via cards', () => {
+  const frame = (s: GameState, target: unknown, over: Partial<Frame> = {}): Frame =>
+    ({
+      id: 'cf',
+      kind: 'creature',
+      cardId: '',
+      defId: '',
+      casterId: 'p0',
+      target,
+      params: {},
+      energy: 0,
+      energyCardIds: [],
+      modifierCardIds: [],
+      origin: { x: 0, y: 0 },
+      status: 'resolve',
+      queue: [],
+      isSpell: false,
+      isAttack: true,
+      canceled: false,
+      reduce: {},
+      durationReduction: 0,
+      mods: {},
+      ...over,
+    }) as Frame;
+  const punch = (s: GameState, c: Creature, target: unknown) => {
+    const atk = attacksOf(s, c).at(-1)!;
+    atk.resolve(s, frame(s, target), c);
+  };
+
+  it("the punch is its form's: Big Man 3, Golem 2, Werewolf a die, double with Strength, on a wizard or a creature", () => {
+    for (const [form, expected] of [
+      ['big-man-form', 3],
+      ['golem-form', 2],
+    ] as const) {
+      const s = open();
+      const c = add(s, { x: 4, y: 2 });
+      effectOn(s, c, 'x', { creatureForm: form });
+      place(s, 'p1', { x: 5, y: 2 });
+      punch(s, c, { kind: 'wizard', playerId: 'p1' });
+      expect(P(s, 'p1').life, form).toBe(15 - expected);
+    }
+    const w = open();
+    const c = add(w, { x: 4, y: 2 });
+    effectOn(w, c, 'x', { creatureForm: 'werewolf-form' });
+    place(w, 'p1', { x: 5, y: 2 });
+    w.dice = [3];
+    punch(w, c, { kind: 'wizard', playerId: 'p1' });
+    expect(P(w, 'p1').life).toBe(12);
+    const st = open();
+    const d = add(st, { x: 4, y: 2 });
+    effectOn(st, d, 'x', { creatureForm: 'big-man-form' });
+    effectOn(st, d, 'mutation-strength');
+    place(st, 'p1', { x: 5, y: 2 });
+    punch(st, d, { kind: 'wizard', playerId: 'p1' });
+    expect(P(st, 'p1').life).toBe(9);
+    const victim = add(st, { x: 4, y: 3 }, { controller: 'p1', life: 10 });
+    punch(st, d, { kind: 'creature', creatureId: victim.id });
+    expect(victim.life).toBe(4);
+    const plain = open();
+    const e = add(plain, { x: 4, y: 2 });
+    effectOn(plain, e, 'x', { creatureForm: 'golem-form' });
+    const v2 = add(plain, { x: 4, y: 3 }, { controller: 'p1', life: 10 });
+    punch(plain, e, { kind: 'creature', creatureId: v2.id });
+    expect(v2.life).toBe(8);
+    punch(plain, e, { kind: 'none' });
+    expect(v2.life).toBe(8);
+  });
+
+  it('a punch is a physical attack on whoever is adjacent and in view', () => {
+    const s = open();
+    const c = add(s, { x: 4, y: 2 });
+    effectOn(s, c, 'x', { creatureForm: 'big-man-form' });
+    place(s, 'p1', { x: 5, y: 2 });
+    const atk = attacksOf(s, c).at(-1)!;
+    expect(atk.targets(s, c)).toEqual([{ kind: 'wizard', playerId: 'p1' }]);
+    expect(atk.label).toEqual({ key: 'creature.attack.punch' });
+  });
+
+  it('a gnome evades on a 1 or 2 only, and not another form', () => {
+    const s = open();
+    const c = add(s, { x: 4, y: 2 });
+    effectOn(s, c, 'x', { creatureForm: 'gnome-form' });
+    const f = frame(s, { kind: 'creature', creatureId: c.id });
+    s.dice = [2];
+    expect(hitCreature(s, f, c.id, 3)).toBe(0);
+    expect(logs(s, 'creatureEvade')).toHaveLength(1);
+    const g = frame(s, { kind: 'creature', creatureId: c.id });
+    s.dice = [3];
+    expect(hitCreature(s, g, c.id, 3)).toBe(3);
+    const t = open();
+    const d = add(t, { x: 4, y: 2 });
+    t.dice = [1];
+    expect(hitCreature(t, frame(t, { kind: 'creature', creatureId: d.id }), d.id, 3)).toBe(3);
+    expect(t.dice).toEqual([1]);
+  });
+
+  it('viaCards: creature attack cards in hand, any attack or neutral on a free activation, none for a creature that may not cast', () => {
+    const s = open();
+    s.turn.phase = 'moveCast';
+    s.turn.movement = 5;
+    s.turnsTaken = { p0: 2, p1: 2 };
+    const c = add(s, { x: 4, y: 2 });
+    CARD_DEFS['test-via2'] = {
+      id: 'test-via2',
+      name: 'Via2',
+      school: 'Test',
+      type: 'attack',
+      types: ['attack', 'creatureAttack'],
+      range: 'adjacent',
+      ranges: ['adjacent'],
+      traits: [],
+      energyValue: 0,
+      text: '',
+      copies: 1,
+      illustration: '',
+      images: [],
+    } as never;
+    register('via2', { variants: () => [{ target: { kind: 'none' }, label: 'x' }], resolve: () => {} });
+    const a = give(s, 'p0', 'test-via2');
+    give(s, 'p0', 'elemental-fireball');
+    s.turn.activation = { creatureId: c.id, movement: 3, attacks: 0, moved: false };
+    const ids = () =>
+      listActions(s, 'p0')
+        .filter((x) => x.kind === 'creatureCast')
+        .map((x) => x.cardId);
+    expect(new Set(ids())).toEqual(new Set([a]));
+    CREATURES.brute.casts = false;
+    try {
+      expect(ids()).toEqual([]);
+    } finally {
+      delete CREATURES.brute.casts;
+    }
+    s.turn.activation = { creatureId: c.id, movement: 3, attacks: 1, moved: false };
+    expect(ids()).toEqual([]);
+    s.turn.activation = { creatureId: c.id, movement: 3, attacks: 1, moved: false, free: true };
+    expect(ids().length).toBeGreaterThan(0);
+    expect(new Set(ids()).size).toBeGreaterThan(1);
+  });
+});
+
+describe('teleportCreature in detail', () => {
+  it('moves along the line n squares, steps past a block or creature, and gives up at the edge of a closed board', () => {
+    const s = open();
+    s.board.closedSeams = ['we', 'ns'];
+    const c = add(s, { x: 1, y: 2 });
+    teleportCreature(s, c, 'E', 2);
+    expect(c.pos).toEqual({ x: 3, y: 2 });
+    s.objects.push({ id: 'sb', kind: 'stone-block', pos: { x: 5, y: 2 }, cracks: 0 });
+    teleportCreature(s, c, 'E', 2);
+    expect(c.pos).toEqual({ x: 6, y: 2 });
+    const e = add(s, { x: 8, y: 2 });
+    teleportCreature(s, c, 'E', 2);
+    expect(c.pos).toEqual({ x: 9, y: 2 });
+    expect(logs(s, 'creatureMove').at(-1)).toMatchObject({ data: { teleport: true, to: { x: 9, y: 2 } } });
+    teleportCreature(s, c, 'E', 5);
+    expect(c.pos).toEqual({ x: 9, y: 2 });
+    void e;
+    const w = add(s, { x: 0, y: 0 });
+    teleportCreature(s, w, 'W', 3);
+    expect(w.pos).toEqual({ x: 0, y: 0 });
   });
 });

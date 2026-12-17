@@ -12,7 +12,8 @@ const params = { seed: Number(process.env.PROP_SEED ?? 20261216), numRuns: RUNS 
 
 const fresh = (seed: number, players: number): BoardState => {
   const s = newGame({ seed, side: 'A', players: Array.from({ length: players }, (_, i) => ({ id: `p${i}`, name: `P${i}` })) });
-  s.board.closedSeams = ['we', 'ns']; // no wrap: the straight line is the whole rule
+  s.board.closedSeams = ['we', 'ns']; // no wrap and no portals: the straight line is the whole rule
+  s.board.portals = [];
   return s.board;
 };
 const squares = (b: BoardState): Pos[] => Object.keys(b.squares).map((k) => ({ x: Number(k.split(',')[0]), y: Number(k.split(',')[1]) }));
@@ -121,6 +122,7 @@ describe('line of sight against a brute-force reference', () => {
       fc.property(boardArb, ({ seed, players, muts, picks }) => {
         const b = randomised(seed, players, muts);
         delete b.closedSeams;
+        b.portals = newGame({ seed, side: 'A', players: Array.from({ length: players }, (_, i) => ({ id: `p${i}`, name: `P${i}` })) }).board.portals;
         const sq = squares(b);
         for (const [i, j] of picks) {
           const a = sq[i % sq.length];
