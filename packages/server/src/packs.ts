@@ -161,7 +161,13 @@ export class PackStore {
   /** Validate (schema, limits, text) and store; the same pack again returns its existing code. */
   publish(raw: CustomPack, guestId: string, authorName: string): PublishResult {
     const pack = cleanPack(raw);
-    const issues = [...validatePack(pack), ...(Array.isArray(pack.cards) ? packTextIssues(pack) : [])];
+    let issues: CustomIssue[];
+    try {
+      issues = [...validatePack(pack), ...(Array.isArray(pack.cards) ? packTextIssues(pack) : [])];
+    } catch {
+      // a shape the validators don't expect (a null card, steps that aren't a list): refused, never a crash
+      return { ok: false, issues: [{ field: 'pack', key: 'notAPack' }] };
+    }
     const bytes = Buffer.byteLength(JSON.stringify(pack));
     if (bytes > LIMITS.packBytes) issues.push({ field: 'pack', key: 'tooBig' });
     if (issues.length) return { ok: false, issues };

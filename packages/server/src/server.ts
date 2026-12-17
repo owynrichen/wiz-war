@@ -358,7 +358,18 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       } catch {
         body = null;
       }
-      done(body);
+      // runs in the request's 'end' listener, outside handle()'s try: a throw here would take the process down
+      try {
+        done(body);
+      } catch (e) {
+        metrics().errors.add(1, { [ATTR_ERROR_TYPE]: (e as Error)?.name ?? 'Error' });
+        log('ERROR', 'Unhandled error handling a request body', {
+          [ATTR.reason]: reason,
+          [ATTR_EXCEPTION_TYPE]: (e as Error)?.name ?? 'Error',
+          [ATTR_EXCEPTION_MESSAGE]: String((e as Error)?.message ?? e),
+        });
+        if (!res.headersSent) json(res, 500, { error: 'Internal error' });
+      }
     });
   };
 

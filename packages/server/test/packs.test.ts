@@ -252,3 +252,38 @@ describe('pack API', () => {
     }
   });
 });
+
+describe('malformed JSON bodies (security review 2026-12-17)', () => {
+  it('refuses packs whose cards would throw in validation, without crashing the server', async () => {
+    const packs = new PackStore(null);
+    const odd = (cards: unknown[]) => ({ ...pack(), cards }) as unknown as CustomPack;
+    const blocks = (b: unknown) => ({ ...pack().cards[0], behavior: b });
+    const bad = [odd([null]), odd([blocks({ kind: 'blocks', cast: { steps: 'x' } })]), odd([blocks({ kind: 'blocks', cast: { steps: [null] } })])];
+    for (const p of bad) {
+      const r = packs.publish(p, 'g1', 'Ann');
+      expect(r.ok).toBe(false);
+    }
+    const srv = await startServer(0, { packs });
+    const base = `http://localhost:${srv.port}`;
+    const errors: unknown[] = [];
+    const onErr = (e: unknown) => errors.push(e);
+    process.on('uncaughtException', onErr);
+    try {
+      const ws = new WebSocket(`ws://localhost:${srv.port}/ws`);
+      const welcome = new Promise<{ token: string }>((ok) => ws.on('message', (d) => JSON.parse(String(d)).t === 'welcome' && ok(JSON.parse(String(d)))));
+      await new Promise((ok) => ws.on('open', ok));
+      ws.send(JSON.stringify({ t: 'auth', name: 'Ann' }));
+      const { token } = await welcome;
+      for (const p of bad) {
+        const res = await fetch(`${base}/api/packs`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
+        expect(res.status).toBe(422);
+      }
+      expect((await fetch(`${base}/api/health`)).status).toBe(200);
+      expect(errors).toEqual([]);
+      ws.close();
+    } finally {
+      process.off('uncaughtException', onErr);
+      await srv.close();
+    }
+  });
+});
