@@ -1,5 +1,8 @@
 # Security: game server
 
+Later reviews: [security/review-2026-12-17.md](security/review-2026-12-17.md). The living STRIDE table is
+[architecture/threat-model.md](architecture/threat-model.md).
+
 This covers the game server in `packages/server`.
 
 ## Data classification

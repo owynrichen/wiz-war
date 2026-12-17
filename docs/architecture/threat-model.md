@@ -1,6 +1,6 @@
 # Threat model (STRIDE)
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-17
 
 Scope: the game server and client in production (Caddy → Node), the store, and the art supply chain. Mitigations
 cite the code and tests that cover them; open risks link beads issues. See also [../security.md](../security.md)
@@ -80,6 +80,8 @@ flowchart LR
 | D10 | Pack store growth and abuse content | B1, B3 | Publish limits per guest and address, identical packs deduplicated, 180 days after last use unless a stored match uses the pack or a moderator promoted it; reports go to the report viewer; moderators hide, delete (soft, logged, restorable) and promote | Mitigated (wiz-war-830.7.11.4) |
 | T8 | A stale or tampered service worker keeps serving old or foreign code (offline play) | B1, B4 | `/sw.js` is same-origin only (`worker-src 'self'`), served `no-cache` so the browser checks it on every visit; its precache is the build's own file list with revisions; an update waits and is applied by the player's Reload, never mid-game; `/api/*` and `/ws` are never cached ([offline.md](offline.md#service-worker-and-caching)) | Mitigated (wiz-war-fzgo.4) |
 | T9 | Forged or flooding offline results skew the statistics | B1 | `POST /api/offline/results` is same-origin and limited to 30 a minute per address and 256 KB; every record is replayed with the server's engine (actions through `validateAction`, a winner required, the current rules only, no custom packs) and only feeds the aggregates, never a match, list or replay; names and guest ids are dropped by the client and again by the server ([offline.md](offline.md#modes-and-offline-ui)) | Mitigated (legal but invented games remain possible: statistics only) |
+| T10 | A malformed JSON body (pack, report, result) crashing the process | B1 | Pack validation that throws is refused as `notAPack`; `readJson` catches any throw from its handler and answers 500 (`packs.test.ts` "malformed JSON bodies"; [security review 2026-12-17](../security/review-2026-12-17.md) H1) | Mitigated (wiz-war-kjfj) |
+| D11 | Lobby broadcast amplification (join/leave floods) | B1 | Lobby lists only to online guests, coalesced over 100 ms (`lobbyCoalesceMs`, `lobby.test.ts` "lobby broadcasts"; review H2) | Mitigated (wiz-war-xw6b) |
 | E3 | Supply chain: malicious dependency or asset | B5 | `npm ci` from lockfile; assets are static files (glb, images) served with fixed content types; CI builds and smoke-tests the image | Accepted, standard practice; consider `npm audit` in CI |
 
 ## Open risks
@@ -87,3 +89,4 @@ flowchart LR
 | Issue | Risk |
 |---|---|
 | — | None of the original four remain open: wiz-war-aiv, wiz-war-qw5, wiz-war-39c and wiz-war-269 are mitigated above |
+| wiz-war-vpct, wiz-war-9d7k, wiz-war-lteu, wiz-war-dct1, wiz-war-sou6 | Medium findings of the [2026-12-17 review](../security/review-2026-12-17.md): offline replays on the event loop, Actions pinned by tag, the Argo root app's project, a spoofable `Cf-Connecting-Ip`, no HSTS, and tag deploys |
