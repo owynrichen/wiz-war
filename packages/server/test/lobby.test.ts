@@ -263,3 +263,34 @@ describe('optional rules settings', () => {
     expect(m2.state!.schools).toHaveLength(7);
   });
 });
+
+describe('lobby broadcasts (security review 2026-12-17)', () => {
+  it('go only to online guests, coalesced, so a join/leave flood is not a CPU amplifier', () => {
+    const sent: string[] = [];
+    const timers: (() => void)[] = [];
+    const online = new Set<string>();
+    const mgr = new MatchManager({
+      send: (id, msg) => msg.t === 'lobby' && sent.push(id),
+      isOnline: (id) => online.has(id),
+      lobbyCoalesceMs: 100,
+      schedule: (fn, ms) => (ms === 100 ? timers.push(fn) : 0),
+      cancel: () => {},
+    });
+    const ids = Array.from({ length: 50 }, (_, i) => mgr.authenticate(undefined, `G${i}`).guest.id);
+    online.add(ids[1]);
+    online.add(ids[2]);
+    const host = ids[0];
+    const m = mgr.create(host, {});
+    for (const t of timers.splice(0)) t();
+    sent.length = 0;
+    for (let i = 0; i < 20; i++) {
+      mgr.join(ids[1], m.id);
+      mgr.leave(ids[1]);
+    }
+    // one pending flush for the whole flood, nothing sent yet beyond the leaver's own list
+    expect(timers.length).toBe(1);
+    sent.length = 0;
+    timers[0]();
+    expect(sent.sort()).toEqual([ids[1], ids[2]].sort());
+  });
+});
