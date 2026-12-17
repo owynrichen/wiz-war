@@ -33,3 +33,34 @@ describe('offline host school loading', () => {
     expect(m.state).toBeTruthy();
   });
 });
+
+describe('a school chunk that fails to load', () => {
+  it('names the school, retries once on a network error, logs it, and can be retried', async () => {
+    const { schools } = await fresh();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let calls = 0;
+    const real = schools.HOST_SCHOOL_LOADERS.Draconic;
+    schools.HOST_SCHOOL_LOADERS.Draconic = () => {
+      calls++;
+      return Promise.reject(new TypeError('Importing a module script failed.'));
+    };
+    await expect(schools.loadHostSchools()).rejects.toThrow(/school code failed to load: Draconic .*Importing a module script failed/);
+    expect(calls).toBe(2);
+    expect(log.mock.calls[0][0]).toMatch(/Draconic/);
+    schools.HOST_SCHOOL_LOADERS.Draconic = real;
+    await schools.loadHostSchools();
+    log.mockRestore();
+  });
+
+  it('does not retry a non-network error', async () => {
+    const { schools } = await fresh();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let calls = 0;
+    schools.HOST_SCHOOL_LOADERS.Grimoire = () => {
+      calls++;
+      return Promise.reject(new RangeError('boom'));
+    };
+    await expect(schools.loadHostSchools()).rejects.toThrow(/Grimoire/);
+    expect(calls).toBe(1);
+  });
+});

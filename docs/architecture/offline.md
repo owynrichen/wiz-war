@@ -50,7 +50,9 @@ which transport they use.
 - **Worker**: `packages/client/src/offline/host.worker.ts` (a lazy chunk, its own bundle budget) loads every
   expansion school (`offline/hostSchools.ts`: the six expansion schools and the Grimoire, awaited before the host is built and
   any client message, so create, start and resume of saves never lack code: "expansion code not loaded", wiz-war-a06e;
-  all are `static/` chunks, so the service worker precaches them), builds one `MatchHost` and gives each connection a `LocalHub` session
+  all are `static/` chunks, so the service worker precaches them; a failed chunk is retried once on a network
+  error, then logged with `console.error` and answered to every client message as "Something went wrong: school code
+  failed to load: <school> (<chunk URL>…): <cause>", so a report names the chunk), builds one `MatchHost` and gives each connection a `LocalHub` session
   (`packages/host/src/local.ts`): what `server.ts` does for a socket (the auth message, the schema check, `dispatch`,
   error replies) without rate limits, origins or analytics. The page sends `{ type: 'connect' }` with a
   `MessagePort`; the worker answers `{ type: 'open' }`, then JSON text both ways; `{ type: 'close' }` disconnects.
