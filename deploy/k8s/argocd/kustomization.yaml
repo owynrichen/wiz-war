@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: argocd
 resources:
   - project.yaml
+  - project-root.yaml
   - wizwar-prod.yaml
   - wizwar-staging.yaml
   - wizwar-observability.yaml

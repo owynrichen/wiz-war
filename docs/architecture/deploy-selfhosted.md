@@ -1,6 +1,6 @@
 # Self-hosted deployment: k3s (Argo CD) or Proxmox LXC
 
-Last reviewed: 2026-12-15
+Last reviewed: 2026-12-17
 
 The plan and decision record for running Wiz-War at home (bead `wiz-war-s4v.10`). Nothing here is deployed yet; the
 implementation beads are listed at the end. Today's deploy is the single-VM Docker Compose stack in
@@ -545,9 +545,9 @@ Three ways out were weighed:
 
 The `wizwar-git-poller` Deployment (`deploy/k8s/argocd/git-poller.yaml`, script `git-poller.mjs`, plain `node:26`)
 in the `argocd` namespace reads GitHub's public smart-HTTP ref advertisement (what `git ls-remote` reads; no token
-and no API rate limit) every 15 seconds. When `main` moves it annotates `wizwar-prod`, `wizwar-observability` and
-`wizwar-apps` with `argocd.argoproj.io/refresh=normal`; when `staging-deploy` moves, `wizwar-staging`. Argo CD then
-fetches and auto-syncs at once. Its Role can only get and patch those four Applications, and its NetworkPolicy
+and no API rate limit) every 15 seconds. When `main` moves it annotates `wizwar-prod` and
+`wizwar-observability` with `argocd.argoproj.io/refresh=normal`; when `staging-deploy` moves, `wizwar-staging`. Argo CD then
+fetches and auto-syncs at once. Its Role can only get and patch the three Applications it refreshes (not the root `wizwar-apps`, which picks up changes on Argo CD's 3-minute poll), and its NetworkPolicy
 allows no ingress and only DNS and 443/6443 out. If it stops, Argo CD's 3-minute poll still deploys everything,
 only slower. Test: `packages/server/test/gitPoller.test.ts`.
 
@@ -903,3 +903,12 @@ Things that need his accounts, keys or hardware, never done from the repo:
 - **Alert delivery:** done via ntfy ([Alerting](#alerting)); subscribe to the topic in the ntfy app.
 - **Grafana DNS:** an A record `wizwar-grafana.pdx.internal.owynrichen.com` to 192.168.1.218 and 192.168.1.73 (or a
   CNAME to `k3s-ingress.pdx.internal.owynrichen.com`, like the other hosts).
+
+### Argo CD root app project (wiz-war-lteu)
+
+`wizwar-apps` (`argocd/root.yaml`) runs in the restricted `wizwar-root` AppProject (`argocd/project-root.yaml`), not
+`default`: source repo is this repo only, destination only the `argocd` namespace, no cluster-scoped kinds, and only
+the kinds in `deploy/k8s/argocd` (Application, AppProject, ServiceAccount, ConfigMap, Role, RoleBinding, Deployment,
+NetworkPolicy). The git-poller's Role no longer covers `wizwar-apps`, so a compromised poller can't repoint the root.
+`root.yaml` isn't managed by Argo CD, so after merging, apply it once by hand (`kubectl -n argocd apply -f
+deploy/k8s/argocd/root.yaml`); the new project arrives through the root app's own sync first.

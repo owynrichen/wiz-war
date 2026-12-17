@@ -1,6 +1,6 @@
 # Fast sync without exposing Argo CD (wiz-war-czh.27, docs/architecture/deploy-selfhosted.md#fast-sync): polls the
 # branch tips the Wiz-War Applications track every 15 s (git-poller.mjs) and asks Argo CD to refresh the ones that
-# moved. It may only get and patch these four Applications; outbound only to GitHub and the Kubernetes API.
+# moved. It may only get and patch these three Applications (not the root app wizwar-apps, so a compromised poller can't repoint it, wiz-war-lteu); outbound only to GitHub and the Kubernetes API.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -13,7 +13,7 @@ metadata:
 rules:
   - apiGroups: [argoproj.io]
     resources: [applications]
-    resourceNames: [wizwar-prod, wizwar-staging, wizwar-observability, wizwar-apps]
+    resourceNames: [wizwar-prod, wizwar-staging, wizwar-observability]
     verbs: [get, patch]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -60,7 +60,7 @@ spec:
             - name: REPO_URL
               value: https://github.com/owynrichen/wiz-war.git
             - name: WATCH
-              value: main=wizwar-prod,wizwar-observability,wizwar-apps;staging-deploy=wizwar-staging
+              value: main=wizwar-prod,wizwar-observability;staging-deploy=wizwar-staging
             - name: POLL_SECONDS
               value: '15'
             - name: NODE_EXTRA_CA_CERTS

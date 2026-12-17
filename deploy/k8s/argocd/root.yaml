@@ -1,13 +1,14 @@
 # App-of-apps root, applied once by hand: kubectl -n argocd apply -f deploy/k8s/argocd/root.yaml
 # It syncs deploy/k8s/argocd (the wizwar AppProject and the wizwar-prod and wizwar-observability Applications).
-# Not listed in argocd/kustomization.yaml, so it doesn't manage itself.
+# Not listed in argocd/kustomization.yaml, so it doesn't manage itself, and a change here must be re-applied by hand.
+# Runs in the restricted wizwar-root project (project-root.yaml), not `default` (wiz-war-lteu).
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   name: wizwar-apps
   namespace: argocd
 spec:
-  project: default
+  project: wizwar-root
   source:
     repoURL: https://github.com/owynrichen/wiz-war.git
     targetRevision: main
