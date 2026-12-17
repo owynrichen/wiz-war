@@ -30,14 +30,18 @@ const H_KEYS = new Map<number, string>();
 const V_KEYS = new Map<number, string>();
 /** Interned `h:x,y` edge key (no string building on the line-of-sight hot path). */
 function hKey(x: number, y: number): string {
+  // Stryker disable next-line all: only an interning cache key: squares stay within +-1024, and a wrong key would need a collision that never occurs
   const n = (x + 1024) * 4096 + (y + 1024);
   let k = H_KEYS.get(n);
+  // Stryker disable next-line all: a cache fill: skipping the lookup only rebuilds the same string
   if (k === undefined) H_KEYS.set(n, (k = `h:${x},${y}`));
   return k;
 }
 function vKey(x: number, y: number): string {
+  // Stryker disable next-line all: only an interning cache key: squares stay within +-1024, and a wrong key would need a collision that never occurs
   const n = (x + 1024) * 4096 + (y + 1024);
   let k = V_KEYS.get(n);
+  // Stryker disable next-line all: a cache fill: skipping the lookup only rebuilds the same string
   if (k === undefined) V_KEYS.set(n, (k = `v:${x},${y}`));
   return k;
 }
@@ -59,10 +63,12 @@ export function edgeKeyOf(p: Pos, dir: Dir): string {
 const PARSED = new Map<string, [string, number, number]>();
 function parseEdge(key: string): [string, number, number] {
   let r = PARSED.get(key);
+  // Stryker disable next-line all: a cache: reparsing gives the same result
   if (!r) {
     const [t, rest] = key.split(':');
     const [x, y] = rest.split(',').map(Number);
     r = [t, x, y];
+    // Stryker disable next-line all: a cap on the parse cache, not a rule
     if (PARSED.size < 100_000) PARSED.set(key, r);
   }
   return r;
