@@ -18,6 +18,17 @@ const pack = (name = 'Fire pack', dmg = 3): CustomPack => {
   return { schema: 'wizwar-pack@1', interpreter: 1, name, description: 'Smaller fireballs', look: 'Elemental', cards: [c] };
 };
 
+describe('pack store size cap', () => {
+  it('refuses new packs past the total cap but still dedupes existing ones', () => {
+    const s = new PackStore(null, { secret: 'x', maxTotalBytes: 1200 });
+    const a = s.publish(pack(), 'g', 'A');
+    expect(a.ok).toBe(true);
+    expect(s.publish(pack(), 'g', 'A').ok).toBe(true);
+    const full = s.publish(pack('Other', 5), 'g', 'A');
+    expect(full).toEqual({ ok: false, issues: [{ field: 'pack', key: 'storeFull' }] });
+  });
+});
+
 describe('pack store', () => {
   it('publishes under an immutable code, dedupes, and shows the author by pseudonym only', () => {
     const s = new PackStore(null, { secret: 'x' });

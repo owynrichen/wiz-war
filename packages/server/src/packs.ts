@@ -51,6 +51,9 @@ export interface PublicPack extends CustomPack {
 
 export type PublishResult = { ok: true; code: string; hash: string; author: { name: string; aid: string } } | { ok: false; issues: CustomIssue[] };
 
+/** Total size of all stored packs; new packs are refused past it (until the purge frees room). */
+export const PACK_STORE_MAX_BYTES = 50 * 1024 * 1024;
+
 export interface PackStoreOptions {
   now?: () => number;
   retentionDays?: number;
@@ -58,6 +61,8 @@ export interface PackStoreOptions {
   purgeDays?: number;
   /** secret for author ids (default: a random one kept in the store's directory) */
   secret?: string;
+  /** cap on the bytes of all stored packs (default PACK_STORE_MAX_BYTES) */
+  maxTotalBytes?: number;
 }
 
 /** Canonical JSON (sorted keys): the same pack always hashes the same. */
@@ -104,9 +109,11 @@ export class PackStore {
   private purgeMs: number;
   private sizes = new Map<string, number>();
   private secret: string;
+  private maxTotalBytes: number;
 
   constructor(dataDir: string | null, o: PackStoreOptions = {}) {
     this.now = o.now ?? Date.now;
+    this.maxTotalBytes = o.maxTotalBytes ?? PACK_STORE_MAX_BYTES;
     this.retentionMs = (o.retentionDays ?? PACK_RETENTION_DAYS) * DAY;
     this.purgeMs = (o.purgeDays ?? PACK_PURGE_DAYS) * DAY;
     this.dir = dataDir ? join(dataDir, 'packs') : null;
@@ -186,6 +193,7 @@ export class PackStore {
         return { ok: true, code: r.code, hash, author: r.pack.author! };
       }
     }
+    if (this.stats().bytes + bytes > this.maxTotalBytes) return { ok: false, issues: [{ field: 'pack', key: 'storeFull' }] };
     const code = this.newCode();
     this.save({
       code,

@@ -2,6 +2,7 @@ import { applyActionMut, listActions, newGame } from '@wizwar/engine';
 import { describe, expect, it } from 'vitest';
 import WebSocket from 'ws';
 import { cleanName, originAllowed, TokenBucket, validateAction, validateTarget, WindowCounter } from '../src/security.js';
+import { csp } from '../src/security.js';
 import { clientIp, DEFAULT_LIMITS, parseProxyTrust, envIndexHtml, startServer } from '../src/server.js';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -280,5 +281,14 @@ describe('clientIp', () => {
 describe('WebSocket heartbeat', () => {
   it('pings well inside Cloudflare’s ~100 s idle timeout', () => {
     expect(DEFAULT_LIMITS.heartbeatMs).toBeLessThan(100_000);
+  });
+});
+
+describe('csp connect-src', () => {
+  it('is the page origin only, with ws on the same host', () => {
+    const c = csp('game.example.com');
+    expect(c).toContain("connect-src 'self' blob: wss://game.example.com ws://game.example.com;");
+    expect(c).not.toMatch(/connect-src[^;]* (ws:|wss:)[ ;]/);
+    expect(csp('evil.com; script-src *')).toContain("connect-src 'self' blob:;");
   });
 });

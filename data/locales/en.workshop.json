@@ -80,6 +80,7 @@
   "workshop.issue.unknownParam": "unknown number {param}",
   "workshop.issue.scriptLater": "scripts are coming later",
   "workshop.issue.tooBig": "too big",
+  "workshop.issue.storeFull": "the pack store is full, try again later",
   "workshop.issue.tooManyCopies": "at most {max} copies in all",
   "workshop.issue.duplicateId": "a card appears twice",
   "workshop.sandbox.opening": "Setting up the practice table…",

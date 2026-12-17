@@ -61,6 +61,19 @@ describe('anonymizeText', () => {
   });
 });
 
+describe('issueDraft context table', () => {
+  it('anonymises client-supplied cells', () => {
+    const r = {
+      ...report,
+      client: { ...report.client, gpu: 'see https://evil.example/x @owynrichen alice@example.com', browser: '[click](http://x.io)', locale: 'ghp_abcdefghijklmnopqrstuvwxyz0123' },
+    };
+    const d = issueDraft(r, 'summary', names, links);
+    const table = d.body.split('### Context')[1].split('Private report')[0];
+    expect(table).not.toMatch(/evil|@owynrichen|example\.com|ghp_|x\.io|\]\(http/);
+    expect(table).toContain('&lt;link&gt;');
+  });
+});
+
 describe('issueDraft (golden)', () => {
   const leaks = (body: string) => expect(body).not.toMatch(/Alice|alice|Zoe|zoe|example\.com|555-0123|10\.0\.0\.12|10\.1\.2\.3|g-0123abcd|ghp_|deadbeef|server secret|09:41:37|@owynrichen|r-mxc3rrh7/);
 

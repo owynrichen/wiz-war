@@ -17,7 +17,7 @@ import { checkClientMessage, CLIENT_MESSAGE_TYPES, clientProtocolOk, english, m,
 
 /** An error reply: English `message` plus `msg` for the player's language. */
 const errorMsg = (x: Msg) => ({ t: 'error' as const, message: english(x), msg: x });
-import { cleanName, originAllowed, SECURITY_HEADERS, TokenBucket, ValidationError, WindowCounter } from './security.js';
+import { cleanName, csp, originAllowed, SECURITY_HEADERS, TokenBucket, ValidationError, WindowCounter } from './security.js';
 import {
   ATTR_CLIENT_ADDRESS,
   ATTR_ERROR_TYPE,
@@ -69,8 +69,9 @@ const TYPES: Record<string, string> = {
   '.woff2': 'font/woff2',
 };
 
-function withHeaders(res: ServerResponse) {
+function withHeaders(res: ServerResponse, host?: string) {
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
+  res.setHeader('Content-Security-Policy', csp(host));
 }
 
 const IMMUTABLE = 'public, max-age=31536000, immutable';
@@ -672,7 +673,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   const prometheus = opts.prometheus;
   const metricsAllowed = (req: IncomingMessage) => {
     const token = process.env.PROMETHEUS_METRICS_TOKEN;
-    if (token) return req.headers.authorization === `Bearer ${token}`;
+    if (token) return bearerOk(req, token);
     // without a token only direct scrapes (inside the compose network) are allowed, not requests via the proxy
     return !req.headers['x-forwarded-for'] && !req.headers.forwarded;
   };
@@ -836,7 +837,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   };
 
   const http = createServer((req: IncomingMessage, res: ServerResponse) => {
-    withHeaders(res);
+    withHeaders(res, req.headers.host);
     if (siteEnv) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     const url = new URL(req.url ?? '/', 'http://localhost');
     let path: string;
