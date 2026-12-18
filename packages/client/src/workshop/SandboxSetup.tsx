@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import { registerMessages, t } from '../i18n';
 import { Button, Dialog } from '../ui';
+import { Switch } from './workshopControls';
 import { hasLos, newGame, type CustomCard, type GameState, type Pos } from '@wizwar/engine';
 import { AI, ENERGY, PLACES, sandboxConfig, type Place, type SandboxSetup } from './sandboxGame';
 import enSandbox from '../../../../data/locales/en.sandbox.json';
@@ -94,14 +95,12 @@ export default function SandboxSetupDialog({ value, onStart, onClose }: { value:
             </option>
           ))}
         </select>
-        <label className="sandbox-setup-check">
-          <input type="checkbox" checked={v.speed} onChange={(e) => setV({ ...v, speed: e.target.checked })} />
+        <Switch checked={v.speed} onChange={(speed) => setV({ ...v, speed })}>
           {t('workshop.setup.speed')}
-        </label>
-        <label className="sandbox-setup-check">
-          <input type="checkbox" checked={v.calm} onChange={(e) => setV({ ...v, calm: e.target.checked })} />
+        </Switch>
+        <Switch checked={v.calm} onChange={(calm) => setV({ ...v, calm })}>
           {t('workshop.setup.calm')}
-        </label>
+        </Switch>
       </div>
     </Dialog>
   );

@@ -1,0 +1,88 @@
+/* The Workshop's controls (specs/020-workshop-redesign): tokens only, logical properties. */
+.wr-chip {
+  min-block-size: var(--ui-touch);
+  padding-inline: var(--ui-space-3);
+  font-size: var(--ui-text-sm, 0.95rem);
+  font-family: inherit;
+  cursor: pointer;
+}
+.wr-chip[aria-pressed='true'],
+.wr-choice.chips [aria-checked='true'] {
+  border-color: var(--ui-gold-dark);
+  background: var(--ui-emerald);
+  color: var(--ui-on-gem);
+  font-weight: var(--ui-weight-strong);
+}
+.wr-chips,
+.wr-choice.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+.wr-choice.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  max-inline-size: 100%;
+  border: 2px solid var(--ui-ctl-rim);
+  border-radius: calc(var(--ui-touch) / 2 + 4px);
+  background: var(--ui-ctl-well);
+  box-shadow: var(--ui-ctl-inset);
+}
+.wr-choice.segmented > button {
+  flex: 1 0 auto;
+  min-block-size: calc(var(--ui-touch) - 8px);
+  padding-inline: var(--ui-space-3);
+  border: 0;
+  border-radius: var(--ui-radius-pill);
+  background: none;
+  color: var(--ui-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.wr-choice.segmented > button[aria-checked='true'] {
+  background: var(--ui-ctl-gem);
+  color: var(--ui-on-gem);
+  text-shadow: 0 1px 0 var(--ui-emerald-dark);
+  font-weight: var(--ui-weight-strong);
+}
+.wr-choice.segmented.sm > button {
+  min-block-size: 32px;
+  padding-inline: var(--ui-space-2);
+  font-size: 0.9rem;
+}
+.wr-choice button:focus-visible,
+.wr-chip:focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.wr-choice button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.wr-switch {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-block-size: var(--ui-touch);
+  cursor: pointer;
+}
+:root[data-contrast='high'] .wr-choice.segmented > button[aria-checked='true'],
+:root[data-contrast='high'] .wr-chip[aria-pressed='true'] {
+  outline: 2px solid var(--ui-ink);
+}
+@media (forced-colors: active) {
+  .wr-choice.segmented > button[aria-checked='true'],
+  .wr-chip[aria-pressed='true'],
+  .wr-choice.chips [aria-checked='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

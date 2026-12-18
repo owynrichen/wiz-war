@@ -38,6 +38,8 @@ const budgets = [
   // and the hooks for the look in play; the result panel, the set-up dialog, the pickers and their text are lazy
   // chunks of their own (the lines after)
   { name: 'Card Workshop (Workshop-*.js + Sandbox-*.js, lazy)', match: /^(Workshop|Sandbox)-.*\.js$/, max: 15 * KB },
+  // the redesigned editor (specs/020-workshop-redesign): its sections and the Workshop's controls, lazy chunks of their own
+  { name: 'Workshop editor and controls (Editor-*.js + workshopControls-*.js, lazy)', match: /^(Editor|workshopControls)-.*\.js$/, max: 12 * KB },
   { name: 'sandbox result panel and set-ups (SandboxResult-*.js + SandboxSetup-*.js, lazy)', match: /^Sandbox(Result|Setup)-.*\.js$/, max: 4 * KB },
   // the look in play and the art picker (specs/016-workshop-improvements WS-3), with their text
   { name: 'look-in-play picker (FxPicker-*.js, lazy)', match: /^FxPicker-.*\.js$/, max: 6 * KB },

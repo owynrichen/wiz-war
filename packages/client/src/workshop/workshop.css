@@ -258,9 +258,8 @@
   margin-block-start: var(--ui-space-3);
 }
 .workshop-traits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ui-space-2) var(--ui-space-4);
+  display: grid;
+  gap: var(--ui-space-2);
 }
 /* the kit's check box sits in a 44 px row: the label lays out as a row, so box and name line up */
 .workshop-traits label {
@@ -351,11 +350,6 @@
 .sandbox-setup {
   display: grid;
   gap: var(--ui-space-2);
-}
-.sandbox-setup-check {
-  display: flex;
-  gap: var(--ui-space-2);
-  align-items: center;
 }
 @media (max-width: 800px), (max-height: 500px) {
   .sandbox-bar {
