@@ -228,7 +228,7 @@ export default function Workshop({ onClose }: { onClose: () => void }) {
           <Button className="primary" onClick={() => setSandbox(card)} disabled={issues.length > 0}>
             {t('workshop.try')}
           </Button>
-          <Menu label={t('workshop.more')} icon="⋯" up>
+          <Menu label={t('workshop.moreActions')} icon="⋯" up>
             {(close) => (
               <>
                 <button onClick={() => (close(), void duplicate(card))}>{t('workshop.duplicate')}</button>

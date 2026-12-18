@@ -3,7 +3,7 @@
   "workshop.title": "Card Workshop",
   "workshop.back": "Back to the menu",
   "workshop.add": "Add a card",
-  "workshop.more": "More actions",
+  "workshop.moreActions": "More actions",
   "workshop.cards.open": "Your cards",
   "workshop.duplicate": "Duplicate",
   "workshop.duplicateName": "Copy of {name}",
