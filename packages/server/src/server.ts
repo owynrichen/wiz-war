@@ -904,7 +904,8 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     const isIndex = path === '/' || path === '/index.html';
     if (!isIndex && serveFile(req, res, clientDir, path.slice(1))) return;
     // a missing build file is a 404, never the app shell under a file URL (the SPA fallback is for route-like paths)
-    if (!isIndex && (path.startsWith('/static/') || /\.(?:m?js|css|map|png|jpe?g|webp|svg|woff2?|ico|json|webmanifest|txt|xml|wasm)$/i.test(path))) return void res.writeHead(404, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('not found');
+    if (!isIndex && (path.startsWith('/static/') || /\.(?:m?js|css|map|png|jpe?g|webp|svg|woff2?|ico|json|webmanifest|txt|xml|wasm)$/i.test(path)))
+      return void res.writeHead(404, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('not found');
     if (siteEnv && existsSync(join(clientDir, 'index.html'))) {
       const origin = (opts.publicUrl ?? env.PUBLIC_URL ?? allowlist[0] ?? '').replace(/\/$/, '');
       const html = envIndexHtml(readFileSync(join(clientDir, 'index.html'), 'utf8'), siteEnv, origin);
