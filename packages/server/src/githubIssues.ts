@@ -61,7 +61,10 @@ const cell = (v: unknown) =>
   String(v)
     .replace(/[|\n\r]/g, ' ')
     .replace(/[<>]/g, (c) => (c === '<' ? '&lt;' : '&gt;'))
+    .replace(/[[\]`]/g, (c) => `\\${c}`)
     .slice(0, 120);
+// rows the server fills in itself; every other cell is client-supplied and goes through anonymizeText
+const SERVER_ROWS = new Set(['Report', 'Received', 'Category', 'Match moves', 'Details', 'View', 'Viewport']);
 const minute = (t: number) => new Date(Math.floor(t / 60_000) * 60_000).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const rel = (t: number, at: number) => `${Math.round((t - at) / 1000)}s`;
 const pick = (c: ProblemReport['client'], k: string) => (c[k] === undefined ? undefined : c[k]);
@@ -95,7 +98,7 @@ export function issueDraft(r: ProblemReport, level: PublishLevel, names: readonl
     ['Browser', pick(c, 'browser')],
     ['GPU', pick(c, 'gpu')],
     ['Locale', pick(c, 'locale')],
-    ['Viewport', c['display.viewport.width'] ? `${c['display.viewport.width']}×${c['display.viewport.height']} @${c['display.dpr']}x` : undefined],
+    ['Viewport', c['display.viewport.width'] ? `${Number(c['display.viewport.width'])}×${Number(c['display.viewport.height'])} @${Number(c['display.dpr'])}x` : undefined],
     ['Orientation', pick(c, 'display.orientation')],
     ['Tutorial', r.tutorial ? `${anon(r.tutorial.id)} / ${anon(r.tutorial.step)}` : undefined],
     ['Match moves', r.step],
@@ -109,7 +112,7 @@ export function issueDraft(r: ProblemReport, level: PublishLevel, names: readonl
     '| | |\n|---|---|\n' +
       rows
         .filter(([, v]) => v !== undefined && v !== '')
-        .map(([k, v]) => `| ${k} | ${cell(v)} |`)
+        .map(([k, v]) => `| ${k} | ${cell(SERVER_ROWS.has(k) ? v : anon(String(v)))} |`)
         .join('\n'),
     `Private report (admin token needed): ${links.viewer}`,
   ];
