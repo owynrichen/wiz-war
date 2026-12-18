@@ -41,6 +41,8 @@ export default function Workshop({ onClose }: { onClose: () => void }) {
   const [browsing, setBrowsing] = useState(false);
   const [sheet, setSheet] = useState<'cards' | 'preview' | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // a card just made takes the keyboard focus in its name field, so typing can start
+  const [created, setCreated] = useState<string | null>(null);
   const [sandbox, setSandbox] = useState<CustomCard | null>(null);
   // a share link (/?cards=CODE) opens the import with its code
   const [dialog, setDialog] = useState<{ kind: 'share' } | { kind: 'import'; code?: string } | null>(() => {
@@ -74,6 +76,7 @@ export default function Workshop({ onClose }: { onClose: () => void }) {
     const d = await saveDraft(c);
     setDrafts((ds) => [d, ...(ds ?? [])]);
     setSelected(c.id);
+    setCreated(c.id);
     setBrowsing(false);
   };
   const clone = (baseId: string) => create(cloneCard(baseId, newCustomId(), t('workshop.copyName', { name: cardName(baseId) }).slice(0, LIMITS.name)));
@@ -143,7 +146,7 @@ export default function Workshop({ onClose }: { onClose: () => void }) {
       <CloneBrowser onPick={clone} onBlank={() => void create(blankCard(t('workshop.newName')))} />
     ) : (
       <Suspense fallback={<Loading label={t('workshop.block.loading')} />}>
-        <Editor card={card} issues={issues} onChange={update} />
+        <Editor key={card.id} card={card} issues={issues} onChange={update} focusName={created === card.id} />
       </Suspense>
     );
   const preview =
@@ -207,7 +210,9 @@ export default function Workshop({ onClose }: { onClose: () => void }) {
             <b>
               <bdi>{card.name || t('workshop.unnamed')}</bdi>
             </b>
-            <small className={issues.length ? 'workshop-error' : undefined}>{status}</small>
+            <small className={issues.length ? 'workshop-error' : undefined} role="status">
+              {status}
+            </small>
           </span>
           <Button size="sm" onClick={() => setSheet('preview')}>
             {t('workshop.preview')}

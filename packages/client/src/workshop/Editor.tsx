@@ -97,7 +97,7 @@ function Stepper({ id, value, min, max, onChange, describedBy }: { id: string; v
   );
 }
 
-export default function Editor({ card, issues, onChange }: { card: CustomCard; issues: CustomIssue[]; onChange: (c: CustomCard) => void }) {
+export default function Editor({ card, issues, onChange, focusName }: { card: CustomCard; issues: CustomIssue[]; onChange: (c: CustomCard) => void; focusName?: boolean }) {
   const err = (field: string) => {
     const i = issues.find((x) => x.field === field);
     return i ? t(`workshop.issue.${i.key}`, i.params) : undefined;
@@ -137,7 +137,19 @@ export default function Editor({ card, issues, onChange }: { card: CustomCard; i
         )}
       >
         <Field label={t('workshop.field.name')} error={err('name')} hint={t('workshop.chars', { n: card.name.length, max: LIMITS.name })}>
-          {(id, d) => <input id={id} dir="auto" maxLength={LIMITS.name} value={card.name} aria-describedby={d} aria-invalid={!!err('name')} onChange={(e) => set({ name: e.target.value })} />}
+          {(id, d) => (
+            <input
+              id={id}
+              autoFocus={focusName}
+
+              dir="auto"
+              maxLength={LIMITS.name}
+              value={card.name}
+              aria-describedby={d}
+              aria-invalid={!!err('name')}
+              onChange={(e) => set({ name: e.target.value })}
+            />
+          )}
         </Field>
         {blocks && (
           <>

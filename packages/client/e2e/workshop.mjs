@@ -388,6 +388,8 @@ await check('blocks: a new card from blank', async () => {
   await addCard('New card');
   // the new card's editor (not the one open before it)
   await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.value === 'New spell'), null, { timeout: 5000 });
+  // a new card takes the keyboard focus in its name field
+  await page.waitForFunction(() => document.activeElement?.matches?.('.workshop-editor input') && document.activeElement.value === 'New spell', null, { timeout: 5000 });
   await page.getByLabel('Name', { exact: true }).fill('Thunderclap');
   await page.getByLabel('Number', { exact: true }).first().fill('4');
   await addStep('stun');
@@ -408,6 +410,25 @@ await check('blocks: a new card from blank', async () => {
   await tab('Edit');
 });
 await check('blocks: accessible', axe);
+// the keyboard alone (specs/020-workshop-redesign FR-3): a choice is one tab stop and its arrows choose; Space presses a chip;
+await check('keyboard: arrows choose, Space toggles a trait chip', async () => {
+  await tab('Edit');
+  const type = page.locator('[role=radiogroup][aria-label="Type"]');
+  await type.locator('[aria-checked=true]').focus();
+  const now = () => type.locator('[aria-checked=true]').getAttribute('data-value');
+  await page.keyboard.press('ArrowRight');
+  if ((await now()) !== 'neutral') throw new Error(`ArrowRight chose ${await now()}`);
+  await page.keyboard.press('End');
+  if ((await now()) !== 'item') throw new Error(`End chose ${await now()}`);
+  await page.keyboard.press('Home');
+  if ((await now()) !== 'attack') throw new Error(`Home chose ${await now()}`);
+  if ((await type.locator('[role=radio][tabindex="0"]').count()) !== 1) throw new Error('a choice is not one tab stop');
+  const fire = page.getByRole('button', { name: 'Fire', exact: true });
+  await fire.focus();
+  await page.keyboard.press('Space');
+  if ((await fire.getAttribute('aria-pressed')) !== 'true') throw new Error('Space did not press the chip');
+  await page.keyboard.press('Space');
+});
 await check('v6: expansion and Grimoire blocks', async () => {
   await addCard('New card');
   await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.value === 'New spell'), null, { timeout: 5000 });

@@ -133,7 +133,7 @@
   gap: var(--ui-space-2);
 }
 .workshop-stepper input {
-  inline-size: 5em;
+  inline-size: 6em;
   text-align: center;
 }
 .workshop-stepper button {
@@ -676,4 +676,10 @@
 }
 .workshop-issues li {
   margin-block-end: var(--ui-space-1);
+}
+.workshop:not(.phone) .wr-dock {
+  inline-size: min(100%, 48rem);
+  margin-inline: auto;
+  border: 2px solid var(--ui-gold-dark);
+  border-radius: var(--ui-radius-sm);
 }

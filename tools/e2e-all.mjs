@@ -59,6 +59,11 @@ const SUITES = {
   // the v6-v12 blocks, one card per group built, tried against the sandbox AI and checked (wiz-war-9mjm)
   workshopBlocks: { script: 'workshop-blocks' },
   workshopBlocksPhone: { script: 'workshop-blocks', env: { VIEWPORT: '390x844' } },
+  // the redesigned Workshop in the test languages, at a desktop and a phone size (specs/020-workshop-redesign)
+  workshopPseudo: { script: 'workshop-i18n', env: { LANG_TAG: 'pseudo' } },
+  workshopPseudoRtl: { script: 'workshop-i18n', env: { LANG_TAG: 'pseudo-rtl' } },
+  workshopPseudoPhone: { script: 'workshop-i18n', env: { LANG_TAG: 'pseudo', VIEWPORT: '390x844' } },
+  workshopPseudoRtlPhone: { script: 'workshop-i18n', env: { LANG_TAG: 'pseudo-rtl', VIEWPORT: '390x844' } },
   // the sandbox's tools on the 3D table (specs/016-workshop-improvements)
   workshop3d: { script: 'workshop', env: { VIEW: '3d', VIEWPORT: '1024x700' } },
   // card packs: share, import by link, host, badge and preview before joining, report (specs/012-card-creator)
