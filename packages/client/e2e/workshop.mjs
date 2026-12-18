@@ -29,7 +29,20 @@ const backFromSandbox = async () => {
   await useTool('Back to the editor');
   await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 10000 });
 };
-const tab = async (name) => phone && (await page.getByRole('tab', { name }).click());
+/** The phone's compact layout (specs/020-workshop-redesign): the card list and the preview are sheets, opened from the bar. */
+const tab = async (name) => {
+  if (!phone) return;
+  if (name === 'Cards') await page.getByRole('button', { name: 'Your cards' }).click();
+  else if (name === 'Preview') await page.locator('.wr-mini').getByRole('button', { name: 'Preview' }).click();
+  else if (await page.locator('dialog.wr-sheet[open]').count()) await page.keyboard.press('Escape');
+};
+/** A choice from the card list's + menu. */
+const addCard = async (name) => {
+  await tab('Cards');
+  if (phone) return page.locator('dialog.wr-sheet').getByRole('button', { name, exact: true }).click();
+  await page.getByRole('button', { name: 'Add a card' }).click();
+  await page.locator('.wr-menu-pop').getByRole('button', { name, exact: true }).click();
+};
 const axe = async () => {
   // a tab or screen still fading in blends its text with the background: audit once every animation has finished
   await page.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running'), null, { timeout: 10000 }).catch(() => {});
@@ -342,8 +355,7 @@ await check('sandbox: Cast again, Skip their turn, Reset', async () => {
   await backFromSandbox();
 });
 await check('blocks: a new card from blank', async () => {
-  await tab('Cards');
-  await page.getByRole('button', { name: 'New card' }).click();
+  await addCard('New card');
   // the new card's editor (not the one open before it)
   await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.value === 'New spell'), null, { timeout: 5000 });
   await page.getByLabel('Name', { exact: true }).fill('Thunderclap');
@@ -368,8 +380,7 @@ await check('blocks: a new card from blank', async () => {
 });
 await check('blocks: accessible', axe);
 await check('v6: expansion and Grimoire blocks', async () => {
-  await tab('Cards');
-  await page.getByRole('button', { name: 'New card' }).click();
+  await addCard('New card');
   await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.value === 'New spell'), null, { timeout: 5000 });
   await page.getByLabel('Name', { exact: true }).fill('Sector Twist');
   await page.getByLabel('Type', { exact: true }).selectOption('neutral');
@@ -384,8 +395,7 @@ await check('v6: expansion and Grimoire blocks', async () => {
 });
 await check('v6: accessible', axe);
 await check('v2: an item, an area attack and a global effect', async () => {
-  await tab('Cards');
-  await page.getByRole('button', { name: 'New card' }).click();
+  await addCard('New card');
   await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.value === 'New spell'), null, { timeout: 5000 });
   await page.getByLabel('Name', { exact: true }).fill('Swiftstone');
   await page.getByLabel('Type', { exact: true }).selectOption('item');

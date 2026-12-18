@@ -27,7 +27,20 @@ const check = async (what, fn) => {
   }
 };
 const shot = async (name) => shots && (await page.screenshot({ path: `${shots}/${name}-${phone ? 'phone' : w}.png` }));
-const tab = async (name) => phone && (await page.getByRole('tab', { name }).click());
+/** The phone's compact layout (specs/020-workshop-redesign): the card list and the preview are sheets, opened from the bar. */
+const tab = async (name) => {
+  if (!phone) return;
+  if (name === 'Cards') await page.getByRole('button', { name: 'Your cards' }).click();
+  else if (name === 'Preview') await page.locator('.wr-mini').getByRole('button', { name: 'Preview' }).click();
+  else if (await page.locator('dialog.wr-sheet[open]').count()) await page.keyboard.press('Escape');
+};
+/** A choice from the card list's + menu. */
+const addCard = async (name) => {
+  await tab('Cards');
+  if (phone) return page.locator('dialog.wr-sheet').getByRole('button', { name, exact: true }).click();
+  await page.getByRole('button', { name: 'Add a card' }).click();
+  await page.locator('.wr-menu-pop').getByRole('button', { name, exact: true }).click();
+};
 const rules = async () => (await page.getByLabel('Rules text').getAttribute('placeholder')) ?? '';
 const only = (n) => !process.env.ONLY || process.env.ONLY === n;
 const end = page.getByRole('button', { name: 'End Move & Cast' });
@@ -70,8 +83,7 @@ const ourTurn = async () => {
 };
 /** A new card from blank, named, of a type, with a target (and range). */
 const newCard = async (name, { type = 'neutral', targets, range }) => {
-  await tab('Cards');
-  await page.getByRole('button', { name: 'New card' }).click();
+  await addCard('New card');
   await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.value === 'New spell'), null, { timeout: 5000 });
   await page.getByLabel('Name', { exact: true }).fill(name);
   await page.getByLabel('Type', { exact: true }).selectOption(type);
@@ -227,8 +239,7 @@ if (only('totem'))
   });
 if (only('energy'))
   await check('random and flash energy cards', async () => {
-    await tab('Cards');
-    await page.getByRole('button', { name: 'Clone a card' }).click();
+    await addCard('Clone a card…');
     await page.getByLabel('Search by name or school').fill('Energy 4');
     await page
       .getByRole('button', { name: /^Clone Energy 4/ })
