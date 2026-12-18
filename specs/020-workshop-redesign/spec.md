@@ -1,6 +1,6 @@
 # Spec: Card Workshop redesign
 
-**Status**: design, waiting for Owyn's review (nothing is built yet) · **Bead**: `wiz-war-yi6h` ·
+**Status**: approved by Owyn Richen, 2026-12-18; building (WR-1 to WR-7) · **Bead**: `wiz-war-yi6h` ·
 **Plan**: [plan.md](plan.md) · **Tasks**: [tasks.md](tasks.md) · **Mockups**: on the art share,
 `wiz-war-art/review/ui/workshop-redesign/index.html` (live HTML on the real `tokens.css`, `ui.css` and `controls.css`,
 direction A `a.html`, direction B `b.html`, `?dir=rtl` mirrors; current vs proposed screenshots; every audit shot in
@@ -10,7 +10,20 @@ Builds on [012-card-creator](../012-card-creator/spec.md) and [016-workshop-impr
 the system is described in [card-creator.md](../../docs/architecture/card-creator.md). This spec changes only the
 Workshop's UI: the card format, the engine, validation and sharing stay as they are.
 
-## Questions for Owyn
+## Decisions (Owyn Richen, 2026-12-18)
+
+1. Direction **A, studio**.
+2. Traits: the **5 common traits plus "+ 7 more"**.
+3. Preview: a **three-way Card · 2D · 3D** picker.
+4. "Write it for me" is a **switch**.
+5. Adding steps: **one "Add a step" button that opens a list** (not the chip row mocked in the page).
+6. Share and Delete go in a **⋯ menu**; Try it is the only big button.
+7. **Hide "Generate a painting"** until it works.
+8. The **phone layout is approved** (mini card strip, dock, sheets).
+
+Also: the trait-checkbox overlap in the "Try it" set-up dialog is fixed by the same Switch component (WR-6).
+
+## Questions for Owyn (answered above)
 
 1. **Direction**: A "studio" (one page of numbered, collapsible sections; the live card is always beside the editor,
    or in a mini strip on phones) or B "step builder" (5 steps, one page at a time with Next/Back)? *Recommended: A,
