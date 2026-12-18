@@ -15,9 +15,6 @@ updates:
       # vitest, its plugins and its pinned internals must move together (wiz-war-3gi: ERESOLVE on split bumps)
       vitest:
         patterns: ['vitest', '@vitest/*', 'tinypool', 'glob']
-      # the Vite major and plugin-react's major pair (6.x needs Vite 8); split bumps fail CI (#334, #336)
-      vite:
-        patterns: ['vite', '@vitejs/*']
       playwright:
         patterns: ['playwright', '@playwright/*', 'playwright-core']
       three:
@@ -36,8 +33,6 @@ updates:
           [
             'vitest',
             '@vitest/*',
-            'vite',
-            '@vitejs/*',
             'playwright',
             '@playwright/*',
             'playwright-core',

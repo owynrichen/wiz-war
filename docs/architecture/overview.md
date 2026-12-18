@@ -89,7 +89,7 @@ flowchart TB
 |---|---|
 | Language | TypeScript 7 (native `tsc`), ES modules, npm workspaces (`engine`, `ai`, `server`, `client`) |
 | Server | Node 26, `node:http`, `ws`, run with `tsx` (no compile step, see `Dockerfile` CMD) |
-| Client | React 19, Vite 8 (Rolldown bundler), three.js via react-three-fiber and drei |
+| Client | React 18, Vite, three.js via react-three-fiber and drei |
 | Tests | Vitest (unit, coverage gate on engine/AI/server), Playwright scripts in `packages/client/e2e` |
 | Lint and format | Oxlint, Prettier |
 | Hosting | Docker image, docker-compose with Caddy 2 for automatic HTTPS |
@@ -141,7 +141,7 @@ Deploying is manual: `DOMAIN=… ./deploy/deploy.sh` on the VM.
 ## Bundles and lazy chunks
 
 The first screen (lobby) downloads as little as possible; everything else is a lazy chunk (`React.lazy` or a
-dynamic `import()`), and `vite.config.ts` `build.rolldownOptions.output.codeSplitting.groups` (Vite 8 uses Rolldown; the old `manualChunks` gave different chunks because groups pull dependencies in, so each group sets `includeDependenciesRecursively: false`) splits the engine in two:
+dynamic `import()`), and `vite.config.ts` `manualChunks` splits the engine in two:
 
 | Chunk | Loaded when | Source |
 |---|---|---|
