@@ -96,7 +96,7 @@ function Stepper({ id, value, min, max, onChange, describedBy }: { id: string; v
   );
 }
 
-export default function Editor({ card, issues, onChange, onDelete, onTry }: { card: CustomCard; issues: CustomIssue[]; onChange: (c: CustomCard) => void; onDelete: () => void; onTry: () => void }) {
+export default function Editor({ card, issues, onChange }: { card: CustomCard; issues: CustomIssue[]; onChange: (c: CustomCard) => void }) {
   const err = (field: string) => {
     const i = issues.find((x) => x.field === field);
     return i ? t(`workshop.issue.${i.key}`, i.params) : undefined;
@@ -105,7 +105,6 @@ export default function Editor({ card, issues, onChange, onDelete, onTry }: { ca
   const b = card.behavior;
   const params = b.kind === 'builtin' ? (BUILTIN_PARAMS[b.of] ?? []) : [];
   const generated = plain(generatedText(card));
-  const [confirm, setConfirm] = useState(false);
   const blocks = b.kind === 'blocks' ? b : null;
   const blockType = card.type === 'counter' ? 'counter' : card.type === 'neutral' ? 'neutral' : card.type === 'item' ? 'item' : 'attack';
   return (
@@ -248,11 +247,6 @@ export default function Editor({ card, issues, onChange, onDelete, onTry }: { ca
             {issueText(i)}
           </p>
         ))}
-      <div className="workshop-generate">
-        <Button size="sm" disabled title={t('workshop.art.generateSoon')}>
-          {t('workshop.art.generate')}
-        </Button>
-      </div>
       {!blocks && (
         <dl className="workshop-locked">
           <dt>{t('workshop.field.type')}</dt>
@@ -269,19 +263,6 @@ export default function Editor({ card, issues, onChange, onDelete, onTry }: { ca
           )}
         </dl>
       )}
-      <div className="workshop-actions">
-        <Button onClick={onTry} disabled={issues.length > 0}>
-          {t('workshop.try')}
-        </Button>
-        {confirm ? (
-          <>
-            <Button onClick={onDelete}>{t('workshop.delete.confirm')}</Button>
-            <Button onClick={() => setConfirm(false)}>{t('workshop.delete.cancel')}</Button>
-          </>
-        ) : (
-          <Button onClick={() => setConfirm(true)}>{t('workshop.delete')}</Button>
-        )}
-      </div>
     </Panel>
   );
 }

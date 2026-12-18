@@ -435,3 +435,125 @@
   inline-size: min(100%, 28rem);
   aspect-ratio: 4 / 3;
 }
+
+/* the redesigned shell (specs/020-workshop-redesign WR-2): the card list's header and + menu, the ⋯ menu, a bottom
+   dock with Try it, and on phones a mini card strip and sheets (the native dialog) instead of tabs */
+.workshop {
+  overflow-x: clip;
+}
+.workshop-bar h1 {
+  flex: 1;
+}
+.wr-listhead {
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+.wr-listhead h2 {
+  margin: 0;
+}
+.wr-menu {
+  position: relative;
+  display: inline-block;
+}
+.wr-menu-pop {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + var(--ui-space-1));
+  z-index: 6;
+  display: grid;
+  min-inline-size: 12rem;
+  padding: var(--ui-space-1);
+  border: 2px solid var(--ui-gold-dark);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-parchment);
+  box-shadow: 0 6px 18px var(--ui-shadow-colour);
+}
+.wr-menu-pop.up {
+  inset-block: auto calc(100% + var(--ui-space-1));
+}
+.wr-menu-pop button {
+  min-block-size: var(--ui-touch);
+  padding-inline: var(--ui-space-3);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: none;
+  color: var(--ui-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.wr-menu-pop button:hover {
+  background: var(--ui-parchment-2);
+}
+.wr-menu-pop button:focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: -3px;
+}
+.wr-menu-pop .wr-danger {
+  color: var(--ui-danger);
+}
+.wr-dock {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  margin-block-start: auto;
+  padding: var(--ui-space-2) var(--ui-space-3) max(var(--ui-space-2), env(safe-area-inset-bottom, 0px));
+  border-block-start: 2px solid var(--ui-gold-dark);
+  background: var(--ui-parchment);
+}
+.wr-single {
+  display: grid;
+  gap: var(--ui-space-3);
+  min-inline-size: 0;
+}
+.wr-mini {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-block-end: 2px solid var(--ui-gold-dark);
+  background: var(--ui-parchment-2);
+}
+.wr-mini-name {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+.wr-mini-name b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wr-sheet {
+  inset: auto 0 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  max-block-size: 90dvh;
+  margin: 0;
+  padding: var(--ui-space-3) var(--ui-space-4) max(var(--ui-space-4), env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-block-start: 3px solid var(--ui-gold-dark);
+  border-radius: 16px 16px 0 0;
+  background: var(--ui-parchment);
+  color: var(--ui-ink);
+  overflow: auto;
+}
+.wr-sheet::backdrop {
+  background: color-mix(in srgb, var(--ui-shadow-colour) 60%, transparent);
+}
+.wr-sheet > .ui-iconbtn {
+  float: inline-end;
+}
+.workshop-draft {
+  min-block-size: 56px;
+}
