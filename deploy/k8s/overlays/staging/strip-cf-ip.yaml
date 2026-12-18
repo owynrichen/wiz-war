@@ -1,0 +1,11 @@
+# The LAN ingress bypasses Cloudflare, so a client there could send its own Cf-Connecting-Ip and pick the address the
+# server rate-limits (wiz-war-dct1). Blank headers are dropped by Traefik. Only the tunnel route (Ingress wizwar) keeps it.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: strip-cf-ip
+spec:
+  headers:
+    customRequestHeaders:
+      Cf-Connecting-Ip: ''
+      X-Wizwar-Edge: ''

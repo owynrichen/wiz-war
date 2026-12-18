@@ -49,6 +49,8 @@ export function checkStartup(env: NodeJS.ProcessEnv = process.env): StartupCheck
   if (env.CLIENT_TELEMETRY !== '0' && !collector)
     warnings.push('The browser telemetry relay is on but no OTEL_EXPORTER_OTLP_*ENDPOINT is set: client telemetry is accepted and dropped. Set a collector or CLIENT_TELEMETRY=0.');
   if (env.TRUST_PROXY !== '1') warnings.push('TRUST_PROXY is not 1: behind a reverse proxy every player shares the proxy address for rate limits.');
+  else if (!env.TRUSTED_PROXY_CIDRS?.trim() && !env.CF_EDGE_SECRET)
+    warnings.push('TRUST_PROXY=1 without TRUSTED_PROXY_CIDRS or CF_EDGE_SECRET: Cf-Connecting-Ip is trusted from any client that reaches the proxy, so it can pick its own address for rate limits.');
   if (env.PERSIST === '0') warnings.push('PERSIST=0: matches and guests are lost on restart.');
   return { production, errors, warnings };
 }

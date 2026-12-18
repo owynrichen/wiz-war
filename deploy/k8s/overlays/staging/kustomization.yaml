@@ -10,6 +10,7 @@ resources:
   - ../../base
   - gate-hook.yaml
   - ingress-lan.yaml
+  - strip-cf-ip.yaml
 components:
   - ../../components/home
 generators:

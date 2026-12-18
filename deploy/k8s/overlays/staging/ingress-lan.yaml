@@ -7,6 +7,8 @@ metadata:
   name: wizwar-lan
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
+    # drops a client-supplied Cf-Connecting-Ip (strip-cf-ip.yaml, wiz-war-dct1); <namespace>-<name>@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: wizwar-staging-strip-cf-ip@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { checkStartup } from '../src/startupGuards.js';
 
 const SECRET = 'x'.repeat(32);
-const good = { NODE_ENV: 'production', ANALYTICS_ID_SECRET: SECRET, TRUST_PROXY: '1', OTEL_EXPORTER_OTLP_ENDPOINT: 'http://c:4318' };
+const good = { NODE_ENV: 'production', ANALYTICS_ID_SECRET: SECRET, TRUST_PROXY: '1', TRUSTED_PROXY_CIDRS: '192.168.1.20', OTEL_EXPORTER_OTLP_ENDPOINT: 'http://c:4318' };
 
 describe('production startup guards', () => {
   it('does nothing outside production', () => {
@@ -37,6 +37,11 @@ describe('production startup guards', () => {
     expect(r.warnings.join()).toMatch(/NEW_GUESTS_PER_MINUTE=1000/);
     expect(r.warnings.join()).toMatch(/AI_DELAY/);
     expect(checkStartup({ ...good, NEW_GUESTS_PER_MINUTE: '5' }).warnings).toEqual([]);
+  });
+  it('warns when the proxy is trusted without a cloudflared CIDR or edge secret', () => {
+    const { TRUSTED_PROXY_CIDRS: _, ...open } = good;
+    expect(checkStartup(open).warnings.join()).toMatch(/TRUSTED_PROXY_CIDRS/);
+    expect(checkStartup({ ...open, CF_EDGE_SECRET: 'x' }).warnings).toEqual([]);
   });
   it('warns on a relay without a collector, no proxy trust and no persistence', () => {
     const w = checkStartup({ NODE_ENV: 'production', ANALYTICS_ID_SECRET: SECRET, PERSIST: '0' }).warnings.join('\n');

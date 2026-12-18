@@ -2,7 +2,7 @@ import { applyActionMut, listActions, newGame } from '@wizwar/engine';
 import { describe, expect, it } from 'vitest';
 import WebSocket from 'ws';
 import { cleanName, originAllowed, TokenBucket, validateAction, validateTarget, WindowCounter } from '../src/security.js';
-import { clientIp, DEFAULT_LIMITS, envIndexHtml, startServer } from '../src/server.js';
+import { clientIp, DEFAULT_LIMITS, parseProxyTrust, envIndexHtml, startServer } from '../src/server.js';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -247,6 +247,29 @@ describe('clientIp', () => {
     expect(clientIp(h, '10.42.0.5', true)).toBe('198.51.100.7');
     expect(clientIp({ 'x-forwarded-for': '203.0.113.9, 10.0.0.2' }, '10.42.0.5', true)).toBe('203.0.113.9');
     expect(clientIp({}, '10.42.0.5', true)).toBe('10.42.0.5');
+  });
+  it('trusts Cf-Connecting-Ip only from cloudflared when a CIDR or edge secret is configured', () => {
+    const t = { cidrs: ['192.168.1.20', '10.9.0.0/16'] };
+    // via cloudflared: the hop Traefik saw is in the CIDRs
+    expect(clientIp({ 'cf-connecting-ip': '198.51.100.7', 'x-forwarded-for': '192.168.1.20' }, '10.42.0.5', true, t)).toBe('198.51.100.7');
+    expect(clientIp({ 'cf-connecting-ip': '198.51.100.7' }, '10.9.4.4', true, t)).toBe('198.51.100.7');
+    // a LAN client sets the header itself: ignored, its own address wins
+    expect(clientIp({ 'cf-connecting-ip': '1.2.3.4', 'x-forwarded-for': '192.168.1.77' }, '10.42.0.5', true, t)).toBe('192.168.1.77');
+    // a spoofed first X-Forwarded-For entry doesn't help either: the proxy-appended last entry is the hop
+    expect(clientIp({ 'cf-connecting-ip': '1.2.3.4', 'x-forwarded-for': '192.168.1.20, 192.168.1.77' }, '10.42.0.5', true, t)).toBe('192.168.1.77');
+    expect(clientIp({ 'cf-connecting-ip': '1.2.3.4' }, '10.42.0.5', true, t)).toBe('10.42.0.5');
+    expect(clientIp({ 'cf-connecting-ip': '::ffff:1.2.3.4' }, '::ffff:10.9.1.1', true, t)).not.toBe('10.9.1.1');
+    // a garbage header from a trusted hop falls back rather than becoming a key
+    expect(clientIp({ 'cf-connecting-ip': 'nope', 'x-forwarded-for': '192.168.1.20' }, '10.42.0.5', true, t)).toBe('192.168.1.20');
+    const s = { edgeSecret: 'edge-secret-value' };
+    expect(clientIp({ 'cf-connecting-ip': '198.51.100.7', 'x-wizwar-edge': 'edge-secret-value' }, '10.42.0.5', true, s)).toBe('198.51.100.7');
+    expect(clientIp({ 'cf-connecting-ip': '1.2.3.4', 'x-wizwar-edge': 'wrong' }, '10.42.0.5', true, s)).toBe('10.42.0.5');
+    expect(clientIp({ 'cf-connecting-ip': '1.2.3.4' }, '10.42.0.5', true, s)).toBe('10.42.0.5');
+    expect(clientIp({ 'cf-connecting-ip': '1.2.3.4', 'x-wizwar-edge': 'edge-secret-value' }, '10.42.0.5', false, s)).toBe('10.42.0.5');
+  });
+  it('parses the config from the environment', () => {
+    expect(parseProxyTrust({ TRUSTED_PROXY_CIDRS: ' 10.0.0.0/8, ,fd00::/8', CF_EDGE_SECRET: 'x' })).toEqual({ cidrs: ['10.0.0.0/8', 'fd00::/8'], edgeSecret: 'x' });
+    expect(parseProxyTrust({})).toEqual({ cidrs: [], edgeSecret: undefined });
   });
   it('ignores forwarding headers without TRUST_PROXY', () => {
     expect(clientIp(h, '10.42.0.5', false)).toBe('10.42.0.5');

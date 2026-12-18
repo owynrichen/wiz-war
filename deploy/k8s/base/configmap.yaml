@@ -6,6 +6,8 @@ metadata:
   name: wizwar-env
 data:
   TRUST_PROXY: '1'
+  # Cf-Connecting-Ip is believed only from cloudflared (wiz-war-dct1): set TRUSTED_PROXY_CIDRS to the cloudflared host's
+  # address in the overlay (or CF_EDGE_SECRET in the secret); unset keeps trusting it from any client and the server warns.
   ALLOWED_ORIGINS: https://wizwar.example.com
   RETENTION_DAYS: '30'
   AI_DELAY: '600'
