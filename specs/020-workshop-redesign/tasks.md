@@ -1,11 +1,11 @@
 # Tasks: Card Workshop redesign
 
 **Spec**: [spec.md](spec.md) · **Plan**: [plan.md](plan.md) · **Epic**: `wiz-war-yi6h`. Every task after WR-0 is
-blocked on Owyn's review.
+unblocked: Owyn approved direction A on 2026-12-18.
 
 ## Phase 0: design review (`wiz-war-yi6h.1`)
 
-- [ ] **WR-0** Owyn reviews the mockups and screenshots on the art share (`review/ui/workshop-redesign/index.html`),
+- [x] **WR-0** Owyn reviews the mockups and screenshots on the art share (`review/ui/workshop-redesign/index.html`),
   picks direction A or B and answers the questions in the spec; the spec is updated with his decisions.
 
 ## Phase 1: controls and shell
