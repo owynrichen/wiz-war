@@ -10,7 +10,7 @@ unblocked: Owyn approved direction A on 2026-12-18.
 
 ## Phase 1: controls and shell
 
-- [ ] **WR-1** (`wiz-war-yi6h.2`) `ToggleChip`, `ChipRadio`, `Segmented`, `Switch`, `Section` in
+- [x] **WR-1** (`wiz-war-yi6h.2`) `ToggleChip`, `ChipRadio`, `Segmented`, `Switch`, `Section` in
   `workshop/controls/` with their CSS on the emerald kit and option A chips; keyboard, RTL, high contrast, forced
   colours; unit tests; lazy chunk. (M)
 - [ ] **WR-2** (`wiz-war-yi6h.3`) `WorkshopShell`: desktop columns, tablet sheet, phone mini card strip, dock and

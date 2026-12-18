@@ -188,7 +188,8 @@ if (only('item'))
     await newCard('Vampire Ring', { type: 'item' });
     await page.getByRole('button', { name: 'Add a stat' }).click();
     await page.getByLabel('Stat 1', { exact: true }).selectOption('lifesteal');
-    await page.getByLabel('Relic', { exact: true }).check();
+    await page.getByRole('button', { name: /^\+ \d+ more$/ }).click();
+    await page.getByRole('button', { name: 'Relic', exact: true }).click();
     if (!/heals you/i.test(await rules())) throw new Error(`text ${await rules()}`);
     await preview('Vampire Ring', 'Bestial Forces', 'fair');
   });
