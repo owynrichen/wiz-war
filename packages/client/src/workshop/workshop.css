@@ -262,6 +262,13 @@
   flex-wrap: wrap;
   gap: var(--ui-space-2) var(--ui-space-4);
 }
+/* the kit's check box sits in a 44 px row: the label lays out as a row, so box and name line up */
+.workshop-traits label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
 .workshop-power {
   align-self: stretch;
   margin: 0;
