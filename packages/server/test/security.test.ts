@@ -317,6 +317,8 @@ describe('replay endpoint and static paths', () => {
       const route = await get('/some/route');
       expect(route.status).toBe(200);
       expect(await route.text()).toContain('Wiz-War');
+      // routes may contain dots (/library/voice/tutorial.basic.counter.say)
+      expect((await get('/library/voice/tutorial.basic.counter.say')).status).toBe(200);
       expect((await get('/')).status).toBe(200);
       // the service worker precaches /index.html by that name
       expect((await get('/index.html')).status).toBe(200);
