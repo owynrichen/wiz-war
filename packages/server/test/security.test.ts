@@ -318,6 +318,8 @@ describe('replay endpoint and static paths', () => {
       expect(route.status).toBe(200);
       expect(await route.text()).toContain('Wiz-War');
       expect((await get('/')).status).toBe(200);
+      // the service worker precaches /index.html by that name
+      expect((await get('/index.html')).status).toBe(200);
     } finally {
       await srv.close();
     }
