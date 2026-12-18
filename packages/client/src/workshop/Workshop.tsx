@@ -1,16 +1,16 @@
 // The Card Workshop (specs/012-card-creator, phase 1): clone a card, change its name, text, art, copies and numbers,
 // see it drawn live, and try it against the AI in a local sandbox. Loaded lazily (App.tsx), never on the first screen.
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ALL_CARDS, cloneCard, LIMITS, newCustomId, powerWarning, packUsesExpansions, validateCustomCard, type CustomCard, type CustomIssue } from '@wizwar/engine';
-import { blankCard, plain } from './cardEdit';
+import { ALL_CARDS, cloneCard, LIMITS, newCustomId, validateCustomCard, type CustomCard } from '@wizwar/engine';
+import { blankCard } from './cardEdit';
 import { issueText } from './issueText';
 import { useDismiss } from './useDismiss';
 import { CardFace } from '../CardFace';
-import { cardName, formatList, registerMessages, t } from '../i18n';
+import { cardName, registerMessages, t } from '../i18n';
 import { Button, Dialog, IconButton, Loading, Panel } from '../ui';
 import { usePhone } from '../usePhone';
 import { deleteDraft, listDrafts, saveDraft, type Draft } from './drafts';
-import { generatedText, showCard } from './customCards';
+import { showCard } from './customCards';
 import enWorkshop from '../../../../data/locales/en.workshop.json';
 import './workshop.css';
 
@@ -22,7 +22,7 @@ const ShareDialog = lazy(() => import('../packs/ShareDialog'));
 const ImportDialog = lazy(() => import('../packs/ImportDialog'));
 // the block editor is only needed for cards built from blocks
 // the look in play and the art picker (specs/016-workshop-improvements WS-3)
-const FxPreview = lazy(() => import('./FxPicker').then((x) => ({ default: x.FxPreview })));
+const Preview = lazy(() => import('./Preview'));
 const Editor = lazy(() => import('./Editor'));
 
 /** Base cards to clone: one per name (cards shared by several schools are one behaviour), in school order. */
@@ -146,7 +146,12 @@ export default function Workshop({ onClose }: { onClose: () => void }) {
         <Editor card={card} issues={issues} onChange={update} />
       </Suspense>
     );
-  const preview = card && !browsing ? <Preview card={card} issues={issues} version={version(card.id)} /> : null;
+  const preview =
+    card && !browsing ? (
+      <Suspense fallback={<Loading variant="inline" />}>
+        <Preview card={card} issues={issues} version={version(card.id)} />
+      </Suspense>
+    ) : null;
   const editing = !!card && !browsing;
   const status = issues.length ? t('workshop.status.problems', { n: issues.length }) : t('workshop.status.ready');
 
@@ -310,49 +315,6 @@ function CloneBrowser({ onPick, onBlank }: { onPick: (defId: string) => void; on
           </li>
         ))}
       </ul>
-    </Panel>
-  );
-}
-
-function Preview({ card, issues, version }: { card: CustomCard; issues: CustomIssue[]; version: number }) {
-  const phone = usePhone();
-  const text = card.text.trim() ? card.text : plain(generatedText(card));
-  const power = card.behavior.kind === 'blocks' ? powerWarning(card.behavior) : null;
-  // the steps' expansions, and the Relic trait, creature attacks and random or flash energy
-  const needs = packUsesExpansions({ cards: [card] });
-  return (
-    <Panel as="section" className="workshop-preview" aria-labelledby="workshop-preview-title">
-      <h2 id="workshop-preview-title">{t('workshop.preview')}</h2>
-      <CardFace defId={card.id} width={phone ? 260 : 300} version={version} />
-      <p className="workshop-preview-text" dir="auto">
-        {text}
-      </p>
-      {power && (
-        <p className="workshop-power" role="note">
-          {t(`workshop.power.${power.level}`, { score: power.score })}
-        </p>
-      )}
-      {needs.length > 0 && (
-        <p className="workshop-power" role="note">
-          {t('workshop.needsExpansion', { list: formatList(needs.map((e) => t(`expansion.${e}`))) })}
-        </p>
-      )}
-      <div role="status" aria-live="polite" className="workshop-issues">
-        {issues.length ? (
-          <ul>
-            {issues.map((i) => (
-              <li key={`${i.field}:${i.key}`}>{issueText(i)}</li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">{t('workshop.valid')}</p>
-        )}
-      </div>
-      {card.type !== 'energy' && (
-        <Suspense fallback={<Loading variant="inline" />}>
-          <FxPreview card={card} version={version} />
-        </Suspense>
-      )}
     </Panel>
   );
 }
