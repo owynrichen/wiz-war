@@ -273,7 +273,7 @@ any unpinned action.
   any dependency bump). On a hit the step only checks the cached browser starts; the download and `--with-deps` apt
   install run only on a miss or when the runner image lacks a library, three tries of 5 minutes each. The
   `webkit-phone*` shards cache WebKit plus the Chromium shell under their own key (`playwright-webkit-...`).
-- **Build**: built once per run and shared as an artifact; the Vite 8 (Rolldown) build takes under 10 s, so no build cache. `vite-plugin-pwa` builds `sw.ts` with the Vite 7 that vitest brings (both resolve, only the app build uses 8). Dependabot groups `vite` and `@vitejs/*` into one PR.
+- **Build**: built once per run and shared as an artifact; the Vite build takes under 10 s, so no build cache.
 - **Docker**: layers in the GHA cache (`type=gha,mode=max`).
 - **Checkouts**: only `plan` and `build` fetch history (`fetch-depth: 0`, `filter: blob:none`: commits and trees for
   the diff and the version's commit count, not the gigabytes of art blobs). Tests, coverage, docker and e2e use a
