@@ -14,6 +14,19 @@ const shots = process.env.SHOTS;
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: w, height: h }, ...(phone ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) });
 const page = await context.newPage();
+// the editor's sections start with some closed (specs/020-workshop-redesign): these runs open every one as it appears,
+// and one check below presses a section's heading
+await page.addInitScript(() => {
+  const open = () => document.querySelectorAll('details.wr-sec:not([data-keep])').forEach((d) => (d.open = true));
+  new MutationObserver(open).observe(document, { childList: true, subtree: true });
+});
+/** A choice in a segmented control by its group's label and the choice's value. */
+const choose = (group, value) => page.locator(`[role=radiogroup][aria-label="${group}"] [data-value="${value}"]`).click();
+/** Adds a step of a kind from the "Add a step" list. */
+const addStep = async (kind) => {
+  await page.getByRole('button', { name: 'Add a step' }).click();
+  await page.locator(`.wr-menu-pop [data-value="${kind}"]`).click();
+};
 const errors = [];
 page.on('pageerror', (e) => /Transition was (skipped|aborted)/.test(e.message) || errors.push(e.message));
 const check = async (what, fn) => {
@@ -86,9 +99,9 @@ const newCard = async (name, { type = 'neutral', targets, range }) => {
   await addCard('New card');
   await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.value === 'New spell'), null, { timeout: 5000 });
   await page.getByLabel('Name', { exact: true }).fill(name);
-  await page.getByLabel('Type', { exact: true }).selectOption(type);
+  await choose('Type', type);
   if (targets) await page.getByLabel('What it targets').selectOption(targets);
-  if (range) await page.getByLabel('Range', { exact: true }).selectOption(range);
+  if (range) await choose('Range', range);
 };
 /** The preview: ready, the power estimate beside it, and the expansion it needs. */
 const preview = async (name, expansion, power) => {
@@ -167,8 +180,7 @@ if (only('glamour'))
   await check('powers (Classic Grimoire): Fading Glamour', async () => {
     await newCard('Fading Glamour', { targets: 'self' });
     await page.getByLabel('Step 1', { exact: true }).selectOption('ugly');
-    await page.getByRole('button', { name: 'Add a step' }).click();
-    await page.getByLabel('Step 2', { exact: true }).selectOption('toughen');
+    await addStep('toughen');
     if (!/flee|sight/i.test(await rules()) || !/less damage/i.test(await rules())) throw new Error(`text ${await rules()}`);
     await preview('Fading Glamour', 'Classic Grimoire', 'fair');
     const said = await tryAndCast('Fading Glamour', { target: true });
@@ -210,8 +222,7 @@ if (only('mist'))
   await check('mist, Skull Servant, same-sector range and a marker (Malefic Curses): Grave Mist', async () => {
     await newCard('Grave Mist', { targets: 'square', range: 'sector' });
     await page.getByLabel('Step 1', { exact: true }).selectOption('createMist');
-    await page.getByRole('button', { name: 'Add a step' }).click();
-    await page.getByLabel('Step 2', { exact: true }).selectOption('createObject');
+    await addStep('createObject');
     await page.getByLabel('Object', { exact: true }).selectOption('skull-servant');
     await page.getByLabel('Marker on what it leaves').selectOption({ label: 'Trap rune' });
     if (!/Prismatic Mist/i.test(await rules()) || !/Skull Servant/i.test(await rules())) throw new Error(`text ${await rules()}`);
@@ -247,9 +258,9 @@ if (only('energy'))
       .click();
     await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 5000 });
     await page.getByLabel('Name', { exact: true }).fill('Wild Surge');
-    await page.getByLabel('Kind of energy').selectOption('random');
+    await choose('Kind of energy', 'random');
     await preview('Wild Surge', 'Malefic Curses', 'fair');
-    await page.getByLabel('Kind of energy').selectOption('flash');
+    await choose('Kind of energy', 'flash');
     await preview('Wild Surge', 'Bestial Forces', 'fair');
     await page.getByRole('button', { name: 'Try it' }).click({ timeout: 10000 });
     await page.locator('img[alt="Wild Surge"]').first().waitFor({ state: 'attached', timeout: 30000 });

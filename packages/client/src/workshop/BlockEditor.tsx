@@ -2,7 +2,7 @@
 // teleport, push, walls and doors, objects, cancel, statuses, if/else) with small formulas; format v2 (phase 4.9): item
 // modifiers and uses, area targets, statuses with turns, damage over time, global effects. Every control is a native,
 // labelled input; steps move with buttons (no dragging needed).
-import { useId, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import {
   AREA_SHAPES,
   BLOCK_LIMITS,
@@ -32,6 +32,8 @@ import {
 } from '@wizwar/engine';
 import { label, t, traitName } from '../i18n';
 import { Button, IconButton } from '../ui';
+import { Choice } from './workshopControls';
+import { useDismiss } from './useDismiss';
 
 const RANGES = ['caster', 'adjacent', 'los', 'sector', 'anywhere'] as const;
 
@@ -48,6 +50,18 @@ function Select<T extends string>({ label: text, value, options, onChange, name 
         ))}
       </select>
     </span>
+  );
+}
+
+/** A short choice as a segmented control, with its label above (the same field shape as Select). */
+function Pick<T extends string>({ label: text, value, options, onChange, name }: { label: string; value: T; options: readonly T[]; onChange: (v: T) => void; name: (v: T) => string }) {
+  return (
+    <div className="block-field">
+      <span className="wr-lbl" aria-hidden="true">
+        {text}
+      </span>
+      <Choice label={text} value={value} options={options} name={name} onChange={onChange} small />
+    </div>
   );
 }
 
@@ -75,7 +89,7 @@ function ExprEditor({ label: text, value, max, onChange }: { label: string; valu
   return (
     <fieldset className="block-expr">
       <legend>{text}</legend>
-      <Select
+      <Pick
         label={t('workshop.block.expr.mode')}
         value={mode}
         options={['fixed', 'energy', 'count', 'roll'] as const}
@@ -340,6 +354,38 @@ function StepFields({ step, onChange }: { step: Step; onChange: (s: Step) => voi
   }
 }
 
+/** "Add a step": one button that opens the list of steps this target allows; focus moves to the new step. */
+function StepPicker({ kinds, disabled, onPick }: { kinds: Step['do'][]; disabled: boolean; onPick: (k: Step['do']) => void }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLSpanElement>(null);
+  useDismiss(open, () => setOpen(false), root);
+  return (
+    <span className="wr-menu" ref={root}>
+      <Button size="sm" onClick={() => setOpen(!open)} disabled={disabled} aria-expanded={open}>
+        {t('workshop.block.add')}
+      </Button>
+      {open && (
+        <div className="wr-menu-pop tall" role="group" aria-label={t('workshop.block.pick')}>
+          {kinds.map((k) => (
+            <button
+              key={k}
+              type="button"
+              data-value={k}
+              onClick={() => {
+                setOpen(false);
+                onPick(k);
+                requestAnimationFrame(() => root.current?.closest('fieldset')?.querySelector<HTMLElement>('li:last-of-type select')?.focus());
+              }}
+            >
+              {t(`workshop.block.do.${k}`)}
+            </button>
+          ))}
+        </div>
+      )}
+    </span>
+  );
+}
+
 function StepsEditor({ steps, target, counter, depth, onChange, label: text }: { steps: Step[]; target: TargetSpec; counter: boolean; depth: number; onChange: (s: Step[]) => void; label: string }) {
   // v2 steps (damage over time) come to the editor with 4.9
   const kinds = STEP_KINDS.filter((k) => stepFits(k, target.kind) && (k !== 'cancelFrame' || counter) && ((k !== 'if' && k !== 'rollTable') || depth < BLOCK_LIMITS.ifDepth));
@@ -412,13 +458,11 @@ function StepsEditor({ steps, target, counter, depth, onChange, label: text }: {
           </li>
         ))}
       </ol>
-      <Button
-        size="sm"
-        onClick={() => onChange([...steps, newStep(kinds.find((k) => k !== 'if') ?? 'heal')])}
+      <StepPicker
+        kinds={kinds}
         disabled={steps.length >= BLOCK_LIMITS.steps || target.kind === 'board' || target.kind === 'sector' || target.kind === 'seam'}
-      >
-        {t('workshop.block.add')}
-      </Button>
+        onPick={(k) => onChange([...steps, newStep(k)])}
+      />
     </fieldset>
   );
 }
@@ -443,7 +487,7 @@ function TargetEditor({ value, counter, board, onChange }: { value: TargetSpec; 
       <legend>{t('workshop.block.target')}</legend>
       <div className="block-row">
         <Select label={t('workshop.block.target.kind')} value={value.kind} options={kinds} name={(k) => t(`workshop.block.target.${k}`)} onChange={(k) => onChange(newTarget(k))} />
-        {'range' in value && <Select label={t('workshop.field.range')} value={value.range} options={RANGES} name={(r) => label('range', r)} onChange={(range) => onChange({ ...value, range })} />}
+        {'range' in value && <Pick label={t('workshop.field.range')} value={value.range} options={RANGES} name={(r) => label('range', r)} onChange={(range) => onChange({ ...value, range })} />}
         {value.kind === 'wizard' && (
           <Select
             label={t('workshop.block.who')}
@@ -516,11 +560,25 @@ function refit(steps: Step[], target: TargetSpec, counter: boolean): Step[] {
       ];
 }
 
-export default function AbilityEditor({ ability, counter, board = !counter, onChange }: { ability: Ability; counter: boolean; board?: boolean; onChange: (a: Ability) => void }) {
+export default function AbilityEditor({
+  ability,
+  counter,
+  board = !counter,
+  part = 'both',
+  onChange,
+}: {
+  ability: Ability;
+  counter: boolean;
+  board?: boolean;
+  part?: 'target' | 'steps' | 'both';
+  onChange: (a: Ability) => void;
+}) {
   return (
     <>
-      <TargetEditor value={ability.target} counter={counter} board={board} onChange={(target) => onChange({ target, steps: refit(ability.steps, target, counter) })} />
-      <StepsEditor label={t('workshop.block.steps')} steps={ability.steps} target={ability.target} counter={counter} depth={0} onChange={(steps) => onChange({ ...ability, steps })} />
+      {part !== 'steps' && <TargetEditor value={ability.target} counter={counter} board={board} onChange={(target) => onChange({ target, steps: refit(ability.steps, target, counter) })} />}
+      {part !== 'target' && (
+        <StepsEditor label={t('workshop.block.steps')} steps={ability.steps} target={ability.target} counter={counter} depth={0} onChange={(steps) => onChange({ ...ability, steps })} />
+      )}
     </>
   );
 }

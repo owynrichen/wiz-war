@@ -557,3 +557,103 @@
 .workshop-draft {
   min-block-size: 56px;
 }
+
+/* editor sections (specs/020-workshop-redesign WR-3): numbered, collapsible, a one-line summary while closed */
+.vh {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wr-sec {
+  border-block-start: 2px solid color-mix(in srgb, var(--ui-gold-dark) 50%, transparent);
+  padding-block: var(--ui-space-1);
+}
+.wr-sec > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-block-size: 52px;
+  cursor: pointer;
+  list-style: none;
+}
+.wr-sec > summary::-webkit-details-marker {
+  display: none;
+}
+.wr-sec > summary::after {
+  content: '';
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  background: var(--ui-emerald);
+  mask: var(--ui-ctl-mask-chevron) center / contain no-repeat;
+}
+.wr-sec[open] > summary::after {
+  rotate: 180deg;
+}
+.wr-sec > summary:focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.wr-sec > summary h3 {
+  flex: 1;
+  margin: 0;
+  font-family: var(--ui-font-heading);
+  font-size: var(--ui-text-md, 1.1rem);
+  color: var(--ui-ink-heading);
+}
+.wr-sum {
+  max-inline-size: 50%;
+  overflow: hidden;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+.wr-num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--ui-ctl-gem);
+  color: var(--ui-on-gem);
+  font-size: 0.85rem;
+  font-weight: var(--ui-weight-strong);
+}
+.wr-num.bad {
+  background: var(--ui-danger);
+}
+.wr-sec-body {
+  padding-block: var(--ui-space-2) var(--ui-space-3);
+}
+.wr-lbl {
+  font-weight: var(--ui-weight-strong);
+}
+.block-field .wr-lbl {
+  display: block;
+}
+.wr-menu-pop.tall {
+  max-block-size: min(50dvh, 22rem);
+  overflow: auto;
+  inset-inline: 0 auto;
+}
+.workshop-editor .workshop-field .wr-switch {
+  margin-block-end: var(--ui-space-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wr-sec > summary::after {
+    transition: rotate var(--ui-dur-fast) var(--ui-ease-out);
+  }
+}
+.workshop .wr-switch input[type='checkbox'] {
+  inline-size: 44px;
+  min-block-size: 0;
+}
+.block-field:has(.wr-choice) {
+  flex: 1 1 100%;
+}
