@@ -17,7 +17,7 @@ const page = await context.newPage();
 // the editor's sections start with some closed (specs/020-workshop-redesign): these runs open every one as it appears,
 // and one check below presses a section's heading
 await page.addInitScript(() => {
-  const open = () => document.querySelectorAll('details.wr-sec:not([data-keep])').forEach((d) => (d.open = true));
+  const open = () => document.querySelectorAll('details.wr-sec:not([data-keep]), details.wr-adv').forEach((d) => (d.open = true));
   new MutationObserver(open).observe(document, { childList: true, subtree: true });
 });
 /** A choice in a segmented control by its group's label and the choice's value. */

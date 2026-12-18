@@ -15,7 +15,7 @@ const page = await context.newPage();
 // the editor's sections start with some closed (specs/020-workshop-redesign): these runs open every one as it appears,
 // and one check below presses a section's heading
 await page.addInitScript(() => {
-  const open = () => document.querySelectorAll('details.wr-sec:not([data-keep])').forEach((d) => (d.open = true));
+  const open = () => document.querySelectorAll('details.wr-sec:not([data-keep]), details.wr-adv').forEach((d) => (d.open = true));
   new MutationObserver(open).observe(document, { childList: true, subtree: true });
 });
 /** A choice in a segmented control by its group's label and the choice's value. */
@@ -120,18 +120,20 @@ await check('validation', async () => {
 await check('look in play: effect, paintings, colour, sounds, preview', async () => {
   await tab('Edit');
   const fx = page.getByRole('group', { name: 'In play' });
-  await fx.getByRole('radio', { name: 'Beam', exact: true }).check({ timeout: 15000 });
-  await fx.getByRole('button', { name: 'Use Mental Force' }).click();
-  const art = page.getByLabel('Painting', { exact: true });
-  if ((await art.inputValue()) !== 'Mental Force') throw new Error(`painting ${await art.inputValue()}`);
-  if (!(await art.locator('optgroup[label="Suggested for Beam"] option').count())) throw new Error('no suggested paintings');
-  await fx.getByRole('radio', { name: 'Another colour' }).check();
+  await fx.getByRole('radio', { name: 'Beam', exact: true }).click({ timeout: 15000 });
+  // the Painting section lists the effect's paintings first, as thumbnails
+  const art = page.getByRole('radiogroup', { name: 'Painting', exact: true });
+  await page.getByRole('radio', { name: 'Suggested for Beam' }).waitFor({ timeout: 5000 });
+  await page.getByRole('radio', { name: 'Suggested for Beam' }).click();
+  await art.getByRole('radio', { name: 'Mental Force' }).click();
+  if ((await art.getByRole('radio', { checked: true }).getAttribute('aria-label')) !== 'Mental Force') throw new Error('the painting was not chosen');
+  await fx.getByRole('radio', { name: 'Another colour' }).click();
   await fx.getByLabel('Pick a colour').fill('#202020');
   await fx.getByText('hard to see on the board').waitFor({ timeout: 5000 });
-  await fx.getByRole('radio', { name: 'Rose', exact: true }).check();
+  await fx.getByRole('radio', { name: 'Rose', exact: true }).click();
   if (await fx.getByText('hard to see').count()) throw new Error('warning stays on a palette colour');
-  await fx.getByLabel('Impact sound').selectOption({ label: 'Silent' });
-  await fx.getByLabel('Cast sound').selectOption({ label: 'Portal' });
+  await fx.getByLabel('Impact sound', { exact: true }).selectOption({ label: 'Silent' });
+  await fx.getByLabel('Cast sound', { exact: true }).selectOption({ label: 'Portal' });
   await shot('fx-picker');
   // the preview plays it on a small board, beside the card
   await tab('Preview');

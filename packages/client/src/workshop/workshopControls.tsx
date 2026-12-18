@@ -25,12 +25,14 @@ export interface ChoiceProps<T extends string> {
   name: (v: T) => ReactNode;
   onChange: (v: T) => void;
   /** pills in one joined track (a few short options), or separate chips (many, or long) */
-  variant?: 'segmented' | 'chips';
+  variant?: 'segmented' | 'chips' | 'grid' | 'swatches';
+  /** a spoken name and tooltip for a choice whose content is a picture */
+  describe?: (v: T) => string;
   disabled?: (v: T) => boolean;
   small?: boolean;
 }
 
-export function Choice<T extends string>({ label, value, options, name, onChange, variant = 'segmented', disabled, small }: ChoiceProps<T>) {
+export function Choice<T extends string>({ label, value, options, name, onChange, variant = 'segmented', describe, disabled, small }: ChoiceProps<T>) {
   const ref = useRef<HTMLDivElement>(null);
   const items = options.map((o) => ({ disabled: disabled?.(o) }));
   const at = Math.max(0, options.indexOf(value));
@@ -50,6 +52,8 @@ export function Choice<T extends string>({ label, value, options, name, onChange
           type="button"
           role="radio"
           data-value={o}
+          aria-label={describe?.(o)}
+          title={describe?.(o)}
           className={variant === 'chips' ? 'chip wr-chip' : undefined}
           aria-checked={o === value}
           tabIndex={o === value ? 0 : -1}

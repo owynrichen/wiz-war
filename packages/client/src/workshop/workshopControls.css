@@ -86,3 +86,109 @@
     color: HighlightText;
   }
 }
+.wr-choice.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--ui-space-2);
+}
+.wr-choice.grid > button {
+  position: relative;
+  padding: 0;
+  aspect-ratio: 1.88;
+  overflow: hidden;
+  border: 3px solid transparent;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-parchment-2);
+  color: var(--ui-ink);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.wr-choice.grid > button img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.wr-choice.grid > button[aria-checked='true'] {
+  border-color: var(--ui-emerald);
+  box-shadow: 0 0 0 3px var(--ui-gold-light);
+}
+.wr-choice.grid > button[aria-checked='true']::after {
+  content: '✓';
+  display: grid;
+  place-items: center;
+  color: var(--ui-on-gem);
+  font-size: 13px;
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: var(--ui-emerald);
+  mask: none;
+  box-shadow: 0 0 0 2px var(--ui-parchment);
+}
+.wr-choice.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1);
+}
+.wr-choice.swatches > button {
+  display: grid;
+  place-items: center;
+  inline-size: var(--ui-touch);
+  block-size: var(--ui-touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.wr-swatch {
+  inline-size: 30px;
+  block-size: 30px;
+  border: 3px solid var(--ui-parchment);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--ui-gold-dark);
+}
+.wr-choice.swatches > button[aria-checked='true'] .wr-swatch {
+  box-shadow:
+    0 0 0 3px var(--ui-emerald),
+    0 0 0 6px var(--ui-gold-light);
+}
+.wr-adv > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--ui-touch);
+  color: var(--ui-emerald-dark);
+  font-weight: var(--ui-weight-strong);
+  cursor: pointer;
+}
+.wr-adv > summary:focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.wr-art {
+  display: grid;
+  gap: var(--ui-space-2);
+  margin-block-end: var(--ui-space-3);
+}
+.wr-adv > summary::after {
+  content: '';
+  inline-size: 18px;
+  block-size: 18px;
+  margin-inline-start: var(--ui-space-2);
+  background: var(--ui-emerald);
+  mask: var(--ui-ctl-mask-chevron) center / contain no-repeat;
+}
+.wr-adv[open] > summary::after {
+  rotate: 180deg;
+}
+.wr-adv > summary {
+  list-style: none;
+}
+.wr-adv > summary::-webkit-details-marker {
+  display: none;
+}

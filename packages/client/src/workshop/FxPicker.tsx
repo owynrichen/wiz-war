@@ -22,10 +22,12 @@ import { Component, lazy, type ReactNode, Suspense, useId, useMemo, useState } f
 import { play } from '../audio';
 import { Board } from '../Board';
 import { cardName, registerMessages, t } from '../i18n';
+import { paintingUrl } from '../cardRender';
 import { CROP, sampleView } from '../libraryFx2d';
 import { SCHOOL_FX } from '../spellFxData';
 import { webglAvailable } from '../viewMode';
-import { Button } from '../ui';
+import { Button, IconButton } from '../ui';
+import { Choice } from './workshopControls';
 import { artName, colorWarnings, ILLUSTRATIONS_BY_EFFECT } from './fxChoices';
 
 export { artName };
@@ -42,7 +44,7 @@ function tidy(fx: CardFx): CardFx | undefined {
   return Object.keys(out).length ? out : undefined;
 }
 
-export default function FxPicker({ card, onChange, onSuggestArt }: { card: CustomCard; onChange: (fx: CardFx | undefined) => void; onSuggestArt: (key: string) => void }) {
+export default function FxPicker({ card, onChange }: { card: CustomCard; onChange: (fx: CardFx | undefined) => void }) {
   const id = useId();
   const fx = card.fx ?? {};
   const set = (patch: Partial<CardFx>) => onChange(tidy({ ...fx, ...patch }));
@@ -52,60 +54,53 @@ export default function FxPicker({ card, onChange, onSuggestArt }: { card: Custo
   const [custom, setCustom] = useState(color && 'custom' in color ? color.custom : FX_PALETTE.sky);
   const warnings = choice === 'custom' ? colorWarnings(custom) : [];
   const setColor = (c: FxColor | undefined) => set({ color: c });
-  const art = fx.effect && fx.effect !== 'none' ? ILLUSTRATIONS_BY_EFFECT[fx.effect] : [];
+  const colorName = choice === 'school' ? t('fx.color.school', { school: t(`school.${card.look.school}`) }) : choice === 'custom' ? t('fx.color.custom') : t(`fx.palette.${choice.slice(5)}`);
+  const swatch = (c: ColorChoice) => (
+    <span
+      className="wr-swatch"
+      style={{
+        background:
+          c === 'school' ? SCHOOL_FX[card.look.school] : c === 'custom' ? 'conic-gradient(red, yellow, lime, cyan, blue, magenta, red)' : FX_PALETTE[c.slice(5) as (typeof PALETTE_IDS)[number]],
+      }}
+    />
+  );
+  const effects = ['default', ...FX_KINDS] as const;
+  const colors: ColorChoice[] = ['school', ...PALETTE_IDS.map((p): ColorChoice => `tint:${p}`), 'custom'];
   return (
-    <fieldset className="workshop-fx">
-      <legend>{t('fx.title')}</legend>
+    <div role="group" aria-label={t('fx.title')} className="workshop-fx">
       <p className="muted small">{t('fx.help')}</p>
 
-      <fieldset className="workshop-fx-group">
-        <legend>{t('fx.effect')}</legend>
-        <div className="workshop-fx-options" role="radiogroup" aria-label={t('fx.effect')}>
-          <label>
-            <input type="radio" name={`${id}-effect`} checked={!fx.effect} onChange={() => set({ effect: undefined })} />{' '}
-            {t(card.clonedFrom ? 'fx.effect.base' : 'fx.effect.default', { card: card.clonedFrom ? cardName(card.clonedFrom) : '' })}
-          </label>
-          {FX_KINDS.map((k) => {
-            const off = TARGETED.includes(k) && !leaves.targeted;
-            return (
-              <label key={k} className={off ? 'muted' : undefined}>
-                <input type="radio" name={`${id}-effect`} checked={fx.effect === k} disabled={off} onChange={() => set({ effect: k })} /> {t(`fx.effect.${k}`)}
-              </label>
-            );
-          })}
-        </div>
-        {art.length > 0 && (
-          <div className="workshop-fx-suggest">
-            <span className="small">{t('fx.art.suggested')}</span>
-            {art.map((key) => (
-              <Button key={key} size="sm" pressed={card.look.illustration === key} onClick={() => onSuggestArt(key)}>
-                {t('fx.art.use', { name: artName(key) })}
-              </Button>
-            ))}
-          </div>
-        )}
-      </fieldset>
+      <div className="workshop-field">
+        <span className="wr-lbl" aria-hidden="true">
+          {t('fx.effect')}
+        </span>
+        <Choice
+          variant="chips"
+          label={t('fx.effect')}
+          value={fx.effect ?? 'default'}
+          options={effects}
+          disabled={(k) => k !== 'default' && TARGETED.includes(k) && !leaves.targeted}
+          name={(k) => (k === 'default' ? t(card.clonedFrom ? 'fx.effect.base' : 'fx.effect.default', { card: card.clonedFrom ? cardName(card.clonedFrom) : '' }) : t(`fx.effect.${k}`))}
+          onChange={(k) => set({ effect: k === 'default' ? undefined : k })}
+        />
+      </div>
 
-      <fieldset className="workshop-fx-group">
-        <legend>{t('fx.color')}</legend>
-        <div className="workshop-fx-swatches" role="radiogroup" aria-label={t('fx.color')}>
-          <label className="workshop-swatch">
-            <input type="radio" name={`${id}-color`} checked={choice === 'school'} onChange={() => setColor(undefined)} />
-            <span className="workshop-swatch-chip" style={{ background: SCHOOL_FX[card.look.school] }} aria-hidden="true" />
-            {t('fx.color.school', { school: t(`school.${card.look.school}`) })}
-          </label>
-          {PALETTE_IDS.map((p) => (
-            <label key={p} className="workshop-swatch">
-              <input type="radio" name={`${id}-color`} checked={choice === `tint:${p}`} onChange={() => setColor({ tint: p })} />
-              <span className="workshop-swatch-chip" style={{ background: FX_PALETTE[p] }} aria-hidden="true" />
-              {t(`fx.palette.${p}`)}
-            </label>
-          ))}
-          <label className="workshop-swatch">
-            <input type="radio" name={`${id}-color`} checked={choice === 'custom'} onChange={() => setColor({ custom })} />
-            {t('fx.color.custom')}
-          </label>
-        </div>
+      <div className="workshop-field">
+        <span className="wr-lbl" aria-hidden="true">
+          {t('fx.color')}
+        </span>
+        <Choice
+          variant="swatches"
+          label={t('fx.color')}
+          value={choice}
+          options={colors}
+          describe={(c) => (c === 'school' ? t('fx.color.school', { school: t(`school.${card.look.school}`) }) : c === 'custom' ? t('fx.color.custom') : t(`fx.palette.${c.slice(5)}`))}
+          name={swatch}
+          onChange={(c) => setColor(c === 'school' ? undefined : c === 'custom' ? { custom } : { tint: c.slice(5) as (typeof PALETTE_IDS)[number] })}
+        />
+        <small className="muted" aria-live="polite">
+          {colorName}
+        </small>
         {choice === 'custom' && (
           <div className="workshop-fx-custom">
             <label htmlFor={`${id}-custom`}>{t('fx.color.pick')}</label>
@@ -127,54 +122,62 @@ export default function FxPicker({ card, onChange, onSuggestArt }: { card: Custo
             {warnings.map((w) => t(`fx.warn.${w}`)).join(' ')}
           </p>
         )}
-      </fieldset>
+      </div>
 
-      {(leaves.object || leaves.hex || leaves.global) && (
-        <fieldset className="workshop-fx-group">
-          <legend>{t('fx.board')}</legend>
-          <div className="workshop-field">
-            <label htmlFor={`${id}-marker`}>{t(leaves.global && !leaves.object && !leaves.hex ? 'fx.marker.global' : 'fx.marker')}</label>
-            <select id={`${id}-marker`} value={fx.marker ?? ''} onChange={(e) => set({ marker: (e.target.value || undefined) as CardFx['marker'] })}>
-              <option value="">{t('fx.marker.default')}</option>
-              {FX_MARKERS.filter((m) => m !== 'default').map((m) => (
-                <option key={m} value={m}>
-                  {t(`fx.marker.${m}`)}
-                </option>
-              ))}
-            </select>
-          </div>
-          {leaves.global && (
-            <div className="workshop-field">
-              <label htmlFor={`${id}-wash`}>{t('fx.wash')}</label>
-              <select
-                id={`${id}-wash`}
-                value={fx.wash && 'tint' in fx.wash ? fx.wash.tint : ''}
-                onChange={(e) => set({ wash: e.target.value ? { tint: e.target.value as (typeof PALETTE_IDS)[number] } : undefined })}
-              >
-                <option value="">{t('fx.wash.default')}</option>
-                {PALETTE_IDS.map((p) => (
-                  <option key={p} value={p}>
-                    {t(`fx.palette.${p}`)}
-                  </option>
-                ))}
-              </select>
+      {
+        <details className="wr-adv">
+          <summary>{leaves.object || leaves.hex || leaves.global ? t('fx.advanced') : t('fx.sounds')}</summary>
+          {(leaves.object || leaves.hex || leaves.global) && (
+            <div className="workshop-fx-group">
+              <div className="workshop-field">
+                <label htmlFor={`${id}-marker`}>{t(leaves.global && !leaves.object && !leaves.hex ? 'fx.marker.global' : 'fx.marker')}</label>
+                <select id={`${id}-marker`} value={fx.marker ?? ''} onChange={(e) => set({ marker: (e.target.value || undefined) as CardFx['marker'] })}>
+                  <option value="">{t('fx.marker.default')}</option>
+                  {FX_MARKERS.filter((m) => m !== 'default').map((m) => (
+                    <option key={m} value={m}>
+                      {t(`fx.marker.${m}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {leaves.global && (
+                <div className="workshop-field">
+                  <label htmlFor={`${id}-wash`}>{t('fx.wash')}</label>
+                  <select
+                    id={`${id}-wash`}
+                    value={fx.wash && 'tint' in fx.wash ? fx.wash.tint : ''}
+                    onChange={(e) => set({ wash: e.target.value ? { tint: e.target.value as (typeof PALETTE_IDS)[number] } : undefined })}
+                  >
+                    <option value="">{t('fx.wash.default')}</option>
+                    {PALETTE_IDS.map((p) => (
+                      <option key={p} value={p}>
+                        {t(`fx.palette.${p}`)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
           )}
-        </fieldset>
-      )}
-
-      <fieldset className="workshop-fx-group">
-        <legend>{t('fx.sounds')}</legend>
-        <SoundChoice label={t('fx.sound.cast')} value={fx.castSound} options={CAST_SOUNDS} defaultLabel={t('fx.sound.castDefault')} onChange={(v) => set({ castSound: v as CardFx['castSound'] })} />
-        <SoundChoice
-          label={t('fx.sound.impact')}
-          value={fx.impactSound}
-          options={IMPACT_SOUNDS}
-          defaultLabel={t('fx.sound.impactDefault')}
-          onChange={(v) => set({ impactSound: v as CardFx['impactSound'] })}
-        />
-      </fieldset>
-    </fieldset>
+          <div className="workshop-fx-group">
+            <SoundChoice
+              label={t('fx.sound.cast')}
+              value={fx.castSound}
+              options={CAST_SOUNDS}
+              defaultLabel={t('fx.sound.castDefault')}
+              onChange={(v) => set({ castSound: v as CardFx['castSound'] })}
+            />
+            <SoundChoice
+              label={t('fx.sound.impact')}
+              value={fx.impactSound}
+              options={IMPACT_SOUNDS}
+              defaultLabel={t('fx.sound.impactDefault')}
+              onChange={(v) => set({ impactSound: v as CardFx['impactSound'] })}
+            />
+          </div>
+        </details>
+      }
+    </div>
   );
 }
 
@@ -203,9 +206,7 @@ function SoundChoice({
           </option>
         ))}
       </select>
-      <Button size="sm" disabled={!value || value === 'none'} onClick={() => value && void play(value)}>
-        {t('fx.sound.play', { sound: label })}
-      </Button>
+      <IconButton icon="▶" label={t('fx.sound.play', { sound: label })} disabled={!value || value === 'none'} onClick={() => value && void play(value)} />
     </div>
   );
 }
@@ -266,31 +267,52 @@ export function FxPreview({ card }: { card: CustomCard; version?: number }) {
   );
 }
 
-/** Every painting a card may use: the chosen effect's first ("Suggested"), then grouped by effect, then the rest. */
-export function ArtPicker({ id, card, onChange }: { id: string; card: CustomCard; onChange: (key: string) => void }) {
+/** Every painting a card may use, as thumbnails: filtered by the chosen effect's ("Suggested"), then each effect's, then the rest. */
+export function ArtPicker({ card, onChange }: { card: CustomCard; onChange: (key: string) => void }) {
   const groups = useMemo(() => {
     // the base cards' paintings and the generic ones painted for the effects
     const all = [...new Set([...ALL_CARDS.map((c) => c.illustration), ...Object.values(ILLUSTRATIONS_BY_EFFECT).flat()])];
     const used = new Set<string>();
     const take = (keys: string[]) => keys.filter((k) => all.includes(k) && !used.has(k) && used.add(k));
     const chosen = card.fx?.effect && card.fx.effect !== 'none' ? card.fx.effect : null;
-    const out: { label: string; keys: string[] }[] = [];
-    if (chosen) out.push({ label: t('fx.art.suggestedFor', { effect: t(`fx.effect.${chosen}`) }), keys: take(ILLUSTRATIONS_BY_EFFECT[chosen]) });
-    for (const [k, keys] of Object.entries(ILLUSTRATIONS_BY_EFFECT)) if (k !== chosen) out.push({ label: t(`fx.effect.${k}`), keys: take(keys) });
-    out.push({ label: t('fx.art.other'), keys: take(all) });
+    const out: { id: string; label: string; keys: string[] }[] = [];
+    if (chosen) out.push({ id: 'suggested', label: t('fx.art.suggestedFor', { effect: t(`fx.effect.${chosen}`) }), keys: take(ILLUSTRATIONS_BY_EFFECT[chosen]) });
+    for (const [k, keys] of Object.entries(ILLUSTRATIONS_BY_EFFECT)) if (k !== chosen) out.push({ id: k, label: t(`fx.effect.${k}`), keys: take(keys) });
+    out.push({ id: 'other', label: t('fx.art.other'), keys: take(all) });
     return out.filter((g) => g.keys.length);
   }, [card.fx?.effect]);
+  const current = card.look.illustration;
+  const [picked, setPicked] = useState<string | null>(null);
+  const filter = picked && (picked === 'all' || groups.some((g) => g.id === picked)) ? picked : (groups.find((g) => g.keys.includes(current)) ?? groups[0]).id;
+  const shown = filter === 'all' ? groups.flatMap((g) => g.keys) : (groups.find((g) => g.id === filter)?.keys ?? []);
+  // a chosen painting always shows, even when its group is not the one being browsed
+  const keys = shown.includes(current) ? shown : [current, ...shown];
+  const ids = [...groups.map((g) => g.id), 'all'];
   return (
-    <select id={id} value={card.look.illustration} onChange={(e) => onChange(e.target.value)}>
-      {groups.map((g) => (
-        <optgroup key={g.label} label={g.label}>
-          {g.keys.map((k) => (
-            <option key={k} value={k}>
-              {artName(k)}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
+    <div className="wr-art">
+      <Choice
+        variant="chips"
+        label={t('fx.art.filter')}
+        value={filter}
+        options={ids}
+        name={(id) => (id === 'all' ? t('fx.art.all') : (groups.find((g) => g.id === id)?.label ?? id))}
+        onChange={setPicked}
+      />
+      <Choice
+        variant="grid"
+        label={t('workshop.field.illustration')}
+        value={current}
+        options={keys}
+        describe={artName}
+        name={(k) => {
+          const url = paintingUrl(k);
+          return url ? <img src={url} alt="" loading="lazy" decoding="async" /> : artName(k);
+        }}
+        onChange={onChange}
+      />
+      <small className="muted" aria-live="polite">
+        {artName(current)}
+      </small>
+    </div>
   );
 }
