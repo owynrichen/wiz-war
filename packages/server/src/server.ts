@@ -12,7 +12,7 @@ import { MAX_OFFLINE_RESULT_BYTES } from './offlineResults.js';
 import { ReplayPool, type ReplayPoolOptions } from './offlineReplay.js';
 import type { MatchStore } from './store.js';
 import { geoFromHeaders, uxEventsFromOtlp, type AnalyticsStore } from './analytics.js';
-import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { checkClientMessage, CLIENT_MESSAGE_TYPES, clientProtocolOk, english, m, MAX_CLIENT_MESSAGE_BYTES, PROTOCOL_VERSION, RuleError, type Msg } from '@wizwar/engine';
 
 /** An error reply: English `message` plus `msg` for the player's language. */
@@ -157,7 +157,7 @@ function routeOf(path: string) {
   if (['/api/health', '/api/version', '/api/matches', '/api/client-errors', '/api/analytics', '/metrics'].includes(path)) return path;
   if (/^\/api\/matches\/[^/]+\/replay$/.test(path)) return '/api/matches/:id/replay';
   if (path.startsWith('/api/telemetry/')) return '/api/telemetry/v1/:signal';
-  if (path === '/api/reports') return path;
+  if (path === '/api/reports' || path === '/api/reports/session') return path;
   if (path.startsWith('/api/report-files/')) return '/api/report-files/:key';
   if (/^\/api\/reports\/[^/]+\/screenshot$/.test(path)) return '/api/reports/:id/screenshot';
   if (/^\/api\/reports\/[^/]+\/attachment\/\d+$/.test(path)) return '/api/reports/:id/attachment/:n';
@@ -239,6 +239,9 @@ export interface Limits {
   reportsTotalPerHour: number;
   /** lobby list broadcasts are coalesced over this window, ms */
   lobbyCoalesceMs: number;
+  /** replay downloads per address per minute, and of those that found no match (guessing ids) */
+  replaysPerMinute: number;
+  replayMissesPerMinute: number;
 }
 
 export const DEFAULT_LIMITS: Limits = {
@@ -259,6 +262,8 @@ export const DEFAULT_LIMITS: Limits = {
   reportsPerHour: 5,
   reportsTotalPerHour: 60,
   lobbyCoalesceMs: 100,
+  replaysPerMinute: 30,
+  replayMissesPerMinute: 5,
 };
 
 const MAX_CLIENT_ERROR_BYTES = 8 * 1024;
@@ -387,6 +392,8 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   const proxyTrust = opts.proxyTrust ?? parseProxyTrust();
   const ipOf = (req: IncomingMessage) => clientIp(req.headers, req.socket.remoteAddress, trustProxy, proxyTrust);
   const connectionsByIp = new Map<string, number>();
+  const replaysByIp = new WindowCounter(limits.replaysPerMinute, 60_000);
+  const replayMissesByIp = new WindowCounter(limits.replayMissesPerMinute, 60_000);
   const newGuests = new WindowCounter(limits.newGuestsPerMinute, 60_000);
   const createsByIp = new WindowCounter(limits.matchCreatesPerMinute, 60_000);
   const createsByGuest = new WindowCounter(limits.matchCreatesPerMinute, 60_000);
@@ -525,6 +532,67 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     return !!token && given.length === want.length && timingSafeEqual(given, want);
   };
 
+  // Moderator sessions (wiz-war-atjk): the viewer trades the reports token once for a random session id in an HttpOnly,
+  // SameSite=Strict cookie scoped to the reports and pack-moderation endpoints, so no script ever holds the token.
+  const MOD_COOKIE = 'wz_mod';
+  const MOD_SESSION_MS = 8 * 3_600_000;
+  const modSessions = new Map<string, number>();
+  const modLoginsByIp = new WindowCounter(10, 60_000);
+  const cookieOf = (req: IncomingMessage, name: string) => {
+    for (const part of String(req.headers.cookie ?? '').split(';')) {
+      const i = part.indexOf('=');
+      if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
+    }
+    return undefined;
+  };
+  const modCookies = (req: IncomingMessage, value: string, maxAgeS: number) => {
+    const secure =
+      req.headers['x-forwarded-proto'] === 'https' || (req.socket as { encrypted?: boolean }).encrypted || !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(String(req.headers.host ?? ''));
+    return ['/api/reports', '/api/admin/packs'].map((p) => `${MOD_COOKIE}=${value}; Path=${p}; HttpOnly; SameSite=Strict; Max-Age=${maxAgeS}${secure ? '; Secure' : ''}`);
+  };
+  /** The reports token as a bearer header (scripts, `npm run reports`), or a live moderator session cookie. */
+  const moderatorOk = (req: IncomingMessage) => {
+    if (bearerOk(req, opts.reportsToken ?? env.REPORTS_TOKEN)) return true;
+    const id = cookieOf(req, MOD_COOKIE);
+    const exp = id ? modSessions.get(id) : undefined;
+    if (!id || exp === undefined) return false;
+    if (exp < Date.now()) return (modSessions.delete(id), false);
+    // cookies ride along on cross-site requests: anything that changes state must come from an allowed origin
+    return req.method === 'GET' || (!!req.headers.origin && originAllowed(req.headers.origin, req.headers.host, allowlist));
+  };
+  /** POST /api/reports/session {token}: start a session; DELETE: end it. */
+  const modSession = (req: IncomingMessage, res: ServerResponse) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (req.method === 'DELETE') {
+      const id = cookieOf(req, MOD_COOKIE);
+      if (id) modSessions.delete(id);
+      res.setHeader('Set-Cookie', modCookies(req, '', 0));
+      return void res.writeHead(204).end();
+    }
+    const ip = ipOf(req);
+    const token = opts.reportsToken ?? env.REPORTS_TOKEN;
+    if (req.method !== 'POST' || !token || !originAllowed(req.headers.origin || undefined, req.headers.host, allowlist)) return json(res, 404, { error: 'not found' });
+    if (!modLoginsByIp.hit(ip)) {
+      securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.limit]: 'moderator_login' });
+      req.resume();
+      return json(res, 429, { error: 'Too many attempts' });
+    }
+    readJson(req, res, ip, 1024, 'moderator_login_too_large', (body) => {
+      const given = Buffer.from(String((body as { token?: unknown } | null)?.token ?? ''));
+      const want = Buffer.from(token);
+      if (given.length !== want.length || !timingSafeEqual(given, want)) {
+        securityEvent('auth_failed', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: 'moderator_login' });
+        return json(res, 404, { error: 'not found' });
+      }
+      const now = Date.now();
+      for (const [k, v] of modSessions) if (v < now) modSessions.delete(k);
+      const id = randomBytes(32).toString('base64url');
+      modSessions.set(id, now + MOD_SESSION_MS);
+      res.setHeader('Set-Cookie', modCookies(req, id, MOD_SESSION_MS / 1000));
+      res.writeHead(204).end();
+    });
+  };
+
   /** POST /api/reports: a player's problem report (wiz-war-3e3.16, docs/architecture/problem-reports.md). */
   const fileReport = (req: IncomingMessage, res: ServerResponse) => {
     const store = opts.reports!;
@@ -614,7 +682,8 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   /** GET /api/reports[/:id[/screenshot]]: the admin viewer and `npm run reports` (REPORTS_TOKEN). */
   const reportsAdmin = (req: IncomingMessage, res: ServerResponse, path: string) => {
     const store = opts.reports;
-    if (!store || req.method !== 'GET' || !bearerOk(req, opts.reportsToken ?? env.REPORTS_TOKEN)) return json(res, 404, { error: 'not found' });
+    if (store && path === '/api/reports/session') return modSession(req, res);
+    if (!store || req.method !== 'GET' || !moderatorOk(req)) return json(res, 404, { error: 'not found' });
     res.setHeader('Cache-Control', 'no-store');
     if (path === '/api/reports')
       return json(res, 200, {
@@ -652,7 +721,7 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
           const g = id ? manager.guests.get(id) : undefined;
           return g ? { id: g.id, name: g.name } : null;
         },
-        moderator: (req) => bearerOk(req, opts.reportsToken ?? env.REPORTS_TOKEN),
+        moderator: moderatorOk,
         securityEvent: (name, attrs) => securityEvent(name as never, attrs as never),
         matchCards: (id) => manager.customCardsOf(id),
       })
@@ -807,7 +876,14 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     if (path === '/api/reports' || path.startsWith('/api/reports/')) return reportsAdmin(req, res, path);
     const replay = path.match(/^\/api\/matches\/([A-Za-z0-9-]{1,64})\/replay$/);
     if (replay) {
-      if (!manager.matches.has(replay[1])) return json(res, 404, { error: english(m('server.no-such-match')), msg: m('server.no-such-match') });
+      const ip = ipOf(req);
+      const miss = !manager.matches.has(replay[1]);
+      // ids are 24 bits (they double as invite codes), so guessing is made impractical by throttling it, misses hardest
+      if (!replaysByIp.hit(ip) || (miss && !replayMissesByIp.hit(ip))) {
+        securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.limit]: 'replay' });
+        return json(res, 429, { error: 'Too many requests' });
+      }
+      if (miss) return json(res, 404, { error: english(m('server.no-such-match')), msg: m('server.no-such-match') });
       try {
         res.setHeader('Content-Disposition', `attachment; filename="wizwar-replay-${replay[1]}.json"`);
         const body = manager.replayFor(replay[1]);
@@ -827,6 +903,9 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
     if (siteEnv && path === '/robots.txt') return void res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-cache' }).end('User-agent: *\nDisallow: /\n');
     const isIndex = path === '/' || path === '/index.html';
     if (!isIndex && serveFile(req, res, clientDir, path.slice(1))) return;
+    // a missing build file is a 404, never the app shell under a file URL (the SPA fallback is for route-like paths)
+    if (!isIndex && (path.startsWith('/static/') || /\.(?:m?js|css|map|png|jpe?g|webp|svg|woff2?|ico|json|webmanifest|txt|xml|wasm)$/i.test(path)))
+      return void res.writeHead(404, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('not found');
     if (siteEnv && existsSync(join(clientDir, 'index.html'))) {
       const origin = (opts.publicUrl ?? env.PUBLIC_URL ?? allowlist[0] ?? '').replace(/\/$/, '');
       const html = envIndexHtml(readFileSync(join(clientDir, 'index.html'), 'utf8'), siteEnv, origin);

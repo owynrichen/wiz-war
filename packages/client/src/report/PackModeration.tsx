@@ -29,13 +29,13 @@ interface Full extends Omit<Row, 'name' | 'cards'> {
 const state = (r: Pick<Row, 'hidden' | 'deleted' | 'promoted'>) => (r.deleted ? 'deleted' : r.hidden ? 'hidden' : 'active');
 type Sort = 'reports' | 'recent' | 'lastUsed';
 
-export default function PackModeration({ token }: { token: string }) {
+export default function PackModeration() {
   const [list, setList] = useState<Row[] | null>(null);
   const [open, setOpen] = useState<Full | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>('reports');
   const [reason, setReason] = useState('');
-  const call = (path: string, init?: RequestInit) => fetch(path, { ...init, headers: { Authorization: `Bearer ${token}`, ...(init?.headers ?? {}) } });
+  const call = (path: string, init?: RequestInit) => fetch(path, { credentials: 'same-origin', ...init });
   const load = async () => {
     const r = await call('/api/admin/packs');
     if (!r.ok) return setError(t('reports.packs.unavailable'));

@@ -139,7 +139,7 @@ rest of `DATA_DIR`.
 
 ## Review
 
-- **Viewer** `/?reports`: sign in with `REPORTS_TOKEN` (kept in `sessionStorage` for the tab). `GET /api/reports`
+- **Viewer** `/?reports`: sign in with `REPORTS_TOKEN`: the viewer posts it once to `POST /api/reports/session` (same origin, 10 tries a minute per address) and gets a random session id in an `HttpOnly; SameSite=Strict; Secure` cookie (`wz_mod`, 8 hours, in memory, scoped to `/api/reports` and `/api/admin/packs`), so page script never holds the token; `DELETE /api/reports/session` signs out. State-changing requests with the cookie need an allowed `Origin`. The bearer header still works for scripts and `npm run reports` (wiz-war-atjk). `GET /api/reports`
   (list, plus Grafana settings), `GET /api/reports/<id>`, `GET /api/reports/<id>/screenshot`, `GET /api/reports/<id>/attachment/<n>` (served with the stored type and `nosniff`), all `Cache-Control:
   no-store`, 404 without the token (constant-time compare; `startupGuards.ts` refuses a token under 16 characters
   in production). It shows the description, contact, client and display table, settings, trace ids, server logs,

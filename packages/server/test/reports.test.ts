@@ -1,3 +1,4 @@
+import { PackStore } from '../src/packs.js';
 import { mkdtempSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -255,6 +256,40 @@ describe('POST /api/reports', () => {
     const srv = await startServer(0, { aiWorkers: 0 });
     try {
       expect((await fetch(`http://localhost:${srv.port}/api/reports`, { method: 'POST', body: '{}' })).status).toBe(404);
+    } finally {
+      await srv.close();
+    }
+  });
+});
+
+describe('moderator session cookie (wiz-war-atjk)', () => {
+  it('trades the token for an HttpOnly SameSite=Strict cookie scoped to the reports endpoints', async () => {
+    const reports = new ReportStore(tmp());
+    const srv = await startServer(0, { reports, packs: new PackStore(null), reportsToken: 'admin-token-123456', aiWorkers: 0 });
+    const url = `http://localhost:${srv.port}`;
+    const login = (token: string, origin = url) =>
+      fetch(`${url}/api/reports/session`, { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+    try {
+      expect((await fetch(`${url}/api/reports`)).status).toBe(404);
+      expect((await login('wrong-token-123456')).status).toBe(404);
+      expect((await login('admin-token-123456', 'https://evil.example')).status).toBe(404);
+      const ok = await login('admin-token-123456');
+      expect(ok.status).toBe(204);
+      const set = ok.headers.getSetCookie();
+      expect(set).toHaveLength(2);
+      for (const c of set) expect(c).toMatch(/^wz_mod=[\w-]{40,}; Path=\/api\/(reports|admin\/packs); HttpOnly; SameSite=Strict; Max-Age=28800/);
+      expect(set.join()).not.toContain('admin-token');
+      const cookie = set[0].split(';')[0];
+      expect((await fetch(`${url}/api/reports`, { headers: { Cookie: cookie } })).status).toBe(200);
+      expect((await fetch(`${url}/api/reports`, { headers: { Cookie: 'wz_mod=forged' } })).status).toBe(404);
+      // a state-changing request with the cookie needs an allowed origin
+      const post = (origin?: string) => fetch(`${url}/api/admin/packs/WW-AAAA-AAAA/hide`, { method: 'POST', headers: { Cookie: cookie, ...(origin ? { Origin: origin } : {}) }, body: '{}' });
+      expect([403, 404]).toContain((await post('https://evil.example')).status);
+      expect([403, 404]).toContain((await post()).status);
+      expect((await fetch(`${url}/api/reports/session`, { method: 'DELETE', headers: { Cookie: cookie } })).status).toBe(204);
+      expect((await fetch(`${url}/api/reports`, { headers: { Cookie: cookie } })).status).toBe(404);
+      // the bearer token still works for scripts
+      expect((await fetch(`${url}/api/reports`, { headers: { Authorization: 'Bearer admin-token-123456' } })).status).toBe(200);
     } finally {
       await srv.close();
     }

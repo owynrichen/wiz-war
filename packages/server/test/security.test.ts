@@ -292,3 +292,38 @@ describe('csp connect-src', () => {
     expect(csp('evil.com; script-src *')).toContain("connect-src 'self' blob:;");
   });
 });
+
+describe('replay endpoint and static paths', () => {
+  it('throttles id guessing: misses first, then everything', async () => {
+    const srv = await startServer(0, { limits: { replaysPerMinute: 8, replayMissesPerMinute: 3 } });
+    try {
+      const codes: number[] = [];
+      for (let i = 0; i < 5; i++) codes.push((await fetch(`http://localhost:${srv.port}/api/matches/00000${i}/replay`)).status);
+      expect(codes).toEqual([404, 404, 404, 429, 429]);
+    } finally {
+      await srv.close();
+    }
+  });
+
+  it('answers 404 for missing build files but keeps the app shell for routes', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'wizwar-client-'));
+    writeFileSync(join(dir, 'index.html'), '<title>Wiz-War</title>');
+    const srv = await startServer(0, { clientDir: dir, env: {} });
+    try {
+      const get = (p: string) => fetch(`http://localhost:${srv.port}${p}`);
+      expect((await get('/static/index-abc.js.map')).status).toBe(404);
+      expect((await get('/static/missing')).status).toBe(404);
+      expect((await get('/whatever.js')).status).toBe(404);
+      const route = await get('/some/route');
+      expect(route.status).toBe(200);
+      expect(await route.text()).toContain('Wiz-War');
+      // routes may contain dots (/library/voice/tutorial.basic.counter.say)
+      expect((await get('/library/voice/tutorial.basic.counter.say')).status).toBe(200);
+      expect((await get('/')).status).toBe(200);
+      // the service worker precaches /index.html by that name
+      expect((await get('/index.html')).status).toBe(200);
+    } finally {
+      await srv.close();
+    }
+  });
+});
