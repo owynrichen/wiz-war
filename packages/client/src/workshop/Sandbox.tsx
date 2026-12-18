@@ -241,18 +241,20 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
   const castAgain = () => cast && rebuild(setup, config, cast.moveIndex);
   // the floating bar over the board is compact (icon buttons, named by their tooltips and labels); the Menu panel on
   // phones lists the same tools as text buttons
-  const tools = (compact: boolean) =>
-    compact ? (
-      <>
-        <Button size="sm" className="sandbox-back" onClick={onBack}>
-          {t('workshop.sandbox.back')}
-        </Button>
-        <IconButton icon="↺" label={t('workshop.sandbox.reset')} onClick={reset} />
-        <IconButton icon="⟳" label={t('workshop.sandbox.castAgain')} onClick={castAgain} disabled={!cast} />
-        <IconButton icon="⚙" label={t('workshop.sandbox.setup')} onClick={() => setSetupOpen(true)} />
-        <IconButton icon="⏭" label={t('workshop.sandbox.skip')} onClick={skip} disabled={whose !== AI || !!s.winner} />
-      </>
-    ) : (
+  const tools = (compact: boolean) => {
+    if (compact)
+      return (
+        <>
+          <Button size="sm" className="sandbox-back" onClick={onBack}>
+            {t('workshop.sandbox.back')}
+          </Button>
+          <IconButton icon="↺" label={t('workshop.sandbox.reset')} onClick={reset} />
+          <IconButton icon="⟳" label={t('workshop.sandbox.castAgain')} onClick={castAgain} disabled={!cast} />
+          <IconButton icon="⚙" label={t('workshop.sandbox.setup')} onClick={() => setSetupOpen(true)} />
+          <IconButton icon="⏭" label={t('workshop.sandbox.skip')} onClick={skip} disabled={whose !== AI || !!s.winner} />
+        </>
+      );
+    return (
       <>
         <Button size="sm" className="sandbox-back" onClick={onBack}>
           {t('workshop.sandbox.back')}
@@ -271,6 +273,7 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
         </Button>
       </>
     );
+  };
   const setupDialog = setupOpen && (
     <Suspense fallback={<Loading variant="overlay" />}>
       <SandboxSetupDialog
