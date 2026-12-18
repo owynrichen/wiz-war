@@ -1,0 +1,24 @@
+# Restricts the app-of-apps root (root.yaml, wizwar-apps, wiz-war-lteu): this repo only, the argocd namespace only, no
+# cluster-scoped kinds, and only the kinds in this directory. So a change here can't deploy workloads elsewhere or
+# grab cluster-wide permissions; workloads go through the wizwar project's Applications.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: wizwar-root
+spec:
+  description: Wiz-War app-of-apps root (deploy/k8s/argocd)
+  sourceRepos:
+    - https://github.com/owynrichen/wiz-war.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - { group: argoproj.io, kind: Application }
+    - { group: argoproj.io, kind: AppProject }
+    - { group: '', kind: ServiceAccount }
+    - { group: '', kind: ConfigMap }
+    - { group: rbac.authorization.k8s.io, kind: Role }
+    - { group: rbac.authorization.k8s.io, kind: RoleBinding }
+    - { group: apps, kind: Deployment }
+    - { group: networking.k8s.io, kind: NetworkPolicy }
