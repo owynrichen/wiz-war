@@ -26,7 +26,12 @@ const axe = async (page) => {
   if (r.violations.length) throw new Error(r.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0]?.target}`).join(', '));
 };
 const shot = async (page, name) => shots && (await page.screenshot({ path: `${shots}/${name}-${phone ? 'phone' : `${w}`}.png` }));
-const tab = async (page, name) => phone && (await page.getByRole('tab', { name }).click());
+/** The phone's layout: the card list is a sheet (specs/020-workshop-redesign). */
+const tab = async (page, name) => {
+  if (!phone) return;
+  if (name === 'Cards') await page.getByRole('button', { name: 'Your cards' }).click();
+  else if (await page.locator('dialog.wr-sheet[open]').count()) await page.keyboard.press('Escape');
+};
 
 // --- author: clone, share -------------------------------------------------------------------
 const a = await (await ctx()).newPage();
@@ -45,8 +50,8 @@ await check('share from the Workshop', async () => {
   await a.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.value === 'Fireball (copy)'), null, { timeout: 5000 });
   await a.getByLabel('Name', { exact: true }).fill('Pack Bolt');
   await a.waitForTimeout(500);
-  await tab(a, 'Cards');
-  await a.getByRole('button', { name: 'Share cards' }).click();
+  await a.getByRole('button', { name: 'More actions' }).click();
+  await a.getByRole('button', { name: 'Share cards…' }).click();
   await a.getByLabel('Pack name').fill('E2E pack');
   await a.getByRole('button', { name: 'Share', exact: true }).click();
   await a.getByText(/Anyone with this code/).waitFor({ timeout: 10000 });
