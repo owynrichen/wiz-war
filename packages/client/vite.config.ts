@@ -115,7 +115,7 @@ function artManifestIndex(mode: 'client' | 'worker'): Plugin {
       const [file, query] = id.replace(/\\/g, '/').split('?');
       if (!file.endsWith('/data/art/manifest.json')) return null;
       const view = artManifestView(JSON.parse(code) as ArtManifest, viewForImport(query, mode === 'worker'));
-      return { code: JSON.stringify(view), map: null };
+      return { code: `export default ${JSON.stringify(view)};`, map: null, moduleType: 'js' };
     },
   };
 }
@@ -131,10 +131,38 @@ function localeDocs(): Plugin {
     transform(code, id) {
       if (!/\/data\/locales\/(engine\/)?[^/]+\.json$/.test(id.replace(/\\/g, '/'))) return null;
       const messages = JSON.parse(code) as Record<string, unknown>;
-      return { code: JSON.stringify(Object.fromEntries(Object.entries(messages).filter(([k]) => !k.startsWith('_')))), map: null };
+      const kept = Object.fromEntries(Object.entries(messages).filter(([k]) => !k.startsWith('_')));
+      return { code: `export default ${JSON.stringify(kept)};`, map: null, moduleType: 'js' };
     },
   };
 }
+
+const SCHOOL_RE =
+  /packages\/engine\/src\/(?:cards|expansions\/schools)\/(hexcraft|chaos|necromancy|mythology|totem|draconic|grimoire)\.ts$|data\/cards\/expansions\/(hexcraft|chaos|necromancy|mythology|totem|draconic|grimoire)\.json|data\/locales\/engine\/en\.(grimoire)\.json/;
+
+/** [chunk name, test on the module id], first match wins (see the comment in build.rolldownOptions). */
+const chunkRules: Array<[string, (id: string) => boolean]> = [
+  ['art-library', (id) => /data\/art\/manifest\.json\?library/.test(id)],
+  ['art-index', (id) => /data\/art\/manifest\.json\?game/.test(id)],
+  // each expansion school's code and cards load on demand, one chunk per school, with its expansion's shared
+  // code in one more: the hexes (engine-malefic), the creature system (engine-bestial) (wiz-war-pjh.5:
+  // packages/client/src/expansions.ts)
+  ...['hexcraft', 'chaos', 'necromancy', 'mythology', 'totem', 'draconic', 'grimoire'].map((school): [string, (id: string) => boolean] => [
+    `engine-${school}`,
+    (id) => {
+      const m = SCHOOL_RE.exec(id);
+      return (m?.[1] ?? m?.[2] ?? m?.[3]) === school;
+    },
+  ]),
+  ['engine-bestial', (id) => /packages\/engine\/src\/(creatures|creatureCards|expansions\/(bestial|bestialCore))\.ts$|data\/locales\/engine\/en\.creatures\.json/.test(id)],
+  ['engine-malefic', (id) => /packages\/engine\/src\/expansions\//.test(id)],
+  // the lobby needs only the engine's school names, looks, art manifest, protocol and server messages (engine-core,
+  // preloaded); the cards' data and the engine's messages (engine-text) and the rules engine itself load with the
+  // game, so the whole engine (its modules import each other in cycles) stays out of the entry chunk
+  ['engine-core', (id) => /packages\/engine\/src\/(msgFormat|schools|look|art|protocol|viewPatch|locale|cardSchema)\.ts$|data\/art\/|data\/locales\/engine\/en\.server\.json/.test(id)],
+  ['engine-text', (id) => /packages\/engine\/src\/(msg|data)\.ts$|data\/(cards|boards|locales\/engine)\//.test(id)],
+  ['engine-rules', (id) => /packages\/engine\/src\//.test(id)],
+];
 
 export default defineConfig({
   plugins: [
@@ -180,27 +208,16 @@ export default defineConfig({
     assetsDir: 'static',
     // art bundled from CSS (the UI kit) stays a separate cacheable file, never inlined into the first-screen styles
     assetsInlineLimit: (file) => (file.startsWith(ASSETS_DIR + sep) ? false : undefined),
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         // the lobby needs only the engine's school names, looks, art manifest, protocol and server messages (engine-core,
         // preloaded); the cards' data and the engine's messages (engine-text) and the rules engine itself load with the
         // game. Left alone, Rollup pulls the whole engine (its modules import each other in cycles) into the entry chunk.
-        manualChunks(id) {
-          if (/data\/art\/manifest\.json\?library/.test(id)) return 'art-library';
-          if (/data\/art\/manifest\.json\?game/.test(id)) return 'art-index';
-          // each expansion school's code and cards load on demand, one chunk per school, with its expansion's shared
-          // code in one more: the hexes (engine-malefic), the creature system (engine-bestial) (wiz-war-pjh.5:
-          // packages/client/src/expansions.ts)
-          const school =
-            /packages\/engine\/src\/(?:cards|expansions\/schools)\/(hexcraft|chaos|necromancy|mythology|totem|draconic|grimoire)\.ts$|data\/cards\/expansions\/(hexcraft|chaos|necromancy|mythology|totem|draconic|grimoire)\.json|data\/locales\/engine\/en\.(grimoire)\.json/.exec(
-              id,
-            );
-          if (school) return `engine-${school[1] ?? school[2] ?? school[3]}`;
-          if (/packages\/engine\/src\/(creatures|creatureCards|expansions\/(bestial|bestialCore))\.ts$|data\/locales\/engine\/en\.creatures\.json/.test(id)) return 'engine-bestial';
-          if (/packages\/engine\/src\/expansions\//.test(id)) return 'engine-malefic';
-          if (/packages\/engine\/src\/(msgFormat|schools|look|art|protocol|viewPatch|locale|cardSchema)\.ts$|data\/art\/|data\/locales\/engine\/en\.server\.json/.test(id)) return 'engine-core';
-          if (/packages\/engine\/src\/(msg|data)\.ts$|data\/(cards|boards|locales\/engine)\//.test(id)) return 'engine-text';
-          if (/packages\/engine\/src\//.test(id)) return 'engine-rules';
+        codeSplitting: {
+          groups: [
+            // first match wins: each group's test gets the module id, a higher priority is tried first
+            ...chunkRules.map(([name, test], i) => ({ name, test, priority: chunkRules.length - i, includeDependenciesRecursively: false })),
+          ],
         },
       },
     },

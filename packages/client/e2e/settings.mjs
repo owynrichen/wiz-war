@@ -32,7 +32,8 @@ try {
   if (size !== '24px') fail(`text size Largest: root font is ${size}, not 24px`);
   await dialog.getByLabel('High contrast').check();
   const ink = await html(() => getComputedStyle(document.documentElement).getPropertyValue('--ui-ink').trim());
-  if (ink !== '#000000') fail(`high contrast: --ui-ink is ${ink}`);
+  // the CSS minifier may shorten #000000 to #000 (Lightning CSS since Vite 8)
+  if (!/^#000(000)?$/.test(ink)) fail(`high contrast: --ui-ink is ${ink}`);
   await dialog.getByLabel('Text size').selectOption('100');
   // team patterns (wiz-war-ce5): on, the board and the portraits show them (checked in game below)
   await dialog.getByLabel('Team patterns').selectOption('on');

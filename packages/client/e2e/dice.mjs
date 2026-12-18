@@ -188,7 +188,7 @@ async function seesTheRoll(page, who) {
   if (reduced && d.tumbledAt) throw new Error(`${who}: reduced motion still tumbles`);
   if (!reduced && !d.tumbledAt) throw new Error(`${who}: no tumble`);
   if (!/summoning/.test(d.caption ?? '')) throw new Error(`${who}: caption "${d.caption}"`);
-  if (view === '3d' && !dieGlFail && !d.threeD) throw new Error(`${who}: no 3D die`);
+  if (view === '3d' && !dieGlFail && !d.threeD) throw new Error(`${who}: no 3D die ${JSON.stringify({ history: d.history, console: consoleSeen.slice(-8) })}`);
   if (!/rolled 3 for summoning/.test(d.said)) throw new Error(`${who}: announced "${d.said}"`);
   if (!d.box || d.box.x < 0 || d.box.x + d.box.width > w + 1) throw new Error(`${who}: die off screen ${JSON.stringify(d.box)}`);
   // input goes through again within about a second (only the tumble takes taps); the wall clock is loose for busy CI
