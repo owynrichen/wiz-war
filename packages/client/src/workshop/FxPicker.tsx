@@ -21,22 +21,17 @@ import {
 import { Component, lazy, type ReactNode, Suspense, useId, useMemo, useState } from 'react';
 import { play } from '../audio';
 import { Board } from '../Board';
-import { cardName, hasKey, registerMessages, t } from '../i18n';
+import { cardName, registerMessages, t } from '../i18n';
 import { CROP, sampleView } from '../libraryFx2d';
 import { SCHOOL_FX } from '../spellFxData';
 import { webglAvailable } from '../viewMode';
 import { Button } from '../ui';
-import { colorWarnings, ILLUSTRATIONS_BY_EFFECT } from './fxChoices';
+import { artName, colorWarnings, ILLUSTRATIONS_BY_EFFECT } from './fxChoices';
+
+export { artName };
 import enFx from '../../../../data/locales/en.fx.json';
 
 registerMessages(enFx as Record<string, string>);
-
-/** A painting's name: the first card that shows it, in the reader's language. */
-export const artName = (key: string) => {
-  const d = ALL_CARDS.find((c) => c.illustration === key);
-  // a generic painting no card shows (wiz-war-1ve4.1) has its own name
-  return d ? cardName(d.id) : hasKey(`fx.art.${key}`) ? t(`fx.art.${key}`) : key;
-};
 
 const TARGETED: FxKind[] = ['projectile-bolt', 'projectile-orb', 'projectile-darts', 'beam', 'drain'];
 type ColorChoice = 'school' | `tint:${string}` | 'custom';

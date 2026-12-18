@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type React
 import { ALL_CARDS, cloneCard, LIMITS, newCustomId, powerWarning, packUsesExpansions, validateCustomCard, type CustomCard, type CustomIssue } from '@wizwar/engine';
 import { blankCard, plain } from './cardEdit';
 import { issueText } from './issueText';
+import { useDismiss } from './useDismiss';
 import { CardFace } from '../CardFace';
 import { cardName, formatList, registerMessages, t } from '../i18n';
 import { Button, Dialog, IconButton, Loading, Panel } from '../ui';
@@ -249,18 +250,7 @@ export default function Workshop({ onClose }: { onClose: () => void }) {
 function Menu({ label, icon, up, children }: { label: string; icon: string; up?: boolean; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: Event) => root.current && !root.current.contains(e.target as Node) && setOpen(false);
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setOpen(false);
-      root.current?.querySelector('button')?.focus();
-    };
-    document.addEventListener('pointerdown', away);
-    document.addEventListener('keydown', key);
-    return () => (document.removeEventListener('pointerdown', away), document.removeEventListener('keydown', key));
-  }, [open]);
+  useDismiss(open, () => setOpen(false), root);
   return (
     <span className="wr-menu" ref={root}>
       <IconButton icon={icon} label={label} onClick={() => setOpen(!open)} aria-expanded={open} />

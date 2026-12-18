@@ -2,7 +2,8 @@
 // effect (the art picker groups and suggests by them), and the colour checks behind the custom-colour warnings.
 // The generic caster paintings for each effect come from the art agent (wiz-war-1ve4.1): until then, existing
 // illustrations stand in. The agent adds its paintings by putting their keys first in these lists.
-import type { FxKind } from '@wizwar/engine';
+import { ALL_CARDS, type FxKind } from '@wizwar/engine';
+import { cardName, hasKey, t } from '../i18n';
 
 // each effect's own generic caster paintings come first (wiz-war-1ve4.1), then base cards that show it
 export const ILLUSTRATIONS_BY_EFFECT: Record<Exclude<FxKind, 'none'>, string[]> = {
@@ -17,6 +18,13 @@ export const ILLUSTRATIONS_BY_EFFECT: Record<Exclude<FxKind, 'none'>, string[]> 
   'edge-flash': ['Wall Flash', 'Door Rune', 'Destroy Wall', 'Create Wall', 'Wall of Earth', 'Seal Door'],
   shield: ['Warding Shield', 'Bubble Shield', 'Shield', 'Full Shield', 'Ward', 'Absorb Spell'],
   drain: ['Life Siphon', 'Mind Siphon', 'Thought Steal', 'Share Life', 'Yoink!', 'Pain Link'],
+};
+
+/** A painting's name: the first card that shows it, in the reader's language. */
+export const artName = (key: string) => {
+  const d = ALL_CARDS.find((c) => c.illustration === key);
+  // a generic painting no card shows (wiz-war-1ve4.1) has its own name
+  return d ? cardName(d.id) : hasKey(`fx.art.${key}`) ? t(`fx.art.${key}`) : key;
 };
 
 /** The effect a painting is listed under first (for grouping), or null. */

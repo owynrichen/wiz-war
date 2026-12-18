@@ -49,6 +49,7 @@ export function Choice<T extends string>({ label, value, options, name, onChange
           key={o}
           type="button"
           role="radio"
+          data-value={o}
           className={variant === 'chips' ? 'chip wr-chip' : undefined}
           aria-checked={o === value}
           tabIndex={o === value ? 0 : -1}
@@ -68,5 +69,21 @@ export function Switch({ checked, onChange, children, describedBy }: { checked: 
       <input type="checkbox" role="switch" checked={checked} aria-describedby={describedBy} onChange={(e) => onChange(e.target.checked)} />
       <span>{children}</span>
     </label>
+  );
+}
+
+/** A section of the editor: numbered, collapsible, and its choices in one line while closed (native details). */
+export function Section({ n, title, summary, problems = 0, open, children }: { n: number; title: string; summary: ReactNode; problems?: number; open?: boolean; children: ReactNode }) {
+  return (
+    <details className="wr-sec" open={open}>
+      <summary>
+        <span className={`wr-num ${problems ? 'bad' : ''}`} aria-hidden="true">
+          {n}
+        </span>
+        <h3>{title}</h3>
+        <span className={`wr-sum ${problems ? 'workshop-error' : ''}`}>{summary}</span>
+      </summary>
+      <div className="wr-sec-body">{children}</div>
+    </details>
   );
 }

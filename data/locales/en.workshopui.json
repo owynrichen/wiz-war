@@ -1,5 +1,21 @@
 {
   "workshop.traits.help": "Traits change how other cards treat this one: a Fire spell is stopped by a Water shield, and so on.",
   "workshop.traits.more": "+ {n} more",
-  "workshop.traits.fewer": "Fewer"
+  "workshop.traits.fewer": "Fewer",
+  "workshop.sec.basics": "Basics",
+  "workshop.sec.target": "Target and range",
+  "workshop.sec.does": "What it does",
+  "workshop.sec.traits": "Traits",
+  "workshop.sec.text": "Rules text",
+  "workshop.sec.art": "Painting",
+  "workshop.sec.fx": "In play",
+  "workshop.sum.basics": "{type} · {duration} · {n, plural, one {# copy} other {# copies}}",
+  "workshop.sum.copies": "{n, plural, one {# copy} other {# copies}}",
+  "workshop.sum.none": "None",
+  "workshop.sum.problems": "{n, plural, one {# problem} other {# problems}}",
+  "workshop.sum.textAuto": "Written for you",
+  "workshop.sum.textOwn": "Your own words",
+  "workshop.sum.fxDefault": "The game’s choice",
+  "workshop.sum.fxOwn": "Your choices",
+  "workshop.block.pick": "Steps you can add"
 }

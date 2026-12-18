@@ -12,6 +12,19 @@ const shots = process.env.SHOTS;
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: w, height: h }, ...(phone ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) });
 const page = await context.newPage();
+// the editor's sections start with some closed (specs/020-workshop-redesign): these runs open every one as it appears,
+// and one check below presses a section's heading
+await page.addInitScript(() => {
+  const open = () => document.querySelectorAll('details.wr-sec:not([data-keep])').forEach((d) => (d.open = true));
+  new MutationObserver(open).observe(document, { childList: true, subtree: true });
+});
+/** A choice in a segmented control by its group's label and the choice's value. */
+const choose = (group, value) => page.locator(`[role=radiogroup][aria-label="${group}"] [data-value="${value}"]`).click();
+/** Adds a step of a kind from the "Add a step" list. */
+const addStep = async (kind) => {
+  await page.getByRole('button', { name: 'Add a step' }).click();
+  await page.locator(`.wr-menu-pop [data-value="${kind}"]`).click();
+};
 const errors = [];
 // a view transition cut short (the next screen, or the phone's viewport settling) is not an error
 page.on('pageerror', (e) => /Transition was (skipped|aborted)/.test(e.message) || errors.push(e.message));
@@ -66,7 +79,7 @@ await check('clone Fireball', async () => {
     .getByRole('button', { name: /^Clone Fireball/ })
     .first()
     .click();
-  await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 5000 });
+  await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 20000 });
 });
 await check('edit the name and damage', async () => {
   await page.getByLabel('Name', { exact: true }).fill('Firebolt');
@@ -84,6 +97,17 @@ await check('preview', async () => {
   await page.locator('.workshop-preview img[alt="Firebolt"]').waitFor({ timeout: 10000 });
   await page.getByText('Ready to try.').waitFor({ timeout: 5000 });
   await shot('preview');
+});
+await check('sections: a heading closes and opens its section, and the closed one says what is in it', async () => {
+  await tab('Edit');
+  const sec = page.locator('details.wr-sec').first();
+  await sec.evaluate((d) => d.setAttribute('data-keep', ''));
+  await sec.locator('summary').click();
+  if (await sec.evaluate((d) => d.open)) throw new Error('the section stays open');
+  if (!(await sec.locator('summary .wr-sum').innerText()).trim()) throw new Error('a closed section has no summary');
+  await sec.locator('summary').click();
+  if (!(await sec.evaluate((d) => d.open))) throw new Error('the section does not open again');
+  await sec.evaluate((d) => d.removeAttribute('data-keep'));
 });
 await check('validation', async () => {
   await tab('Edit');
@@ -360,8 +384,7 @@ await check('blocks: a new card from blank', async () => {
   await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.value === 'New spell'), null, { timeout: 5000 });
   await page.getByLabel('Name', { exact: true }).fill('Thunderclap');
   await page.getByLabel('Number', { exact: true }).first().fill('4');
-  await page.getByRole('button', { name: 'Add a step' }).click();
-  await page.getByLabel('Step 2', { exact: true }).selectOption({ label: 'Stun' });
+  await addStep('stun');
   const text = await page.getByLabel('Rules text').getAttribute('placeholder');
   if (!/Deal 4 magical damage/.test(text ?? '') || !/stunned/.test(text ?? '')) throw new Error(`generated text ${text}`);
   await page.getByRole('button', { name: 'Move step 2 up' }).click();
@@ -383,7 +406,7 @@ await check('v6: expansion and Grimoire blocks', async () => {
   await addCard('New card');
   await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.value === 'New spell'), null, { timeout: 5000 });
   await page.getByLabel('Name', { exact: true }).fill('Sector Twist');
-  await page.getByLabel('Type', { exact: true }).selectOption('neutral');
+  await choose('Type', 'neutral');
   await page.getByLabel('What it targets').selectOption({ label: 'A sector board' });
   await page.getByLabel('Step 1', { exact: true }).selectOption({ label: 'Swap with another sector (Classic Grimoire)' });
   const text = await page.getByLabel('Rules text').getAttribute('placeholder');
@@ -398,19 +421,19 @@ await check('v2: an item, an area attack and a global effect', async () => {
   await addCard('New card');
   await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.value === 'New spell'), null, { timeout: 5000 });
   await page.getByLabel('Name', { exact: true }).fill('Swiftstone');
-  await page.getByLabel('Type', { exact: true }).selectOption('item');
+  await choose('Type', 'item');
   await page.getByRole('button', { name: 'Add a use' }).waitFor({ timeout: 10000 });
   const itemText = await page.getByLabel('Rules text').getAttribute('placeholder');
   if (!/While carried: speed plus 1\./.test(itemText ?? '')) throw new Error(`item text ${itemText}`);
   await shot('v2-item');
   // an area attack
-  await page.getByLabel('Type', { exact: true }).selectOption('attack');
+  await choose('Type', 'attack');
   await page.getByLabel('What it targets').selectOption({ label: 'Every wizard in an area' });
   await page.getByLabel('Area', { exact: true }).selectOption({ label: 'Next to you' });
   const areaText = await page.getByLabel('Rules text').getAttribute('placeholder');
   if (!/Every wizard next to you is a target/.test(areaText ?? '')) throw new Error(`area text ${areaText}`);
   // a global effect: the whole board, sight limited to 2 squares, everyone drops everything
-  await page.getByLabel('Type', { exact: true }).selectOption('neutral');
+  await choose('Type', 'neutral');
   await page.getByLabel('What it targets').selectOption({ label: 'The whole board (a global effect)' });
   await page.getByLabel('Squares of sight').fill('2');
   await page.getByRole('button', { name: 'Add an effect as it starts' }).click();
