@@ -199,11 +199,13 @@ with a severity table in the job summary. A **critical runtime** advisory fails 
 annotations. It complements the [image scan](#image-scan): npm audit sees the lockfile, Trivy the built image
 (OS packages and the runtime `node_modules`); a finding in both is fixed once, by a lockfile or base image update.
 
-Accepted moderates (wiz-war-qipw): the root `package.json` overrides `minimatch` to `^11.0.13`, which clears the
-stryker chain. Three moderates remain, `glob` (≤ 14.0.5) under `workbox-build` under `vite-plugin-pwa`. They are
-build-time only (the service worker's precache list is globbed from our own `dist`; nothing ships and the runtime
-audit is clean), `workbox-build@7.4` requires `glob@^11` and does not run on glob 14 (tried: the build fails), and the
-only offered fix is a downgrade of workbox-build. Revisit when workbox-build updates glob.
+Accepted moderates (wiz-war-qipw): six remain, `glob` and `minimatch` under `workbox-build` (through
+`vite-plugin-pwa`) and under `@stryker-mutator/core`. They are build and dev only: the precache list is globbed from
+our own `dist`, the mutation run reads our own config, nothing ships, and the runtime audit is clean. They are
+accepted, not overridden, because both overrides were tried and break the build: `glob` 14 doesn't load in
+`workbox-build@7.4` (which needs `glob@^11`), and forcing `minimatch` to `^11` leaves the service worker with 3
+precache entries instead of about 250 (its patterns stop matching), which breaks offline play (the `offline` e2e
+suite catches it). Revisit when workbox-build and stryker update them.
 
 ## Bundle headroom
 
