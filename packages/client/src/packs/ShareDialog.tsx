@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import { INTERPRETER, LIMITS, PACK_SCHEMA, SCHOOLS, validateCustomCard, type CustomCard, type CustomPack } from '@wizwar/engine';
 import { registerMessages, t } from '../i18n';
 import { Button, Dialog } from '../ui';
+import { ToggleChip } from '../workshop/workshopControls';
 import { deletePack, myPacks, packLink, publishPack, rememberPack } from './packApi';
 import enPacks from '../../../../data/locales/en.packs.json';
 import './packs.css';
@@ -86,11 +87,13 @@ export default function ShareDialog({ cards, current, onClose }: { cards: Custom
       <div className="pack-share">
         <fieldset>
           <legend>{t('packs.share.pick')}</legend>
-          {ready.map((c) => (
-            <label key={c.id} className="check">
-              <input type="checkbox" checked={picked.includes(c.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, c.id] : picked.filter((x) => x !== c.id))} /> <bdi>{c.name}</bdi>
-            </label>
-          ))}
+          <div className="wr-chips">
+            {ready.map((c) => (
+              <ToggleChip key={c.id} pressed={picked.includes(c.id)} onChange={(on) => setPicked(on ? [...picked, c.id] : picked.filter((x) => x !== c.id))}>
+                <bdi>{c.name}</bdi>
+              </ToggleChip>
+            ))}
+          </div>
         </fieldset>
         <label htmlFor={nameId}>{t('packs.share.name')}</label>
         <input id={nameId} dir="auto" maxLength={LIMITS.packName} value={name} placeholder={first?.name} onChange={(e) => setName(e.target.value)} />

@@ -6,7 +6,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { Api, St } from '../App';
 import { Game } from '../Game';
 import { msgText, t } from '../i18n';
-import { Button, Loading, Panel, Toast, ToastRegion } from '../ui';
+import { Button, IconButton, Loading, Panel, Toast, ToastRegion } from '../ui';
 import { useViewMode } from '../viewMode';
 import { AI, DEFAULT_SETUP, HUMAN, sandboxConfig, type SandboxSetup } from './sandboxGame';
 import { snapshot, type Snapshot } from './snapshot';
@@ -239,25 +239,38 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
 
   const reset = () => rebuild(setup, config);
   const castAgain = () => cast && rebuild(setup, config, cast.moveIndex);
-  const tools = (
-    <>
-      <Button size="sm" className="sandbox-back" onClick={onBack}>
-        {t('workshop.sandbox.back')}
-      </Button>
-      <Button size="sm" onClick={reset}>
-        {t('workshop.sandbox.reset')}
-      </Button>
-      <Button size="sm" onClick={castAgain} disabled={!cast}>
-        {t('workshop.sandbox.castAgain')}
-      </Button>
-      <Button size="sm" onClick={() => setSetupOpen(true)}>
-        {t('workshop.sandbox.setup')}
-      </Button>
-      <Button size="sm" onClick={skip} disabled={whose !== AI || !!s.winner}>
-        {t('workshop.sandbox.skip')}
-      </Button>
-    </>
-  );
+  // the floating bar over the board is compact (icon buttons, named by their tooltips and labels); the Menu panel on
+  // phones lists the same tools as text buttons
+  const tools = (compact: boolean) =>
+    compact ? (
+      <>
+        <Button size="sm" className="sandbox-back" onClick={onBack}>
+          {t('workshop.sandbox.back')}
+        </Button>
+        <IconButton icon="↺" label={t('workshop.sandbox.reset')} onClick={reset} />
+        <IconButton icon="⟳" label={t('workshop.sandbox.castAgain')} onClick={castAgain} disabled={!cast} />
+        <IconButton icon="⚙" label={t('workshop.sandbox.setup')} onClick={() => setSetupOpen(true)} />
+        <IconButton icon="⏭" label={t('workshop.sandbox.skip')} onClick={skip} disabled={whose !== AI || !!s.winner} />
+      </>
+    ) : (
+      <>
+        <Button size="sm" className="sandbox-back" onClick={onBack}>
+          {t('workshop.sandbox.back')}
+        </Button>
+        <Button size="sm" onClick={reset}>
+          {t('workshop.sandbox.reset')}
+        </Button>
+        <Button size="sm" onClick={castAgain} disabled={!cast}>
+          {t('workshop.sandbox.castAgain')}
+        </Button>
+        <Button size="sm" onClick={() => setSetupOpen(true)}>
+          {t('workshop.sandbox.setup')}
+        </Button>
+        <Button size="sm" onClick={skip} disabled={whose !== AI || !!s.winner}>
+          {t('workshop.sandbox.skip')}
+        </Button>
+      </>
+    );
   const setupDialog = setupOpen && (
     <Suspense fallback={<Loading variant="overlay" />}>
       <SandboxSetupDialog
@@ -289,9 +302,9 @@ function SandboxGame({ card, onBack }: { card: CustomCard; onBack: () => void })
   return (
     <>
       {/* the tools are also in the game's Menu panel (phones hide the floating bar under the HUD) */}
-      <Game st={st} api={api} view3d={viewMode.mode === '3d'} controls={<div className="sandbox-menu">{tools}</div>} />
+      <Game st={st} api={api} view3d={viewMode.mode === '3d'} controls={<div className="sandbox-menu">{tools(false)}</div>} />
       <div className="sandbox-bar" role="toolbar" aria-label={t('workshop.sandbox.tools')}>
-        {tools}
+        {tools(true)}
       </div>
       {cast && (
         <Suspense
