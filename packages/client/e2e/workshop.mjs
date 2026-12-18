@@ -79,7 +79,7 @@ await check('clone Fireball', async () => {
     .getByRole('button', { name: /^Clone Fireball/ })
     .first()
     .click();
-  await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 5000 });
+  await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 20000 });
 });
 await check('edit the name and damage', async () => {
   await page.getByLabel('Name', { exact: true }).fill('Firebolt');

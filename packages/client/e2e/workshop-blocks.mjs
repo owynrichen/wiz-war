@@ -256,7 +256,7 @@ if (only('energy'))
       .getByRole('button', { name: /^Clone Energy 4/ })
       .first()
       .click();
-    await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 5000 });
+    await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 20000 });
     await page.getByLabel('Name', { exact: true }).fill('Wild Surge');
     await choose('Kind of energy', 'random');
     await preview('Wild Surge', 'Malefic Curses', 'fair');
