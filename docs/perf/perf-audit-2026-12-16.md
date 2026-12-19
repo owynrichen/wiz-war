@@ -192,3 +192,11 @@ Precache before: 257 entries, 6271 KiB. After: 188 entries, 4562 KiB (about 27% 
 stored by the core offline pack. The remaining 4.5 MB is mostly the 1 MB shared `textureBudget` chunk (imported by the
 2D board and game), the host worker with every school chunk, and the 1x UI art: trimming further means splitting those.
 The `offline` e2e (expansions, network cut, resume) passes in Chromium and WebKit.
+
+Follow-up: the "1 MB `textureBudget` chunk" was three.js (about 735 KB, 191 KB gzipped) plus the 3D texture helpers.
+The 2D board pulled it in only because `Fx2D.tsx` imported `breathOf` and `BreathShape2D` from `DrakeBreath.tsx`, which
+also holds the three.js flame. Those two (and the breath constants) now live in `DrakeBreath2D.tsx`, so the 2D board
+and game no longer download any three.js: about 1 MB raw, 190 KB+ gzipped, less on the first 2D match. With three.js,
+the glTF decoder, `d4` and `compileFor` also left out of the precache (they are stored by the core offline pack),
+the precache is 186 entries and 3540 KiB (from 257 and 6272 KiB). Stale-tab check in Chromium (old build open, new
+build deployed): the update prompt appears, Reload lands on the new build, no second prompt.

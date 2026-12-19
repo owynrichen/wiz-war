@@ -9,7 +9,7 @@ import { SECTOR_SIZE, type GameView, type Pos, type Target } from '@wizwar/engin
 import { artFor, artUrl } from './gameArt';
 import { RUNE_OF, SCHOOL_FX, SEAM_OFFSET, schoolCell, spellCues, type Anchor, type SpellEffect } from './spellFxData';
 import { projectileFamily, projectileSounds } from './sfx';
-import { BreathShape2D, breathOf } from './DrakeBreath';
+import { BreathShape2D, breathOf } from './DrakeBreath2D';
 import { boardSpeed } from './boardMotion';
 import { GrimoireView, GRIMOIRE_2D, type GrimoireShape } from './Fx2DGrimoire';
 

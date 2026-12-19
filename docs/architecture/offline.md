@@ -100,7 +100,7 @@ AI) and `playOfflineShort` (WebKit as an iPhone) play through the real worker.
   plain network error; `version.json` network first. `/api/*`, `/ws` and everything else have no route: the network
   only, never cached.
 - **Precache and runtime cache** (wiz-war-vu2z): the precache is the shell, first screen, host worker with every school chunk,
-  2D board, fonts and locale text (188 entries, 4.5 MB, down from 257 / 6.3 MB). Rarely used lazy chunks (3D board and
+  2D board, fonts and locale text (186 entries, 3.5 MB, down from 257 / 6.3 MB; three.js is not in it, and the 2D board never loads it). Rarely used lazy chunks (3D board and
   pieces, Library, rules, Workshop and editors, Sandbox, reports and pack screens; the list is `LAZY_NAMES` in
   `vite.config.ts`) plus the retina and portrait UI art are left out (`globIgnores`) and served cache-first from the
   runtime cache `wizwar-chunks` (`sw.ts`, at most 200 entries) after their first fetch. The build writes their names to
