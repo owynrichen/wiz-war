@@ -10,14 +10,16 @@ zapped. A web-based, multiplayer version of the board game **Wiz-War (8th editio
 
 | | |
 |---|---|
-| ![The 3D table from the Angled view: a stone maze on a wooden table, wizards in their home sectors and a hand of drawn cards, mid-cast of Zot!](docs/images/game-3d.webp) | ![The 2D board: a painted maze with glowing sector cracks, a selected Zot! card asking for a target](docs/images/board-2d.webp) |
-| **3D table** (Angled view, choosing a target) | **2D board** |
+| ![The 3D table from the Angled view: a stone maze on a wooden table with wizards in their home sectors and a Grendel creature (Bestial Forces) summoned beside the yellow wizard](docs/images/game-3d.webp) | ![The 2D board: a painted maze with glowing sector cracks, a selected Zot! card asking for a target](docs/images/board-2d.webp) |
+| **3D table** (Angled view, with a summoned creature) | **2D board** |
 | ![The basic tutorial: the Star sage guide explains moving and doors while the reachable squares and the door are highlighted](docs/images/tutorial.webp) | ![The illustrated rules: the Movement section with a board diagram of reachable squares and the Speedstone and Golem Form cards](docs/images/rules.webp) |
 | **Tutorial** with a voiced guide and highlights | **Illustrated rules** |
 | ![The Library showing the Fireball card drawn from its data with its painted illustration](docs/images/library-card.webp) | ![The Library showing the Werewolf Form 3D model with its animation states and look options](docs/images/library-model.webp) |
 | **Library**: a card | **Library**: a 3D model and its animations |
 | ![The Library's Tutorial voice page: every guide line by lesson, with its length](docs/images/library-voice.webp) | ![The Library on a phone: the Fireball card at full width](docs/images/phone-library.webp) |
 | **Library**: the tutorial voice lines | **Phone** layout |
+| ![The Card Workshop editor: a Fireball variant named Firebolt, with Basics, Rules text and Painting sections beside a live preview of the card](docs/images/workshop.webp) | ![The Card Workshop on a phone: the Firebolt variant's editor with a card strip and a Preview button](docs/images/phone-workshop.webp) |
+| **Card Workshop**: the editor with the live card | **Card Workshop** on a phone |
 
 Regenerate them with `npm run build && node tools/readme-shots.mjs` (Playwright and `cwebp`; our own art only).
 
