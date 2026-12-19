@@ -17,8 +17,12 @@ page.on('pageerror', (e) => !(offline && expected.test(e.message)) && !telemetry
 const expected =
   /Failed to load resource|ERR_INTERNET_DISCONNECTED|WebSocket|NetworkError|Load failed|network connection was lost|internal error|served by service worker is an error|Cannot load|due to access control checks/i;
 // the telemetry relay's own hiccups (WebKit's keepalive quota, a cancelled beacon) aren't what this test checks
+// Linux WebKit (Playwright's build in CI) can't decode the models' WebP textures from blob URLs, so the top-down piece
+// renders on the 2D board log this from GLTFLoader (wiz-war-k6uj, bug wiz-war-y4np). macOS WebKit 27 (Safari's engine) and
+// Chromium load them fine in this test; every other error stays fatal.
+const linuxWebkitTexture = WEBKIT && process.platform === 'linux' ? /^THREE\.GLTFLoader: Couldn't load texture blob:/ : /(?!)/;
 const telemetry = /api\/telemetry\/|keepalive requests/i;
-page.on('console', (m) => m.type() === 'error' && !(offline && expected.test(m.text())) && !telemetry.test(m.text()) && errors.push(m.text()));
+page.on('console', (m) => m.type() === 'error' && !linuxWebkitTexture.test(m.text()) && !(offline && expected.test(m.text())) && !telemetry.test(m.text()) && errors.push(m.text()));
 const result = { shell: false, pack: false, chunks: false, game3d: false, offlineReload: false, game: false, resumed: false, art: false };
 const dialog = page.locator('dialog.ui-dialog[open]');
 
