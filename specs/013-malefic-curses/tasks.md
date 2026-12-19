@@ -36,9 +36,9 @@ heading; children of `wiz-war-pjh.1`). Sizes: S ≤ 1 day, M 1.5 to 2 days, L 3 
   the AI casts every Hexcraft card and values hexes through its search; `tools/soak.ts` takes `SOAK_EXPANSIONS`
   (30 games, no failure or stall). Hex path costs, hex placement value and the `ai-expansions.test.ts` seed set
   followed (wiz-war-pjh.1.15).
-- [ ] **MC-2.5** Client: hex markers in 2D and 3D (placeholder decals until art is approved), Hexcraft card display,
+- [x] **MC-2.5** Client: hex markers in 2D and 3D (placeholder decals until art is approved), Hexcraft card display,
   sounds; Hexcraft illustrations (12) and icon for Owyn's approval batch 1. (M, 2 d agent + ~1.5 h GPU) Partly done:
-  placeholder hex markers in 2D and 3D and the same-sector icon; sounds, illustrations and icon remain.
+  placeholder hex markers in 2D and 3D and the same-sector icon; sounds, illustrations and icon remain. Art, icons and sounds approved (manifest).
 
 **MVP**: Hexcraft playable with the base schools, hexes visible and understood by the AI (≈ 21 days with phase 1).
 
@@ -50,9 +50,9 @@ heading; children of `wiz-war-pjh.1`). Sizes: S ≤ 1 day, M 1.5 to 2 days, L 3 
   hex). (M, 2 d)
 - [x] **MC-3.3** Bespoke: Chaos Claws, Dematerialize, Dispelport, Mind Meld, Nevermind, Yank! (post-damage counter
   window). (L, 3 d)
-- [ ] **MC-3.4** AI (random energy expectation, roll tables), FX variants, sounds, 11 illustrations, icon; Owyn
+- [x] **MC-3.4** AI (random energy expectation, roll tables), FX variants, sounds, 11 illustrations, icon; Owyn
   batch 2. (M, 2 d) Partly done: the AI plays every Chaos card (random energy valued at bonus + 2), placeholder mist
-  markers; illustrations, icon, FX and sounds remain for the art batch.
+  markers; illustrations, icon, FX and sounds remain for the art batch. Art, icons and sounds approved (manifest).
 
 ## Phase 4: Necromancy (`wiz-war-pjh.1.5`)
 
@@ -60,8 +60,8 @@ heading; children of `wiz-war-pjh.1`). Sizes: S ≤ 1 day, M 1.5 to 2 days, L 3 
   Shadows), Flash Energy 4/5. (M, 2 d)
 - [x] **MC-4.2** Bespoke: Bone Armor, Boneyard (object with triggers), Skull Servant (cast from its square), Delay
   Death, Ghost Shield (reflect). (L, 3 d)
-- [ ] **MC-4.3** Boneyard and Skull Servant props, 12 illustrations, icon, sounds; Owyn batch 3. (M, 1.5 d agent +
-  ~1.5 h GPU) Placeholders until the art lands: objects use the generic stand-ins.
+- [x] **MC-4.3** Boneyard and Skull Servant props, 12 illustrations, icon, sounds; Owyn batch 3. (M, 1.5 d agent +
+  ~1.5 h GPU) Placeholders until the art lands: objects use the generic stand-ins. Art, icons and sounds approved (manifest).
 
 ## Phase 5: learning and release (`wiz-war-pjh.1.6`)
 

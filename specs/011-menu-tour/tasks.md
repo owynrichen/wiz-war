@@ -5,4 +5,4 @@
 - [x] T003 Voice: `voice-gen --set menu-tour`, `stage`, pending list and manifest entries; review copies on the share
 - [x] T004 Tests: `menuTourState.test.ts`; e2e `menu-tour.mjs` (desktop + phone; CI `2d-a11y`, `2d-phone`)
 - [x] T005 Docs: tutorial, audio-voice, observability, ci
-- [ ] T006 Owyn approves the 20 voice lines, then `voice-gen import --set menu-tour` for each guide (wiz-war-hmf stays open for this)
+- [x] T006 Owyn approves the 20 voice lines, then `voice-gen import --set menu-tour` for each guide (wiz-war-hmf stays open for this) (done: all 20 voice entries are approved in `data/art/manifest.json`; `wiz-war-hmf` is closed)
