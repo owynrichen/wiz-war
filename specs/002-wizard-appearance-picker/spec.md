@@ -2,7 +2,7 @@
 
 **Feature Branch**: `002-wizard-appearance-picker`
 **Created**: 2026-11-21
-**Status**: Draft
+**Status**: Implemented
 **Tracking**: beads `wiz-war-8ew.21` (parent epic `wiz-war-8ew`)
 **Input**: User description: "Wizard appearance picker: before a match starts, each player chooses their wizard miniature's body, hat, robe and held prop, with a live 3D preview and a Randomise button"
 

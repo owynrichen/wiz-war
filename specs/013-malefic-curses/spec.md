@@ -1,7 +1,7 @@
 # Spec: Malefic Curses expansion
 
 **Bead**: `wiz-war-pjh.1` (planning: `wiz-war-1ms`, verification: `wiz-war-pjh.1.1`) · **Status**: verified against the
-scans and rulebook (2026-12-09), not built · **Plan**: [plan.md](plan.md) · **Tasks**: [tasks.md](tasks.md) ·
+scans and rulebook (2026-12-09); built (Hexcraft, Chaos and Necromancy) · **Plan**: [plan.md](plan.md) · **Tasks**: [tasks.md](tasks.md) ·
 **Rulings**: [rulings.md](rulings.md) · **Sibling**: [Bestial Forces](../014-bestial-forces/spec.md), which reuses the
 foundations built here.
 

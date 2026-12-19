@@ -2,7 +2,7 @@
 
 **Feature Branch**: `005-localization` (work lands on `main`)
 **Created**: 2026-11-27
-**Status**: Draft
+**Status**: Implemented
 **Tracking**: beads epic (see Plan of Work); builds on `specs/004-card-system` (card text by language, FR-004)
 **Input**: Owyn: "since we've enabled localization of the cards, can we review and fix up so the whole game can be
 localized?"

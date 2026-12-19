@@ -2,7 +2,7 @@
 
 **Feature Branch**: `007-ui-redesign` (work lands on `main`)
 **Created**: 2026-11-28
-**Status**: Draft, awaiting Owyn's review (art direction to be chosen before any build work)
+**Status**: In progress (tokens, painted kit, components and the game stage are built; screens are moving onto them, see docs/architecture/ui-design-system.md)
 **Tracking**: beads `wiz-war-830.7.5` and children `.5.1` to `.5.7`
 **Input**: Owyn: "redesign the UI as a whole to fit the painterly aesthetic from the cards, including motion and
 animation, it still will need to fit the a11y and localization requirements, as well as the phone, tablet and

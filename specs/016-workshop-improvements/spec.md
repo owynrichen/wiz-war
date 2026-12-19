@@ -1,6 +1,6 @@
 # Spec: Card Workshop improvements ("Try it" and in-game effects)
 
-**Bead**: `wiz-war-1ve4` · **Status**: approved by Owyn (2026-12-12), built (WS-1 to WS-5; the 3D preview vignette WS-3.2 is open) · **Plan**: [plan.md](plan.md) ·
+**Bead**: `wiz-war-1ve4` · **Status**: approved by Owyn (2026-12-12), built (WS-1 to WS-5, including the 3D preview vignette WS-3.2) · **Plan**: [plan.md](plan.md) ·
 **Tasks**: [tasks.md](tasks.md) · **Builds on**: [012 Card Creator](../012-card-creator/spec.md),
 [003 Special effects](../003-special-effects/spec.md) · **Fixed first**: `wiz-war-6hqg` (the AI never took its turn in
 "Try it"; PR #181)

@@ -2,7 +2,7 @@
 
 **Feature Branch**: `004-card-system` (work lands on `main`)
 **Created**: 2026-11-26
-**Status**: Approved by Owyn (2026-11-27)
+**Status**: Approved by Owyn (2026-11-27); implemented
 **Tracking**: beads `wiz-war-830.7.7` (planning); builds into `wiz-war-830.7.3` (frames and typesetting) and
 `wiz-war-830.7.4` (illustrations); epic `wiz-war-830.7`
 **Input**: Owyn: "rebuild the frame itself in a way that new cards can be created, and the text can be translated

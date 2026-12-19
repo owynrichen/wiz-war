@@ -1,6 +1,6 @@
 # Architecture overview
 
-Last reviewed: 2026-12-17
+Last reviewed: 2026-12-18
 
 ## System context
 
@@ -36,7 +36,7 @@ The art toolchain is build-time only: models, images and effects end up as files
 ```mermaid
 flowchart TB
   subgraph browser[Browser]
-    client["Web client<br/>React 18 SPA<br/>packages/client"]
+    client["Web client<br/>React 19 SPA<br/>packages/client"]
     b2d[2D SVG board]
     b3d["3D board<br/>react-three-fiber, lazy chunk"]
     settings["settings store<br/>localStorage"]
@@ -87,12 +87,12 @@ flowchart TB
 
 | Area | Choice |
 |---|---|
-| Language | TypeScript 7 (native `tsc`), ES modules, npm workspaces (`engine`, `ai`, `server`, `client`) |
+| Language | TypeScript 7 (native `tsc`), ES modules, npm workspaces (`engine`, `ai`, `host`, `server`, `client`) |
 | Server | Node 26, `node:http`, `ws`, run with `tsx` (no compile step, see `Dockerfile` CMD) |
-| Client | React 18, Vite, three.js via react-three-fiber and drei |
+| Client | React 19, Vite 6 (a Vite 8 / Rolldown move was reverted in #346 and is tracked in `wiz-war-019d`), three.js via react-three-fiber and drei |
 | Tests | Vitest (unit, coverage gate on engine/AI/server), Playwright scripts in `packages/client/e2e` |
 | Lint and format | Oxlint, Prettier |
-| Hosting | Docker image, docker-compose with Caddy 2 for automatic HTTPS |
+| Hosting | Docker image; docker-compose with Caddy 2 for automatic HTTPS, or Kubernetes (`deploy/k8s`: a generic base, a `components/home` component and an `examples/generic` overlay) |
 
 ## Deployment
 

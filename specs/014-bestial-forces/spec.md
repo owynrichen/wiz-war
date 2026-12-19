@@ -1,7 +1,7 @@
 # Spec: Bestial Forces expansion
 
 **Bead**: `wiz-war-pjh.1` (planning: `wiz-war-1ms`, verification: `wiz-war-pjh.1.7`) · **Status**: verified against the
-scans and rulebook (2026-12-09), not built · **Plan**: [plan.md](plan.md) · **Tasks**: [tasks.md](tasks.md) ·
+scans and rulebook (2026-12-09); built (creatures, Mythology, Totem and Draconic, with approved art) · **Plan**: [plan.md](plan.md) · **Tasks**: [tasks.md](tasks.md) ·
 **Rulings**: [rulings.md](rulings.md) · **Depends on**: the foundations in
 [Malefic Curses](../013-malefic-curses/plan.md#foundations-shared-by-all-expansions) (expansion config, lobby, flash
 energy, block steps).
