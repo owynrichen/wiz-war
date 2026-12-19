@@ -30,7 +30,6 @@
   "fx.sound.play": "Play {sound}",
   "fx.preview.caption": "Your card cast at the opponent",
   "fx.preview.play": "Play effect",
-  "fx.preview.view3d": "3D view",
   "fx.preview.stage3d": "3D stage: your card cast at the opponent",
   "fx.palette.ember": "Ember",
   "fx.palette.flame": "Flame",
@@ -135,5 +134,9 @@
   "fx.art.Mind Siphon": "Mind Siphon",
   "fx.art.filter": "Show paintings for",
   "fx.art.all": "All paintings",
-  "fx.advanced": "Sounds and board marker"
+  "fx.advanced": "Sounds and board marker",
+  "fx.preview.as": "Preview as",
+  "fx.preview.card": "Card",
+  "fx.preview.2d": "2D",
+  "fx.preview.3d": "3D"
 }

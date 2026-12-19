@@ -184,7 +184,7 @@ painted main menu, and the board, game, Library, rules, settings and picker styl
 | `look-in-play picker (FxPicker-*.js, lazy)` | 6 KB |
 | `look-in-play 3D vignette (FxStage3D-*.js, lazy; the 3D effect code is shared chunks)` | 3 KB |
 | `block editor (BlockEditor-*.js, lazy: cards built from blocks)` | 6 KB |
-| `Workshop editor and controls (Editor-*.js + workshopControls-*.js, lazy)` | 12 KB |
+| `Workshop editor, controls and preview (Editor, workshopControls, Preview, en.fx; lazy)` | 10 KB |
 | `Malefic Curses shared code (engine-malefic-*.js, the hexes)` | 2 KB |
 | `Hexcraft (engine-hexcraft-*.js, on demand)` | 5 KB |
 | `Chaos (engine-chaos-*.js, on demand)` | 6 KB |
