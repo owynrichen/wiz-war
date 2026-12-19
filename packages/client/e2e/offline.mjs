@@ -2,7 +2,7 @@
 // core pack is downloaded from Settings → Offline play, then with the network off the page opens, a match against
 // the AI starts in the in-browser host, survives a reload mid-game (the autosave), and the downloaded art shows.
 // Runs in Chromium and WebKit (BROWSER=webkit). Usage: BASE=http://localhost:3000 node e2e/offline.mjs
-import { contextOptions, launch } from './browser.mjs';
+import { contextOptions, launch, WEBKIT } from './browser.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const [vw, vh] = (process.env.VIEWPORT ?? '1280x800').split('x').map(Number);
@@ -80,17 +80,21 @@ try {
   await page.locator('svg.board').waitFor({ timeout: 60000 });
   result.resumed = true;
 
-  // the 3D board from the cached chunks and the downloaded models, network still cut
-  await page.goto(`${base}/?view=3d&offline`);
-  result.game3d = await page
-    .locator('canvas')
-    .first()
-    .waitFor({ timeout: 90000 })
-    .then(
-      () => true,
-      () => false,
-    );
-  if (!result.game3d) errors.push('the 3D board did not open offline');
+  // the 3D board from the cached chunks and the downloaded models, network still cut. Chromium only: WebKit's
+  // GLTFLoader can't decode the models' textures in automation even online (wiz-war-k6uj), so there it stops at the
+  // stored-chunks check above.
+  if (!WEBKIT) {
+    await page.goto(`${base}/?view=3d&offline`);
+    result.game3d = await page
+      .locator('canvas')
+      .first()
+      .waitFor({ timeout: 90000 })
+      .then(
+        () => true,
+        () => false,
+      );
+    if (!result.game3d) errors.push('the 3D board did not open offline');
+  }
   await page.goto(`${base}/?view=2d&offline`);
   await page.locator('svg.board').waitFor({ timeout: 60000 });
 
