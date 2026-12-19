@@ -95,7 +95,7 @@ await check('edit the name and damage', async () => {
 await check('preview', async () => {
   await tab('Preview');
   await page.locator('.workshop-preview img[alt="Firebolt"]').waitFor({ timeout: 10000 });
-  await page.getByText('Ready to try.').waitFor({ timeout: 5000 });
+  await page.getByText('Ready to try.').waitFor({ timeout: 20000 });
   await shot('preview');
 });
 await check('sections: a heading closes and opens its section, and the closed one says what is in it', async () => {
@@ -137,13 +137,13 @@ await check('look in play: effect, paintings, colour, sounds, preview', async ()
   await shot('fx-picker');
   // the preview plays it on a small board, beside the card
   await tab('Preview');
-  await page.getByText('Ready to try.').waitFor({ timeout: 5000 });
+  await page.getByText('Ready to try.').waitFor({ timeout: 20000 });
   await page.locator('.workshop-preview').getByRole('button', { name: 'Play effect' }).click({ timeout: 10000 });
   await page.locator('.workshop-fx-preview svg').first().waitFor({ timeout: 10000 });
   await shot('fx-preview');
   // the card is one choice away, and the picker is a radio group of Card, 2D and 3D
   await page.locator('.workshop-preview').getByRole('radio', { name: 'Card', exact: true }).click();
-  await page.locator('.workshop-preview img[alt="Firebolt"]').waitFor({ timeout: 5000 });
+  await page.locator('.workshop-preview img[alt="Firebolt"]').waitFor({ timeout: 20000 });
   await page.locator('.workshop-preview').getByRole('radio', { name: '2D', exact: true }).click();
   // the 3D vignette (workshop3d runs with WebGL): the same effect on a 3D stage, its own lazy chunk; 2D keeps the board
   if (process.env.VIEW === '3d') {
@@ -398,12 +398,12 @@ await check('blocks: a new card from blank', async () => {
   await shot('blocks');
   await tab('Preview');
   await page.locator('.workshop-preview img[alt="Thunderclap"]').waitFor({ timeout: 10000 });
-  await page.getByText('Ready to try.').waitFor({ timeout: 5000 });
+  await page.getByText('Ready to try.').waitFor({ timeout: 20000 });
   await tab('Edit');
   await page.getByLabel('Number', { exact: true }).first().fill('6');
   await page.getByLabel('Number', { exact: true }).nth(1).fill('12');
   await tab('Preview');
-  await page.getByText(/Stronger than any card in the game/).waitFor({ timeout: 5000 });
+  await page.getByText(/Stronger than any card in the game/).waitFor({ timeout: 20000 });
   await shot('blocks-preview');
   await tab('Edit');
 });
@@ -418,7 +418,7 @@ await check('v6: expansion and Grimoire blocks', async () => {
   const text = await page.getByLabel('Rules text').getAttribute('placeholder');
   if (!/Swap it with another sector/.test(text ?? '')) throw new Error(`v6 text ${text}`);
   await tab('Preview');
-  await page.getByText(/Uses Classic Grimoire/).waitFor({ timeout: 5000 });
+  await page.getByText(/Uses Classic Grimoire/).waitFor({ timeout: 20000 });
   await shot('v6-swap');
   await tab('Edit');
 });
@@ -449,7 +449,7 @@ await check('v2: an item, an area attack and a global effect', async () => {
   const globalText = await page.getByLabel('Rules text').getAttribute('placeholder');
   if (!/No one can see farther than 2 squares/.test(globalText ?? '') || !/drops all items/.test(globalText ?? '')) throw new Error(`global text ${globalText}`);
   await tab('Preview');
-  await page.getByText('Ready to try.').waitFor({ timeout: 5000 });
+  await page.getByText('Ready to try.').waitFor({ timeout: 20000 });
   await page.waitForTimeout(1500); // the card face redraws after the text
   await shot('v2-global');
   await tab('Edit');

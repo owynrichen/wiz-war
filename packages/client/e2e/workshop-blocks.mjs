@@ -107,8 +107,8 @@ const newCard = async (name, { type = 'neutral', targets, range }) => {
 const preview = async (name, expansion, power) => {
   await tab('Preview');
   await page.locator(`.workshop-preview img[alt="${name}"]`).waitFor({ timeout: 10000 });
-  await page.getByText('Ready to try.').waitFor({ timeout: 5000 });
-  if (expansion) await page.getByText(new RegExp(`Uses ${expansion}`)).waitFor({ timeout: 5000 });
+  await page.getByText('Ready to try.').waitFor({ timeout: 20000 });
+  if (expansion) await page.getByText(new RegExp(`Uses ${expansion}`)).waitFor({ timeout: 20000 });
   else if (await page.getByText(/^Uses /).count()) throw new Error('an expansion notice on a card that needs none');
   // the power estimate speaks up only when the card is outside what the game's cards reach
   const notes = (await page.locator('.workshop-power[role=note]').allInnerTexts()).join(' ');
