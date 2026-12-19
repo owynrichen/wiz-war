@@ -30,8 +30,8 @@ and the creature perf baseline. The rest of the cards that name creatures: `wiz-
 - [x] **BF-2.1** Summon Boggart, Genie, Grendel, Minotaur and Planar Call (creature table entries + bespoke rules). (L, 3 d)
 - [x] **BF-2.2** Relic rule and the 4 relics; block cards (Embrace of Jorogumo, Medusa's Gaze, Zeus' Fury); Energy 4/5. (M, 2 d)
 - [x] **BF-2.3** Bespoke: Mercy of Quetzalcoatl, Phoenix Flames, Siren Song, Wrath of Quetzalcoatl. (L, 3 d)
-- [ ] **BF-2.4** 4 creature models with clips, 4 relic models, Mythology illustrations (13), icon, sounds; Owyn
-  approvals. (≈ 8 d Blender/agent + ≈ 2 h GPU)
+- [x] **BF-2.4** 4 creature models with clips, 4 relic models, Mythology illustrations (13), icon, sounds; Owyn
+  approvals. (≈ 8 d Blender/agent + ≈ 2 h GPU) Approved by Owyn 2026-12-16 (manifest; wiz-war-pjh.1.23, pjh.1.24).
 
 - [x] **BF-2.5** With Mythology ready: restore fixture with creatures mid-activation, e2e directing a creature
   (mouse, keyboard, phone), the Bestial seed set in `test:ai-slow`, expansion soak and AI perf with creatures. (M, 1.5 d)
@@ -45,15 +45,15 @@ choices R-M1..R-M6 in rulings.md).
 
 - [x] **BF-3.1** `totems.ts`: 6 spirit objects and auras, Totem counts, Spiritual Infusion, Summon Totem Spirit,
   Feral Strike, Primal Scream, Wrath of the Ancestors; reprints. (L, 3 d)
-- [ ] **BF-3.2** AI Totem values; 6 spirit models, Totem Spirit creature model, 9 illustrations, icon, sounds; Owyn.
-  (≈ 6 d agent + ≈ 1.5 h GPU)
+- [x] **BF-3.2** AI Totem values; 6 spirit models, Totem Spirit creature model, 9 illustrations, icon, sounds; Owyn.
+  (≈ 6 d agent + ≈ 1.5 h GPU) Approved by Owyn 2026-12-16 (manifest; wiz-war-pjh.1.23, pjh.1.24).
 
 ## Phase 4: Draconic (`wiz-war-pjh.1.11`)
 
 - [x] **BF-4.1** Block and table cards (Dragon Scales, Fearsome Bite, Flame Breath, Raking Talons, Regeneration, Tail
   Slap, Winged Strike), Flash Energy 4/5/6, Adrenaline reprint; bespoke Magic Resistance, Treasure Lust. (L, 3 d)
-- [ ] **BF-4.2** Summon Drake (guard and pick-up counter summon), Drake model and clips, 11 illustrations, icon,
-  sounds; Owyn. (≈ 4 d agent + ≈ 1.5 h GPU)
+- [x] **BF-4.2** Summon Drake (guard and pick-up counter summon), Drake model and clips, 11 illustrations, icon,
+  sounds; Owyn. (≈ 4 d agent + ≈ 1.5 h GPU) Approved by Owyn 2026-12-16 (manifest; wiz-war-pjh.1.23, pjh.1.24).
 
 ## Phase 5: learning and release (`wiz-war-pjh.1.12`)
 

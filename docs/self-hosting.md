@@ -1,6 +1,6 @@
 # Self-hosting Wiz-War
 
-Last reviewed: 2026-12-15
+Last reviewed: 2026-12-18
 
 A generic guide to running Wiz-War on your own server: one container, Docker Compose with automatic HTTPS, or
 Kubernetes. It uses placeholders (`example.com`) throughout and needs no particular hardware or network. The

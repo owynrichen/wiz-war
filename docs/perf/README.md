@@ -12,6 +12,8 @@ Findings from the live telemetry ([observability.md](../architecture/observabili
   not be done (Prometheus volume failing, client history lost); proposes a re-read.
 - [perf-audit-2026-12-16.md](perf-audit-2026-12-16.md): download, start-up and rendering audit of production, with a
   ranked list of optimizations.
+  Its "After" section records the result of fetching only the models a match shows (wiz-war-5aux, kj58, kga7), and
+  Cloudflare now serves zstd over HTTP/3.
 - [expansion-soak-2026-12-10.md](expansion-soak-2026-12-10.md): 200 AI-only Malefic Curses games against the base
   game (`tools/expansion-soak.ts`, MC-5.2). No regression, nothing stuck or crashed.
 - [bestial-forces-2026-12-12.md](bestial-forces-2026-12-12.md): 200 AI-only Bestial Forces games against the base

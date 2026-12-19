@@ -71,8 +71,8 @@ pass-and-play offline on desktop and phone as an installable PWA), about **29 da
 
 ## Phase 8: later (`wiz-war-fzgo.9`)
 
-- [ ] **OF-8.1** Private Capacitor build (TestFlight / APK), no store listing. (L, 3 d)
-- [ ] **OF-8.2** Local Wi-Fi multiplayer spike: WebRTC data channel with QR offer/answer vs native mDNS. (M, 2 d)
+- [ ] **OF-8.1** Private Capacitor build (TestFlight / APK), no store listing. (L, 3 d) Open: `wiz-war-fzgo.9` (after `wiz-war-fzgo.12`, the iOS eviction measurement).
+- [ ] **OF-8.2** Local Wi-Fi multiplayer spike: WebRTC data channel with QR offer/answer vs native mDNS. (M, 2 d) Open: `wiz-war-fzgo.9`.
 
 ## Done for every phase
 

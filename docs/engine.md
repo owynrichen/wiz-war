@@ -19,7 +19,7 @@ const view = viewFor(s, 'p1');               // redacted per-player view (hidden
 - **Whose input is needed:** `s.pending[0]?.playerId`, or otherwise the active
   player, `s.players[s.turn.active]`.
 - `s.winner` is set when the game ends. If everyone left dies in one action, the active wizard dies first and
-  cannot win: the first of the others alive before the action, in turn order, wins (R-17a, specs/018; `RULES_VERSION` 2).
+  cannot win: the first of the others alive before the action, in turn order, wins (R-17a, specs/018; `RULES_VERSION` 2; the current version is 3, bumped when Rotate Sector began to carry creatures, hexes and mist).
 - **Classic Grimoire fields** (specs/019, absent in base games): `board.closedSeams` (closed wrap seams and portal
   pairs; `step()` returns null across them), `Edge.unlocked` (a door anyone opens) and the `'shadow'` edge overlay
   (blocks LOS only).
@@ -141,7 +141,8 @@ Client → server:
 | `auth` | `token?`, `name?`, `protocol?` | Must be sent first. Reusing a stored token resumes the same guest and seat. `protocol` is the client's `PROTOCOL_VERSION` (absent counts as 1). |
 | `rename` | `name` | |
 | `create` | `settings` | `{ name, maxPlayers, side, schools (3 or null), victoryPoints, reconnectSeconds, disconnectPolicy: 'ai' \| 'forfeit', responseSeconds, turnSeconds, aiFill }` |
-| `join` / `leave` | `matchId` | Joining a match that has started makes you a spectator. |
+| `join` | `matchId` | Joining a match that has started makes you a spectator. |
+| `leave` | | Leaves the match you are in. |
 | `configure` | `matchId`, `patch: { settings?, seats?: [{ index, seat: 'open' \| 'casual' \| 'tactical' \| 'competitive' }] }` | Host only |
 | `start` | `matchId` | Host only |
 | `action` | `matchId`, `action` | An engine `Action`, usually taken from `actions[i].action` |
@@ -149,6 +150,8 @@ Client → server:
 | `lang` | `lang` | The player's interface language |
 | `ready` | `matchId` | This client's table has loaded: the clocks may run |
 | `caughtUp` | `matchId` | The catch-up replay ended or was skipped |
+| `draft` | `matchId`, `school` | Custom Spellbook: pick a school for your group (protocol 3) |
+| `resync` | `matchId` | A `state` patch didn't fit; ask for the full view again (protocol 5) |
 
 Every message may also carry `traceparent` / `tracestate`. The schema, versioning and contract tests are in
 [architecture/components.md#websocket-protocol](architecture/components.md#websocket-protocol).
@@ -169,7 +172,10 @@ the rest in [architecture/card-creator.md](architecture/card-creator.md).
 
 HTTP: `GET /api/health`, `GET /api/version`, `GET /api/matches`,
 `GET /api/matches/:id/replay` (finished matches only; 409 otherwise), and `/assets/*` (card and board
-art). Any other path serves the client from `packages/client/dist`.
+art). Also: problem reports (`/api/reports`, [problem-reports.md](architecture/problem-reports.md)), telemetry and
+analytics (`/api/telemetry/*`, `/api/client-errors`, `/api/analytics`, [observability.md](architecture/observability.md)),
+and the offline packs and result replays (`/api/offline/packs`, `/api/offline/results`,
+[offline.md](architecture/offline.md)). Any other path serves the client from `packages/client/dist`.
 
 ### Disconnects
 
@@ -194,7 +200,7 @@ the Tactical AI (`disconnectPolicy: 'ai'`) or the wizard concedes
 ### Replays
 
 A replay record is `{ format: 'wizwar-replay', version: 1, id, name,
-serverVersion, createdAt, config, seats, actions, winner }`.
+serverVersion, rulesVersion?, createdAt, config, seats, actions, winner }`.
 
 - `config` is the engine `MatchConfig`, including the seed, and `actions` is
   the ordered list of accepted actions.
