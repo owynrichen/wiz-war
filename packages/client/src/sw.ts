@@ -3,9 +3,10 @@
 // Built by vite-plugin-pwa (Workbox injectManifest): `self.__WB_MANIFEST` is the build's shell file list.
 import { cleanupOutdatedCaches, precacheAndRoute, matchPrecache } from 'workbox-precaching';
 import { registerRoute, NavigationRoute } from 'workbox-routing';
-import { NetworkFirst } from 'workbox-strategies';
+import { CacheFirst, NetworkFirst } from 'workbox-strategies';
+import { ExpirationPlugin } from 'workbox-expiration';
 import { createPartialResponse } from 'workbox-range-requests';
-import { PACK_CACHE_PREFIX } from './offline/cacheNames';
+import { CHUNK_CACHE, PACK_CACHE_PREFIX } from './offline/cacheNames';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: (string | { url: string; revision: string | null })[] };
 
@@ -28,6 +29,13 @@ cleanupOutdatedCaches();
 // pages route: the first matching route wins, and the precache's own match for `/` would serve this worker's old
 // index.html on every navigation until the new worker takes over, so a reload never reached a new build (wiz-war-up9h)
 precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/.*/] });
+
+// lazy chunks left out of the precache (Workshop, Library, rules, 3D board...): hashed, so cache-first once fetched; the
+// offline download stores them ahead of time in the same cache. Old builds' files age out.
+registerRoute(
+  ({ url, request }) => url.origin === self.location.origin && url.pathname.startsWith('/static/') && request.method === 'GET',
+  new CacheFirst({ cacheName: CHUNK_CACHE, plugins: [new ExpirationPlugin({ maxEntries: 200, purgeOnQuotaError: true })] }),
+);
 
 /**
  * A downloaded pack's copy of an asset: the exact URL (its `?v=` revision too), or with `anyRevision` the same file

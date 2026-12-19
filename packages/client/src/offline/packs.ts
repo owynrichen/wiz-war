@@ -1,7 +1,7 @@
 // Offline packs on this device (specs/017-offline-play, docs/architecture/offline.md#offline-packs): the list from
 // the server, downloads into Cache Storage with progress, the storage estimate and persistence, and which packs are
 // out of date. The service worker (src/sw.ts) answers the game's requests from these caches.
-import { PACK_CACHE_PREFIX } from './cacheNames';
+import { CHUNK_CACHE, PACK_CACHE_PREFIX } from './cacheNames';
 import { dbAll, dbDelete, dbPut } from './db';
 
 export interface PackFile {
@@ -69,6 +69,25 @@ export class QuotaError extends Error {
   }
 }
 
+/** The lazy chunks the service worker doesn't precache (3D board, Library, Workshop...), stored for offline play. */
+export async function cacheLazyChunks(signal?: AbortSignal): Promise<void> {
+  const list = await fetch('/static/lazy-chunks.json', { cache: 'no-store', signal });
+  if (!list.ok) throw new Error(`HTTP ${list.status} /static/lazy-chunks.json`);
+  const urls = (await list.json()) as string[];
+  const cache = await caches.open(CHUNK_CACHE);
+  let next = 0;
+  const worker = async () => {
+    while (next < urls.length) {
+      const u = urls[next++];
+      if (await cache.match(u)) continue;
+      const r = await fetch(u, { signal });
+      if (!r.ok) throw new Error(`HTTP ${r.status} ${u}`);
+      await cache.put(u, r);
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+}
+
 /**
  * Download one pack into its cache, a few files at a time; `onProgress(bytesDone, bytesTotal)`. Files already in the
  * cache are kept (a stopped download picks up where it was). Any failure, or `signal` aborting, removes the partial
@@ -100,6 +119,7 @@ export async function downloadPack(pack: PackInfo, release: string, onProgress: 
   };
   try {
     await Promise.all([worker(), worker(), worker(), worker()]);
+    if (pack.id === 'core') await cacheLazyChunks(signal);
   } catch (e) {
     await caches.delete(name);
     await dbDelete('packs', pack.id);
@@ -112,6 +132,7 @@ export async function downloadPack(pack: PackInfo, release: string, onProgress: 
 
 /** Remove a downloaded pack. */
 export async function removePack(id: string): Promise<void> {
+  if (id === 'core') await caches.delete(CHUNK_CACHE);
   for (const k of await caches.keys()) if (k.startsWith(`${PACK_CACHE_PREFIX}${id}-`)) await caches.delete(k);
   await dbDelete('packs', id);
 }
