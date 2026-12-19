@@ -253,7 +253,6 @@ describe('Minotaur', () => {
     };
     const enter = (s: GameState) => CREATURE_ENTER(s);
     function CREATURE_ENTER(s: GameState) {
-      creaturesMod.creatureEnter; // keep import used
       return import_hooks().CREATURE_RULES.entered!(s, P(s, 'p1'));
     }
     const a = run('always');
