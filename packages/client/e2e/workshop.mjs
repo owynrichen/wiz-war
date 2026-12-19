@@ -410,6 +410,68 @@ await check('blocks: a new card from blank', async () => {
   await tab('Edit');
 });
 await check('blocks: accessible', axe);
+// the editor's dropdowns (a select's list is painted by the page, so an ancestor that clips it hides it): each one is opened
+// and chosen from with the mouse, and the card's rules text follows. A list that never shows fails the option's click
+const rulesText = async () => (await page.getByLabel('Rules text').getAttribute('placeholder')) ?? '';
+const pick = async (label, option, expected) => {
+  const select = page.getByLabel(label, { exact: true });
+  await select.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {
+    throw new Error(`${label}: no such dropdown`);
+  });
+  await select.click();
+  await select
+    .locator('option')
+    .filter({ hasText: option })
+    .first()
+    .click({ timeout: 5000 })
+    .catch((e) => {
+      throw new Error(`${label}: the list does not open to ${option}: ${String(e.message).split('\n')[0]}`);
+    });
+  await page
+    .waitForFunction(([re, flags]) => new RegExp(re, flags).test(document.querySelector('textarea[placeholder]')?.getAttribute('placeholder') ?? ''), [expected.source, expected.flags], {
+      timeout: 5000,
+    })
+    .catch(async () => {
+      throw new Error(`${label} → ${option}: rules text did not change to ${expected}: ${await rulesText()}`);
+    });
+};
+await check('dropdowns: What it does lists open and a pick changes the card', async () => {
+  await tab('Edit');
+  await pick('Kind of damage', 'Physical', /physical damage/i);
+  await pick('Element', 'Fire', /fire/i);
+  await pick('Step 1', 'Heal', /heal/i);
+  await addStep('discard');
+  await pick('What it targets', 'Yourself', /yourself|you /i);
+  await pick('Step 1', 'Give yourself a power', /strong/i);
+  const before = await rulesText();
+  await pick('Power', 'Ward', /blocked/i);
+  if ((await rulesText()) === before) throw new Error('the power pick left the rules text as it was');
+  await pick('What it targets', 'A square', /square/i);
+  await pick('Step 1', 'Create an object', /\b(rosebush|thornbush|stone block|dust cloud)\b/i);
+  await pick('Object', 'Stone Block', /stone block/i);
+});
+/** Every dropdown on the screen opens its list on the page: the first option answers a hit test at its centre. */
+const unpainted = async () => {
+  const bad = [];
+  const selects = page.locator('.workshop select:visible');
+  for (let i = 0; i < (await selects.count()); i++) {
+    const select = selects.nth(i);
+    await select.scrollIntoViewIfNeeded();
+    await select.click();
+    const shown = await select.evaluate((s) => {
+      const r = s.options[0].getBoundingClientRect();
+      const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return Boolean(hit) && s.contains(hit);
+    });
+    if (!shown) bad.push(await select.evaluate((s) => s.labels?.[0]?.textContent ?? s.id));
+    await page.keyboard.press('Escape');
+  }
+  return bad;
+};
+await check('dropdowns: every list in the editor is painted', async () => {
+  const bad = await unpainted();
+  if (bad.length) throw new Error(`lists that do not show: ${bad.join(', ')}`);
+});
 // the keyboard alone (specs/020-workshop-redesign FR-3): a choice is one tab stop and its arrows choose; Space presses a chip;
 await check('keyboard: arrows choose, Space toggles a trait chip', async () => {
   await tab('Edit');

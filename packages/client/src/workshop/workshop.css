@@ -438,8 +438,14 @@
 
 /* the redesigned shell (specs/020-workshop-redesign WR-2): the card list's header and + menu, the ⋯ menu, a bottom
    dock with Try it, and on phones a mini card strip and sheets (the native dialog) instead of tabs */
-.workshop {
-  overflow-x: clip;
+/* never an overflow clip on .workshop: it hides the open list of every select inside it, as they are painted by the page
+   (wiz-war-t9cf). The phone's panels have no frame, so their corner ornaments (which sit outside the edge) go with it, and the wide screen's margin
+   holds the ornaments at the page's edges. */
+.workshop.phone .ui-orn-corner {
+  display: none;
+}
+.workshop:not(.phone) {
+  padding-inline: calc(var(--ui-space-4) + 20px);
 }
 .workshop-bar h1 {
   flex: 1;
