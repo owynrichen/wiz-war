@@ -29,7 +29,7 @@ unblocked: Owyn approved direction A on 2026-12-18.
 
 ## Phase 3: Try it, sharing, polish
 
-- [ ] **WR-6** (`wiz-war-yi6h.7`) Try it set-up dialog on Switch/Segmented; the sandbox bar as icon buttons and chips;
+- [x] **WR-6** (`wiz-war-yi6h.7`) Try it set-up dialog on Switch/Segmented; the sandbox bar as icon buttons and chips;
   Share and Import dialogs restyled to match. (S)
 - [ ] **WR-7** (`wiz-war-yi6h.8`) a11y pass (focus order, announcements, axe), localization keys and pseudo soak,
   RTL, reduced motion, bundle split and `check-bundle` entries, e2e updates, `card-creator.md`, built screenshots
