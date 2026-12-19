@@ -12,7 +12,10 @@ import { warn } from './telemetry';
 import { useReducedMotion } from './ui';
 import './diceRoll.css';
 
-const load3D = () => import('./DiceRoll3D');
+// once preloaded, the 3D die renders straight away: a dynamic import of a loaded chunk still resolves a task later,
+// which on a busy main thread (software GL on CI) outlasted the whole tumble (wiz-war-019d)
+let Loaded3D: (typeof import('./DiceRoll3D'))['default'] | null = null;
+const load3D = () => import('./DiceRoll3D').then((m) => ((Loaded3D = m.default), m));
 const DiceRoll3D = lazy(load3D);
 
 /** One die on screen. */
@@ -185,9 +188,7 @@ function Die({ view3d, colour, ...die }: { view3d: boolean; value: number; lande
   if (!view3d) return <PaintedDie {...die} />;
   return (
     <DieBoundary fallback={<PaintedDie {...die} />}>
-      <Suspense fallback={<PaintedDie {...die} />}>
-        <DiceRoll3D {...die} colour={colour} />
-      </Suspense>
+      <Suspense fallback={<PaintedDie {...die} />}>{Loaded3D ? <Loaded3D {...die} colour={colour} /> : <DiceRoll3D {...die} colour={colour} />}</Suspense>
     </DieBoundary>
   );
 }
