@@ -79,6 +79,7 @@ watch(a);
 // console errors and warnings (React reports a caught render error there, not as a page error), for the die-state dump
 const consoleSeen = [];
 a.on('console', (m) => ['error', 'warning'].includes(m.type()) && consoleSeen.push(`${m.type()}: ${m.text().slice(0, 300)}`));
+a.on('response', (r) => r.status() >= 400 && consoleSeen.push(`${r.status()}: ${r.url()}`));
 // CPU_THROTTLE=n: slow the page n times (Chromium only), to approach CI's loaded runners locally
 if (process.env.CPU_THROTTLE) await (await a.context().newCDPSession(a)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CPU_THROTTLE) });
 await record(a);
