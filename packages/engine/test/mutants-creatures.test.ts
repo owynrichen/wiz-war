@@ -5,6 +5,9 @@ import { CARD_DEFS } from '../src/data.js';
 import {
   CREATURE_HOOKS,
   ENTERED,
+  TREASURE_LEGAL,
+  TREASURE_OPS,
+  attackTargets,
   VIA_EXTRA,
   creatureSpeed,
   summonSquares,
@@ -1142,5 +1145,206 @@ describe('teleportCreature in detail', () => {
     const w = add(s, { x: 0, y: 0 });
     teleportCreature(s, w, 'W', 3);
     expect(w.pos).toEqual({ x: 0, y: 0 });
+  });
+});
+
+describe('act and legal, by their message objects', () => {
+  const ready = () => {
+    const s = open();
+    s.turn.phase = 'moveCast';
+    s.turn.movement = 5;
+    s.turnsTaken = { p0: 2, p1: 2 };
+    return s;
+  };
+  const go = (s: GameState, a: Parameters<typeof applyActionMut>[1]['action']) => applyActionMut(s, { playerId: 'p0', action: a });
+  const legal = (s: GameState) => CREATURE_RULES.legal!(s, 'p0') as { action: { type: string; [k: string]: unknown }; label: unknown; kind: string }[];
+  const err = (fn: () => void) => {
+    try {
+      fn();
+    } catch (e) {
+      return (e as { msg?: { key: string } }).msg?.key;
+    }
+    return undefined;
+  };
+
+  it('legal activations and moves carry their message keys and params', () => {
+    const s = ready();
+    const c = add(s, { x: 4, y: 2 });
+    const a = legal(s);
+    expect(a).toHaveLength(1);
+    expect(a[0]).toMatchObject({ kind: 'creature', label: { key: 'creature.action.activate', params: { creature: { key: 'creature.name', params: { kind: 'brute' } } } } });
+    go(s, { type: 'activateCreature', creatureId: c.id });
+    const moves = legal(s).filter((x) => x.kind === 'creatureMove');
+    expect(moves.map((x) => x.label)).toEqual(['N', 'E', 'S', 'W'].map((dir) => ({ key: 'creature.action.move', params: { creature: { key: 'creature.name', params: { kind: 'brute' } }, dir } })));
+    s.turn.activation!.movement = 1;
+    expect(legal(s).filter((x) => x.kind === 'creatureMove')).toHaveLength(4);
+    CREATURES.brute.moveTargets = () => [{ x: 8, y: 3 }];
+    try {
+      const to = legal(s).find((x) => x.kind === 'creatureMove' && x.action.to)!;
+      expect(to.label).toMatchObject({ key: 'creature.action.moveTo', params: { pos: '8,3' } });
+      expect(legal(s).filter((x) => x.kind === 'creatureMove')).toHaveLength(5);
+      c.turn = { stunLimited: true };
+      s.turn.activation!.attacks = 1;
+      expect(legal(s).filter((x) => x.kind === 'creatureMove')).toEqual([]);
+    } finally {
+      delete CREATURES.brute.moveTargets;
+    }
+    s.creatures = [];
+    expect(legal(s)).toEqual([{ action: { type: 'endActivation' }, label: { key: 'creature.action.end' }, kind: 'endActivation' }]);
+  });
+
+  it('legal attacks and casts: named by attack and target, only when the creature may attack, casts through the card', () => {
+    const s = ready();
+    const c = add(s, { x: 4, y: 2 });
+    place(s, 'p1', { x: 5, y: 2 });
+    CARD_DEFS['test-via3'] = {
+      id: 'test-via3',
+      name: 'Via3',
+      school: 'Test',
+      type: 'attack',
+      types: ['attack', 'creatureAttack'],
+      range: 'adjacent',
+      ranges: ['adjacent'],
+      traits: [],
+      energyValue: 0,
+      text: '',
+      copies: 1,
+      illustration: '',
+      images: [],
+    } as never;
+    register('via3', { variants: () => [{ target: { kind: 'none' }, label: 'x' }], resolve: () => {} });
+    give(s, 'p0', 'test-via3');
+    CREATURES.brute.attacks = [{ label: { key: 'creature.attack.claw' } as never, targets: (_s, cc) => adjacentFoes(_s, cc), resolve: () => {} }];
+    try {
+      go(s, { type: 'activateCreature', creatureId: c.id });
+      const atk = legal(s).find((x) => x.kind === 'creatureAttack')!;
+      expect(atk.action).toEqual({ type: 'creatureAttack', creatureId: c.id, attack: 0, target: { kind: 'wizard', playerId: 'p1' } });
+      expect(atk.label).toMatchObject({ key: 'creature.action.attack', params: { attack: { key: 'creature.attack.claw' }, target: 'P1' } });
+      const cast = legal(s).find((x) => x.kind === 'creatureCast')!;
+      expect(cast.action).toMatchObject({ type: 'cast', via: c.id, energyCardIds: [] });
+      expect(cast.label).toMatchObject({ key: 'creature.action.cast', params: { card: { key: 'card' } } });
+      s.turn.activation!.attacks = 1;
+      expect(legal(s).filter((x) => x.kind === 'creatureAttack' || x.kind === 'creatureCast')).toEqual([]);
+      s.turn.activation!.free = true;
+      expect(legal(s).filter((x) => x.kind === 'creatureAttack')).toEqual([]);
+      expect(legal(s).some((x) => x.kind === 'creatureCast')).toBe(true);
+    } finally {
+      CREATURES.brute.attacks = [];
+    }
+  });
+
+  it("treasure actions are offered and done by the creature kind's hooks, and refused without them", () => {
+    const s = ready();
+    const c = add(s, { x: 4, y: 2 });
+    go(s, { type: 'activateCreature', creatureId: c.id });
+    expect(err(() => go(s, { type: 'creatureTreasure', creatureId: c.id, op: 'pickUp' }))).toBe('creature.error.cannotCarry');
+    const done: string[] = [];
+    TREASURE_OPS.brute = (_s, _c, op) => void done.push(op);
+    TREASURE_LEGAL.brute = () => ['pickUp', 'drop'];
+    try {
+      const t = legal(s).filter((x) => x.kind === 'creatureTreasure');
+      expect(t.map((x) => x.action)).toEqual([
+        { type: 'creatureTreasure', creatureId: c.id, op: 'pickUp' },
+        { type: 'creatureTreasure', creatureId: c.id, op: 'drop' },
+      ]);
+      expect(t[0].label).toMatchObject({ key: 'creature.action.treasure', params: { op: 'pickUp' } });
+      go(s, { type: 'creatureTreasure', creatureId: c.id, op: 'drop' });
+      expect(done).toEqual(['drop']);
+    } finally {
+      delete TREASURE_OPS.brute;
+      delete TREASURE_LEGAL.brute;
+    }
+  });
+
+  it("attackTargets lists an attack's targets, and nothing for an attack that does not exist", () => {
+    const s = ready();
+    const c = add(s, { x: 4, y: 2 });
+    place(s, 'p1', { x: 5, y: 2 });
+    CREATURES.brute.attacks = [{ label: { key: 'x' } as never, targets: (_s, cc) => adjacentFoes(_s, cc), resolve: () => {} }];
+    try {
+      expect(attackTargets(s, c, 0)).toEqual([{ kind: 'wizard', playerId: 'p1' }]);
+      expect(attackTargets(s, c, 3)).toEqual([]);
+    } finally {
+      CREATURES.brute.attacks = [];
+    }
+  });
+
+  it('an attack frame resolves the printed attack, and fizzles if the creature is gone', () => {
+    const s = ready();
+    const c = add(s, { x: 4, y: 2 });
+    place(s, 'p1', { x: 5, y: 2 });
+    const hit: unknown[] = [];
+    CREATURES.brute.attacks = [{ label: { key: 'creature.attack.claw' } as never, targets: (_s, cc) => adjacentFoes(_s, cc), resolve: (_s, f, cc) => void hit.push([f.params.attack, cc.id]) }];
+    try {
+      go(s, { type: 'activateCreature', creatureId: c.id });
+      go(s, { type: 'creatureAttack', creatureId: c.id, attack: 0, target: { kind: 'wizard', playerId: 'p1' } });
+      expect(logs(s, 'creatureAttack')[0]).toMatchObject({ msg: { key: 'creature.attacks', params: { creature: { key: 'creature.name' }, attack: { key: 'creature.attack.claw' } } } });
+      while (s.pending[0]?.kind === 'respond') applyActionMut(s, { playerId: s.pending[0].playerId, action: { type: 'respond', cardId: null } });
+      expect(hit).toEqual([[0, c.id]]);
+      expect(s.stack).toEqual([]);
+      const frame = { id: 'x', kind: 'creature', casterId: 'p0', params: { creatureId: 'gone', attack: 0 } } as unknown as Frame;
+      CREATURE_RULES.resolve!(s, frame);
+      expect(logs(s, 'fizzle').at(-1)).toMatchObject({ playerId: 'p0', msg: { key: 'creature.attackFizzles' } });
+      expect(hit).toHaveLength(1);
+    } finally {
+      CREATURES.brute.attacks = [];
+    }
+  });
+
+  it('moving logs the creature with the from and to squares; a dust cloud stumble logs it; a free activation ends logging the creature', () => {
+    const s = ready();
+    const c = add(s, { x: 4, y: 2 });
+    go(s, { type: 'activateCreature', creatureId: c.id });
+    go(s, { type: 'creatureMove', creatureId: c.id, dir: 'E' });
+    expect(logs(s, 'creatureMove')[0]).toMatchObject({
+      playerId: 'p0',
+      data: { creatureId: c.id, from: { x: 4, y: 2 }, to: { x: 5, y: 2 } },
+      msg: { key: 'creature.moves', params: { creature: { key: 'creature.name', params: { kind: 'brute' } } } },
+    });
+    go(s, { type: 'endActivation' });
+    expect(logs(s, 'activationEnds')[0]).toMatchObject({ playerId: 'p0', msg: { key: 'creature.activationEnds', params: { creature: { key: 'creature.name' } } } });
+    const t = ready();
+    const d = add(t, { x: 4, y: 2 });
+    t.objects.push({ id: 'dc', kind: 'dust-cloud', pos: { x: 4, y: 2 }, cracks: 0 });
+    go(t, { type: 'activateCreature', creatureId: d.id });
+    t.board.edges[edgeKeyOf({ x: 4, y: 2 }, 'N')].kind = 'wall';
+    t.dice = [1];
+    go(t, { type: 'creatureMove', creatureId: d.id, dir: 'E' });
+    expect(logs(t, 'creatureMove')[0]).toMatchObject({ playerId: 'p0', data: { creatureId: d.id }, msg: { key: 'creature.stumbles', params: { creature: { key: 'creature.name' } } } });
+    // a slime ignores the cloud
+    const u = ready();
+    const e = add(u, { x: 4, y: 2 });
+    effectOn(u, e, 'x', { creatureForm: 'slime-form' });
+    u.objects.push({ id: 'dc', kind: 'dust-cloud', pos: { x: 4, y: 2 }, cracks: 0 });
+    go(u, { type: 'activateCreature', creatureId: e.id });
+    go(u, { type: 'creatureMove', creatureId: e.id, dir: 'E' });
+    expect(e.pos).toEqual({ x: 5, y: 2 });
+    expect(logs(u, 'creatureMove')[0]).toMatchObject({ msg: { key: 'creature.moves' } });
+  });
+
+  it('a move to a square (not a step) is logged and the square is entered', () => {
+    const s = ready();
+    const c = add(s, { x: 4, y: 2 });
+    s.objects.push({ id: 'rb', kind: 'rosebush', pos: { x: 8, y: 3 }, cracks: 0 });
+    go(s, { type: 'activateCreature', creatureId: c.id });
+    CREATURES.brute.moveTargets = () => [{ x: 8, y: 3 }];
+    try {
+      go(s, { type: 'creatureMove', creatureId: c.id, to: { x: 8, y: 3 } });
+    } finally {
+      delete CREATURES.brute.moveTargets;
+    }
+    expect(c.life).toBe(2);
+    expect(logs(s, 'creatureMove')[0]).toMatchObject({ data: { from: { x: 4, y: 2 }, to: { x: 8, y: 3 } }, msg: { key: 'creature.moves' } });
+  });
+
+  it('a creature killed by Wall of Fire on its step is not entered into the square', () => {
+    const s = ready();
+    const c = add(s, { x: 4, y: 2 }, { life: 3 });
+    s.objects.push({ id: 'rb', kind: 'rosebush', pos: { x: 5, y: 2 }, cracks: 0 });
+    s.board.edges[edgeKeyOf({ x: 4, y: 2 }, 'E')].overlay = 'fire';
+    go(s, { type: 'activateCreature', creatureId: c.id });
+    go(s, { type: 'creatureMove', creatureId: c.id, dir: 'E' });
+    expect(creatureById(s, c.id)).toBeUndefined();
+    expect(logs(s, 'creatureDamage').filter((e) => (e.msg as { key: string }).key === 'creature.suffers')).toHaveLength(1);
   });
 });

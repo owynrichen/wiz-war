@@ -148,7 +148,7 @@ on separate runners give the parallelism instead.
 
 `.github/workflows/mutation.yml` (nightly at 10:47 UTC, 02:47 Pacific, and manual runs; never on pull requests) is the
 engine mutation score ([change-safety.md](change-safety.md#mutation-testing)). Four parallel jobs, one per set
-(`core`, `board`, `creatures`, `grimoire`: the modules are in the matrix), each a `npx stryker run --concurrency 2 --mutate <set>`
+(`core`, `board`, `creatures`, `schools`, `grimoire`: the modules are in the matrix), each a `npx stryker run --concurrency 2 --mutate <set>`
 followed by `tools/mutation-floor.mjs`, which fails the job when a module of that set is under `tools/mutation-floors.json`
 and prints the scores to the job summary (the `core` job first runs the property tests, `properties.test.ts` and the line-of-sight reference
 check `losProperties.test.ts`, with a bigger budget, `PROP_RUNS=150 PROP_STEPS=500`, seed = run number). The longest is `board` (about 45 minutes); the job timeout is 240.

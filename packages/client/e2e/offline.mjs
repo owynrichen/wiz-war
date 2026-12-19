@@ -2,7 +2,7 @@
 // core pack is downloaded from Settings → Offline play, then with the network off the page opens, a match against
 // the AI starts in the in-browser host, survives a reload mid-game (the autosave), and the downloaded art shows.
 // Runs in Chromium and WebKit (BROWSER=webkit). Usage: BASE=http://localhost:3000 node e2e/offline.mjs
-import { contextOptions, launch } from './browser.mjs';
+import { contextOptions, launch, WEBKIT } from './browser.mjs';
 
 const base = process.env.BASE ?? 'http://localhost:3000';
 const [vw, vh] = (process.env.VIEWPORT ?? '1280x800').split('x').map(Number);
@@ -17,8 +17,12 @@ page.on('pageerror', (e) => !(offline && expected.test(e.message)) && !telemetry
 const expected =
   /Failed to load resource|ERR_INTERNET_DISCONNECTED|WebSocket|NetworkError|Load failed|network connection was lost|internal error|served by service worker is an error|Cannot load|due to access control checks/i;
 // the telemetry relay's own hiccups (WebKit's keepalive quota, a cancelled beacon) aren't what this test checks
+// Linux WebKit (Playwright's build in CI) can't decode the models' WebP textures from blob URLs, so the top-down piece
+// renders on the 2D board log this from GLTFLoader (wiz-war-k6uj, bug wiz-war-y4np). macOS WebKit 27 (Safari's engine) and
+// Chromium load them fine in this test; every other error stays fatal.
+const linuxWebkitTexture = WEBKIT && process.platform === 'linux' ? /^THREE\.GLTFLoader: Couldn't load texture blob:/ : /(?!)/;
 const telemetry = /api\/telemetry\/|keepalive requests/i;
-page.on('console', (m) => m.type() === 'error' && !(offline && expected.test(m.text())) && !telemetry.test(m.text()) && errors.push(m.text()));
+page.on('console', (m) => m.type() === 'error' && !linuxWebkitTexture.test(m.text()) && !(offline && expected.test(m.text())) && !telemetry.test(m.text()) && errors.push(m.text()));
 const result = { shell: false, pack: false, chunks: false, game3d: false, offlineReload: false, game: false, resumed: false, art: false };
 const dialog = page.locator('dialog.ui-dialog[open]');
 
@@ -80,17 +84,21 @@ try {
   await page.locator('svg.board').waitFor({ timeout: 60000 });
   result.resumed = true;
 
-  // the 3D board from the cached chunks and the downloaded models, network still cut
-  await page.goto(`${base}/?view=3d&offline`);
-  result.game3d = await page
-    .locator('canvas')
-    .first()
-    .waitFor({ timeout: 90000 })
-    .then(
-      () => true,
-      () => false,
-    );
-  if (!result.game3d) errors.push('the 3D board did not open offline');
+  // the 3D board from the cached chunks and the downloaded models, network still cut. Chromium only: WebKit's
+  // GLTFLoader can't decode the models' textures in automation even online (wiz-war-k6uj), so there it stops at the
+  // stored-chunks check above.
+  if (!WEBKIT) {
+    await page.goto(`${base}/?view=3d&offline`);
+    result.game3d = await page
+      .locator('canvas')
+      .first()
+      .waitFor({ timeout: 90000 })
+      .then(
+        () => true,
+        () => false,
+      );
+    if (!result.game3d) errors.push('the 3D board did not open offline');
+  }
   await page.goto(`${base}/?view=2d&offline`);
   await page.locator('svg.board').waitFor({ timeout: 60000 });
 

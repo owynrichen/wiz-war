@@ -192,14 +192,15 @@ StrykerJS (`stryker.config.json`, vitest runner, `vitest.stryker.config.ts` runs
 fuzz, golden or property files) changes the code (flips a condition, drops a statement, blanks a string) and checks that
 some test fails. A mutant no test catches shows an assertion that would not notice that rule going wrong.
 
-Scope, in four sets that `mutation.yml` runs as parallel jobs ([ci.md](ci.md#mutation-workflow)):
+Scope, in five sets that `mutation.yml` runs as parallel jobs ([ci.md](ci.md#mutation-workflow)):
 
 | Set | Modules | Mutants | About |
 |---|---|---|---|
-| `core` | `rules.ts` by line range (`checkStep` and `moveOne`, `damageWizard`, `healWizard` to `killWizard`), `rng.ts`, `hooks.ts`, `moves.ts`, `modifiers.ts`, `statuses.ts`, `viewPatch.ts` | about 1,000 | 30 minutes |
-| `board` | `board.ts` by line range (edge keys, `onBoard`, portals and seams, `step`, `neighbors`), `hexes.ts` | about 400 | 45 minutes |
-| `creatures` | `creatures.ts` | about 1,500 | 7 minutes |
-| `grimoire` | `cards/grimoire.ts` (Swap Sectors, Trade Lairs, Abolish and Renew Portals, Drag, Wall of Water, Shrink, ...) | about 1,800 | 6 minutes |
+| `core` | `rules.ts` by line range (`checkStep` and `moveOne`, `damageWizard`, `healWizard` to `killWizard`), `rng.ts`, `hooks.ts`, `moves.ts`, `modifiers.ts`, `statuses.ts`, `viewPatch.ts` | about 1,000 | 91.1 % | 30 minutes |
+| `board` | `board.ts` by line range (edge keys, `onBoard`, portals and seams, `step`, `neighbors`), `hexes.ts` | about 400 | 95.3 % | 45 minutes |
+| `creatures` | `creatures.ts` | about 1,500 | **84.9 %** | 80 % |
+| `schools` | `cards/mythology.ts`, `cards/draconic.ts`, `cards/totem.ts` (the Bestial Forces creatures' printed attacks and the school spells) | about 2,200 | 8 minutes |
+| `grimoire` | `cards/grimoire.ts` (Swap Sectors, Trade Lairs, Abolish and Renew Portals, Drag, Wall of Water, Shrink, ...) | about 1,800 | **81.4 %** | 77 % |
 
 Line ranges keep `rules.ts` and `board.ts` to a size CI can run (the line-of-sight code is hit by nearly every test, so
 mutating it would take hours): move the ranges in `mutation.yml` and `stryker.config.json` when those functions move.
@@ -208,33 +209,50 @@ Locally a run on the Mac is hot (the first, 770 mutants, took 90 minutes): dispa
 module, `npx stryker run --mutate packages/engine/src/rng.ts --concurrency 2`.
 
 Score is killed or timed out over valid mutants (no-coverage mutants count against it). The first run (wiz-war-czh.19,
-2026-12-16) and the runs after the second and third rounds of tests (wiz-war-czh.19.1, wiz-war-czh.19.2):
+2026-12-16) and the runs after each later round of tests (wiz-war-czh.19.1 to .3; a blank is a module not yet in scope or not re-run):
 
-| Module | First run | After czh.19 | After czh.19.1 | After czh.19.2 | Floor (`tools/mutation-floors.json`) |
-|---|---|---|---|---|---|
-| `rules.ts` (ranges above) | 44.2 % | 57.0 % | 91.1 % | 91.1 % | 87 % |
-| `rng.ts` | 78.8 % | 90.0 % | 98.6 % | 98.6 % | 94 % |
-| `moves.ts` | 60.9 % | 84.8 % | 84.8 % | 84.8 % | 80 % |
-| `hooks.ts` | 0 % | 73.7 % | 73.7 % | 73.7 % | 68 % |
-| `modifiers.ts` | | | 66.7 % | 66.7 % | 62 % |
-| `statuses.ts` | | | 94.4 % | 94.4 % | 90 % |
-| `viewPatch.ts` | 0 % (no engine test reached it) | | 94.7 % | 94.7 % | 90 % |
-| `board.ts` (ranges) | | | 87.2 % | **95.3 %** | 91 % |
-| `hexes.ts` | | | 83.6 % (69.1 % before the tests) | **91.5 %** | 87 % |
-| `creatures.ts` | | | 69.7 % (42.5 % before) | **82.1 %** | 78 % |
-| `cards/grimoire.ts` | | | 63.6 % (49.8 % before) | **73.5 %** | 69 % |
+| Module | First run | After czh.19 | After czh.19.1 | After czh.19.2 | After czh.19.3 | Floor (`tools/mutation-floors.json`) |
+|---|---|---|---|---|---|---|
+| `rules.ts` (ranges above) | 44.2 % | 57.0 % | 91.1 % | 91.1 % | 91.1 % | 87 % |
+| `rng.ts` | 78.8 % | 90.0 % | 98.6 % | 98.6 % | 98.6 % | 94 % |
+| `moves.ts` | 60.9 % | 84.8 % | 84.8 % | 84.8 % | 84.8 % | 80 % |
+| `hooks.ts` | 0 % | 73.7 % | 73.7 % | 73.7 % | 73.7 % | 68 % |
+| `modifiers.ts` | | | 66.7 % | 66.7 % | 66.7 % | 62 % |
+| `statuses.ts` | | | 94.4 % | 94.4 % | 94.4 % | 90 % |
+| `viewPatch.ts` | 0 % (no engine test reached it) | | 94.7 % | 94.7 % | 94.7 % | 90 % |
+| `board.ts` (ranges) | | | 87.2 % | 95.3 % | 95.3 % | 91 % |
+| `hexes.ts` | | | 83.6 % | 91.5 % | 91.5 % | 87 % |
+| `creatures.ts` | 42.5 % | | 69.7 % | 82.1 % | **84.9 %** | 80 % |
+| `cards/grimoire.ts` | 49.8 % | | 63.6 % | 73.5 % | **81.4 %** | 77 % |
+| `cards/mythology.ts` | 44.5 % | | | | **68.6 %** | 64 % |
+| `cards/draconic.ts` | 44.8 % | | | | **54.8 %** | 50 % |
+| `cards/totem.ts` | 52.1 % | | | | **77.6 %** | 73 % |
 
 Tests added: `mutants-rng-moves`, `mutants-rules`, `mutants-damage` (modifiers, Featherweight, Pain Link, stones, Fire
 Cloak, lifesteal, killing), `mutants-movement` (forms, doors, big-man pushes, expansion hooks), `mutants-board-patch`
 (edge keys, `step` and seams, the exact patch ops), `mutants-grimoire-board` and `mutants-grimoire-cards` (the seam,
 sector and lair cards, Power Run, Drag, Wall of Water, Remove Lock, Shrink), `mutants-creatures` (damage, summoning,
-steps, activation, errors, labels) and `mutants-hexes`. Log events are asserted by their message key and params, never
+steps, activation, errors, labels, `act` and `legal` by message object) and `mutants-hexes`; `mutants-grimoire-cards2` and
+`-cards3` (Reflection, Heal, Dagger, Teleport Foe, Wall of Shadow, Ugly, Swap Sectors bookkeeping, Trade Lairs, Renew
+Portals, Drag, Shadowstone, Power Run) and `mutants-schools`, `-schools2`, `-schools3` (the Grendel, Genie, Boggart,
+Minotaur and Drake attacks, the Draconic, Totem and Mythology spells and items). Log events are asserted by their message key and params, never
 their English. Equivalent mutants are ignored in the source with `// Stryker disable next-line ...: why`
 (three in `rules.ts`, two in `rng.ts`); the others stay in the count, so each floor sits about four points under its
-score. What still survives (`wiz-war-czh.19.3` tracks it): the Grimoire's Drag and Power Run resolve guards, Swap Sectors'
-edge bookkeeping and Renew Portals' counter; creature `act`, `legal` and the printed attacks in the schools' own files
-(`cards/mythology.ts`, `draconic.ts`, `totem.ts`, not mutated); interning-cache mutants in `board.ts` are ignored in the
-source as equivalent.
+score. What still survives (`wiz-war-czh.19.4` tracks it): the Draconic school's winged strike, magic resistance and drake
+counter, Mythology's Phoenix Flames, Siren Song, Zeus' Fury and Wrath of Quetzalcoatl, the Totem school's wrath counter
+variants, creature `creatureEnter` and the Grimoire's Teleport Foe, Wall of Shadow and Dagger edges. Interning-cache
+mutants in `board.ts` are ignored in the source as equivalent.
+
+### Sectors: Rotate Sector and Swap Sectors stay consistent
+
+`packages/engine/test/sectorProperties.test.ts` applies random sequences of Rotate Sector and Swap Sectors (2 to 4
+players, with items on the board) and checks after every step that: every edge is filed under its own key and has at
+least one side on the board; every square's `sector` matches the sector placements; wizards, objects, treasures and
+homes still stand on squares, homes are distinct; each player's doors still touch the sector their home is in; closed
+seams name seams that exist; and at the end the walls, doors and edge keys are neither lost nor gained. It also
+checks that four quarter turns, a turn and its complement, and two identical swaps return the board exactly. It found no
+bug (and the `mutants-grimoire-cards3` marker test checks that each interior edge of both swapped sectors lands on the
+matching key with its cracks).
 
 ### Line of sight is checked, not mutated
 
