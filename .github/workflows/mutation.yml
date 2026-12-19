@@ -34,6 +34,8 @@ jobs:
             mutate: 'packages/engine/src/board.ts:32-116,packages/engine/src/board.ts:269-336,packages/engine/src/hexes.ts'
           - set: creatures
             mutate: 'packages/engine/src/creatures.ts'
+          - set: schools
+            mutate: 'packages/engine/src/cards/mythology.ts,packages/engine/src/cards/draconic.ts,packages/engine/src/cards/totem.ts'
           - set: grimoire
             mutate: 'packages/engine/src/cards/grimoire.ts'
     steps:
