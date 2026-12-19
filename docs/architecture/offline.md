@@ -1,6 +1,6 @@
 # Offline play
 
-Last reviewed: 2026-12-17
+Last reviewed: 2026-12-19
 
 **Status: approved 2026-12-12; phases 1 (the shared `MatchHost`), 2 (the in-browser host), 3 (the service worker and install), 4 (packs, saves, replays, vs AI offline), 5 (pass-and-play), 6 (mobile: eviction notice, iOS offline smoke) and 7 (offline UI, outbox, shared results) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
 How Wiz-War plays with no network: one match host shared by the server and the browser, a service worker and offline
@@ -50,7 +50,7 @@ which transport they use.
 - **Worker**: `packages/client/src/offline/host.worker.ts` (a lazy chunk, its own bundle budget) loads every
   expansion school (`offline/hostSchools.ts`: the six expansion schools and the Grimoire, awaited before the host is built and
   any client message, so create, start and resume of saves never lack code: "expansion code not loaded", wiz-war-a06e;
-  all are `static/` chunks, so the service worker precaches them; a failed chunk is retried once on a network
+  all are `static/` chunks the service worker precaches; a failed chunk is retried once on a network
   error, then logged with `console.error` and answered to every client message as "Something went wrong: school code
   failed to load: <school> (<chunk URL>…): <cause>", so a report names the chunk), builds one `MatchHost` and gives each connection a `LocalHub` session
   (`packages/host/src/local.ts`): what `server.ts` does for a socket (the auth message, the schema check, `dispatch`,
@@ -99,7 +99,15 @@ AI) and `playOfflineShort` (WebKit as an iPhone) play through the real worker.
   pack's cache when one has the exact URL (versioned `?v=` art, so it's the same file), else the network, else a
   plain network error; `version.json` network first. `/api/*`, `/ws` and everything else have no route: the network
   only, never cached.
-- **Models and sounds are not precached**: the precache is only the shell (`/static/*`, `index.html`, icons), so a
+- **Precache and runtime cache** (wiz-war-vu2z): the precache is the shell, first screen, host worker with every school chunk,
+  2D board, fonts and locale text (188 entries, 4.5 MB, down from 257 / 6.3 MB). Rarely used lazy chunks (3D board and
+  pieces, Library, rules, Workshop and editors, Sandbox, reports and pack screens; the list is `LAZY_NAMES` in
+  `vite.config.ts`) plus the retina and portrait UI art are left out (`globIgnores`) and served cache-first from the
+  runtime cache `wizwar-chunks` (`sw.ts`, at most 200 entries) after their first fetch. The build writes their names to
+  `/static/lazy-chunks.json`; downloading the **core** pack also stores them in `wizwar-chunks` (`cacheLazyChunks` in
+  `packs.ts`; removing core deletes that cache), so the 3D board and Library work offline after the download. Navigation
+  stays network-first (up9h).
+- **Models and sounds are not precached**: a
   model or sound is stored once: in the browser's HTTP cache (client URLs carry `?v=<content hash>` from the art
   manifest and are served `public, max-age=31536000, immutable`; voice lines also carry the hash in the file name) or in
   a downloaded pack's cache. A changed file has a new `?v=`, so the old URL is never asked for again, and a pack

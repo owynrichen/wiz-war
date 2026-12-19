@@ -183,3 +183,12 @@ more.
 - One run per cell, from one machine and one Cloudflare edge; TTFB ranges show the spread of the two to four runs.
 - Not measured: WebKit/Safari, 3D on throttled networks, service-worker precache size, audio bitrates, HTTP/3, and
   frames on a real phone. A match was created on prod for each game run (guest, vs AI, nothing else changed).
+
+
+## After: service-worker precache (#13, wiz-war-vu2z)
+
+Precache before: 257 entries, 6271 KiB. After: 188 entries, 4562 KiB (about 27% smaller). The Workshop, Library, rules,
+3D board, Sandbox, reports and similar chunks and the retina/portrait UI art are now runtime-cached (cache-first) and
+stored by the core offline pack. The remaining 4.5 MB is mostly the 1 MB shared `textureBudget` chunk (imported by the
+2D board and game), the host worker with every school chunk, and the 1x UI art: trimming further means splitting those.
+The `offline` e2e (expansions, network cut, resume) passes in Chromium and WebKit.
