@@ -21,7 +21,7 @@ configMapGenerator:
       - staging-gate.mjs
 images:
   - name: ghcr.io/owynrichen/wiz-war
-    newTag: main
+    newTag: 0.1.0-903.29f6c29
 patches:
   - patch: |-
       - op: replace
