@@ -189,9 +189,10 @@ The client's own bundle budgets (`tools/check-bundle.mjs`) and the 3D runtime bu
 ## README screenshots
 
 `tools/readme-shots.mjs` regenerates the README's screenshots in `docs/images/` (menu, 3D and 2D game, tutorial,
-Library card, model and voice pages, rules, phone): it starts its own server with the fixed `camera-scenario.json`
-start, drives Playwright at default settings (the 3D shot casts Zot! with `?fxslow=8&debug3d` and waits for its
-impact in `window.__wizwarFx`, the effect moments `Fx3D.tsx` records under `?debug3d`; the Library shots wait for
+Library card, model and voice pages, rules, phone, and the Card Workshop on desktop and phone): it starts its own
+servers with the fixed `camera-scenario.json` start (and `creature-scenario.json`, seed `creatures`, for the 3D shot,
+which turns Bestial Forces on and summons Grendel), drives Playwright at default settings (the 3D shot clicks the
+board square through the `?debug3d` camera projection; the Library shots wait for
 every image to decode and the page to settle), and encodes each shot as WebP with `cwebp` (at most 1600 px wide, about
 150 KB each, under 1 MB in total). Only our own art appears: drawn cards, original illustrations and models, never
 `?cards=scans`.
