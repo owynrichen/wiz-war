@@ -2,7 +2,7 @@
 // default settings: drawn cards, original illustrations and models, never the publisher's scans.
 // Needs a build (npm run build) and cwebp (brew install webp). Starts its own server on a spare port.
 // Usage: node tools/readme-shots.mjs [name ...]   (names: menu, game3d, board2d, tutorial, library-card,
-//        library-model, library-voice, rules, phone)
+//        library-model, library-voice, rules, phone, workshop, phone-workshop)
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, statSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,22 +16,31 @@ mkdirSync(out, { recursive: true });
 const port = 3700 + Math.floor(Math.random() * 200);
 const base = `http://localhost:${port}`;
 const scenario = readFileSync(`${root}packages/client/e2e/camera-scenario.json`, 'utf8');
-const server = spawn('npx', ['tsx', 'packages/server/src/main.ts'], {
-  cwd: root,
-  env: { ...process.env, PORT: String(port), AI_DELAY: '400', PERSIST: '0', E2E_SCENARIO: scenario },
-  stdio: 'ignore',
-});
-for (let i = 0; ; i++) {
-  if (
-    await fetch(`${base}/api/health`).then(
-      (r) => r.ok,
-      () => false,
+const creatures = readFileSync(`${root}packages/client/e2e/creature-scenario.json`, 'utf8');
+const servers = [];
+async function startServer(p, sc) {
+  servers.push(
+    spawn('npx', ['tsx', 'packages/server/src/main.ts'], {
+      cwd: root,
+      env: { ...process.env, PORT: String(p), AI_DELAY: '400', PERSIST: '0', E2E_SCENARIO: sc },
+      stdio: 'ignore',
+    }),
+  );
+  for (let i = 0; ; i++) {
+    if (
+      await fetch(`http://localhost:${p}/api/health`).then(
+        (r) => r.ok,
+        () => false,
+      )
     )
-  )
-    break;
-  if (i > 60) throw new Error('server did not start');
-  await new Promise((r) => setTimeout(r, 500));
+      break;
+    if (i > 60) throw new Error('server did not start');
+    await new Promise((r) => setTimeout(r, 500));
+  }
 }
+await startServer(port, scenario);
+await startServer(port + 1, creatures);
+const base2 = `http://localhost:${port + 1}`;
 
 const browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const sizes = {};
@@ -46,11 +55,11 @@ async function save(page, name, quality = 72) {
   execFileSync('cwebp', ['-quiet', '-q', String(quality), '-m', '6', png, '-o', webp]);
   sizes[name] = Math.round(statSync(webp).size / 1024);
 }
-async function open(path, { w = 1600, h = 900, scale = 1, mobile = false, settings } = {}) {
+async function open(path, { b = base, w = 1600, h = 900, scale = 1, mobile = false, settings } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: mobile, hasTouch: mobile });
   if (settings) await ctx.addInitScript((s) => localStorage.setItem('wizwar.settings', JSON.stringify(s)), settings);
   const page = await ctx.newPage();
-  await page.goto(`${base}${path}`);
+  await page.goto(`${b}${path}`);
   return page;
 }
 async function startMatch(page) {
@@ -180,7 +189,76 @@ const SHOTS = {
     await save(page, 'phone-library', 65);
   },
 };
-const names = { 'library-card': 'libraryCard', 'library-model': 'libraryModel', 'library-voice': 'libraryVoice' };
+SHOTS.game3d = async () => {
+  // the creature scenario (seed "creatures", Bestial Forces on): summon Grendel and shoot the table with it standing
+  const page = await open('/?view=3d&debug3d&deviceTier=high', { b: base2, settings: { 'graphics.cameraView': 'angle' } });
+  await page.locator('main.menu-screen').waitFor({ timeout: 20000 });
+  await page.locator('form button[type=submit]').click();
+  await page.locator('.seats').waitFor();
+  const bf = page.getByRole('checkbox', { name: /Bestial Forces/ });
+  if (!(await bf.isChecked())) await bf.click();
+  await page.getByRole('button', { name: 'Start match' }).click();
+  await page.locator('.action-bar .end-turn').waitFor({ timeout: 60000 });
+  await page
+    .locator('.board3d-setup')
+    .waitFor({ state: 'detached', timeout: 60000 })
+    .catch(() => {});
+  await page.waitForTimeout(4000);
+  const project = (p) =>
+    page.evaluate((p) => {
+      const w = window.__wizwar3d;
+      const c = w.camera;
+      c.updateMatrixWorld();
+      const v = new c.position.constructor(p[0], p[1], p[2]).project(c);
+      const r = w.gl.domElement.getBoundingClientRect();
+      return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+    }, p);
+  await page
+    .locator('.hand .card.usable', { hasText: 'Summon Grendel' })
+    .first()
+    .evaluate((e) => e.click());
+  await page.locator('.card-inspect .card-target').evaluate((e) => e.click());
+  await page.waitForFunction(() => window.__wizwar3dBoard?.highlights.some((h) => h.startsWith('sq:')), null, { timeout: 20000 });
+  const sq = (await page.evaluate(() => window.__wizwar3dBoard.highlights.find((h) => h.startsWith('sq:')))).slice(3).split(',').map(Number);
+  for (let i = 0; i < 4 && !(await page.evaluate(() => window.__wizwar3dBoard.creatures.length)); i++) {
+    await page.waitForTimeout(1500);
+    const at = await project([sq[0] + 0.5, 0, sq[1] + 0.5]);
+    await page.mouse.click(at.x, at.y);
+    await page.waitForTimeout(1500);
+  }
+  await page.waitForFunction(() => window.__wizwar3dBoard.creatures.length === 1, null, { timeout: 5000 });
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('3'); // Follow: close on our wizard and its creature
+  await page.waitForTimeout(6000);
+  await save(page, 'game-3d');
+};
+SHOTS.workshop = async () => {
+  const page = await open('/workshop', { w: 1440, h: 900 });
+  await page.getByRole('heading', { name: 'Card Workshop' }).waitFor({ timeout: 20000 });
+  await page.getByLabel('Search by name or school').fill('Fireball');
+  await page
+    .getByRole('button', { name: /^Clone Fireball/ })
+    .first()
+    .click();
+  await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 20000 });
+  await page.getByLabel('Name', { exact: true }).fill('Firebolt');
+  await page.waitForTimeout(4000);
+  await save(page, 'workshop');
+};
+SHOTS.workshopPhone = async () => {
+  const page = await open('/workshop', { w: 390, h: 844, scale: 2, mobile: true });
+  await page.getByRole('heading', { name: 'Card Workshop' }).waitFor({ timeout: 20000 });
+  await page.getByLabel('Search by name or school').fill('Fireball');
+  await page
+    .getByRole('button', { name: /^Clone Fireball/ })
+    .first()
+    .click();
+  await page.getByRole('heading', { name: 'Edit card' }).waitFor({ timeout: 20000 });
+  await page.getByLabel('Name', { exact: true }).fill('Firebolt');
+  await page.waitForTimeout(4000);
+  await save(page, 'phone-workshop', 65);
+};
+const names = { 'library-card': 'libraryCard', 'library-model': 'libraryModel', 'library-voice': 'libraryVoice', 'phone-workshop': 'workshopPhone' };
 const pick = process.argv.slice(2).map((n) => names[n] ?? n);
 try {
   for (const name of pick.length ? pick : Object.keys(SHOTS)) {
@@ -193,7 +271,7 @@ try {
   }
 } finally {
   await browser.close();
-  server.kill();
+  servers.forEach((x) => x.kill());
   rmSync(tmp, { recursive: true, force: true });
 }
 console.log(JSON.stringify(sizes));
