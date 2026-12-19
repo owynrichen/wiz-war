@@ -1,6 +1,6 @@
 # Spec: Card Workshop redesign
 
-**Status**: approved by Owyn Richen, 2026-12-18; building (WR-1 to WR-7) · **Bead**: `wiz-war-yi6h` ·
+**Status**: approved by Owyn Richen, 2026-12-18; built (WR-1 to WR-7) · **Bead**: `wiz-war-yi6h` ·
 **Plan**: [plan.md](plan.md) · **Tasks**: [tasks.md](tasks.md) · **Mockups**: on the art share,
 `wiz-war-art/review/ui/workshop-redesign/index.html` (live HTML on the real `tokens.css`, `ui.css` and `controls.css`,
 direction A `a.html`, direction B `b.html`, `?dir=rtl` mirrors; current vs proposed screenshots; every audit shot in
