@@ -19,7 +19,7 @@ const expected =
 // the telemetry relay's own hiccups (WebKit's keepalive quota, a cancelled beacon) aren't what this test checks
 const telemetry = /api\/telemetry\/|keepalive requests/i;
 page.on('console', (m) => m.type() === 'error' && !(offline && expected.test(m.text())) && !telemetry.test(m.text()) && errors.push(m.text()));
-const result = { shell: false, pack: false, offlineReload: false, game: false, resumed: false, art: false };
+const result = { shell: false, pack: false, chunks: false, game3d: false, offlineReload: false, game: false, resumed: false, art: false };
 const dialog = page.locator('dialog.ui-dialog[open]');
 
 try {
@@ -41,6 +41,10 @@ try {
   await dialog.getByRole('button', { name: /^Download 1 pack/ }).click();
   await dialog.getByText('Downloaded. You can play offline now.').waitFor({ timeout: 180000 });
   result.pack = true;
+  // the core pack also stored the lazy chunks the precache leaves out (3D board, Library, Workshop; wiz-war-vu2z)
+  const cached = await page.evaluate(async () => (await (await caches.open('wizwar-chunks')).keys()).map((r) => new URL(r.url).pathname));
+  result.chunks = ['Board3D', 'Library', 'Workshop', 'three.module'].every((n) => cached.some((u) => u.startsWith(`/static/${n}-`)));
+  if (!result.chunks) errors.push(`lazy chunks not stored by the download (${cached.length} cached)`);
   await page.keyboard.press('Escape');
 
   // airplane mode: the page reloads from the cache, and offline play runs in the browser
@@ -75,6 +79,20 @@ try {
   await page.reload();
   await page.locator('svg.board').waitFor({ timeout: 60000 });
   result.resumed = true;
+
+  // the 3D board from the cached chunks and the downloaded models, network still cut
+  await page.goto(`${base}/?view=3d&offline`);
+  result.game3d = await page
+    .locator('canvas')
+    .first()
+    .waitFor({ timeout: 90000 })
+    .then(
+      () => true,
+      () => false,
+    );
+  if (!result.game3d) errors.push('the 3D board did not open offline');
+  await page.goto(`${base}/?view=2d&offline`);
+  await page.locator('svg.board').waitFor({ timeout: 60000 });
 
   // a card illustration or board picture from the downloaded pack loads with the network off
   result.art = await page
