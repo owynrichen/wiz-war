@@ -43,7 +43,18 @@ const clickPast = async (page, loc, ms = 30000) => {
       )
         return;
     } else await page.waitForTimeout(250);
-    if (Date.now() > end) return loc.click({ timeout: 1000 });
+    if (Date.now() > end)
+      return loc.click({ timeout: 1000 }).catch(async (e) => {
+        // what is in the way, if anything
+        const seen = await loc
+          .evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+            return { box: [r.x, r.y, r.width, r.height].map(Math.round), top: top && `${top.tagName}.${top.className}`, viewport: [innerWidth, innerHeight] };
+          })
+          .catch((x) => String(x).slice(0, 200));
+        throw new Error(`${e.message.split('\n')[0]} ${JSON.stringify(seen)}`);
+      });
   }
 };
 

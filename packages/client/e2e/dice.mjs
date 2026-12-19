@@ -79,6 +79,7 @@ watch(a);
 // console errors and warnings (React reports a caught render error there, not as a page error), for the die-state dump
 const consoleSeen = [];
 a.on('console', (m) => ['error', 'warning'].includes(m.type()) && consoleSeen.push(`${m.type()}: ${m.text().slice(0, 300)}`));
+a.on('response', (r) => r.status() >= 400 && consoleSeen.push(`${r.status()}: ${r.url()}`));
 // CPU_THROTTLE=n: slow the page n times (Chromium only), to approach CI's loaded runners locally
 if (process.env.CPU_THROTTLE) await (await a.context().newCDPSession(a)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CPU_THROTTLE) });
 await record(a);
@@ -188,7 +189,7 @@ async function seesTheRoll(page, who) {
   if (reduced && d.tumbledAt) throw new Error(`${who}: reduced motion still tumbles`);
   if (!reduced && !d.tumbledAt) throw new Error(`${who}: no tumble`);
   if (!/summoning/.test(d.caption ?? '')) throw new Error(`${who}: caption "${d.caption}"`);
-  if (view === '3d' && !dieGlFail && !d.threeD) throw new Error(`${who}: no 3D die`);
+  if (view === '3d' && !dieGlFail && !d.threeD) throw new Error(`${who}: no 3D die ${JSON.stringify({ history: d.history, console: consoleSeen.slice(-8) })}`);
   if (!/rolled 3 for summoning/.test(d.said)) throw new Error(`${who}: announced "${d.said}"`);
   if (!d.box || d.box.x < 0 || d.box.x + d.box.width > w + 1) throw new Error(`${who}: die off screen ${JSON.stringify(d.box)}`);
   // input goes through again within about a second (only the tumble takes taps); the wall clock is loose for busy CI
