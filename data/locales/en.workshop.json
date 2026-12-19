@@ -54,8 +54,6 @@
   "workshop.text.generatedHint": "Written by the game from the card's rules, in each player's language.",
   "workshop.text.writeForMe": "Write it for me",
   "workshop.school.hint": "The badge only changes the look: the card still plays by its own rules.",
-  "workshop.art.generate": "Generate a painting",
-  "workshop.art.generateSoon": "Coming later",
   "workshop.try": "Try it",
   "workshop.delete": "Delete card",
   "workshop.delete.confirm": "Delete it",

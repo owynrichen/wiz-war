@@ -22,7 +22,7 @@ unblocked: Owyn approved direction A on 2026-12-18.
 - [x] **WR-3** (`wiz-war-yi6h.4`) Sections: Basics, Target and range, What it does (step cards, add-step chips, field
   disclosures), Traits (chips + more, creature-attack switch), Rules text (Write it for me switch); field-level
   validation. Cloned built-in cards and energy cards. (L)
-- [ ] **WR-4** (`wiz-war-yi6h.5`) Painting: `ArtGrid` grouped by effect with the filter; In play: effect chips,
+- [x] **WR-4** (`wiz-war-yi6h.5`) Painting: `ArtGrid` grouped by effect with the filter; In play: effect chips,
   `Swatches`, sounds and marker under a disclosure with ▶ icon buttons. (M)
 - [ ] **WR-5** (`wiz-war-yi6h.6`) Preview: Card · 2D · 3D segment, Play icon button, status badges (problems link to
   their field), power and expansion notes. (S)

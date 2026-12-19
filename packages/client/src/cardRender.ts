@@ -558,6 +558,12 @@ export function illustrationUrl(defId: string): string | null {
   return a?.image ? artUrl(a.image, a) : null;
 }
 
+/** The painting for an illustration key itself (the Workshop's art picker lists keys no card may use). */
+export function paintingUrl(key: string): string | null {
+  const a = artFor('illustration', illustrationSlug(key));
+  return a?.image ? artUrl(a.image, a) : null;
+}
+
 const images = new Map<string, Promise<HTMLImageElement | null>>();
 /** Loads an image once (null if it fails, so the card falls back to its placeholder). */
 function loadImage(url: string): Promise<HTMLImageElement | null> {

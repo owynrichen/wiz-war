@@ -272,13 +272,9 @@ export default function Editor({ card, issues, onChange }: { card: CustomCard; i
         </Section>
       )}
       <Section n={++n} title={t('workshop.sec.art')} problems={problems.art} summary={sum(problems.art, artName(card.look.illustration))}>
-        <Field label={t('workshop.field.illustration')}>
-          {(id) => (
-            <Suspense fallback={<Loading variant="inline" />}>
-              <ArtPicker id={id} card={card} onChange={(illustration) => set({ look: { ...card.look, illustration } })} />
-            </Suspense>
-          )}
-        </Field>
+        <Suspense fallback={<Loading variant="inline" />}>
+          <ArtPicker card={card} onChange={(illustration) => set({ look: { ...card.look, illustration } })} />
+        </Suspense>
         <Field label={t('workshop.field.school')} hint={t('workshop.school.hint')}>
           {(id, d) => (
             <select id={id} aria-describedby={d} value={card.look.school} onChange={(e) => set({ look: { ...card.look, school: e.target.value } })}>
@@ -294,7 +290,7 @@ export default function Editor({ card, issues, onChange }: { card: CustomCard; i
       {card.type !== 'energy' && (
         <Section n={++n} title={t('workshop.sec.fx')} problems={problems.fx} summary={sum(problems.fx, card.fx ? t('workshop.sum.fxOwn') : t('workshop.sum.fxDefault'))}>
           <Suspense fallback={<Loading variant="inline" />}>
-            <FxPicker card={card} onChange={(fx) => onChange(withFx(card, fx))} onSuggestArt={(illustration) => set({ look: { ...card.look, illustration } })} />
+            <FxPicker card={card} onChange={(fx) => onChange(withFx(card, fx))} />
           </Suspense>
           {issues
             .filter((i) => i.field.startsWith('fx'))
