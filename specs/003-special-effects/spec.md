@@ -2,7 +2,7 @@
 
 **Feature Branch**: `003-special-effects` (work lands on `main`)
 **Created**: 2026-11-24
-**Status**: Draft
+**Status**: Implemented
 **Tracking**: beads `wiz-war-txh.1` (epic `wiz-war-txh`; the effect families are `wiz-war-txh.2`-`.8`)
 **Input**: User direction: "Revamp all the special effects, including the dust cloud", to match the painterly
 miniatures. Decided with Owyn (2026-11-24): a mix of modelled shapes and painted flipbooks; dramatic rather

@@ -1,6 +1,6 @@
 # Spec: Classic Grimoire
 
-**Bead**: `wiz-war-420k.6` (epic `wiz-war-420k`) · **Status**: design approved by Owyn Richen on 2026-12-13 (answers below), being built · **Plan**: [plan.md](plan.md)
+**Bead**: `wiz-war-420k.6` (epic `wiz-war-420k`) · **Status**: design approved by Owyn Richen on 2026-12-13 (answers below); built (epic `wiz-war-420k` complete) · **Plan**: [plan.md](plan.md)
 · **Source**: [018 §3.2 and §3.3](../018-ninth-edition-review/spec.md#32-assumed-9th-edition-text-re-assessing-every-9th-only-card)
 (the 16-card list Owyn approved on 2026-12-13, PR #224)
 

@@ -3,7 +3,7 @@
 ![Wiz-War: the main menu with the painted, vine-wrapped title](docs/images/menu.webp)
 
 Duel up to three other wizards in a shifting stone maze: sling spells, steal treasure and get home before you're
-zapped. A web-based, multiplayer version of the board game **Wiz-War (8th edition)** for 2–4 players, on a painted
+zapped. A web-based, multiplayer version of the board game **Wiz-War (8th edition)** for 2–4 players, with the Malefic Curses and Bestial Forces expansions, on a painted
 2D board or a 3D tabletop, against friends or Casual, Tactical and Competitive computer opponents.
 
 ## Screenshots
@@ -38,6 +38,12 @@ Regenerate them with `npm run build && node tools/readme-shots.mjs` (Playwright 
 - **Audio:** music, sound effects, ambience and voice, each with its own volume, plus captions.
 - **Settings and accessibility:** graphics, audio, gameplay, accessibility (reduced motion, high contrast, text size,
   colour-blind team colours), rebindable keys, and privacy controls; keyboard play and a WCAG 2.1 AA audit in CI.
+- **Expansions and options of our own:** Malefic Curses, Bestial Forces (creatures, relics, Totem spirits, the
+  Drake), the Black Cantrip and Custom Spellbook, the Classic Grimoire (a 16-card school in the spirit of the 9th
+  edition), a 9th edition deck mode, and the rulebook's optional rules.
+- **Card Workshop:** build your own cards from validated building blocks, preview them (card, 2D or 3D), try them in a
+  sandbox against the AI, and share them with a code; a host can add them to a match.
+- **Offline play:** an installable app with an in-browser host: play against the AI or pass-and-play without a connection.
 - **Localization:** every string is translatable and every screen lays out right to left.
 
 This first version includes:
@@ -59,7 +65,7 @@ This first version includes:
 
 ## Quick start
 
-Requires Node.js 26 (Active LTS).
+Requires Node.js 26 or newer.
 
 ```bash
 npm install
@@ -166,6 +172,9 @@ Environment variables:
 | `RETENTION_DAYS` | `30` | Finished matches and inactive guests older than this are deleted on startup |
 | `ALLOWED_ORIGINS` | *(none)* | Extra origins allowed to open WebSockets, comma-separated |
 | `TRUST_PROXY` | `0` | Set to `1` behind a reverse proxy, so per-IP limits use `X-Forwarded-For` |
+| `TRUSTED_PROXY_CIDRS`, `CF_EDGE_SECRET` | *(none)* | Who may vouch for Cloudflare's `Cf-Connecting-Ip`; see [docs/self-hosting.md](docs/self-hosting.md) |
+
+The full list (limits, reports, analytics, packs, metrics) is in [docs/self-hosting.md](docs/self-hosting.md).
 
 See [docs/security.md](docs/security.md) for the threat model and abuse limits.
 
@@ -287,8 +296,9 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
 |------|----------|
 | `packages/engine` | Deterministic rules engine and all card implementations (pure TypeScript, no I/O) |
 | `packages/ai` | AI players (`chooseAction`) |
+| `packages/host` | The match host (clock, AI runner, store), shared by the server and the in-browser offline host |
 | `packages/server` | HTTP and WebSocket server: lobby, matches, AI seats, reconnect, static files |
-| `packages/client` | React + Vite web client |
+| `packages/client` | React 19 + Vite 6 web client (installable PWA) |
 | `data/cards/schools/*.json` | Card data transcribed from the card images |
 | `data/boards/sectors.json` | Digitized sector boards (walls, doors, homes, treasure starts) |
 | `data/art/manifest.json` | Art manifest: image, source, and approval status for every card, board, token, model and effect |
@@ -309,6 +319,8 @@ See [docs/security.md](docs/security.md) for the threat model and abuse limits.
 | Security and threat model, abuse limits | [docs/security.md](docs/security.md) |
 | Self-hosting (Docker, Compose, Kubernetes, config) | [docs/self-hosting.md](docs/self-hosting.md) |
 | Deploying (Docker, HTTPS) | [docs/deploy.md](docs/deploy.md) |
+| Runbooks: alerts, backup and restore, rollback | [docs/runbooks/](docs/runbooks/alerts.md) |
+| Real-user performance findings | [docs/perf/](docs/perf/README.md) |
 | Localization: how text is keyed, checks, adding a language | [docs/localization.md](docs/localization.md) |
 | Art pipeline: Blender, ComfyUI, the shared folder, illustrations, icons | [docs/art-pipeline.md](docs/art-pipeline.md) |
 | 3D style guide: models, sizes, budgets, animation, effects | [docs/3d-style-guide.md](docs/3d-style-guide.md) |
@@ -326,7 +338,20 @@ Feature specs:
 | [004](specs/004-card-system/spec.md) | Data-driven, drawn cards |
 | [005](specs/005-localization/spec.md) | Localization of the whole game |
 | [006](specs/006-rules-reference/spec.md) | Rules reference and tutorial ([lesson plan](specs/006-rules-reference/tutorial-plan.md)) |
-| [007](specs/007-ui-redesign/spec.md) | Painterly UI redesign (draft) |
+| [007](specs/007-ui-redesign/spec.md) | Painterly UI redesign (in progress) |
+| [008](specs/008-treasure-style/spec.md) | Treasure style |
+| [009](specs/009-problem-reports/spec.md) | Player problem reports |
+| [010](specs/010-table-ready-catch-up/spec.md) | Hold play for the table, catch up on missed moves |
+| [011](specs/011-menu-tour/spec.md) | Main menu tour |
+| [012](specs/012-card-creator/spec.md) | Card creator (the Card Workshop) |
+| [013](specs/013-malefic-curses/spec.md) | Malefic Curses expansion |
+| [014](specs/014-bestial-forces/spec.md) | Bestial Forces expansion |
+| [015](specs/015-black-cantrip-custom-spellbook/spec.md) | Black Cantrip and Custom Spellbook |
+| [016](specs/016-workshop-improvements/spec.md) | Workshop improvements |
+| [017](specs/017-offline-play/spec.md) | Offline play |
+| [018](specs/018-ninth-edition-review/spec.md) | 8th vs 9th edition review |
+| [019](specs/019-classic-grimoire/spec.md) | Classic Grimoire |
+| [020](specs/020-workshop-redesign/spec.md) | Workshop redesign |
 
 Contributor and agent conventions (beads, spec kit, localization rules, quality gates, session
 completion) are in [AGENTS.md](AGENTS.md); the project principles are in

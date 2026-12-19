@@ -2,7 +2,7 @@
 
 **Feature Branch**: `012-card-creator`
 **Created**: 2026-12-07
-**Status**: Draft (spec and design only; nothing is built yet)
+**Status**: Implemented (phases 0 to 5; see [card-creator.md](../../docs/architecture/card-creator.md))
 **Bead**: `wiz-war-830.7.11` (tasks are its children, see [tasks.md](tasks.md))
 **Input**: Owyn, 2026-12-07: an in-app card creator for everybody: players create and share their own cards to test
 gameplay ideas. Brand-new cards only (clone allowed, the original deck is never changed); effects composed from the

@@ -1,14 +1,14 @@
 # Technical architecture
 
-Last reviewed: 2026-12-17
+Last reviewed: 2026-12-18
 
 The architecture docs (beads `wiz-war-etf`). Each doc is written from the code; file paths are given so you can
 check them.
 
 | Doc | What it covers | Last reviewed |
 |---|---|---|
-| [typescript-7-migration.md](typescript-7-migration.md) | Plan to move `tsc` to TypeScript 7 while ESLint stays on the TS 6 API (wiz-war-9q0z) | 2026-12-17 |
-| [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-16 |
+| [typescript-7-migration.md](typescript-7-migration.md) | Migration of `tsc` to TypeScript 7 and of ESLint to Oxlint (done, wiz-war-9q0z) | 2026-12-17 |
+| [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-18 |
 | [components.md](components.md) | Components inside each package and the data contracts between them | 2026-12-14 |
 | [sequences.md](sequences.md) | Use cases and sequence diagrams for the main flows | 2026-12-07 |
 | [auth.md](auth.md) | Identity, authentication (token expiry and rotation), authorization, abuse limits | 2026-12-07 |
@@ -32,7 +32,7 @@ check them.
 | [ai.md](ai.md) | The AI player | 2026-12-13 |
 | [card-creator.md](card-creator.md) | Card Workshop (phases 0-3 built): custom card schema, building-block interpreter, pack store and share codes, host option, replays, limits | 2026-12-18 |
 | [dice.md](dice.md) | Dice rolls: the one roll helper and its `die` event, and how clients show every roll | 2026-12-15 |
-| [expansions.md](expansions.md) | Malefic Curses and Bestial Forces: expansion data and loading, the match option, protocols 2 and 4, hexes, teleportation, flash energy, creatures; the Classic Grimoire design; the Library's Left out section | 2026-12-16 |
+| [expansions.md](expansions.md) | Malefic Curses and Bestial Forces: expansion data and loading, the match option, protocols 2 and 4, hexes, teleportation, flash energy, creatures; the Classic Grimoire; the Library's Left out section | 2026-12-18 |
 | [offline.md](offline.md) | Offline play (design): the shared MatchHost, the in-browser host and transport, service worker and packs, IndexedDB, vs AI and pass-and-play, mobile, stale-tab updates | 2026-12-17 |
 | [../self-hosting.md](../self-hosting.md) | Generic self-hosting guide: Docker, Compose with Caddy, Kubernetes base, every env var, backups, upgrades, PWA (no personal infrastructure) | 2026-12-15 |
 | [deploy-selfhosted.md](deploy-selfhosted.md) | Self-hosted deploy plan: k3s + Argo CD vs Proxmox LXC, the recommended k3s design, implementation beads | 2026-12-14 |

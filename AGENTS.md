@@ -123,8 +123,11 @@ Every player-visible string is localizable from the start (constitution III, doc
   pseudo-rtl, needs `npm run build`).
 
 ## Active Technologies
-- TypeScript 5 (Node 26 server, browser client), npm workspaces + engine (`@wizwar/engine`), server (Node `ws`), client (React 18, react-three-fiber, drei) (002-wizard-appearance-picker)
-- existing JSON file store for guests and matches (`packages/server/src/store.ts`) (002-wizard-appearance-picker)
+- TypeScript 7 (native `tsc`), Node 26, ES modules, npm workspaces: `engine` (pure rules), `ai`, `host` (the match host shared by the server and the in-browser offline host), `server` (Node `node:http` + `ws`, run with `tsx`), `client` (React 19, Vite 6, react-three-fiber and drei, `vite-plugin-pwa`)
+- Vitest 5 (with fast-check property tests and a nightly Stryker mutation pass), Playwright e2e, Oxlint (replaced ESLint) and Prettier
+- Storage: JSON file stores for guests, matches, packs and problem reports under `DATA_DIR` (`packages/server/src/store.ts`); IndexedDB offline in the browser
+- Deploy: Docker, or Kubernetes with Argo CD (`deploy/k8s`)
 
 ## Recent Changes
-- 002-wizard-appearance-picker: Added TypeScript 5 (Node 26 server, browser client), npm workspaces + engine (`@wizwar/engine`), server (Node `ws`), client (React 18, react-three-fiber, drei)
+- Workshop redesign (specs/020, WR-1 to WR-7); Classic Grimoire and the 9th edition deck (specs/019); Bestial Forces complete (specs/014); offline play (specs/017)
+- Protocol 6, `RULES_VERSION` 3; TypeScript 7 + Oxlint (wiz-war-9q0z); Vite 8 was reverted (#346), redo tracked in `wiz-war-019d`

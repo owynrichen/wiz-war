@@ -1,6 +1,6 @@
 # Expansions
 
-Last reviewed: 2026-12-16
+Last reviewed: 2026-12-18
 
 How the Malefic Curses and Bestial Forces expansions plug into the engine, server and client. Specs:
 [013-malefic-curses](../../specs/013-malefic-curses/spec.md), [014-bestial-forces](../../specs/014-bestial-forces/spec.md),
@@ -20,8 +20,8 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   ready yet, so no match has creatures until the Mythology MVP (wiz-war-pjh.1.9).
 - **Built (wiz-war-pjh.1.9)**: Mythology (`packages/engine/src/cards/mythology.ts`): Grendel, Genie, Boggart and
   Minotaur, Planar Call, the four relics and the relic carry rule, Embrace of Jorogumo, Medusa's Gaze, Mercy of
-  Quetzalcoatl, Phoenix Flames, Siren Song, Wrath of Quetzalcoatl and Zeus' Fury. Creature and relic art come later
-  from the art workflow (stand-ins until then).
+  Quetzalcoatl, Phoenix Flames, Siren Song, Wrath of Quetzalcoatl and Zeus' Fury. Creature and relic art came
+  later from the art workflow and is approved (Owyn, 2026-12-16).
 - **Built (wiz-war-pjh.1.10)**: Totem (`packages/engine/src/cards/totem.ts`): the six spirits are board objects
   (`spirit-of-the-<animal>`; any damage destroys one: `FRAGILE_OBJECTS`, `DAMAGEABLE_OBJECTS`) whose effects use the
   hooks `DAMAGE_TAKEN` (Bear), `AFTER_MOVE` (Cat), `SEES` (Owl), `KEEP_TOKENS` (Raven), `SECTOR_ENTER` and
@@ -31,7 +31,7 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   carved stake banded in the owner's colour with the translucent spirit on it, hovering in its `idle` loop
   (`tools/blender/bf_rig.py`). Totem's card colour is `#8a5a3c` and effect colour `#d9b38c`; Draconic's `#7a1f3d` and
   `#ffb43d`. Their seals (`school-totem`, `school-draconic`), illustrations and sounds (sheet `sfx-bestial`) are approved.
-  Spirits draw as their stand-in until their models are approved.
+  The six spirit models and the Totem Spirit creature model are approved and shipped (`assets/models/spirit-of-the-*.glb`).
 - **Built (wiz-war-pjh.1.11)**: Draconic (`packages/engine/src/cards/draconic.ts`): the Drake (guards the treasure in its
   square through `CARRY_BLOCKED`; summoned as a counter on a pick-up in your home sector), the creature attack spells
   (Fearsome Bite through `SPEED` and `ROOTED`, Flame Breath, Raking Talons, Tail Slap, Winged Strike; cast through a
@@ -39,7 +39,7 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   (`FRAME_PUSHED` asks the target before anyone responds), Magic Resistance (the attacker is asked). Creature edge cases
   (wiz-war-pjh.1.22): Big Man Form on a creature fills its square (`CREATURE_RULES.bigAt`), creatures can't enter a Big
   Man's square, slimes hurt what they ooze into, Waterbolt and Screaming Skull push creatures.
-- **Designed (wiz-war-420k.6)** and **plumbed (420k.7)**: the Classic Grimoire, a third expansion entry
+- **Built (epic wiz-war-420k, all 18 children done)**; designed in 420k.6 and plumbed in 420k.7: the Classic Grimoire, a third expansion entry
   (`classic-grimoire`) with one 16-card school, Grimoire ([019-classic-grimoire](../../specs/019-classic-grimoire/spec.md)).
   Its data is `data/cards/expansions/grimoire.json` (24 copies, our own wording), its code
   `packages/engine/src/cards/grimoire.ts` (loaded on demand through `expansions/schools/grimoire.ts`, chunk
@@ -96,8 +96,7 @@ How the Malefic Curses and Bestial Forces expansions plug into the engine, serve
   cards built, Grimoire is in `PLAYABLE_EXPANSION_SCHOOLS` and readies itself, so the lobby offers Classic Grimoire.
 - **Built (wiz-war-420k.13)**: the Library's Classic Grimoire section (`grimoireEntries`: the school, its cards and five
   rules notes from `rules.classicGrimoire.pN`), its expansion filter, the rules reference section `classicGrimoire`,
-  and a waiting-room check in the `houseRules` e2e. Card illustrations, 3D models and sounds come with `420k.11`;
-  until then the cards draw with their stand-in art.
+  and a waiting-room check in the `houseRules` e2e. Card illustrations, 3D models and sounds came with `420k.11`.
 - **Built (wiz-war-420k.16)**: the 9th edition deck match option (spec §7). `MatchConfig.deck = 'ninth-edition'` makes
   `newGame` build one shared deck from `data/cards/decks/ninth-edition.json` (87 cards: our 8th edition cards that match
   9th edition ones, at the 9th's copy counts, plus the Grimoire) instead of choosing schools; `s.schools` lists the
@@ -228,7 +227,7 @@ stateDiagram-v2
 - **Client**: the 2D board draws a stand-in token per creature (a diamond in its controller's colour, its life, stun),
   focusable with a screen-reader name (`packages/client/src/creatureLabel.ts`); the 3D board a stand-in figure
   (`Creatures` in `packages/client/src/Board3D.tsx`) playing the stand-in clips; both switch to `creature-<kind>`
-  models once approved (clips in `data/art/clips.json` `creature`). Tap the creature to activate it, then squares to
+  models (approved; clips in `data/art/clips.json` `creature`). Tap the creature to activate it, then squares to
   move it (`moveSquaresFor`) and foes to attack; keys: arrows step it, X lists its attacks, Escape ends the
   activation.
 - **Base and Malefic Curses cards on creatures** (wiz-war-pjh.1.19): `packages/engine/src/creatureCards.ts` wraps each
@@ -319,8 +318,8 @@ summary. The base sections stay as they were.
   activating, creature movement and attacks, targeting, life and death, stun, carrying, transforming, Totem spirits,
   counting Totems, relics, the Drake, rulings) with six example cards and the `creatures` and `spirits` board snippets.
 - **Bestial Forces Library section** (wiz-war-pjh.1.12): `bestial-forces` (`bestialForcesEntries`): schools, cards by
-  school (relics grouped as Relics), the six creatures with a 3D preview (`creature-<kind>`: the stand-in figure,
-  `CreatureStandIn`, until the model is approved), the six Totem spirits and rules notes. Text: `library.bf.*`.
+  school (relics grouped as Relics), the six creatures with a 3D preview (`creature-<kind>`: the approved model, with
+  `CreatureStandIn` only while it loads), the six Totem spirits and rules notes. Text: `library.bf.*`.
 - **Left out section** (wiz-war-420k.15): `left-out` (`leftOutEntries`) lists the 9th and 5th edition cards and the
   rules-level ideas we chose not to add, grouped by reason (overlap, energy or turn clash, feel, interface cost,
   duplicate, rules level), each linking to the 8th edition cards that cover the idea. One data file,

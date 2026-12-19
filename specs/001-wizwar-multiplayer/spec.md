@@ -2,7 +2,7 @@
 
 **Feature Branch**: `001-wizwar-multiplayer`  
 **Created**: 2026-02-22  
-**Status**: Draft  
+**Status**: Implemented  
 **Input**: User description: "I want to build a web-based, multiplayer version of the board game WizWar, 8th edition.  I want to have the art match the style from the board game and the rules should match them too.  The game is 2-4 players, and if there aren't other remote players I want various styles of computer player to play instead."
 
 ## User Scenarios & Testing *(mandatory)*
