@@ -3,14 +3,18 @@
 import { getSetting } from './settings';
 import { CLIENT_VERSION } from './version';
 
+/** The longest text scrubbed in full; a longer one is cut first (every caller cuts to far less afterwards). Unbounded
+ * `[\w.+-]+@` / `[^\s?#)]*` scans took seconds on a 100 KB run of letters (wiz-war-nhll.3.6). */
+const SCRUB_MAX = 16 * 1024;
+
 /** Strip what could identify a player from free text: UUIDs, guest ids, e-mail addresses and query strings (the
  * relay scrubs again, with the same rules as client error reports). */
 export function scrub(s: string): string {
-  return s
+  return (s.length > SCRUB_MAX ? s.slice(0, SCRUB_MAX) : s)
     .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<uuid>')
     .replace(/\bg-[0-9a-f]{8}\b/gi, '<guest>')
-    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '<email>')
-    .replace(/(https?:\/\/[^\s?#)]*)[?#][^\s):]*/g, '$1');
+    .replace(/[\w.+-]{1,64}@[\w-]{1,63}\.[\w.-]{1,255}/g, '<email>')
+    .replace(/(https?:\/\/[^\s?#)]{0,4000})[?#][^\s):]*/g, '$1');
 }
 
 export type Attrs = Record<string, string | number | boolean>;

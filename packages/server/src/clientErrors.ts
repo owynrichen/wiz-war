@@ -5,13 +5,17 @@ import { ATTR_EXCEPTION_MESSAGE, ATTR_EXCEPTION_STACKTRACE, ATTR_EXCEPTION_TYPE,
 const KINDS = new Set(['error', 'unhandledrejection', 'react']);
 const VIEWS = new Set(['lobby', 'waiting', 'game2d', 'game3d', 'replay', 'library', 'rules', 'other']);
 
+/** The longest text scrubbed in full; a longer one is cut first (every caller cuts to far less afterwards). Unbounded
+ * `[\w.+-]+@` / `[^\s?#)]*` scans took seconds on a 100 KB run of letters (wiz-war-nhll.3.6). */
+const SCRUB_MAX = 16 * 1024;
+
 /** Remove anything that could identify a player: tokens/UUIDs, guest ids, e-mail addresses, query strings and fragments. */
 export function scrub(text: string): string {
-  return text
+  return (text.length > SCRUB_MAX ? text.slice(0, SCRUB_MAX) : text)
     .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<uuid>')
     .replace(/\bg-[0-9a-f]{8}\b/gi, '<guest>')
-    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '<email>')
-    .replace(/(https?:\/\/[^\s?#)]*)[?#][^\s):]*/g, '$1');
+    .replace(/[\w.+-]{1,64}@[\w-]{1,63}\.[\w.-]{1,255}/g, '<email>')
+    .replace(/(https?:\/\/[^\s?#)]{0,4000})[?#][^\s):]*/g, '$1');
 }
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? scrub(v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '')).slice(0, max) : undefined);

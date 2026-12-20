@@ -37,7 +37,7 @@ campaign are written up in `docs/security/protocol-fuzz-<date>.md`.
 
 ## Gates
 
-No process exit or uncaught exception (P0); event-loop p99 over 50 ms (P2) and any stall over 250 ms (P2, P1 over 2 s);
+No process exit or uncaught exception (P0); event-loop p99 over 50 ms (P2) and any stall over 250 ms (P2, P1 over 2 s), except in the unthrottled flood scenarios (`malformed`, `actions`, `order`, `spectators`, `floods`, where limits are off on purpose and one client can saturate the loop): there the lag is reported and only a stall over 1 s is a finding;
 heap after a GC and a quiet period within 10 % of the start (allowing 20 MB; P1); hidden information (a hand, the deck
 or the rng) in a spectator's or intruder's view (P0); a forged token resuming another guest (P0); a 5xx other than the
 replay pool's 503 (P2); production limits that don't trigger (P2, P1 for connections per address). Each finding is a

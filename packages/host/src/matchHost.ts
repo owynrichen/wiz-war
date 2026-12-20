@@ -172,6 +172,10 @@ export const CATCH_UP_MAX_VIEWS = 40;
 
 /** Consecutive timeouts before a player is treated as away (disconnect policy applies). */
 export const MAX_TIMEOUTS = 3;
+/** spectators per match: each is sent its own view of every move */
+export const MAX_SPECTATORS = 40;
+/** how often a plain resume saves the guest list for its `lastSeen`, ms */
+const LAST_SEEN_SAVE_MS = 60_000;
 
 /** A finished match's custom cards stay in the engine's card table this long (ms). */
 export const CUSTOM_IDLE_MS = 3_600_000;
@@ -227,6 +231,8 @@ export interface Guest {
   lang?: string;
   matchId: string | null;
   lastSeen?: number;
+  /** when lastSeen was last written to the store (not itself stored) */
+  lastSeenSaved?: number;
   /** when `token` was issued (rotation, wiz-war-aiv) */
   tokenIssuedAt?: number;
   /** the token before the last rotation, accepted until `prevTokenUntil` (other tabs, reconnect races) */
@@ -285,6 +291,8 @@ export interface HostOptions {
   clientVersion?: () => string | null;
   /** maximum matches in lobby or play at once */
   maxOpenMatches?: number;
+  /** spectators per match (default MAX_SPECTATORS) */
+  maxSpectators?: number;
   /** whether a guest has a live connection: lobby lists go only to those (default: everyone) */
   isOnline?: (guestId: string) => boolean;
   /** lobby broadcasts within this many ms are sent once, at its end (default 0: at once). Each one lists every
@@ -394,6 +402,7 @@ export class MatchHost {
   guests = new Map<string, Guest>();
   private byToken = new Map<string, Guest>();
   private timers = new Map<string, unknown>();
+  private lastPrune = 0;
   /** what the startup restore did (the wizwar.matches.restore gauge) */
   restoreOutcome = { restored: 0, failed: 0, quarantined: 0 };
   protected obs: HostObserver;
@@ -669,22 +678,58 @@ export class MatchHost {
     let g = found.guest;
     let status: AuthResult['status'] = 'ok';
     const now = this.now();
+    // a resume writes nothing unless something changed: the guest list is rewritten whole on every save, and a
+    // reconnect storm with a valid token would otherwise cost O(guests) of synchronous disk work per message
+    let dirty = false;
     if (!g) {
+      dirty = true;
+      this.pruneGuests(now);
       status = !token ? 'new' : found.expired ? 'expired' : 'unknown';
       if (found.expired && token) this.revokeToken(token);
       g = { id: `g-${randomUUID().slice(0, 8)}`, token: randomUUID(), tokenIssuedAt: now, name: (name || 'Wizard').slice(0, 24), matchId: null };
       this.guests.set(g.id, g);
       this.byToken.set(g.token, g);
     } else {
-      if (name) g.name = name.slice(0, 24);
+      if (name && name.slice(0, 24) !== g.name) {
+        g.name = name.slice(0, 24);
+        dirty = true;
+      }
       if (now - (g.tokenIssuedAt ?? 0) > (this.opts.tokenRotateMs ?? DAY_MS)) {
-        this.rotate(g, this.opts.tokenGraceMs ?? 10 * 60_000);
+        this.rotate(g, this.opts.tokenGraceMs ?? 10 * 60_000); // saves
         status = 'rotated';
       }
     }
+    // lastSeen only has to survive a restart to within the token's lifetime: saved at most once a minute
+    if (now - (g.lastSeenSaved ?? 0) >= LAST_SEEN_SAVE_MS) dirty = true;
     g.lastSeen = now;
-    this.persistGuests();
+    if (dirty) {
+      g.lastSeenSaved = now;
+      this.persistGuests();
+    }
     return { guest: g, status };
+  }
+
+  /**
+   * Guests nobody can come back as leave memory and the guest file (wiz-war-nhll.3.4): checked when a new guest
+   * arrives, at most every 10 minutes. A guest goes when it is offline, is in no match that is still held, and either
+   * its token has expired or it was never set up (no look, no language) and hasn't been seen for a week.
+   */
+  private pruneGuests(now: number) {
+    if (now - this.lastPrune < 10 * 60_000) return;
+    this.lastPrune = now;
+    const ttl = this.opts.tokenTtlMs ?? 30 * DAY_MS;
+    let removed = false;
+    for (const g of this.guests.values()) {
+      if (this.opts.isOnline?.(g.id) || (g.matchId && this.matches.has(g.matchId))) continue;
+      const idle = now - (g.lastSeen ?? now);
+      if (idle <= 7 * DAY_MS || (idle <= ttl && (g.look || g.lang))) continue;
+      this.guests.delete(g.id);
+      this.byToken.delete(g.token);
+      if (g.prevToken) this.byToken.delete(g.prevToken);
+      this.sentViews.delete(g.id);
+      removed = true;
+    }
+    if (removed) this.persistGuests();
   }
 
   /** Find a guest by token, or create a new one. Does not send anything. */
@@ -985,9 +1030,12 @@ export class MatchHost {
       return;
     }
     this.needsProtocol(g, protocolFor(m.settings));
+    // every spectator is sent its own view on each move, so their number is bounded (wiz-war-nhll.3.5)
+    const idx = m.seats.findIndex((s) => s.kind === 'open');
+    if ((m.status !== 'lobby' || idx < 0) && !m.spectators.has(g.id) && m.spectators.size >= (this.opts.maxSpectators ?? MAX_SPECTATORS))
+      throw new RuleError(msg('server.this-match-has-too-many-spectators'));
     if (g.matchId && g.matchId !== m.id) this.leave(guestId);
     g.matchId = m.id;
-    const idx = m.seats.findIndex((s) => s.kind === 'open');
     if (m.status !== 'lobby' || idx < 0) {
       m.spectators.add(g.id);
     } else {

@@ -1,6 +1,6 @@
 # Authentication and authorization
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-20
 
 See also [../security.md](../security.md).
 
@@ -57,6 +57,12 @@ flowchart LR
 Re-login is graceful and needs no client code: the client always stores the token from the latest `welcome`, and an
 expired or unknown token simply gets a new guest (keeping the name the client sends). The new guest counts against
 the new-guests-per-IP limit.
+
+A resume with a known token writes nothing (the guest list is rewritten whole on every save, and resumes are not
+rate limited); only a new guest, a rename, a rotation and `lastSeen` (at most once a minute) save it
+(wiz-war-nhll.3.2). When a new guest arrives, at most every 10 minutes, guests that are offline and in no live match
+are dropped from memory and the file: those whose token expired, and those never set up (no look, no language) unseen
+for a week (wiz-war-nhll.3.4). A socket that signs in as a second guest takes the first one offline (wiz-war-nhll.3.1).
 - Non-browser clients send no `Origin` and are allowed (`originAllowed`); the token is still required for anything
   beyond the lobby list.
 
@@ -89,6 +95,11 @@ Host rights move to another seated human when the host leaves a lobby (`reassign
   `server.creating-matches-too-fast`); a match with AI seats can't start while its host already has 3 AI matches
   running (matches the host left count: the AIs play them out) (`AI_MATCHES_PER_GUEST`, `server.too-many-ai-matches`) or its creating address has 6
   (`AI_MATCHES_PER_IP`, `server.too-many-ai-matches-from-your-address`). The global cap of 500 open matches stays.
+- Spectators: at most 40 per match (`MAX_SPECTATORS`, `server.this-match-has-too-many-spectators`); each is sent its own
+  view of every move (wiz-war-nhll.3.5).
+- Free text from clients (client errors, problem reports, relayed telemetry) is scrubbed by `scrub()` with bounded
+  patterns and a 16 KiB input cap: the earlier patterns were quadratic and one long field froze the server
+  (wiz-war-nhll.3.6).
 - Client error reports (`POST /api/client-errors`): same-origin only, 8 KiB, 10 per address and 300 in total per
   minute.
 - Card packs (specs/012-card-creator, `packRoutes.ts`): `POST /api/packs` needs the guest token and the same origin,

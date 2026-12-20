@@ -1,6 +1,7 @@
 {
   "server.replays-are-available-once-the-match-has": "Replays are available once the match has finished",
   "server.the-server-is-full-please-try-again-late": "The server is full; please try again later",
+  "server.this-match-has-too-many-spectators": "This match has too many spectators",
   "server.only-the-host-can-change-the-match": "Only the host can change the match",
   "server.the-match-has-started": "The match has started",
   "server.invalid-settings": "Invalid settings",

@@ -1086,7 +1086,15 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
             if (status === 'ok' || status === 'rotated') metrics().reconnects.add(1);
             const returning = status === 'ok' || status === 'rotated';
             event(returning ? EVT.connectionReconnect : EVT.connectionAuthenticated, { 'wizwar.guest.hash': guestHash(g.id), 'wizwar.auth.status': status, 'wizwar.guest.in_match': !!g.matchId });
-            if (guestId && guestId !== g.id) sockets.get(guestId)?.delete(ws);
+            if (guestId && guestId !== g.id) {
+              // this socket now speaks for another guest: the first one is offline if this was its last socket
+              const prev = sockets.get(guestId);
+              prev?.delete(ws);
+              if (prev && prev.size === 0) {
+                sockets.delete(guestId);
+                manager.disconnect(guestId);
+              }
+            }
             guestId = g.id;
             if (!sockets.has(g.id)) sockets.set(g.id, new Set());
             sockets.get(g.id)!.add(ws);

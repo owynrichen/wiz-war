@@ -5,7 +5,8 @@ import { monitorEventLoopDelay } from 'node:perf_hooks';
 import { PackStore } from '../../packages/server/src/packs.js';
 import { ReportStore } from '../../packages/server/src/reports.js';
 import { startServer } from '../../packages/server/src/server.js';
-import { mkdtempSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { FileStore } from '../../packages/server/src/store.js';
 import v8 from 'node:v8';
 import vm from 'node:vm';
 import { tmpdir } from 'node:os';
@@ -16,8 +17,28 @@ v8.setFlagsFromString('--expose-gc');
 const gc = vm.runInNewContext('gc') as () => void;
 const limits = JSON.parse(process.env.FUZZ_LIMITS ?? '{}');
 const dir = mkdtempSync(join(tmpdir(), 'wizwar-fuzz-'));
+// Like production, the server persists to a data directory; FUZZ_GUESTS returning players are already on file (every
+// auth rewrites the guest list, so its size matters).
+const dataDir = join(dir, 'data');
+mkdirSync(join(dataDir, 'matches'), { recursive: true });
+const now = Date.now();
+writeFileSync(
+  join(dataDir, 'guests.json'),
+  JSON.stringify(
+    Array.from({ length: Number(process.env.FUZZ_GUESTS ?? 3000) }, (_, i) => ({
+      id: `g-old${i}`,
+      token: `old-token-${i}-${'x'.repeat(20)}`,
+      name: `Old ${i}`,
+      matchId: null,
+      lastSeen: now - i * 1000,
+      tokenIssuedAt: now,
+    })),
+  ),
+);
 const srv = await startServer(Number(process.env.FUZZ_PORT ?? 0), {
   limits,
+  store: new FileStore(dataDir, 30),
+  dataDir,
   packs: new PackStore(null, {}),
   reports: new ReportStore(dir, { retentionDays: 1, maxReports: 50, maxBytes: 20 * 1024 * 1024 }),
   allowedOrigins: [],
