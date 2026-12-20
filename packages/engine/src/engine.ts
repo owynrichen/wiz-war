@@ -808,7 +808,6 @@ function markAttack(s: GameState, p: PlayerState) {
 
 function doMove(s: GameState, p: PlayerState, dir: Dir) {
   if (s.turn.movement < 1) fail(m('error.noMovement'));
-  if (s.turn.flags.beguile) delete s.turn.flags.beguile;
   if (s.turn.stunned && s.turn.attacked && !(hasStatus(s, p.id, 'extraAttack') && s.turn.attacks < 2)) fail(m('error.stunnedNoMove'));
   if (s.turn.flags.noMove) fail(m('error.noMoreMoves'));
   if (s.config.expansions && ROOTED.some((h) => h(s, p))) fail(m('error.noMoreMoves'));
@@ -817,12 +816,14 @@ function doMove(s: GameState, p: PlayerState, dir: Dir) {
     d = randomDir(s);
     log(s, 'dust', m('log.dustStumble', { name: p.name, dir: d }), p.id);
     if (!checkStep(s, p, d).ok) {
+      delete s.turn.flags.beguile;
       s.turn.movement -= 1;
       s.turn.moved = true;
       log(s, 'dust', m('log.dustBump', { name: p.name }), p.id);
       return;
     }
   } else if (!checkStep(s, p, d).ok) fail(m('error.cannotMove', { dir, reason: (checkStep(s, p, d).reason ?? '').replace(/ /g, '-') }));
+  delete s.turn.flags.beguile;
   s.turn.movement -= 1;
   s.turn.moved = true;
   if (s.turn.stunned && !s.turn.stunChoice) s.turn.stunChoice = 'move';
@@ -1096,8 +1097,9 @@ function applyActionInner(s: GameState, env: ActionEnvelope) {
       const beguiled = s.config.expansions && !mods.length ? beguiledFrom(s, p.id) : null;
       const viaPos = a.via ? (CREATURE_RULES.castVia?.(s, p.id, a.via, a.cardId) ?? null) : null;
       const variants = castVariants(s, p.id, { cardId: a.cardId, energyCardIds: a.energyCardIds, modifiers: a.modifiers, only: a.target, via: a.via });
-      if (beguiled && !viaPos) delete s.turn.flags.beguile;
       const v = matchVariant(variants, a.target, a.params);
+      // only a cast that goes through uses the Beguile up; a rejected one changes nothing (wiz-war-nhll.1)
+      if (beguiled && !viaPos) delete s.turn.flags.beguile;
       const impl = implFor(def.id)!;
       const energyIds = a.energyCardIds ?? [];
       const energy = committedEnergy(s, p, energyIds);

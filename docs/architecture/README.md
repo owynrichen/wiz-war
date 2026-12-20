@@ -29,7 +29,7 @@ check them.
 | [audio-voice.md](audio-voice.md) | Tutorial voice: the voice acting pipeline (ComfyUI-ChatterboxTTS nodes, models, workflows, `voice-gen.mjs`, approval), TTS research, the removed `wizwar_tts` node, lip sync and the Library's Tutorial voice section | 2026-12-13 |
 | [board-debug.md](board-debug.md) | The developer board debug overlay (`?debug`): coordinates, walls and doors, sight, objects and effects, the AI's last move | 2026-12-10 |
 | [rendering-3d.md](rendering-3d.md) | 3D board, models, effects, cameras, focus, table, performance, 2D top-down renders | 2026-12-17 |
-| [replay-persistence.md](replay-persistence.md) | Stored matches, restore, replays, tutorial replays | 2026-12-13 |
+| [replay-persistence.md](replay-persistence.md) | Stored matches, restore, replays, tutorial replays | 2026-12-20 |
 | [ai.md](ai.md) | The AI player | 2026-12-13 |
 | [card-creator.md](card-creator.md) | Card Workshop (phases 0-3 built): custom card schema, building-block interpreter, pack store and share codes, host option, replays, limits | 2026-12-20 |
 | [card-creator-fuzz.md](card-creator-fuzz.md) | Card creator fuzzing (spec 021 WS2): grammar generator and hostile mutators through the validator, estimator, engine, AI and `POST /api/packs`; nightly workflow | 2026-12-20 |
