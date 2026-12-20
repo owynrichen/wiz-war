@@ -141,3 +141,26 @@ describe('wiz-war-nhll.3.6: scrubbing hostile text', () => {
     }
   });
 });
+
+describe('wiz-war-nhll.3.7: the last view sent to a guest', () => {
+  it('is dropped when the guest disconnects or leaves, and when the match is forgotten', () => {
+    const m = new MatchManager({ send: () => {}, store: new MemoryStore(), aiDelay: 10 ** 9 });
+    const views = () => (m as unknown as { sentViews: Map<string, unknown> }).sentViews;
+    const host = m.authenticate(undefined, 'Host').guest;
+    host.protocol = 5;
+    const match = m.create(host.id, { maxPlayers: 2, aiFill: 'casual' });
+    m.start(host.id, match.id);
+    const [a, b] = [1, 2].map((i) => {
+      const g = m.authenticate(undefined, `W${i}`).guest;
+      g.protocol = 5;
+      m.join(g.id, match.id);
+      return g;
+    });
+    expect([...views().keys()].sort()).toEqual([host.id, a.id, b.id].sort());
+    m.disconnect(a.id);
+    m.leave(b.id);
+    expect([...views().keys()]).toEqual([host.id]);
+    m.disconnect(host.id);
+    expect(views().size).toBe(0);
+  });
+});

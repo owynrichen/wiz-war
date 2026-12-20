@@ -424,6 +424,8 @@ export class MatchHost {
   /** A match leaves memory: its custom cards leave the engine's card table. */
   private forget(m: Match) {
     this.matches.delete(m.id);
+    for (const g of m.spectators) this.sentViews.delete(g);
+    for (const x of m.seats) if (x.kind === 'human') this.sentViews.delete(x.guestId);
     if (m.custom) releaseCustomCards(m.custom.pack.cards.map((c) => c.id));
   }
 
@@ -839,6 +841,8 @@ export class MatchHost {
   }
 
   disconnect(guestId: string) {
+    // the last view sent is only for patching the next one, and a new connection starts with a full view (wiz-war-nhll.3.7)
+    this.sentViews.delete(guestId);
     const g = this.guests.get(guestId);
     if (g) g.lastSeen = this.now();
     if (!g?.matchId) return;
@@ -1047,6 +1051,7 @@ export class MatchHost {
   }
 
   leave(guestId: string) {
+    this.sentViews.delete(guestId);
     const g = this.mustGuest(guestId);
     if (!g.matchId) return;
     const m = this.matches.get(g.matchId);
