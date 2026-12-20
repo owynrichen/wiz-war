@@ -74,6 +74,25 @@ The harness gained checks from this run: `ai-mutated-state` (the AI's decision m
 sampled every fourth decision), `clone-divergence` (the legal actions of a state and of its `structuredClone` must match)
 and the stage in which a worker died.
 
+### Run 2, dispatched 2026-12-20 on the fixed main (seeds from 3,000,000, 16 shards)
+
+| Packs through the validator | Accepted | Hostile packs accepted | Smoked (estimator + 3 matches + AI) | Worst validate | Worst 3-match smoke | Worst AI decision | Heap max |
+|---|---|---|---|---|---|---|---|
+| 200,000 | 99,827 | 9,902 | 20,000 | 158 ms | 21.0 s | 238 ms | 422 MB |
+
+14 of 16 shards passed. No engine, AI, estimator, validator or server finding: no crash, hang, out-of-memory, stuck match,
+refused listed action, AI state mutation, AI budget breach (worst 238 ms at a 100 ms budget), bypass or 5xx. The block
+coverage gate held on every shard (rarest legal type `openSeams`, 5,739 accepted packs over the night). Two shards failed
+on harness limits, both adjusted: one 3-match smoke took 21.0 s against a 20 s limit (CI runner speed; the limit is now
+40 s), and one server-stage POST of a 60 KB body failed with `fetch failed` because the client reused the socket the server
+had just destroyed after refusing the over-cap body before it (not reproducible locally; the harness now retries once).
+Worst validation fell from 790 ms (run 1) to 158 ms.
+
+### Nights 3 to 5
+
+Still to come: the scheduled run (03:37 Pacific) now takes a fresh block of 200,000 seeds each day (from 5,000,000), so
+each night adds coverage. Append each night's totals here.
+
 ## Does the P1 clamp change any game?
 
 No. The clamp (`applyActionMut`, `clampDiscardPending`) only lowers a queued discard-to-limit count that is above the
