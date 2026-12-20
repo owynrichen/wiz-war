@@ -41,6 +41,7 @@
     "analytics:report": "tsx tools/analytics-report.ts",
     "perf:report": "tsx tools/perf-report.ts",
     "load-test": "tsx tools/load-test.ts",
+    "fuzz:protocol": "tsx tools/protocol-fuzz.ts",
     "load-test:smoke": "tsx tools/load-test.ts --players 2 --minutes 1 --think 500 --stall 60 --min-actions 10",
     "load-test:staging": "tsx tools/load-test.ts --staging --baseline docs/perf/load-baseline.json",
     "reports": "node tools/reports.mjs",

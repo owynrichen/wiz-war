@@ -1,0 +1,62 @@
+name: protocol-fuzz
+
+# Server and protocol fuzzing (spec 021 WS3, wiz-war-nhll.3, docs/architecture/protocol-fuzz.md): tools/protocol-fuzz.ts
+# against a server started on the runner's own localhost, never against prod or staging (it has no --url).
+# By hand only; four runners with different seeds, 30 minutes each by default. Findings are uploaded as
+# fuzz-findings.jsonl and shown in the job summary; the job fails when there are any.
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'First seed (runner n uses seed + n)'
+        required: false
+        type: number
+        default: 1
+      minutes:
+        description: 'Fuzz minutes per runner (at most 40)'
+        required: false
+        type: number
+        default: 30
+      only:
+        description: 'Comma-separated scenarios (empty: all; npm run fuzz:protocol -- --list)'
+        required: false
+        default: ''
+
+concurrency:
+  group: protocol-fuzz
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    name: fuzz (runner ${{ matrix.n }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Fuzz the local server
+        env:
+          SEED: ${{ inputs.seed }}
+          MINUTES: ${{ inputs.minutes }}
+          ONLY: ${{ inputs.only }}
+          N: ${{ matrix.n }}
+        run: |
+          [ "$MINUTES" -le 40 ] || { echo "at most 40 minutes"; exit 2; }
+          npm run -s fuzz:protocol -- --seed "$((SEED + N))" --minutes "$MINUTES" ${ONLY:+--only "$ONLY"} --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: fuzz-findings-${{ matrix.n }}
+          path: fuzz-findings.jsonl
+          if-no-files-found: ignore

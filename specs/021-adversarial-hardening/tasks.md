@@ -23,11 +23,11 @@ of the workstream bead (see `plan.md`, "Findings to beads").
 
 ## T3 WS3 Server and protocol fuzzing, local only (`wiz-war-nhll.3`)
 
-- [ ] T3.1 Protocol message generator and `ws` harness against `localhost`
-- [ ] T3.2 Token replay, reconnect storm, spectator abuse, lobby and match floods, 200 concurrent matches
-- [ ] T3.3 Slowloris on WebSocket and HTTP
-- [ ] T3.4 Event-loop and heap monitors with thresholds
-- [ ] T3.5 `workflow_dispatch` job; 4 x 30 min runs
+- [x] T3.1 Protocol message generator and `ws` harness against `localhost`
+- [x] T3.2 Token replay, reconnect storm, spectator abuse, lobby and match floods, 200 concurrent matches
+- [x] T3.3 Slowloris on WebSocket and HTTP
+- [x] T3.4 Event-loop and heap monitors with thresholds
+- [x] T3.5 `workflow_dispatch` job; 4 x 30 min runs
 - [ ] T3.6 Fix P0/P1, write `docs/security/protocol-fuzz-<date>.md`
 
 ## T4 WS4 Client chaos testing (`wiz-war-nhll.4`)
