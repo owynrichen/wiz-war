@@ -15,6 +15,7 @@ import {
   rangeOf,
   requiredInterpreter,
   type ExpansionStep,
+  tooDeep,
   validateBlocks,
   type BlocksBehavior,
 } from './blocks.js';
@@ -188,8 +189,17 @@ export function cloneCard(baseId: string, id: string, name: string): CustomCard 
 const isIn = (list: readonly unknown[], v: unknown) => list.includes(v);
 const isInt = (v: unknown): v is number => Number.isInteger(v);
 
-/** Problems with one custom card (empty when valid). Shared by the editor, the server and the engine. */
+/** Problems with one custom card (empty when valid). Shared by the editor, the server and the engine. Never throws. */
 export function validateCustomCard(c: CustomCard): CustomIssue[] {
+  if (tooDeep(c)) return [{ field: 'card', key: 'tooDeep' }];
+  try {
+    return validateCardInner(c);
+  } catch {
+    return [{ field: 'card', key: 'notACard' }];
+  }
+}
+
+function validateCardInner(c: CustomCard): CustomIssue[] {
   const out: CustomIssue[] = [];
   const need = (ok: unknown, field: string, key: string, params?: CustomIssue['params']) => {
     if (!ok) out.push({ field, key, ...(params ? { params } : {}) });
@@ -284,9 +294,18 @@ export function fxLeaves(c: CustomCard): FxLeaves {
   return { object: true, hex: true, global, targeted: c?.range !== 'caster' };
 }
 
-/** Problems with a pack and each of its cards. */
+/** Problems with a pack and each of its cards. Never throws: a shape it can't walk is one `notAPack` or `tooDeep` issue. */
 export function validatePack(p: CustomPack): CustomIssue[] {
   if (!p || typeof p !== 'object') return [{ field: 'pack', key: 'notAPack' }];
+  if (tooDeep(p)) return [{ field: 'pack', key: 'tooDeep' }];
+  try {
+    return validatePackInner(p);
+  } catch {
+    return [{ field: 'pack', key: 'notAPack' }];
+  }
+}
+
+function validatePackInner(p: CustomPack): CustomIssue[] {
   const out: CustomIssue[] = [];
   const need = (ok: unknown, field: string, key: string, params?: CustomIssue['params']) => {
     if (!ok) out.push({ field, key, ...(params ? { params } : {}) });

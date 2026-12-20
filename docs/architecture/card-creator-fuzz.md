@@ -55,8 +55,10 @@ packs"), `packages/engine/test/custom/stalePending.test.ts`.
 
 ## Limits
 
-- Packs only reach the engine through `PackStore.publish`, so the validators' own robustness is covered by the catch in
-  `publish` (bead open, P3); a second caller of `validatePack` would need its own.
+- The validators (`validatePack`, `validateCustomCard`, `validateBlocks`, `packTextIssues`) are total: they refuse anything
+  nested over 40 levels or over 50,000 values with a `tooDeep` issue (an iterative walk, so cycles and 100,000-deep
+  arrays cost a bounded amount) and turn any other surprise into `notAPack` / `notACard`; `publish` keeps its catch as a
+  second line. The fuzzer's `validator-throws-internally` check now fails the run (`totalValidators.test.ts`).
 - The AI budget check is wall-clock on one thread (the server's pool runs it in workers): it shows a pack that makes a
   decision cost far more than its budget, not the server's queueing.
 - Nothing here talks to staging or production. WS3 owns the wider server and protocol fuzz.

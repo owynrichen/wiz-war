@@ -489,16 +489,16 @@ function stepsIssues(steps: Step[], target: TargetSpec, field: string, depth: nu
         if (depth >= BLOCK_LIMITS.ifDepth) out.push({ field: f, key: 'depth', params: { max: BLOCK_LIMITS.ifDepth } });
         const rows = Array.isArray(s.rows) ? s.rows : [];
         if (rows.length < 1 || rows.length > BLOCK_LIMITS.rollRows) out.push({ field: `${f}.rows`, key: 'between', params: { min: 1, max: BLOCK_LIMITS.rollRows } });
-        rows.forEach((row, k) => stepsIssues(row, target, `${f}.rows.${k}`, depth + 1, out, counter));
+        if (depth < BLOCK_LIMITS.ifDepth) rows.forEach((row, k) => stepsIssues(row, target, `${f}.rows.${k}`, depth + 1, out, counter));
         break;
       }
       case 'if':
         if (depth >= BLOCK_LIMITS.ifDepth) out.push({ field: f, key: 'depth', params: { max: BLOCK_LIMITS.ifDepth } });
         condIssues(s.cond, `${f}.cond`, out);
-        stepsIssues(s.then, target, `${f}.then`, depth + 1, out, counter);
+        if (depth < BLOCK_LIMITS.ifDepth) stepsIssues(s.then, target, `${f}.then`, depth + 1, out, counter);
         if (s.else !== undefined) {
-          if (!s.else.length) out.push({ field: `${f}.else`, key: 'steps', params: { min: 1, max: BLOCK_LIMITS.steps } });
-          else stepsIssues(s.else, target, `${f}.else`, depth + 1, out, counter);
+          if (!Array.isArray(s.else) || !s.else.length) out.push({ field: `${f}.else`, key: 'steps', params: { min: 1, max: BLOCK_LIMITS.steps } });
+          else if (depth < BLOCK_LIMITS.ifDepth) stepsIssues(s.else, target, `${f}.else`, depth + 1, out, counter);
         }
         break;
     }
@@ -525,6 +525,31 @@ function boardIssues(a: Ability, field: string, out: BlockIssue[]) {
 
 /** Problems with a building-block behaviour for a card of `type` (empty when valid). */
 export function validateBlocks(b: BlocksBehavior, type: CardType): BlockIssue[] {
+  if (!b || typeof b !== 'object') return [{ field: 'behavior', key: 'behavior' }];
+  if (tooDeep(b)) return [{ field: 'behavior', key: 'depth', params: { max: BLOCK_LIMITS.ifDepth } }];
+  try {
+    return validateBlocksInner(b, type);
+  } catch {
+    return [{ field: 'behavior', key: 'behavior' }];
+  }
+}
+
+/** True when a value nests deeper than 40 levels or holds over 50,000 values (a legal pack is far under both: its 64 KB
+ * cap bounds the values, its blocks nest about 20 levels). Iterative, so a cycle or a 100,000-deep array costs a bounded
+ * walk and is refused instead of overflowing the stack. */
+export function tooDeep(root: unknown): boolean {
+  const stack: [unknown, number][] = [[root, 0]];
+  let n = 0;
+  while (stack.length) {
+    const [v, d] = stack.pop()!;
+    if (!v || typeof v !== 'object') continue;
+    if (d > 40 || ++n > 50_000) return true;
+    for (const k of Object.keys(v)) stack.push([(v as Record<string, unknown>)[k], d + 1]);
+  }
+  return false;
+}
+
+function validateBlocksInner(b: BlocksBehavior, type: CardType): BlockIssue[] {
   const out: BlockIssue[] = [];
   if (type === 'energy') return [{ field: 'behavior', key: 'behavior' }];
   const extra = Object.keys(b).filter((k) => k !== 'kind' && k !== 'cast' && k !== 'counter' && k !== 'item');
