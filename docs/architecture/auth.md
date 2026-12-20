@@ -62,7 +62,9 @@ A resume with a known token writes nothing (the guest list is rewritten whole on
 rate limited); only a new guest, a rename, a rotation and `lastSeen` (at most once a minute) save it
 (wiz-war-nhll.3.2). When a new guest arrives, at most every 10 minutes, guests that are offline and in no live match
 are dropped from memory and the file: those whose token expired, and those never set up (no look, no language) unseen
-for a week (wiz-war-nhll.3.4). A socket that signs in as a second guest takes the first one offline (wiz-war-nhll.3.1).
+for a week (wiz-war-nhll.3.4). A socket that signs in as a second guest takes the first one offline (wiz-war-nhll.3.1). The last view sent to a guest
+(for `state` patches) is dropped when it disconnects, leaves, or its match is forgotten (wiz-war-nhll.3.7; it was
+about 13 KB per guest, kept for ever).
 - Non-browser clients send no `Origin` and are allowed (`originAllowed`); the token is still required for anything
   beyond the lobby list.
 
