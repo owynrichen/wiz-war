@@ -187,21 +187,21 @@
   },
   "cg-four-52-4p-casual": {
     "seq": 209,
-    "final": "0c40a586c9f009e5bfc59c77d484fd2d",
-    "marks": ["4e53743ae01910fe75fc10fb005cdf9e", "b6dc962a5d205d2d9c3e24a134e799da", "dd6f23d08aa3b5e127d4eebe6c4eb2f9", "dbfca78ac7fde1ea7ac1e5009ec04fc0"]
+    "final": "81ea60714d369e4005b9bbd0fe936d8c",
+    "marks": ["4a589c49daeb47cb15c8372416cde131", "5196ae817fb4f9cd08c5bcc47243f29e", "5b47a5522828e27cb231eb908348a66a", "ba9d01ef2bb396bcc47470dbf8b90c32"]
   },
   "cg-with-both-53-3p-casual": {
     "seq": 449,
-    "final": "f0bc42d1589a8da7de0c894bce13c208",
+    "final": "f386cd5d4fe432067ca98372c30a198e",
     "marks": [
       "db4c8e4584ae38dff9ab4e1b5e11a168",
       "734b795a75f6d4d9213f6239ae0f506a",
       "8de98721235004f966b39488fad46ed3",
       "2ffe71ec9341d94e7ade2f2d07015ee1",
       "5cc38f60db14fd4a20fd942655292078",
-      "97ef7034283a4fcf40077a055d9dcc9e",
-      "fcd0d55ce401d6699d96421b125b23be",
-      "f0bc42d1589a8da7de0c894bce13c208"
+      "6171f8918d45f3eacd8c06ae4219a0aa",
+      "2df49724f53adb8835221730326c0202",
+      "f386cd5d4fe432067ca98372c30a198e"
     ]
   },
   "cg-spellbook-54-2p-casual": {
@@ -212,23 +212,16 @@
   "cg-preset-55-2p-casual": {
     "seq": 103,
     "final": "033350614943a0b194620fab1e71b104",
-    "marks": ["80d22c4d8d061df64420c63a6aa4aa8f"]
+    "marks": ["a4b00071cc1c265d601fa103c5910e42"]
   },
   "cg-ninth-deck-56-3p-casual": {
-    "seq": 313,
-    "final": "bfd75dfe863233f571120ab2b21cb3d0",
-    "marks": [
-      "6b33b7184bff2b49aed35dd4de571714",
-      "dd97f1e58bd7c93f584a4b6671566bb2",
-      "95a011fafbed8f50f384ecdd79e2e648",
-      "c2c4800c6c939d2e439fed035045c03d",
-      "e15dd06bc3dfe9c45204b3921239f82a",
-      "0e52f183455a376c4d9f1501a8d82211"
-    ]
+    "seq": 256,
+    "final": "3993a2d3e1bc689dea521f85fec43043",
+    "marks": ["6b33b7184bff2b49aed35dd4de571714", "dd97f1e58bd7c93f584a4b6671566bb2", "be6b858fccb344a94c4686f81ee1c7c2", "640b1c42aa9648db1430c224152c288f", "6ae1cb3346ba65d72b0ba4cfa8ef6f95"]
   },
   "cg-ninth-deck-preset-57-2p-tactical": {
     "seq": 139,
-    "final": "afd0636234707b7ccdb50fb42713d447",
-    "marks": ["dffcddeb230948722ed83302c45298dc"]
+    "final": "cc323eeace74c3580745ae5f2af34a47",
+    "marks": ["0b99df3d45d94adff88a419841310f48"]
   }
 }

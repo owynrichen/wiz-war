@@ -69,4 +69,11 @@ describe('validators are total', () => {
     expect(keys).toContain('depth');
     expect(keys.length).toBeLessThan(5);
   });
+
+  it('an item stat must be one of the real stats, not an inherited object key', () => {
+    for (const stat of ['toString', '__proto__', 'constructor', 'hasOwnProperty']) {
+      const keys = validateBlocks({ kind: 'blocks', item: { modifiers: [{ stat, add: 1 }] } } as never, 'item').map((i) => i.key);
+      expect(keys, stat).toContain('between');
+    }
+  });
 });

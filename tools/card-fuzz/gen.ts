@@ -543,6 +543,8 @@ export function mutate(p: CustomPack, r: Rng): { value: unknown; applied: string
   const applied: string[] = [];
   for (let i = r.int(1, 3); i > 0; i--) {
     const name = r.pick(MUTATOR_NAMES);
+    // copying a pack that already holds a 30,000-deep nest 20,000 times exhausts the harness's own memory
+    if (['hugeArray', 'duplicates'].includes(name) && applied.some((x) => x.startsWith('deep'))) continue;
     try {
       v = MUTATORS[name](v as CustomPack, r);
       applied.push(name);
