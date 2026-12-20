@@ -10,8 +10,10 @@ const BLOCKED_RE = new RegExp(`(^|[^\\p{L}])(${BLOCKED.join('|')})`, 'iu');
 /** 'link', 'blocked' or null. */
 export function textIssue(s: string): 'link' | 'blocked' | null {
   // look through simple disguises: digits and symbols for letters
-  const plain = s.normalize('NFKC').replace(/[0]/g, 'o').replace(/[1!|]/g, 'i').replace(/[3]/g, 'e').replace(/[4@]/g, 'a').replace(/[5$]/g, 's');
-  if (LINK.test(s)) return 'link';
+  // and through width, zero-width and direction characters (wiz-war-nhll.2: "sh\u200bit", fullwidth "www．x．com")
+  const folded = s.normalize('NFKC').replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g, '');
+  const plain = folded.replace(/[0]/g, 'o').replace(/[1!|]/g, 'i').replace(/[3]/g, 'e').replace(/[4@]/g, 'a').replace(/[5$]/g, 's');
+  if (LINK.test(s) || LINK.test(folded)) return 'link';
   if (BLOCKED_RE.test(plain)) return 'blocked';
   return null;
 }

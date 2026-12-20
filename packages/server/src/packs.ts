@@ -79,7 +79,7 @@ export function canonical(v: unknown): string {
 
 /** The pack as published: only the fields of the format (an author or code sent by the client is dropped). */
 export function cleanPack(p: CustomPack): CustomPack {
-  return { schema: PACK_SCHEMA, interpreter: p.interpreter ?? INTERPRETER, name: String(p.name ?? '').trim(), description: String(p.description ?? ''), look: p.look, cards: p.cards };
+  return { schema: PACK_SCHEMA, interpreter: p.interpreter ?? INTERPRETER, name: typeof p.name === 'string' ? p.name.trim() : p.name, description: p.description ?? '', look: p.look, cards: p.cards };
 }
 
 /**
@@ -167,15 +167,18 @@ export class PackStore {
 
   /** Validate (schema, limits, text) and store; the same pack again returns its existing code. */
   publish(raw: CustomPack, guestId: string, authorName: string): PublishResult {
-    const pack = cleanPack(raw);
+    let pack: CustomPack;
     let issues: CustomIssue[];
+    let bytes: number;
     try {
+      pack = cleanPack(raw);
       issues = [...validatePack(pack), ...(Array.isArray(pack.cards) ? packTextIssues(pack) : [])];
+      bytes = Buffer.byteLength(JSON.stringify(pack));
     } catch {
-      // a shape the validators don't expect (a null card, steps that aren't a list): refused, never a crash
+      // a shape the validators don't expect (a null card, steps that aren't a list, nesting too deep to walk): refused,
+      // never a crash or a 500
       return { ok: false, issues: [{ field: 'pack', key: 'notAPack' }] };
     }
-    const bytes = Buffer.byteLength(JSON.stringify(pack));
     if (bytes > LIMITS.packBytes) issues.push({ field: 'pack', key: 'tooBig' });
     if (issues.length) return { ok: false, issues };
     const author = { name: authorName.slice(0, 24), aid: this.authorId(guestId) };

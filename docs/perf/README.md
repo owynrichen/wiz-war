@@ -28,6 +28,8 @@ Findings from the live telemetry ([observability.md](../architecture/observabili
   window 28.4 ms), action p95 4.5 ms, AI decision p95 68 ms, 266 MB peak. Event-loop lag now fails on the median
   window p99 with absolute limits (over 50 ms and +25%, or over 100 ms), not the noisy worst window
   ([deploy-selfhosted.md](../architecture/deploy-selfhosted.md#load-testing)).
+- [adversarial-creator-2026-12-20.md](adversarial-creator-2026-12-20.md): card creator fuzzing (spec 021 WS2): the
+  harness's first runs and findings.
 
 ## Weekly report
 

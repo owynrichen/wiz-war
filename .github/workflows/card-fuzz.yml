@@ -1,0 +1,81 @@
+name: card-fuzz
+
+# Card creator fuzzing (specs/021-adversarial-hardening WS2, docs/architecture/card-creator-fuzz.md): grammar-generated
+# and hostile card packs through the validator, the power estimator, the engine and the AI, then hostile POSTs to a local
+# server. The default budget is the plan's: 200,000 packs through the validator and 20,000 accepted packs through the
+# estimator and a 3-game engine/AI smoke, split over 16 shards, every night. Never touches staging or production: the
+# server it posts to runs on the runner's localhost. Findings fail the job and are uploaded as artifacts.
+on:
+  schedule:
+    - cron: '37 11 * * *' # nightly, 03:37 Pacific
+  workflow_dispatch:
+    inputs:
+      packs:
+        description: 'Packs per shard through the validator'
+        required: false
+        type: number
+        default: 12500
+      smoke:
+        description: 'Accepted packs per shard that also get the engine/AI smoke'
+        required: false
+        type: number
+        default: 1250
+      start:
+        description: 'First seed (repeat a night, or move on to fresh seeds)'
+        required: false
+        type: number
+        default: 1
+      shards:
+        description: 'Shards (at most 16; the matrix is 16, shards above the input stop early)'
+        required: false
+        type: number
+        default: 16
+
+concurrency:
+  group: card-fuzz
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    name: card fuzz (shard ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Fuzz
+        env:
+          PACKS: ${{ inputs.packs || 12500 }}
+          SMOKE: ${{ inputs.smoke || 1250 }}
+          START: ${{ inputs.start || 1 }}
+          SHARDS: ${{ inputs.shards || 16 }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          if [ "$SHARD" -ge "$SHARDS" ]; then echo "shard $SHARD not requested"; exit 0; fi
+          npx tsx tools/card-fuzz.ts --packs "$PACKS" --smoke "$SMOKE" --start $((START + SHARD * PACKS)) \
+            --min-coverage 63 --server 40 --json card-fuzz-$SHARD.json
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f card-fuzz-$SHARD.json ]; then
+            node -e "const r=require('./card-fuzz-$SHARD.json');console.log('shard $SHARD: '+r.packs+' packs, '+r.accepted+' accepted, '+r.smoked+' smoked, findings '+JSON.stringify(Object.keys(r.findings)))" >> "$GITHUB_STEP_SUMMARY"
+          fi
+        env:
+          SHARD: ${{ matrix.shard }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: card-fuzz-${{ matrix.shard }}
+          path: card-fuzz-*.json
+          if-no-files-found: ignore
