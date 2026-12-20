@@ -310,7 +310,7 @@ async function bounded(fn, what) {
       return;
     }
     await finding('hang', 'P1', `page unresponsive for ${60 * SLOW} s in ${what} (main thread frozen)`, `frozen:${what}`);
-    if (++unresponsive >= 2) throw new Error('page stays frozen');
+    if (++unresponsive >= 2) throw new Error('page stays frozen', { cause: e });
     await page.goto(base + '/', { timeout: 30000 }).catch(() => {});
   }
 }
