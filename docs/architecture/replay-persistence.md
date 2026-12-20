@@ -1,6 +1,6 @@
 # Replay and persistence
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-20
 
 The engine is deterministic: `newGameFromConfig(config)` followed by the same actions in the same order always gives
 the same state (seeded RNG in `packages/engine/src/rng.ts`, fixed dice in scenarios). Persistence and replays both
@@ -73,6 +73,12 @@ classDiagram
   `RULES_VERSION` 3 (wiz-war-g57v) makes Rotate Sector carry creatures, hexes and Prismatic Mist on the turned
   sector. Only expansion matches that rotated such a sector replay differently (base matches and every golden
   digest are unchanged); the Malefic Curses fixtures were regenerated because `replay-mc-teleport.json` did.
+  `RULES_VERSION` 4 (wiz-war-nhll.1, adversarial soak) stops a Wrath of Quetzalcoatl copy of an attack that leaves an
+  effect (Fearsome Bite) from discarding the attack's card twice (the effect now ends without a discard), and makes a
+  rejected cast or move leave Beguile alone (replays hold only accepted actions, so the Beguile part changes nothing
+  for them). Only a match where such a copy's effect ended replays differently; the AI's search copy no longer
+  rewrites the real board when it tries Swap Sectors, which changes AI-chosen moves (five Classic Grimoire golden games
+  were regenerated), not the rules.
 - `MatchManager.configFor(id, settings, seats, seed)` in `packages/host/src/matchHost.ts` turns a stored match into
   the engine's `MatchConfig`. Start, restore and replay all use it, so they all build the same game.
   (`E2E_SCENARIO`, for tests only, overrides the seed and scenario.)

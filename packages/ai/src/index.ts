@@ -257,7 +257,8 @@ function scratch(s: GameState): GameState {
   const c = structuredClone(rest) as GameState;
   c.log = [];
   c.cards = cards;
-  // the board is most of the state's size; only its edges, sector rotations and homes ever change
+  // the board is most of the state's size; only its edges, sector rotations and homes ever change (and each square's
+  // sector, when Swap Sectors is simulated: copying squares keeps that off the real board, wiz-war-nhll.1)
   const edges: BoardState['edges'] = {};
   for (const k in board.edges) {
     const e = board.edges[k];
@@ -265,6 +266,7 @@ function scratch(s: GameState): GameState {
   }
   c.board = {
     ...board,
+    squares: Object.fromEntries(Object.entries(board.squares).map(([k, v]) => [k, { ...v }])),
     edges,
     sectors: board.sectors.map((x) => ({ ...x })),
     homes: Object.fromEntries(Object.entries(board.homes).map(([k, v]) => [k, { ...v }])),

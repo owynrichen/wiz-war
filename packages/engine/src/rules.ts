@@ -770,7 +770,9 @@ export function createEffect(s: GameState, frame: Frame, opts: { target?: Target
     energy: frame.energy,
     tokens,
     maintained: opts.maintained ?? true,
-    data: opts.data ?? {},
+    // a Wrath of Quetzalcoatl copy shares its original's card, which is discarded with the original: the effect it makes
+    // must not discard it again (wiz-war-nhll.1)
+    data: frame.mods.reflected && frame.kept ? { ...opts.data, noCard: true } : (opts.data ?? {}),
   };
   s.effects.push(e);
   frame.kept = true;
@@ -801,7 +803,7 @@ export function endEffect(s: GameState, effectId: string, reason?: EndReason) {
     }
   }
   for (const p of s.players) if (p.transformation === effectId) p.transformation = null;
-  s.discard.push(e.cardId);
+  if (!e.data?.noCard) s.discard.push(e.cardId);
   const caster = s.players.find((p) => p.id === e.casterId)?.name ?? '?';
   log(
     s,
