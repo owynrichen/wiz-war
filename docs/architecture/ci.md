@@ -394,6 +394,10 @@ shipped after green Chromium-only CI.
   (`gh workflow run protocol-fuzz.yml`, optional `seed`, `minutes` (30), `only`): four runners fuzz a server on their own
   localhost, never prod or staging; findings are uploaded as `fuzz-findings.jsonl` and the job fails on any. See
   [protocol-fuzz.md](protocol-fuzz.md).
+- **`client-chaos` (client chaos and monkey testing, wiz-war-nhll.4)**: `.github/workflows/client-chaos.yml`, by hand only
+  (`gh workflow run client-chaos.yml`, optional `seed`, `minutes` (15), `runs` (10), `sizes`): Chromium and WebKit x
+  phone, tablet, desktop against a server on the runner's own localhost; findings are in the `chaos-*` artifacts and the
+  job fails on any. See [client-chaos.md](client-chaos.md).
 
 ### Load smoke
 

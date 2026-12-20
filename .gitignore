@@ -30,3 +30,4 @@ deploy/k8s/**/secret.yaml
 .stryker-tmp/
 /reports/
 fuzz-findings.jsonl
+chaos-out/

@@ -121,7 +121,7 @@ export function canViewTransition(): boolean {
  */
 export function screenTransition(update: () => void): void {
   if (!canViewTransition()) return update();
-  (document as Document & { startViewTransition(cb: () => void): unknown }).startViewTransition(() => {
+  const vt = (document as Document & { startViewTransition(cb: () => void): unknown }).startViewTransition(() => {
     inViewTransition = true;
     try {
       update();
@@ -129,6 +129,18 @@ export function screenTransition(update: () => void): void {
       inViewTransition = false;
     }
   });
+  quietAborts(vt);
+}
+
+/**
+ * A view transition that is skipped or times out ("Transition was aborted because of timeout in DOM update": a busy
+ * or backgrounded page) rejects its ready/finished/updateCallbackDone promises. Nothing waits on them, and the screen
+ * change itself still happens, so the rejections must not surface as unhandled page errors (found by the client chaos
+ * test, wiz-war-nhll.4).
+ */
+export function quietAborts(vt: unknown): void {
+  const t = vt as Record<string, unknown> | null | undefined;
+  for (const k of ['ready', 'finished', 'updateCallbackDone']) (t?.[k] as Promise<unknown> | undefined)?.catch?.(() => undefined);
 }
 
 let inViewTransition = false;
