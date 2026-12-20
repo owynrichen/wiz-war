@@ -4,7 +4,7 @@
 import { useMemo } from 'react';
 import type { AudioEngine, BedOptions, MusicOptions, PlayOptions, SpokenLine } from './engine';
 import type { Listener } from './spatial';
-import { audioFlag, onAudioSettings, type Bus } from './audioSettings';
+import { audioFlag, onAudioSettings, readAudioSettings, type Bus } from './audioSettings';
 
 export type { BedOptions, MusicOptions, PlayOptions, SpokenLine };
 
@@ -51,6 +51,7 @@ function unlock() {
   const ctx = early ?? new Ctx({ latencyHint: 'interactive' });
   void ctx.resume();
   loading = import('./engine').then(({ AudioEngine }) => {
+    AudioEngine.debug = DEBUG();
     const e = new AudioEngine(ctx);
     e.mixer.muteAll(mutedAll);
     e.setTimeScale(scale);
@@ -60,7 +61,8 @@ function unlock() {
     engine = e;
     ambienceWas = audioFlag('ambienceOn');
     onAudioSettings(syncAmbience);
-    if (new URLSearchParams(location.search).has('audiodebug') || navigator.webdriver) onAudioSettings(() => setTimeout(() => console.info('[wizwar.audio.gains]', JSON.stringify(audioGains())), 300));
+    onAudioSettings(() => (lastSettings = readAudioSettings().volume));
+    if (DEBUG() || navigator.webdriver) onAudioSettings(() => setTimeout(() => console.info('[wizwar.audio.gains]', JSON.stringify(audioDebug())), 300));
     e.setMusicIntensity(intensity, 0);
     if (wantMusic && !mutedAll) e.playMusic(wantMusic.id, wantMusic.o);
     if (!mutedAll && audioFlag('ambienceOn')) for (const [id, o] of wantBeds) e.playBed(id, o);
@@ -167,6 +169,23 @@ export function setTimeScale(s: number) {
 /** The mixer's bus gains and the context state, for the debug readout (?audiodebug=1) and e2e; null while locked. */
 export function audioGains() {
   return engine ? { state: engine.ctx.state, muted: engine.mixer.muted, ...engine.mixer.gains() } : null;
+}
+
+const DEBUG = () => typeof location !== 'undefined' && new URLSearchParams(location.search).has('audiodebug');
+let lastSettings: Record<Bus, number> | null = null;
+
+/** The ?audiodebug readout (wiz-war-ki2u): context, bus gains, the last slider values the engine received, and every
+ * streamed source with its context, routing and the level it puts into the graph. */
+export function audioDebug() {
+  if (!engine) return { engine: loading ? 'loading' : 'locked (tap anywhere)' };
+  return {
+    state: engine.ctx.state,
+    rate: engine.ctx.sampleRate,
+    mutedAll: engine.mixer.muted,
+    gains: engine.mixer.gains(),
+    settings: lastSettings,
+    sources: engine.sources(),
+  };
 }
 
 /** The engine once unlocked (the Library's audio test waits on it). */

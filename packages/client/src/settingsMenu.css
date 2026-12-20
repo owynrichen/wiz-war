@@ -108,3 +108,21 @@
   flex-basis: 100%;
   margin: 0;
 }
+
+/* ?audiodebug=1 (wiz-war-ki2u): fits a 390 px phone, below the notch, top of the screen so the sliders stay free */
+.audio-debug {
+  position: fixed;
+  inset-block-start: env(safe-area-inset-top, 0);
+  inset-inline: var(--ui-space-2);
+  z-index: 1000;
+  max-block-size: 38vh;
+  overflow: auto;
+  padding: var(--ui-space-2);
+  background: var(--ui-parchment);
+  color: var(--ui-ink);
+  font-family: ui-monospace, monospace;
+  font-size: var(--ui-text-xs);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}

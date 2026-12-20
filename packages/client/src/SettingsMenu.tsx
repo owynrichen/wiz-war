@@ -3,8 +3,9 @@
 // and privacy: wiz-war-3e3.14.2-.4).
 import { openReport } from './diagnostics';
 import { replayTour } from './menuTourState';
+import { createPortal } from 'react-dom';
 import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from 'react';
-import { audioGains, audioReady, play } from './audio';
+import { audioDebug, audioReady, play } from './audio';
 import { bindable, conflicts, KEY_ACTIONS, keymap, keyName, RESERVED_KEYS, rebind, type KeyAction } from './keymap';
 import { clearLocalData, forgetGuest } from './net';
 import { formatList, formatNumber, languages, lang, registerMessages, setLocale, t } from './i18n';
@@ -83,17 +84,42 @@ function testSound(bus: (typeof AUDIO_BUSES)[number]) {
   void audioReady().then(() => play(bus === 'music' || bus === 'ambience' ? 'turn-start' : 'ui-click-1', bus === 'master' ? undefined : { bus }));
 }
 
-/** `?audiodebug=1`: the live bus gains and context state, to check the sliders on a phone (wiz-war-ki2u). */
+/** `?audiodebug=1` (wiz-war-ki2u): a phone-sized panel pinned to the top of the screen, one line per item, with a Copy
+ * button: the context, each bus gain, the last slider values the engine got, and each streamed source. */
+function debugLines(): string[] {
+  const d = audioDebug();
+  if (!('gains' in d) || !d.gains) return [JSON.stringify(d)];
+  const r = (n: number) => Math.round(n * 100) / 100;
+  const out = [`ctx ${d.state} ${d.rate}Hz mutedAll=${d.mutedAll}`];
+  for (const [b, g] of Object.entries(d.gains)) out.push(`${b}: gain ${r(g)} / slider ${d.settings ? r(d.settings[b as keyof typeof d.settings]) : '-'}`);
+  if (!d.sources.length) out.push('no streamed sources');
+  for (const s of d.sources) out.push(`${s.kind} ${s.id}.${s.format} ctx#${s.ctx} ${s.connected ? 'routed' : 'NOT ROUTED'} ${s.paused ? 'paused' : 'playing'} t=${s.t} level=${s.level}`);
+  out.push(navigator.userAgent);
+  return out;
+}
+
 function AudioDebug() {
   const on = typeof location !== 'undefined' && new URLSearchParams(location.search).has('audiodebug');
   const [, tick] = useState(0);
+  const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!on) return;
     const id = setInterval(() => tick((n) => n + 1), 500);
     return () => clearInterval(id);
   }, [on]);
   if (!on) return null;
-  return <pre className="muted small">{JSON.stringify(audioGains())}</pre>;
+  const lines = debugLines();
+  return createPortal(
+    <div className="audio-debug">
+      <Button size="sm" onClick={() => void navigator.clipboard?.writeText(lines.join('\n')).then(() => setCopied(true))}>
+        {t(copied ? 'settings.audio.debugCopied' : 'settings.audio.debugCopy')}
+      </Button>
+      {lines.map((l, i) => (
+        <div key={i}>{l}</div>
+      ))}
+    </div>,
+    document.body,
+  );
 }
 
 function Volume({ bus }: { bus: (typeof AUDIO_BUSES)[number] }) {

@@ -16,7 +16,7 @@ Last reviewed: 2026-12-20
   (`cacheControl` in `server.ts`, the same rule as models), and untagged ones `no-cache`. Voice-line files carry their
   hash in the name. The service worker does not precache audio.
 - `engine.ts` (lazy chunk) — sound loading (fetched and decoded once, cached; Opus `.webm` preferred, AAC `.m4a`
-  fallback, chosen with `canPlayType`), SFX sprite sheets (one file plus an offsets JSON), positional board sounds
+  fallback, chosen with `canPlayType`; streamed music and beds on Apple WebKit take `.m4a` only, see below), SFX sprite sheets (one file plus an offsets JSON), positional board sounds
   (`StereoPannerNode` + gain), voice lines (bus `voice`) that duck music and ambience, streamed music
   (`HTMLAudioElement` → `MediaElementSource`, looping, crossfaded), suspend/resume on page visibility (unless the Audio setting `audio.muteHidden` is off). A failed load
   logs `warn('wizwar.client.asset.failed')` once with `wizwar.asset.kind = audio` and stays silent.
@@ -32,8 +32,14 @@ Last reviewed: 2026-12-20
   `cancelScheduledValues` + `setValueAtTime` + `setTargetAtTime` and a timer then writes the exact value, because
   WebKit can leave a bare `setTargetAtTime` unapplied. The watchdog no longer counts a frozen playhead as stuck while
   the context isn't `running`, and the restart log carries the context state, `readyState`, paused and time.
-  **Debug readout:** `?audiodebug=1` shows the live bus gains and context state in Settings → Audio and logs
-  `[wizwar.audio.gains]` on each change; `window.__wizwarAudio.gains()` (with `?audio=on`) feeds the e2e.
+  **iOS bypass (wiz-war-ki2u):** Apple WebKit plays WebM with its own renderer, which has no audio tap, so a
+  `MediaElementSource` on a `.webm` element gets nothing and the element plays straight to the speaker past every
+  gain (music at full volume, sliders dead). `pickStream` streams `.m4a` there (AVPlayer, tapped) and plays nothing
+  rather than a WebM. Decoded sounds (SFX, voice lines) aren't affected.
+  **Debug readout:** `?audiodebug=1` opens a phone-sized panel (pinned top, one line per item, a Copy button) in
+  Settings → Audio: context state and rate, each bus gain next to the last slider value the engine received, and each
+  streamed source with its format, context, routing, play state and the peak level it puts into the graph (an
+  analyser before any gain: 0 while playing means it bypasses the graph). It logs `[wizwar.audio.gains]` on each change; `window.__wizwarAudio.gains()` (with `?audio=on`) feeds the e2e.
 - **Autoplay policy (wiz-war-dom):** a `play()` refused with `NotAllowedError` (iOS Safari without a fresh user
   gesture) isn't a failed asset and isn't retried: the engine logs `wizwar.client.audio.blocked` once, the watchdog
   leaves every track alone (`musicAction(..., blocked)` is `ok`), and the next `pointerdown`, `touchend` or `keydown`
