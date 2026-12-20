@@ -13,7 +13,7 @@ nothing touched prod or staging. The server persists to a data directory with 3,
   (reconnect storm 119 ms p99 / 360 ms on one early sample before the fix for 3.2 had merged into that run's image
   of the data), heap back to within 10 % after the quiet period, 200 concurrent matches held (lag p99 34 ms,
   heap 23 -> 41 MB), no process exit, no uncaught exception, no "something went wrong" from a handler.
-- A re-run on the code with PR #378 is the last step (see Status).
+- CI run 50679651670, four runners, seeds 200 to 203, 30 minutes each, on the fixed code: no findings.
 
 ## Findings
 
@@ -51,5 +51,5 @@ left a canary request at under 40 ms. Path traversal found nothing. The offline-
 
 ## Status
 
-All P0 and P1 findings are fixed and merged except 3.7 (PR #378, merged when its checks are green); the confirming
-4 x 30 minute re-run follows that merge.
+All P0 and P1 findings are fixed and merged (PR #376, #378). Confirming run 50679651670 (seeds 200 to 203, 4 x 30
+minutes, on main with both PRs): all four runners passed with no findings.
