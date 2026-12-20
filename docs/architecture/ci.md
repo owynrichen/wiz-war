@@ -1,6 +1,6 @@
 # CI and test suites
 
-Last reviewed: 2026-12-17
+Last reviewed: 2026-12-20
 
 `.github/workflows/ci.yml` runs on pull requests, merge queue runs (`merge_group`), pushes to `main` and `v*` tags, nightly (`schedule`) and by hand
 (`workflow_dispatch`). A `plan` job (`tools/ci-plan.mjs`) decides the lane and whether the change is docs-only; the
@@ -378,6 +378,10 @@ shipped after green Chromium-only CI.
   `npm run load-test:staging` step itself before a risky promote. Server-side metrics, errors and an actions floor
   gate it; the runner's round trip to staging is informational (wiz-war-zeqe). See
   [deploy-selfhosted.md](deploy-selfhosted.md#load-testing).
+- **`protocol-fuzz` (server and protocol fuzzing, wiz-war-nhll.3)**: `.github/workflows/protocol-fuzz.yml`, by hand only
+  (`gh workflow run protocol-fuzz.yml`, optional `seed`, `minutes` (30), `only`): four runners fuzz a server on their own
+  localhost, never prod or staging; findings are uploaded as `fuzz-findings.jsonl` and the job fails on any. See
+  [protocol-fuzz.md](protocol-fuzz.md).
 
 ### Load smoke
 
