@@ -39,7 +39,7 @@ The estimator never took over 2 ms and never threw on an accepted pack; `CARD_DE
 | `wiz-war-nhll.2.3` | Stuck match | **P1** | A custom card that takes cards from the hand (a `discard` step, Prismatic Mist) after a draw queued a discard-to-limit decision left it asking for more cards than the hand held: "Discard exactly 5 card(s)" with 3 in hand, the only listed action refused, no legal action for anyone. Seed 1012. | Fixed: `applyActionMut` clamps every queued count to the hand after each action. Regression `packages/engine/test/custom/stalePending.test.ts` (fails without the fix, count 5 with an empty hand) |
 | `wiz-war-nhll.2.1` | Crash residue of the review's H1 | **P2** | `POST /api/packs` with a `name` or `description` nested 20,000 arrays deep answered HTTP 500 (and counted an error): `cleanPack` stringified it outside `publish`'s try. Not a process crash. | Fixed: no coercion in `cleanPack`, everything inside the try. Regression in `packages/server/test/packs.test.ts` (store and HTTP, 422) |
 | `wiz-war-nhll.2.2` | Security hardening | P3 | The text filter was bypassed by zero-width characters (`sh\u200bit`) and full-width links (`www．example．com`). Seed 57. | Fixed in `textFilter.ts`, regression in `packs.test.ts` |
-| `wiz-war-nhll.2.4` | Hardening | P3 | `validatePack`, `packTextIssues` and `validateBlocks` throw on malformed shapes (a null card, a non-array `steps`) and on nesting a few thousand levels deep; only `PackStore.publish`'s catch keeps that away from callers. Seeds 366, 1004, 1423. | Open, owner note on the bead: make the validators total |
+| `wiz-war-nhll.2.4` | Hardening | P3 | `validatePack`, `packTextIssues` and `validateBlocks` throw on malformed shapes (a null card, a non-array `steps`) and on nesting a few thousand levels deep; only `PackStore.publish`'s catch keeps that away from callers. Seeds 366, 1004, 1423. | Fixed (`nhll.2.4`): the validators are total, depth and value caps checked iteratively first (`tooDeep`), regression `totalValidators.test.ts`, the short fuzz test no longer excludes it |
 
 Not findings: the 5xx and `listed-action-refused` shapes that only the first harness drafts produced (a harness
 out-of-memory from stacking size-multiplying mutators, discard actions the sampler built wrongly), and slow validations
@@ -49,6 +49,17 @@ re-times a slow body and reports it only if three tries are slow).
 Also noted, no bead: `scopePack` derives a card's per-match id from a 50-bit FNV hash of `matchId:cardId`; an author
 who knew a future match id could look for two ids that collide and make `scopePack` throw 'id collision' at match
 start. Match ids are server generated and unknown at publish time, so there is no practical path.
+
+## Does the P1 clamp change any game?
+
+No. The clamp (`applyActionMut`, `clampDiscardPending`) only lowers a queued discard-to-limit count that is above the
+hand size, a state nobody could answer. Checked three ways: (1) `golden.test.ts` and the restore/replay fixtures pass
+unchanged with it, with no `RULES_VERSION` bump; (2) a counting build of the clamp over 240 seeded AI and random games
+(2 to 4 players, base, each expansion, all three together, the 9th edition deck; up to 700 actions each) asserted it
+never fired when no custom card is in the match; (3) the stuck state was reachable only through a custom card taking
+cards out of the hand after the decision was queued. Per the `RULES_VERSION` policy a change that alters how an existing
+log replays bumps it; this one only affects states that were previously stuck (no recorded log can contain an action in
+one), so it does not.
 
 ## Not covered yet
 

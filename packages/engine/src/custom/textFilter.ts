@@ -21,15 +21,16 @@ export function textIssue(s: string): 'link' | 'blocked' | null {
 /** Text problems in a pack's name, description and every card's name and text. */
 export function packTextIssues(p: CustomPack): CustomIssue[] {
   const out: CustomIssue[] = [];
+  if (!p || typeof p !== 'object') return out;
   const check = (field: string, v: unknown) => {
     const k = typeof v === 'string' ? textIssue(v) : null;
     if (k) out.push({ field, key: k === 'link' ? 'noLinks' : 'blockedWords' });
   };
   check('name', p.name);
   check('description', p.description);
-  p.cards.forEach((c, i) => {
-    check(`cards.${i}.name`, c.name);
-    check(`cards.${i}.text`, c.text);
+  (Array.isArray(p.cards) ? p.cards : []).forEach((c, i) => {
+    check(`cards.${i}.name`, c?.name);
+    check(`cards.${i}.text`, c?.text);
   });
   return out;
 }

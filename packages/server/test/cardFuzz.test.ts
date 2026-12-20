@@ -24,8 +24,7 @@ describe('card creator fuzzer (short run)', () => {
       const r = runCase(seed, 1, smoked < 10);
       if (r.accepted) accepted++;
       if (r.gameMs > 0) smoked++;
-      // wiz-war-nhll.2.4 (open, P3): the raw validators throw on malformed shapes; publish catches it. Everything else must be clean
-      for (const f of r.findings.filter((x) => x.kind !== 'validator-throws-internally')) findings.push(`seed ${seed} ${f.kind}: ${f.detail}`);
+      for (const f of r.findings) findings.push(`seed ${seed} ${f.kind}: ${f.detail}`);
     }
     expect(accepted).toBeGreaterThan(30);
     expect(smoked).toBeGreaterThan(5);

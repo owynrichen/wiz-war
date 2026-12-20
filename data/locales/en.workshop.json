@@ -63,6 +63,7 @@
   "workshop.issue": "{field}: {problem}",
   "workshop.issue.notACard": "this isn't a card",
   "workshop.issue.notAPack": "this isn't a card pack",
+  "workshop.issue.tooDeep": "this is nested too deeply",
   "workshop.issue.schema": "made for another version of the game",
   "workshop.issue.interpreter": "made for another version of the game",
   "workshop.issue.id": "not a valid card id",
