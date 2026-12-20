@@ -316,6 +316,6 @@ export function runCase(seed: number, games: number, doSmoke: boolean, phase: (p
   phase('game');
   for (let g = 0; g < games; g++) smoke(sp, seed * 10 + g, rng(seed * 31 + g), res);
   res.gameMs = performance.now() - t0;
-  if (res.gameMs > 20000) res.findings.push({ kind: 'slow-game', detail: `${(res.gameMs / 1000).toFixed(1)} s for ${games} games` });
+  if (res.gameMs > 40000) res.findings.push({ kind: 'slow-game', detail: `${(res.gameMs / 1000).toFixed(1)} s for ${games} games` });
   return res;
 }

@@ -112,13 +112,17 @@ export async function serverFuzz(n: number, seed: number) {
       tickAt = performance.now();
       const t0 = performance.now();
       let status = 0;
-      try {
-        const res = await fetch(`http://127.0.0.1:${srv.port}/api/packs`, {
+      const post = () =>
+        fetch(`http://127.0.0.1:${srv!.port}/api/packs`, {
           method: 'POST',
           headers: { Authorization: `Bearer ${g!.token}`, 'Content-Type': 'application/json' },
           body: c.body,
           signal: AbortSignal.timeout(30_000),
         });
+      try {
+        // the server destroys the socket after refusing an over-cap body; the client may then reuse that dead
+        // keep-alive socket for the next request, which fails before reaching the server: try once more
+        const res = await post().catch(() => post());
         status = res.status;
         await res.arrayBuffer();
       } catch (e) {
