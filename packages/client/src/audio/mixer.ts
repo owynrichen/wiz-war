@@ -73,8 +73,35 @@ export class Mixer {
       if (now) {
         p.cancelScheduledValues(0);
         p.value = v;
-      } else p.setTargetAtTime(v, this.ctx.currentTime, VOLUME_SMOOTH);
+      } else {
+        const t = this.ctx.currentTime;
+        // WebKit can leave a bare setTargetAtTime unapplied (a stalled or interrupted context clock): anchor the
+        // ramp with an explicit event and settle on the exact value afterwards (wiz-war-ki2u)
+        p.cancelScheduledValues(t);
+        p.setValueAtTime(p.value, t);
+        p.setTargetAtTime(v, t, VOLUME_SMOOTH);
+        this.settle(b, v);
+      }
     }
+  }
+
+  private timers: Partial<Record<Bus, ReturnType<typeof setTimeout>>> = {};
+  private settle(b: Bus, v: number) {
+    if (typeof setTimeout === 'undefined') return;
+    clearTimeout(this.timers[b]);
+    this.timers[b] = setTimeout(
+      () => {
+        const p = this.buses[b].gain;
+        p.cancelScheduledValues(0);
+        p.value = v;
+      },
+      VOLUME_SMOOTH * 1000 * 6,
+    );
+  }
+
+  /** The bus gain values now (the debug readout, e2e). */
+  gains(): Record<Bus, number> {
+    return Object.fromEntries(BUSES.map((b) => [b, this.buses[b].gain.value])) as Record<Bus, number>;
   }
 
   /** A voice line started: music and ambience duck until every voice has ended. Returns the matching end. */

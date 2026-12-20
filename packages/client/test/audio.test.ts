@@ -12,6 +12,9 @@ class Param {
     this.value = v;
   }
   cancelScheduledValues() {}
+  setValueAtTime(v: number) {
+    this.value = v;
+  }
 }
 class Node {
   out: unknown[] = [];
@@ -90,6 +93,22 @@ describe('mixer', () => {
     m.setSettings({ ...s, volume: { ...s.volume, sfx: 0.1 } });
     expect(m.buses.sfx.gain.value).toBe(0.1);
     expect(busGain(s, 'voice', true)).toBe(0);
+  });
+
+  it('each slider moves its own bus gain (and the settle timer lands the exact value)', async () => {
+    vi.useFakeTimers();
+    const { ctx } = fakeCtx();
+    const m = new Mixer(ctx as unknown as MixContext, AUDIO_DEFAULTS);
+    for (const b of ['master', 'music', 'sfx', 'voice', 'ambience'] as const) {
+      const others = { ...m.gains() };
+      m.setSettings({ ...AUDIO_DEFAULTS, volume: { ...AUDIO_DEFAULTS.volume, [b]: 0.37 } });
+      vi.advanceTimersByTime(500);
+      expect(m.buses[b].gain.value).toBe(0.37);
+      for (const o of ['master', 'music', 'sfx', 'voice', 'ambience'] as const) if (o !== b) expect(m.gains()[o]).toBe(others[o]);
+      m.setSettings(AUDIO_DEFAULTS);
+      vi.advanceTimersByTime(500);
+    }
+    vi.useRealTimers();
   });
 
   it('routes every bus into master, and music and ambience through a duck stage', () => {

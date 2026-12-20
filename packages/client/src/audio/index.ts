@@ -27,7 +27,12 @@ function defaultMuted() {
   if (typeof window === 'undefined') return true;
   const q = new URLSearchParams(location.search).get('audio');
   if (q === 'on') {
-    (window as unknown as { __wizwarAudio: unknown }).__wizwarAudio = { musicTime: () => musicTime(), seekMusic: (t: number) => seekMusic(t), wanted: () => music.current() };
+    (window as unknown as { __wizwarAudio: unknown }).__wizwarAudio = {
+      musicTime: () => musicTime(),
+      seekMusic: (t: number) => seekMusic(t),
+      wanted: () => music.current(),
+      gains: () => audioGains(),
+    };
     return false;
   }
   return navigator.webdriver === true || new URLSearchParams(location.search).get('audio') === 'off';
@@ -55,6 +60,7 @@ function unlock() {
     engine = e;
     ambienceWas = audioFlag('ambienceOn');
     onAudioSettings(syncAmbience);
+    if (new URLSearchParams(location.search).has('audiodebug') || navigator.webdriver) onAudioSettings(() => setTimeout(() => console.info('[wizwar.audio.gains]', JSON.stringify(audioGains())), 300));
     e.setMusicIntensity(intensity, 0);
     if (wantMusic && !mutedAll) e.playMusic(wantMusic.id, wantMusic.o);
     if (!mutedAll && audioFlag('ambienceOn')) for (const [id, o] of wantBeds) e.playBed(id, o);
@@ -156,6 +162,11 @@ export function setListener(l: Listener | null) {
 export function setTimeScale(s: number) {
   scale = s;
   engine?.setTimeScale(s);
+}
+
+/** The mixer's bus gains and the context state, for the debug readout (?audiodebug=1) and e2e; null while locked. */
+export function audioGains() {
+  return engine ? { state: engine.ctx.state, muted: engine.mixer.muted, ...engine.mixer.gains() } : null;
 }
 
 /** The engine once unlocked (the Library's audio test waits on it). */
