@@ -563,7 +563,7 @@ function validateBlocksInner(b: BlocksBehavior, type: CardType): BlockIssue[] {
     if (mods.length > BLOCK_LIMITS.modifiers) out.push({ field: 'behavior.item.modifiers', key: 'between', params: { min: 0, max: BLOCK_LIMITS.modifiers } });
     if (new Set(mods.map((m) => m?.stat)).size !== mods.length) out.push({ field: 'behavior.item.modifiers', key: 'duplicateStat' });
     mods.forEach((m, i) => {
-      const range = ITEM_STATS[m?.stat as ItemStat];
+      const range = Object.hasOwn(ITEM_STATS, m?.stat) ? ITEM_STATS[m.stat as ItemStat] : undefined;
       if (!range || !isInt(m.add) || m.add === 0 || m.add < range[0] || m.add > range[1])
         out.push({ field: `behavior.item.modifiers.${i}`, key: 'between', params: { min: range?.[0] ?? 0, max: range?.[1] ?? 0 } });
     });

@@ -50,6 +50,30 @@ Also noted, no bead: `scopePack` derives a card's per-match id from a 50-bit FNV
 who knew a future match id could look for two ids that collide and make `scopePack` throw 'id collision' at match
 start. Match ids are server generated and unknown at publish time, so there is no practical path.
 
+## Nightly budget runs
+
+### Run 1, dispatched 2026-12-20 (seeds from 2,000,000, 16 shards, code before the total-validators change)
+
+| Packs through the validator | Accepted | Hostile packs accepted | Accepted packs through estimator + 3-game engine/AI smoke | Worst validate | Worst 3-game smoke | Worst AI decision | Heap max |
+|---|---|---|---|---|---|---|---|
+| 199,997 | 99,609 | 9,952 | 20,000 | 790 ms | 16.5 s | 277 ms | 814 MB |
+
+All 16 shards failed on findings (expected: they ran the code before the fixes below). Every block type was hit well over
+1,000 times over the night (rarest legal ones: `openSeams` 5,841, `blockTrait` 7,383). No hangs; the estimator never
+took over 2 ms. Findings:
+
+| Finding | Count | Result |
+|---|---|---|
+| `validator-throws-internally` | 1,736 | `wiz-war-nhll.2.4`, fixed (validators total) |
+| `slow-validate` (about 450 ms, ~62 KB, three tries) | 474 | new bead: `stepsIssues` recursed past the depth limit, one issue per level; fixed with the depth cap, P2 |
+| `listed-action-refused` | 14 | root cause was the **AI**, not the engine: AI simulations of Swap Sectors edited the real board's squares (shared with its scratch copy), so the real state changed under it. P1, fixed (`swapSectors` no longer edits squares in place), regression `packages/ai/test/simulation-purity.test.ts` |
+| `itemStat:toString` and `__proto__` accepted (seen in coverage) | 5 | validator bypass: inherited-key lookup in `ITEM_STATS`; P2, fixed with `Object.hasOwn` |
+| `oom` | 3 | in the harness's own generation stage (a 30,000-deep nest copied 20,000 times), not the product; the mutators no longer stack those |
+
+The harness gained checks from this run: `ai-mutated-state` (the AI's decision must leave the real state byte-identical,
+sampled every fourth decision), `clone-divergence` (the legal actions of a state and of its `structuredClone` must match)
+and the stage in which a worker died.
+
 ## Does the P1 clamp change any game?
 
 No. The clamp (`applyActionMut`, `clampDiscardPending`) only lowers a queued discard-to-limit count that is above the
@@ -60,6 +84,14 @@ never fired when no custom card is in the match; (3) the stuck state was reachab
 cards out of the hand after the decision was queued. Per the `RULES_VERSION` policy a change that alters how an existing
 log replays bumps it; this one only affects states that were previously stuck (no recorded log can contain an action in
 one), so it does not.
+
+The Swap Sectors fix (AI simulations no longer move the real board) is different: it changes what the AI decides, so
+five seeded Classic Grimoire AI games in `golden.test.ts` (`cg-four-52`, `cg-with-both-53`, `cg-preset-55`,
+`cg-ninth-deck-56`, `cg-ninth-deck-preset-57`) reach other states and were re-baselined; the other 33 golden games and every
+restore and replay fixture are unchanged. `RULES_VERSION` is not bumped: the engine's rules and the result of applying any
+logged action are the same (only the squares' objects are replaced instead of edited), the release-image golden synth
+replays logged actions, and a stored match could never have depended on the corruption (its replay runs on an
+uncorrupted board). The goldens had encoded the bug.
 
 ## Not covered yet
 

@@ -124,6 +124,16 @@ function smoke(pack: CustomPack, seed: number, r: ReturnType<typeof rng>, res: C
         continue;
       }
       stuck = 0;
+      {
+        // the server applies actions to a copy of the state (applyAction clones): both must list the same
+        const a1 = JSON.stringify(acts.map((x) => x.action));
+        const a2 = JSON.stringify(listActions(structuredClone(s), pid).map((x) => x.action));
+        if (a1 !== a2) {
+          if (process.env.FUZZ_DUMP) writeFileSync(process.env.FUZZ_DUMP, JSON.stringify({ before: structuredClone(s), pid, action: acts[0].action, pack: scoped }));
+          res.findings.push({ kind: 'clone-divergence', detail: `listActions differs on a structuredClone of the state at step ${step} (${acts.length} vs ${JSON.parse(a2).length} actions)` });
+          return;
+        }
+      }
       let action;
       const t0 = performance.now();
       if (r.chance(0.6)) {
@@ -132,7 +142,12 @@ function smoke(pack: CustomPack, seed: number, r: ReturnType<typeof rng>, res: C
         );
         action = (custom.length && r.chance(0.7) ? r.pick(custom) : r.pick(acts)).action;
       } else {
+        const snap = step % 4 === 0 ? JSON.stringify(s) : null;
         action = chooseAction(s, pid, { style: r.pick(['casual', 'tactical', 'competitive'] as const), seed: seed + step, budgetMs: AI_BUDGET_MS }) ?? r.pick(acts).action;
+        if (snap !== null && JSON.stringify(s) !== snap) {
+          res.findings.push({ kind: 'ai-mutated-state', detail: `the AI's decision changed the real state at step ${step}` });
+          return;
+        }
         const ms = performance.now() - t0;
         res.aiMaxMs = Math.max(res.aiMaxMs, ms);
         if (ms > AI_BUDGET_MS + AI_SLACK_MS) res.findings.push({ kind: 'ai-budget', detail: `decision took ${ms.toFixed(0)} ms (budget ${AI_BUDGET_MS})` });
@@ -158,6 +173,7 @@ function smoke(pack: CustomPack, seed: number, r: ReturnType<typeof rng>, res: C
       } catch (e) {
         // a listed action that the engine refuses is an oracle failure (WS1's territory, but custom cards cause it here)
         const msg = (e as Error).message ?? String(e);
+        if (before) writeFileSync(process.env.FUZZ_DUMP!, JSON.stringify({ before, pid, action, pack: scoped }));
         res.findings.push({
           kind: 'listed-action-refused',
           detail: `${JSON.stringify(action).slice(0, 200)} -> ${msg.slice(0, 160)}\n  trail: ${trail.join('\n         ')}\n  state: ${stateBrief(s, pid)}`,
@@ -172,7 +188,8 @@ function smoke(pack: CustomPack, seed: number, r: ReturnType<typeof rng>, res: C
   }
 }
 
-export function runCase(seed: number, games: number, doSmoke: boolean): CaseResult {
+export function runCase(seed: number, games: number, doSmoke: boolean, phase: (p: string) => void = () => {}): CaseResult {
+  phase('generate');
   const r = rng(seed * 7919 + 13);
   const hostile = r.chance(0.55);
   const res: CaseResult = {
@@ -216,6 +233,7 @@ export function runCase(seed: number, games: number, doSmoke: boolean): CaseResu
     res.issues = ['unparsed'];
     return res;
   }
+  phase('validate');
   const store = new PackStore(null, { secret: 'fuzz' });
   let t0 = performance.now();
   let pub: ReturnType<PackStore['publish']>;
@@ -279,6 +297,7 @@ export function runCase(seed: number, games: number, doSmoke: boolean): CaseResu
   res.coverage = coverageOf(sp);
   if (!doSmoke) return res;
 
+  phase('estimate');
   t0 = performance.now();
   try {
     for (const c of sp.cards) {
@@ -294,6 +313,7 @@ export function runCase(seed: number, games: number, doSmoke: boolean): CaseResu
   res.estimateMs = performance.now() - t0;
   if (res.estimateMs > 250) res.findings.push({ kind: 'slow-estimate', detail: `${res.estimateMs.toFixed(0)} ms` });
   t0 = performance.now();
+  phase('game');
   for (let g = 0; g < games; g++) smoke(sp, seed * 10 + g, rng(seed * 31 + g), res);
   res.gameMs = performance.now() - t0;
   if (res.gameMs > 20000) res.findings.push({ kind: 'slow-game', detail: `${(res.gameMs / 1000).toFixed(1)} s for ${games} games` });

@@ -78,11 +78,15 @@ export function swapSectors(s: GameState, a: number, b: number) {
   }
   A.origin = ob;
   B.origin = oa;
-  for (const [k, sq] of Object.entries(s.board.squares)) {
+  // new square objects, not edits: the AI's scratch copies of a state share the board's squares with the real one
+  // (wiz-war-nhll.2), and a swap it only simulated must not move the real board's sectors
+  const squares: typeof s.board.squares = { ...s.board.squares };
+  for (const [k, sq] of Object.entries(squares)) {
     const [x, y] = k.split(',').map(Number);
-    if (inSector({ x, y }, ob)) sq.sector = a;
-    else if (inSector({ x, y }, oa)) sq.sector = b;
+    if (inSector({ x, y }, ob)) squares[k] = { ...sq, sector: a };
+    else if (inSector({ x, y }, oa)) squares[k] = { ...sq, sector: b };
   }
+  s.board.squares = squares;
 }
 
 register('swap-sectors', {

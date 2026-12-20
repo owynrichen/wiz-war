@@ -27,7 +27,7 @@ if (!isMainThread) {
   for (let seed = from; seed < to; seed++) {
     parentPort!.postMessage({ type: 'start', seed });
     const before = Object.keys(CARD_DEFS).length;
-    const res = runCase(seed, games, smoked < smokeBudget);
+    const res = runCase(seed, games, smoked < smokeBudget, (p) => parentPort!.postMessage({ type: 'phase', phase: p }));
     if (res.accepted && res.estimateMs + res.gameMs > 0) smoked++;
     const after = Object.keys(CARD_DEFS).length;
     if (after !== before) res.findings.push({ kind: 'card-defs-leak', detail: `CARD_DEFS grew by ${after - before}` });
@@ -67,6 +67,7 @@ async function main() {
   const issueCounts = new Map<string, number>();
   while (next < end) {
     let current = next;
+    let phase = '';
     let lastBeat = Date.now();
     let finished = false;
     const done = await new Promise<'end' | 'hang' | 'crash'>((resolve) => {
@@ -85,6 +86,7 @@ async function main() {
       w.on('message', (m: { type: string; seed?: number; res?: CaseResult & { heapMb: number } }) => {
         lastBeat = Date.now();
         if (m.type === 'start') current = m.seed!;
+        if (m.type === 'phase') phase = (m as { phase?: string }).phase ?? '';
         if (m.type === 'done' && m.res) {
           const { coverage, ...r } = m.res;
           results.push(r);
@@ -108,7 +110,12 @@ async function main() {
       });
       w.on('error', (e) => {
         clearInterval(timer);
-        findings.push({ seed: current, applied: [], kind: /out of memory|ERR_WORKER_OUT_OF_MEMORY/i.test(String(e)) ? 'oom' : 'worker-crash', detail: String(e).slice(0, 300) });
+        findings.push({
+          seed: current,
+          applied: [],
+          kind: /out of memory|ERR_WORKER_OUT_OF_MEMORY/i.test(String(e)) ? 'oom' : 'worker-crash',
+          detail: `${String(e).slice(0, 240)} (in the ${phase || '?'} stage)`,
+        });
         resolve('crash');
       });
       w.on('exit', () => {
