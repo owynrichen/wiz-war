@@ -77,7 +77,7 @@ classDiagram
   effect (Fearsome Bite) from discarding the attack's card twice (the effect now ends without a discard), and makes a
   rejected cast or move leave Beguile alone (replays hold only accepted actions, so the Beguile part changes nothing
   for them). Only a match where such a copy's effect ended replays differently; the AI's search copy no longer
-  rewrites the real board when it tries Swap Sectors, which changes AI-chosen moves (five Classic Grimoire golden games
+  rewrites the real board when it tries Swap Sectors, which changes AI-chosen moves ((WS2 fixed this first, #379, in swapSectors)
   were regenerated), not the rules.
 - `MatchManager.configFor(id, settings, seats, seed)` in `packages/host/src/matchHost.ts` turns a stored match into
   the engine's `MatchConfig`. Start, restore and replay all use it, so they all build the same game.
