@@ -99,7 +99,9 @@ export class ReplayPool {
     try {
       worker = new Worker(this.url, { execArgv: [...process.execArgv.filter((a) => !a.startsWith('--cpu-prof')), '--import', tsxLoader()] });
     } catch {
-      this.failedStarts++;
+      // nothing to run the queued jobs: answer them rather than leave their requests open
+      this.failedStarts = 6;
+      for (const j of this.queue.splice(0)) j.resolve({ kind: 'unavailable' });
       return;
     }
     const slot: Slot = { worker, ready: false, job: null, timer: null };

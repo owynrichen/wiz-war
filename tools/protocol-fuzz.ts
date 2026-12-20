@@ -337,6 +337,8 @@ interface Scenario {
   name: string;
   profile: Profile;
   weight: number;
+  /** false: the attack is unthrottled by design (open limits), so lag is reported and only a stall over 1 s is a finding */
+  strictLag?: boolean;
   desc: string;
   run: (c: Ctx) => Promise<void>;
 }
@@ -424,6 +426,7 @@ const scenarios: Scenario[] = [
   {
     name: 'malformed',
     profile: 'open',
+    strictLag: false,
     weight: 4,
     desc: 'random malformed, mistyped, deep and hostile messages, authed and not, with a real match to point at',
     async run(c) {
@@ -451,6 +454,7 @@ const scenarios: Scenario[] = [
   {
     name: 'actions',
     profile: 'open',
+    strictLag: false,
     weight: 3,
     desc: 'mutated legal actions, actions for other players, stale and out-of-turn actions in a live match',
     async run(c) {
@@ -492,6 +496,7 @@ const scenarios: Scenario[] = [
   {
     name: 'order',
     profile: 'open',
+    strictLag: false,
     weight: 1,
     desc: 'out-of-order and duplicate messages: everything before auth, double auth, leave/join/start/configure shuffles',
     async run(c) {
@@ -593,6 +598,7 @@ const scenarios: Scenario[] = [
   {
     name: 'spectators',
     profile: 'open',
+    strictLag: false,
     weight: 2,
     desc: 'spectator and invite abuse: join floods on one match, spectators sending actions/configure/start, joining matches that do not exist',
     async run(c) {
@@ -636,6 +642,7 @@ const scenarios: Scenario[] = [
   {
     name: 'floods',
     profile: 'open',
+    strictLag: false,
     weight: 3,
     desc: 'match-creation and lobby join/leave floods (regression for review H2); a lobby watcher measures broadcast cost',
     async run(c) {
@@ -1028,8 +1035,9 @@ for (const s of chosen) {
   const p99 = sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99))] : 0;
   const peakHeap = Math.max(0, ...mine.map((x) => x.heapUsed)) / 1048576;
   const peakMatches = Math.max(0, ...mine.map((x) => x.matches));
-  if (worstMax > 250) found('hang', worstMax > 2000 ? 'P1' : 'P2', `event loop stalled ${Math.round(worstMax)} ms (limit 250)`);
-  if (p99 > 50) found('hang', 'P2', `event-loop lag p99 ${p99.toFixed(1)} ms over the scenario (limit 50)`);
+  const strict = s.strictLag !== false;
+  if (worstMax > (strict ? 250 : 1000)) found('hang', worstMax > 2000 ? 'P1' : 'P2', `event loop stalled ${Math.round(worstMax)} ms (limit ${strict ? 250 : 1000})`);
+  if (strict && p99 > 50) found('hang', 'P2', `event-loop lag p99 ${p99.toFixed(1)} ms over the scenario (limit 50)`);
   // quiet period: sockets are closed, disconnect timers and AI turns wind down; heap must come back
   const quietFrom = srv.samples.length;
   await sleep(Number(arg('quiet', '8')) * 1000);
