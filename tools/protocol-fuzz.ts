@@ -110,7 +110,7 @@ class Server {
   async start() {
     this.child = fork(new URL('./fuzz/server-child.ts', import.meta.url).pathname, [], {
       execArgv: ['--import', 'tsx'],
-      env: { ...process.env, FUZZ_LIMITS: JSON.stringify(this.profile === 'open' ? OPEN : {}), AI_DELAY: '50', FUZZ_PORT: '0', PERSIST: '0' },
+      env: { ...process.env, FUZZ_LIMITS: JSON.stringify(this.profile === 'open' ? OPEN : {}), AI_DELAY: '50', FUZZ_PORT: '0', FUZZ_GUESTS: arg('guests', '3000') },
       stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
     });
     this.child.on('exit', (code, sig) => {
