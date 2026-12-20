@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AUDIO_DEFAULTS, readAudioSettings, setSettingsSource } from '../src/audio/audioSettings';
 import { busGain, DUCK_LEVEL, Mixer, type MixContext } from '../src/audio/mixer';
 import { listenerFromMatrix, listenerSync, MAX_PAN, MIN_GAIN, spatialize, type Listener } from '../src/audio/spatial';
-import { AudioEngine, musicAction, pickFile, reloadDelay, RELOAD_MAX_MS, STUCK_SECONDS, type TrackHealth } from '../src/audio/engine';
+import { AudioEngine, musicAction, pickFile, pickStream, reloadDelay, RELOAD_MAX_MS, STUCK_SECONDS, type TrackHealth } from '../src/audio/engine';
 import catalogue from '../../../data/audio/sounds.json';
 
 /** A fake AudioParam that settles instantly, so tests read the target. */
@@ -393,6 +393,43 @@ describe('music watchdog (wiz-war-7pa)', () => {
     warn.mockRestore();
   });
 
+  it('routes every element it plays, first start and watchdog restarts alike, through the music bus on its own context, in a format iOS can tap (wiz-war-ki2u)', () => {
+    vi.stubGlobal('navigator', { vendor: 'Apple Computer, Inc.', userAgent: 'iPhone' });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { e, c } = musicEngine();
+    const routed = new Map<unknown, Node>();
+    c.createMediaElementSource = ((el: unknown) => {
+      const n = new Node();
+      routed.set(el, n);
+      return n;
+    }) as never;
+    const play = FakeAudio.prototype.play;
+    const unrouted: string[] = [];
+    FakeAudio.prototype.play = function (this: FakeAudio) {
+      if (!routed.has(this)) unrouted.push(this.src);
+      return play.call(this);
+    };
+    try {
+      e.playMusic(track);
+      for (let t = 0; t <= 60_000; t += 2000) {
+        for (const a of FakeAudio.all) a.currentTime = 1;
+        e.check(t);
+      }
+      expect(FakeAudio.all.length).toBeGreaterThan(1);
+      expect(unrouted).toEqual([]);
+      const bus = e.mixer.input('music');
+      for (const el of FakeAudio.all) {
+        expect(el.src).toMatch(/\.m4a(\?|$)/);
+        const gain = routed.get(el)!.out[0] as Node;
+        expect(gain.out).toContain(bus);
+      }
+    } finally {
+      FakeAudio.prototype.play = play;
+      warn.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('does not replay a stinger that ended', () => {
     const { e } = musicEngine();
     e.playMusic(track, { loop: false });
@@ -417,5 +454,16 @@ describe('listenerSync', () => {
     sync(m);
     expect(set).toHaveBeenCalledTimes(2);
     expect(set.mock.calls[1][0].position).toEqual([5, 3, 4]);
+  });
+});
+
+describe('streamed formats (wiz-war-ki2u)', () => {
+  const files = { webm: 'a.webm', m4a: 'a.m4a' };
+  const all = () => 'maybe';
+  it('streams AAC on Apple WebKit, whose WebM player bypasses a MediaElementSource', () => {
+    expect(pickStream(files, all, false)).toBe('a.webm');
+    expect(pickStream(files, all, true)).toBe('a.m4a');
+    // nothing tappable: silence, never a track past the sliders
+    expect(pickStream({ webm: 'a.webm' }, all, true)).toBeNull();
   });
 });

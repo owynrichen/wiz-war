@@ -32,6 +32,8 @@
   "settings.graphics.cardArt": "Card art",
   "settings.option.graphics.cardArt.drawn": "Drawn",
   "settings.option.graphics.cardArt.scans": "Original scans",
+  "settings.audio.debugCopy": "Copy audio report",
+  "settings.audio.debugCopied": "Copied",
   "settings.audio.master": "Master volume",
   "settings.audio.music": "Music",
   "settings.audio.sfx": "Sound effects",

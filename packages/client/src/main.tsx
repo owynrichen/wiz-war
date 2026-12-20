@@ -25,14 +25,14 @@ registerServiceWorker();
 watchForUpdates({ poll: !OFFLINE_MODE });
 // problem reports and telemetry made offline go out once the device is online again
 window.addEventListener('load', () => void import('./offline/outbox').then((m) => m.installOutbox()), { once: true });
-// the audio engine loads on the first gesture (autoplay policy), never with the first paint
-installAudio();
-
 // load the settings first: moves the old scattered keys in (and clears the old effect-version picks) once
 settings();
 watchSettings();
 // the audio buses read their volumes and mutes from the settings store (audio.<bus>, audio.<bus>Muted)
 setSettingsSource({ get: (k) => getSetting(k as SettingKey), subscribe: (fn) => settings().subscribe(fn) });
+// the audio engine loads on the first gesture (autoplay policy), never with the first paint; the saved volumes are
+// wired in above, so the first sound already plays at them
+installAudio();
 
 // the style page (specs/007-ui-redesign FR-010): ?ui=gallery, loaded only when asked for
 const Gallery = new URLSearchParams(location.search).get('ui') === 'gallery' ? lazy(() => import('./ui/Gallery')) : null;

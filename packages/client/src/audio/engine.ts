@@ -77,11 +77,44 @@ export function pickFile(files: Files, canPlay: (mime: string) => string): strin
   return null;
 }
 
+/** Apple's WebKit (every iOS browser, macOS Safari). */
+export const isAppleWebKit = (nav: { vendor?: string; userAgent?: string } | undefined = typeof navigator === 'undefined' ? undefined : navigator) =>
+  !!nav && (nav.vendor === 'Apple Computer, Inc.' || /iP(hone|ad|od)/.test(nav.userAgent ?? ''));
+
+/** The file a streamed track (music, beds) plays through a MediaElementSource. Apple WebKit plays WebM with its own
+ * renderer, which has no audio tap: a MediaElementSource on it gets nothing and the element plays straight to the
+ * speaker, past every gain node, so the volume sliders did nothing on iPhone (wiz-war-ki2u). AAC goes through the
+ * tapped player there; with no such file the track stays silent rather than playing past the sliders. */
+export function pickStream(files: Files, canPlay: (mime: string) => string, appleWebKit = isAppleWebKit()): string | null {
+  if (!appleWebKit) return pickFile(files, canPlay);
+  const { webm: _w, ogg: _o, ...tapped } = files;
+  return pickFile(tapped, canPlay);
+}
+
+/** One streamed source, for the ?audiodebug readout. */
+export interface SourceInfo {
+  kind: 'music' | 'layer' | 'bed';
+  id: string;
+  /** the file's extension */
+  format: string;
+  /** which context the source node is on (1 = the engine's own) */
+  ctx: number;
+  connected: boolean;
+  paused: boolean;
+  t: number;
+  /** peak level reaching the graph from this source, 0..1 (0 while it plays = it bypasses the graph) */
+  level: number;
+}
+
 const url = assetUrl;
 
 interface Voice {
   el: HTMLAudioElement;
   gain: GainNode;
+  /** the MediaElementSource, its context and a level probe (debug) */
+  src?: MediaElementAudioSourceNode;
+  probe?: AnalyserNode;
+  file?: string;
 }
 interface Bed extends Voice {
   pan: StereoPannerNode | null;
@@ -442,7 +475,7 @@ export class AudioEngine {
       return;
     }
     const t = CAT.ambience?.[id];
-    const file = t && pickFile(t.files, this.canPlay);
+    const file = t && pickStream(t.files, this.canPlay);
     if (!file) {
       if (t) this.fail(id, id, 'no playable format');
       return;
@@ -454,7 +487,8 @@ export class AudioEngine {
     el.onerror = () => this.fail(id, file, el.error?.message ?? 'media error');
     const gain = this.ctx.createGain();
     gain.gain.value = 0;
-    let node: AudioNode = this.ctx.createMediaElementSource(el);
+    const src = this.ctx.createMediaElementSource(el);
+    let node: AudioNode = src;
     const pan = o.at && this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null;
     if (pan) {
       node.connect(pan);
@@ -462,7 +496,7 @@ export class AudioEngine {
     }
     node.connect(gain);
     gain.connect(this.mixer.input('ambience'));
-    const b: Bed = { el, gain, pan, at: o.at, volume: o.volume ?? 1 };
+    const b: Bed = { el, gain, pan, at: o.at, volume: o.volume ?? 1, src, file, probe: this.probe(src) };
     this.beds.set(id, b);
     this.placeBed(b, fade);
     this.start(el, id, file);
@@ -559,7 +593,7 @@ export class AudioEngine {
   playMusic(id: string, o: MusicOptions = {}) {
     if (this.music?.id === id) return;
     const t = CAT.music[id];
-    const file = t && pickFile(t.files, this.canPlay);
+    const file = t && pickStream(t.files, this.canPlay);
     if (!file) {
       if (t) this.fail(id, id, 'no playable format');
       this.stopMusic(o.fade);
@@ -571,7 +605,7 @@ export class AudioEngine {
     const [g0, g1] = layerGains(this.intensity);
     const base = this.voice(id, file, loop, g0, fade);
     const lt = t.layer ? CAT.music[t.layer] : undefined;
-    const lfile = lt && pickFile(lt.files, this.canPlay);
+    const lfile = lt && pickStream(lt.files, this.canPlay);
     const layer = lfile ? this.voice(t.layer!, lfile, loop, g1, fade) : null;
     const m: Playing = { ...base, id, layer };
     if (layer) {
@@ -605,11 +639,53 @@ export class AudioEngine {
     el.onerror = () => this.fail(id, file, el.error?.message ?? 'media error');
     const gain = this.ctx.createGain();
     gain.gain.value = 0;
-    this.ctx.createMediaElementSource(el).connect(gain);
+    const src = this.ctx.createMediaElementSource(el);
+    src.connect(gain);
     gain.connect(this.mixer.input('music'));
     gain.gain.setTargetAtTime(level, this.ctx.currentTime, fade / 3);
     this.start(el, id, file);
-    return { el, gain };
+    return { el, gain, src, file, probe: this.probe(src) };
+  }
+
+  /** ?audiodebug: a level meter on a source, before any gain (none otherwise). */
+  private probe(src: AudioNode): AnalyserNode | undefined {
+    if (!AudioEngine.debug || !this.ctx.createAnalyser) return undefined;
+    const a = this.ctx.createAnalyser();
+    a.fftSize = 256;
+    src.connect(a);
+    return a;
+  }
+
+  /** Probes new sources (the ?audiodebug readout). */
+  static debug = false;
+
+  /** Every streamed source now: its context, whether it feeds the graph, and the level it puts into it. */
+  sources(): SourceInfo[] {
+    const out: SourceInfo[] = [];
+    const add = (kind: SourceInfo['kind'], id: string, v: Voice | undefined | null) => {
+      if (!v) return;
+      let level = -1;
+      if (v.probe) {
+        const d = new Float32Array(v.probe.fftSize);
+        v.probe.getFloatTimeDomainData(d);
+        level = 0;
+        for (const x of d) level = Math.max(level, Math.abs(x));
+      }
+      out.push({
+        kind,
+        id,
+        format: (v.file ?? '').split('.').pop() ?? '',
+        ctx: v.src ? (v.src.context === this.ctx ? 1 : 2) : 0,
+        connected: !!v.src && v.src.numberOfOutputs > 0 && v.gain.context === this.ctx,
+        paused: v.el.paused,
+        t: Math.round(v.el.currentTime * 10) / 10,
+        level: Math.round(level * 1000) / 1000,
+      });
+    };
+    add('music', this.music?.id ?? '', this.music);
+    add('layer', this.music?.id ?? '', this.music?.layer);
+    for (const [id, b] of this.beds) add('bed', id, b);
+    return out;
   }
 
   /** Adaptive music: 0 calm .. 1 tense; crossfades the playing track's tension layer in or out. */
