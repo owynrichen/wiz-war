@@ -21,10 +21,10 @@ on:
         type: number
         default: 1250
       start:
-        description: 'First seed (repeat a night, or move on to fresh seeds)'
+        description: 'First seed (0: a fresh block of 200,000 seeds for today)'
         required: false
         type: number
-        default: 1
+        default: 0
       shards:
         description: 'Shards (at most 16; the matrix is 16, shards above the input stop early)'
         required: false
@@ -58,11 +58,13 @@ jobs:
         env:
           PACKS: ${{ inputs.packs || 12500 }}
           SMOKE: ${{ inputs.smoke || 1250 }}
-          START: ${{ inputs.start || 1 }}
+          START: ${{ inputs.start || 0 }}
           SHARDS: ${{ inputs.shards || 16 }}
           SHARD: ${{ matrix.shard }}
         run: |
           if [ "$SHARD" -ge "$SHARDS" ]; then echo "shard $SHARD not requested"; exit 0; fi
+          # no start given (the nightly run): a fresh block of seeds each day, 200,000 per day from 5,000,000
+          if [ "$START" -eq 0 ]; then START=$((5000000 + ($(date +%s) / 86400 % 1000) * 200000)); fi
           npx tsx tools/card-fuzz.ts --packs "$PACKS" --smoke "$SMOKE" --start $((START + SHARD * PACKS)) \
             --min-coverage 63 --server 40 --json card-fuzz-$SHARD.json
       - name: Summary

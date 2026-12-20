@@ -90,9 +90,8 @@ Worst validation fell from 790 ms (run 1) to 158 ms.
 
 ### Nights 3 to 5
 
-Still to come: the scheduled run (03:37 Pacific) uses seeds from 1 by default, so the nightly runs repeat seed space the local
-runs covered. Dispatch with `start` set to fresh blocks (4,000,000 and up) if a night should add coverage; append each
-night's totals here.
+Still to come: the scheduled run (03:37 Pacific) now takes a fresh block of 200,000 seeds each day (from 5,000,000), so
+each night adds coverage. Append each night's totals here.
 
 ## Does the P1 clamp change any game?
 
