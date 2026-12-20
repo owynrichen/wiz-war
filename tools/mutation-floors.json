@@ -8,9 +8,9 @@
   "packages/engine/src/viewPatch.ts": 90,
   "packages/engine/src/board.ts": 91,
   "packages/engine/src/hexes.ts": 87,
-  "packages/engine/src/creatures.ts": 80,
-  "packages/engine/src/cards/grimoire.ts": 77,
-  "packages/engine/src/cards/draconic.ts": 50,
-  "packages/engine/src/cards/mythology.ts": 64,
+  "packages/engine/src/creatures.ts": 81,
+  "packages/engine/src/cards/grimoire.ts": 79,
+  "packages/engine/src/cards/draconic.ts": 61,
+  "packages/engine/src/cards/mythology.ts": 75,
   "packages/engine/src/cards/totem.ts": 73
 }
