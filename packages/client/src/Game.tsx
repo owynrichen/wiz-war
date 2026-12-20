@@ -504,7 +504,7 @@ export function Game({
                 {myTurn && view.turn.phase === 'moveCast' && (
                   <div className="muted small">
                     {t('game.movement')}
-                    <strong>{view.turn.movement}</strong>
+                    <strong>{Math.max(0, view.turn.movement)}</strong>
                     {t('game.attacks', { n: view.turn.attacks })}
                     {view.turn.stunned && t('game.stunnedHint')}
                     <br />

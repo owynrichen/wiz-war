@@ -144,6 +144,18 @@ and remove the entry in the same change. An expired entry is extended only with 
 fight the main process for the second CPU, which is what starved its RPC (`onTaskUpdate`, wiz-war-3cd); two shards
 on separate runners give the parallelism instead.
 
+## Adversarial workflow
+
+`adversarial.yml` (nightly 03:17 UTC and `workflow_dispatch` with `seed`, `runs`, `minutes`) is spec 021's CI lane. The
+engine job (WS1) runs `tools/adversarial-engine.ts` on 4 shards: seeded random and AI-vs-AI games over every expansion,
+option set, deck and player count (`configFor(seed)` in `tools/adversarial/engine-harness.ts`), with invariant, stuck
+and replay checks on every game and the legality oracle on 1 in 20 states (every listed action must apply; mutated,
+unlisted ones must be rejected with no state change; shape-invalid ones are dropped first, as the server's
+`validateAction` does). It also replays the logs in `packages/engine/test/replays/` (written by
+`tools/adversarial/save-replays.ts` at a release) and compares final state hashes. Each shard uploads
+`findings-<n>.jsonl` (seed, class, severity guess, detail); reproduce one with `--seed N --runs 1`. It fails on a P0 or
+P1 finding. `packages/engine/test/adversarial.test.ts` keeps the harness working in the normal lane.
+
 ## Mutation workflow
 
 `.github/workflows/mutation.yml` (nightly at 10:47 UTC, 02:47 Pacific, and manual runs; never on pull requests) is the

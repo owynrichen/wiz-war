@@ -1,0 +1,45 @@
+name: adversarial
+# Spec 021 adversarial hardening. WS1: engine oracle and soak (tools/adversarial-engine.ts), sharded across runners.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: first seed
+        default: '1'
+      runs:
+        description: games per shard
+        default: '2500'
+      minutes:
+        description: stop each shard after this many minutes (0 = no limit)
+        default: '90'
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Engine oracle and soak
+        run: |
+          # nightly seeds move with the date so every night plays new games
+          SEED=${{ inputs.seed }}
+          if [ -z "$SEED" ] || [ "${{ github.event_name }}" = schedule ]; then SEED=$(( ($(date +%s) / 86400) * 100000 % 900000000 + 1 )); fi
+          echo "first seed $SEED"
+          npx tsx tools/adversarial-engine.ts --seed "$SEED" --runs $(( ${{ inputs.runs || 2500 }} * 4 )) --minutes ${{ inputs.minutes || 90 }} --shard ${{ matrix.shard }}/4 --replays packages/engine/test/replays --out findings-${{ matrix.shard }}.jsonl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: engine-findings-${{ matrix.shard }}
+          path: findings-${{ matrix.shard }}.jsonl
