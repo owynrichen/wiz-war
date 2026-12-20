@@ -1,0 +1,75 @@
+name: client-chaos
+
+# Client chaos / monkey testing (spec 021 WS4, wiz-war-nhll.4, docs/architecture/client-chaos.md): seeded random taps,
+# keys, drags, resizes, rotation, 2D/3D switches, backgrounding and navigation in a real game against the AI, with
+# detectors for errors, stuck screens, axe violations and heap growth. tools/client-chaos.mjs starts a server on the
+# runner's own localhost and has no --url, so it can never touch prod or staging. By hand only (the plan's budget is
+# 10 runs of 15 min per browser and size, plus 2 runs of 60 min per browser; the long runs are the `long` input).
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'First seed (run n uses seed + n)'
+        required: false
+        type: number
+        default: 1
+      minutes:
+        description: 'Minutes per run'
+        required: false
+        type: number
+        default: 15
+      runs:
+        description: 'Runs per browser and size'
+        required: false
+        type: number
+        default: 10
+      sizes:
+        description: 'Comma-separated sizes (phone, tablet, desktop)'
+        required: false
+        default: 'phone,tablet,desktop'
+
+concurrency:
+  group: client-chaos
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  chaos:
+    name: chaos (${{ matrix.browser }}, ${{ matrix.size }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        size: [phone, tablet, desktop]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps --only-shell chromium
+        if: matrix.browser == 'chromium'
+      - run: npx playwright install --with-deps webkit
+        if: matrix.browser == 'webkit'
+      - run: npm run build
+      - name: Chaos
+        env:
+          SEED: ${{ inputs.seed }}
+          MINUTES: ${{ inputs.minutes }}
+          RUNS: ${{ inputs.runs }}
+          SIZES: ${{ inputs.sizes }}
+        run: |
+          case ",$SIZES," in *",${{ matrix.size }},"*) ;; *) echo "size not selected"; exit 0;; esac
+          [ "$((MINUTES * RUNS))" -le 330 ] || { echo "at most 330 minutes per job"; exit 2; }
+          npm run -s chaos:client -- --seed "$SEED" --minutes "$MINUTES" --runs "$RUNS" --browser ${{ matrix.browser }} --size ${{ matrix.size }} --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: chaos-${{ matrix.browser }}-${{ matrix.size }}
+          path: chaos-out
+          if-no-files-found: ignore

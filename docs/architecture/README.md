@@ -17,6 +17,7 @@ check them.
 | [problem-reports.md](problem-reports.md) | Player problem reports: the form and what it captures, the endpoint, storage and retention, the admin viewer, reproduce, `npm run reports` | 2026-12-14 |
 | [ci.md](ci.md) | CI lanes (PR, main, nightly), jobs, shards, caches, e2e suites, visual regression, no-win servers and `E2E_SCENARIO` | 2026-12-20 |
 | [protocol-fuzz.md](protocol-fuzz.md) | The local server and protocol fuzzer (spec 021 WS3): scenarios, gates, the `protocol-fuzz` workflow | 2026-12-20 |
+| [client-chaos.md](client-chaos.md) | Client chaos and monkey testing (spec 021 WS4): the seeded monkey, detectors, sizes and browsers, the `client-chaos` workflow | 2026-12-20 |
 | [change-safety.md](change-safety.md) | How a change is proven safe: local gates, CI, promote, production signals, data safety, process; promote checklist, rollback, the gap review | 2026-12-16 |
 | [secrets.md](secrets.md) | Secrets inventory: where each lives, what uses it, scope, expiry, rotation steps, leak impact, the monthly expiry check | 2026-12-12 |
 | [settings.md](settings.md) | Player settings store, URL overrides, migrations, the settings menu | 2026-12-10 |

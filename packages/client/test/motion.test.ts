@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { animate, dur, motionScale, MOTION_MS, EASE } from '../src/ui/motion';
+import { animate, dur, quietAborts, motionScale, MOTION_MS, EASE } from '../src/ui/motion';
 import { flipDelta } from '../src/ui/flip';
 
 const tokens = readFileSync(join(__dirname, '../src/ui/tokens.css'), 'utf8');
@@ -80,3 +80,18 @@ class DOMRectLike {
     return this;
   }
 }
+
+describe('view transitions', () => {
+  it('an aborted transition leaves no unhandled rejection', async () => {
+    const seen: unknown[] = [];
+    const on = (e: unknown) => seen.push(e);
+    process.on('unhandledRejection', on);
+    const abort = () => Promise.reject(new Error('Transition was aborted because of timeout in DOM update'));
+    quietAborts({ ready: abort(), finished: abort(), updateCallbackDone: abort() });
+    quietAborts(undefined);
+    quietAborts({});
+    await new Promise((r) => setTimeout(r, 20));
+    process.off('unhandledRejection', on);
+    expect(seen).toEqual([]);
+  });
+});
