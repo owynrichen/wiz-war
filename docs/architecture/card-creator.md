@@ -1,6 +1,6 @@
 # Card creator (draft)
 
-Last reviewed: 2026-12-18
+Last reviewed: 2026-12-20
 
 **Status: phases 0 to 5 are built (phase 4: [phase-4-plan.md](../../specs/012-card-creator/phase-4-plan.md), with its results).** Spec and plan:
 [specs/012-card-creator/](../../specs/012-card-creator/spec.md) (bead `wiz-war-830.7.11`).
@@ -37,6 +37,7 @@ Last reviewed: 2026-12-18
 | Moderation screen: `/?reports` → **Card packs** (reports token): packs by reports, age or last use; one pack's cards, author id, matches and audit log; hide, unhide, delete, restore, keep for good. `GET /api/admin/packs/:code` returns any pack whatever its state | `packages/client/src/report/PackModeration.tsx`, `packRoutes.ts` |
 | Retention job, in the server process: at start and every 6 hours, packs unused 180 days with no stored match and not promoted are soft-deleted (`expired`, by `system`, restorable), and any pack deleted over 30 days ago is purged (`PACK_PURGE_DAYS`) | `packs.ts` `startPackRetention`, `sweep` |
 | Metrics `wizwar.packs` (by state), `wizwar.packs.size`, `wizwar.pack.reports`, `wizwar.packs.expired`; alerts `WizwarPackReported`, `WizwarPackStoreLarge` ([runbook](../runbooks/alerts.md#wizwarpackreported)) | `metrics.ts`, `deploy/k8s/observability/alerting/prometheusrules.yaml` |
+| Fuzzing (spec 021 WS2): hostile packs through the validator, estimator, engine, AI and `POST /api/packs`, nightly ([card-creator-fuzz.md](card-creator-fuzz.md)); a queued discard-to-limit is clamped to the hand after every action (`applyActionMut`), `cleanPack` no longer coerces fields, the text filter folds width and zero-width characters | `tools/card-fuzz*`, `packages/server/test/cardFuzz.test.ts` |
 | Tests | `packages/engine/test/custom/{schema,blocks,parity,v2,interpret2,global,properties}.test.ts`, `packages/engine/test/{golden,modifiers,globals}.test.ts`, `packages/server/test/packs.test.ts`, `restoreCompat.test.ts` (custom-pack match fixture), e2e `packages/client/e2e/packs.mjs` (CI `2d-a11y`, `2d-phone`), `pack-moderation.mjs` (CI `2d-tutorial`), `packages/client/test/workshop.test.ts`, e2e `packages/client/e2e/workshop.mjs` (CI `2d-a11y`, `2d-phone`; screenshots in `review/ui/card-creator/`) |
 
 Players clone or create cards in a **Card Workshop**, try them in a local sandbox, publish packs under share codes,

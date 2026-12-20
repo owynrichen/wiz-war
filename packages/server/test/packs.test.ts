@@ -298,3 +298,51 @@ describe('malformed JSON bodies (security review 2026-12-17)', () => {
     }
   });
 });
+
+// wiz-war-nhll.2 (WS2 card creator fuzzing): minimal hostile packs found by tools/card-fuzz.ts
+describe('hostile packs (adversarial hardening WS2)', () => {
+  const deep = (n: number, leaf: unknown) => {
+    let v = leaf;
+    for (let i = 0; i < n; i++) v = [v];
+    return v;
+  };
+  it('refuses a name or description nested too deep to stringify, as a refusal, not a throw', () => {
+    const s = new PackStore(null);
+    for (const field of ['name', 'description']) {
+      const p = { ...pack(), [field]: deep(20_000, 'a') } as unknown as CustomPack;
+      expect(() => s.publish(p, 'g', 'A')).not.toThrow();
+      expect(s.publish(p, 'g', 'A').ok).toBe(false);
+    }
+  });
+  it('refuses a name or description that is not text', () => {
+    const s = new PackStore(null);
+    for (const v of [['Fire'], { a: 1 }, 5, true]) {
+      expect(s.publish({ ...pack(), name: v } as unknown as CustomPack, 'g', 'A').ok).toBe(false);
+      expect(s.publish({ ...pack(), description: v } as unknown as CustomPack, 'g', 'A').ok).toBe(false);
+    }
+  });
+  it('answers a deeply nested name or description with 422, never 500', async () => {
+    const srv = await startServer(0, { packs: new PackStore(null) });
+    try {
+      const ws = new WebSocket(`ws://localhost:${srv.port}/ws`);
+      const welcome = new Promise<{ token: string }>((ok) => ws.on('message', (d) => JSON.parse(String(d)).t === 'welcome' && ok(JSON.parse(String(d)))));
+      await new Promise((ok) => ws.on('open', ok));
+      ws.send(JSON.stringify({ t: 'auth', name: 'Ann' }));
+      const { token } = await welcome;
+      for (const field of ['name', 'description']) {
+        const body = JSON.stringify({ ...pack(), [field]: deep(20_000, 'a') });
+        const res = await fetch(`http://localhost:${srv.port}/api/packs`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body });
+        expect(res.status).toBe(422);
+      }
+      ws.close();
+    } finally {
+      await srv.close();
+    }
+  });
+  it('the text filter sees through zero-width and full-width disguises', () => {
+    const s = new PackStore(null);
+    expect(s.publish(pack('www．example．com'), 'g', 'A').ok).toBe(false);
+    expect(s.publish({ ...pack(), description: 'sh\u200bit cards' }, 'g', 'A').ok).toBe(false);
+    expect(s.publish(pack('Perfectly fine'), 'g', 'A').ok).toBe(true);
+  });
+});

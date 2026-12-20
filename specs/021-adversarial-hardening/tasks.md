@@ -15,11 +15,11 @@ of the workstream bead (see `plan.md`, "Findings to beads").
 
 ## T2 WS2 Card creator fuzzing (`wiz-war-nhll.2`)
 
-- [ ] T2.1 Grammar generator from the pack schema, every block type
-- [ ] T2.2 Hostile mutators (nesting, numbers, cycles, versions, size, text)
-- [ ] T2.3 Pipeline: validator, power estimator, engine smoke, AI budget check, `POST /api/packs`
-- [ ] T2.4 Nightly CI job; 3 nights at the plan's budget
-- [ ] T2.5 Fix P0/P1, write `docs/perf/adversarial-creator-<date>.md`
+- [x] T2.1 Grammar generator from the pack schema, every block type
+- [x] T2.2 Hostile mutators (nesting, numbers, cycles, versions, size, text)
+- [x] T2.3 Pipeline: validator, power estimator, engine smoke, AI budget check, `POST /api/packs`
+- [ ] T2.4 Nightly CI job (`card-fuzz.yml`, landed); 3 nights at the plan's budget (to run)
+- [ ] T2.5 Fix P0/P1 (one P1 and one P2 fixed so far), write `docs/perf/adversarial-creator-<date>.md`
 
 ## T3 WS3 Server and protocol fuzzing, local only (`wiz-war-nhll.3`)
 

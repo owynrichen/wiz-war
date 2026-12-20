@@ -1,0 +1,58 @@
+# Adversarial card creator fuzzing, 2026-12-20
+
+Spec 021 workstream 2 (bead `wiz-war-nhll.2`). Harness and how to run it:
+[../architecture/card-creator-fuzz.md](../architecture/card-creator-fuzz.md).
+
+## Status
+
+The harness is built and runs locally and in CI (`.github/workflows/card-fuzz.yml`). **The plan's budget (200,000 packs
+through the validator and 20,000 accepted packs through the estimator and a 3-game engine/AI smoke, per night for three
+nights) has not been spent yet**: this page records the local runs that built the harness and found the first
+findings. The three nightly runs are still to do (`T2.4`); append their numbers here.
+
+## Local runs (short, on the fixed code unless noted)
+
+| Run | Packs | Accepted | Smoked (engine + AI) | Hostile accepted | Worst AI decision | Worst game (3 matches) | Hangs | Heap max |
+|---|---|---|---|---|---|---|---|---|
+| seeds 1 to 300 (first harness) | 299 | 103 | 40 | 11 | 149 ms | 4.7 s | 0 (one harness out-of-memory, see below) | 99 MB |
+| seeds 1 to 500 | 500 | 185 | 60 | 24 | 175 ms | 7.8 s | 0 | n/a |
+| seeds 1000 to 1799 (before the engine fix) | 800 | 388 | 100 | 29 | 194 ms | 10.4 s | 0 | 191 MB |
+| seeds 3000 to 3699 (after the engine fix) | 700 | 351 | 160 | 35 | 444 ms | 10.1 s | 0 | 190 MB |
+| seeds 5000 to 6499 (after, with 60 hostile POSTs) | 1,500 | 747 | 150 | 65 | 202 ms | 10.7 s | 0 | 183 MB |
+
+About half the packs are generated to be valid (every one of 600 checked was accepted) and half are damaged; of the
+damaged ones about 92 % were refused (65 of 818 in the last run were still accepted: harmless changes such as a different
+string or a different legal number). The refusals are led by `unparsed` (a body that could not be serialised or exceeded
+the cap), `interpreter`, `tooLong`, `between`, `duplicateId`, `depth`, `behavior`, `step`.
+
+AI decisions ran at a 100 ms budget with 400 ms of slack before counting as a breach; the one decision at 444 ms
+(seed 3133) is a single simulation overrunning on a loaded laptop and is not a breach. Server stage (local server,
+random port): 130 hostile POSTs per run, statuses 200 / 400 / 413 / 422 only after the fix; the longest request 25 ms,
+the longest event-loop gap during a request 13 ms.
+
+The estimator never took over 2 ms and never threw on an accepted pack; `CARD_DEFS` did not grow across a case.
+
+## Findings
+
+| Bead | Class | Severity | What | Status |
+|---|---|---|---|---|
+| `wiz-war-nhll.2.3` | Stuck match | **P1** | A custom card that takes cards from the hand (a `discard` step, Prismatic Mist) after a draw queued a discard-to-limit decision left it asking for more cards than the hand held: "Discard exactly 5 card(s)" with 3 in hand, the only listed action refused, no legal action for anyone. Seed 1012. | Fixed: `applyActionMut` clamps every queued count to the hand after each action. Regression `packages/engine/test/custom/stalePending.test.ts` (fails without the fix, count 5 with an empty hand) |
+| `wiz-war-nhll.2.1` | Crash residue of the review's H1 | **P2** | `POST /api/packs` with a `name` or `description` nested 20,000 arrays deep answered HTTP 500 (and counted an error): `cleanPack` stringified it outside `publish`'s try. Not a process crash. | Fixed: no coercion in `cleanPack`, everything inside the try. Regression in `packages/server/test/packs.test.ts` (store and HTTP, 422) |
+| `wiz-war-nhll.2.2` | Security hardening | P3 | The text filter was bypassed by zero-width characters (`sh\u200bit`) and full-width links (`www．example．com`). Seed 57. | Fixed in `textFilter.ts`, regression in `packs.test.ts` |
+| `wiz-war-nhll.2.4` | Hardening | P3 | `validatePack`, `packTextIssues` and `validateBlocks` throw on malformed shapes (a null card, a non-array `steps`) and on nesting a few thousand levels deep; only `PackStore.publish`'s catch keeps that away from callers. Seeds 366, 1004, 1423. | Open, owner note on the bead: make the validators total |
+
+Not findings: the 5xx and `listed-action-refused` shapes that only the first harness drafts produced (a harness
+out-of-memory from stacking size-multiplying mutators, discard actions the sampler built wrongly), and slow validations
+of 0.5 to 2 s that did not repeat when the same body was run again (machine load on a hot laptop; the harness now
+re-times a slow body and reports it only if three tries are slow).
+
+Also noted, no bead: `scopePack` derives a card's per-match id from a 50-bit FNV hash of `matchId:cardId`; an author
+who knew a future match id could look for two ids that collide and make `scopePack` throw 'id collision' at match
+start. Match ids are server generated and unknown at publish time, so there is no practical path.
+
+## Not covered yet
+
+- The nightly volume (above) and the "every block type at least 1,000 times" gate over a night (the shard gate is 63).
+- Packs larger than the engine can play to the end: games are capped at 260 actions each, so slow-burn stuck states
+  past that (a long attrition of custom items) are WS1's soak territory.
+- The AI inside the server's worker pool under load (WS3 and WS7).

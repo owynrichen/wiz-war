@@ -939,7 +939,19 @@ export function applyAction(state: GameState, env: ActionEnvelope): GameState {
 
 const CREATURE_ACTIONS = new Set<Action['type']>(['activateCreature', 'creatureMove', 'creatureAttack', 'creatureTreasure', 'endActivation']);
 
+/** A discard-to-limit decision asks for as many cards as the player has at most: a spell that takes cards from the hand
+ * after it was queued (Prismatic Mist, a hex, a `discard` step) must not leave it asking for more than are left, which
+ * nobody could answer (wiz-war-nhll.2). */
+function clampDiscardPending(s: GameState) {
+  for (const d of s.pending) if (d.kind === 'discardToLimit') d.count = Math.min(d.count, player(s, d.playerId).hand.length);
+}
+
 export function applyActionMut(s: GameState, env: ActionEnvelope) {
+  applyActionInner(s, env);
+  clampDiscardPending(s);
+}
+
+function applyActionInner(s: GameState, env: ActionEnvelope) {
   if (s.winner) fail(m('error.gameOver'));
   const p = player(s, env.playerId);
   const a = env.action;
