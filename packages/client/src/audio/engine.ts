@@ -246,7 +246,8 @@ export class AudioEngine {
   private health(el: HTMLAudioElement, now: number): TrackHealth {
     const p = this.progress.get(el);
     let stuckFor = 0;
-    if (!p || p.t !== el.currentTime || el.paused) this.progress.set(el, { t: el.currentTime, at: now });
+    // a context that isn't running (iOS interrupts it) freezes the playhead: that isn't a stuck stream
+    if (!p || p.t !== el.currentTime || el.paused || this.ctx.state !== 'running') this.progress.set(el, { t: el.currentTime, at: now });
     else stuckFor = (now - p.at) / 1000;
     return { paused: el.paused, ended: el.ended, loop: el.loop, error: !!el.error, readyState: el.readyState, stuckFor };
   }
@@ -282,7 +283,13 @@ export class AudioEngine {
     this.reloads++;
     this.lastReload = now;
     this.nextReload = now + reloadDelay(this.reloads);
-    warn('wizwar.client.audio.restart', 'music restarted by the watchdog', { 'wizwar.audio.restarts': this.reloads });
+    warn('wizwar.client.audio.restart', 'music restarted by the watchdog', {
+      'wizwar.audio.restarts': this.reloads,
+      'wizwar.audio.ctx': this.ctx.state,
+      'wizwar.audio.ready': this.music?.el.readyState ?? -1,
+      'wizwar.audio.paused': this.music?.el.paused ?? false,
+      'wizwar.audio.time': this.music?.el.currentTime ?? -1,
+    });
     reload();
   }
 

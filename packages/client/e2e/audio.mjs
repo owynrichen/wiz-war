@@ -47,6 +47,19 @@ try {
     if (Date.now() > deadline) throw new Error(`the music isn't playing after looping (at ${now.t} of ${first.duration})`);
   }
   const t2 = looped.t;
+  // the Audio sliders move the mixer's gain nodes (wiz-war-ki2u): each bus follows its own slider
+  await page.locator('.settings-link').click();
+  await page.getByRole('tab', { name: 'Audio' }).click();
+  const gains = () => page.evaluate(() => window.__wizwarAudio.gains());
+  const buses = ['master', 'music', 'sfx', 'voice', 'ambience'];
+  for (const [i, bus] of buses.entries()) {
+    const before = await gains();
+    const slider = page.locator('.settings-volume input[type=range]').nth(i);
+    await slider.fill('35');
+    await page.waitForFunction(([b, v]) => Math.abs(window.__wizwarAudio.gains()[b] - v) < 0.01, [bus, 0.35], { timeout: 5000 * SLOW });
+    const after = await gains();
+    for (const o of buses) if (o !== bus && Math.abs(after[o] - before[o]) > 0.01) throw new Error(`${bus} slider moved ${o}: ${before[o]} -> ${after[o]}`);
+  }
   console.log(`music ${first.id} looped: ${first.duration.toFixed(1)}s track, now at ${t2.toFixed(1)}s`);
 } catch (e) {
   errors.push(String(e.message ?? e));

@@ -4,7 +4,7 @@
 import { openReport } from './diagnostics';
 import { replayTour } from './menuTourState';
 import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from 'react';
-import { audioReady, play } from './audio';
+import { audioGains, audioReady, play } from './audio';
 import { bindable, conflicts, KEY_ACTIONS, keymap, keyName, RESERVED_KEYS, rebind, type KeyAction } from './keymap';
 import { clearLocalData, forgetGuest } from './net';
 import { formatList, formatNumber, languages, lang, registerMessages, setLocale, t } from './i18n';
@@ -81,6 +81,19 @@ function Check({ k, label, note, disabled }: { k: SettingKey; label: string; not
 /** A short sound on one bus (the first click also unlocks audio, so wait for the engine). */
 function testSound(bus: (typeof AUDIO_BUSES)[number]) {
   void audioReady().then(() => play(bus === 'music' || bus === 'ambience' ? 'turn-start' : 'ui-click-1', bus === 'master' ? undefined : { bus }));
+}
+
+/** `?audiodebug=1`: the live bus gains and context state, to check the sliders on a phone (wiz-war-ki2u). */
+function AudioDebug() {
+  const on = typeof location !== 'undefined' && new URLSearchParams(location.search).has('audiodebug');
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!on) return;
+    const id = setInterval(() => tick((n) => n + 1), 500);
+    return () => clearInterval(id);
+  }, [on]);
+  if (!on) return null;
+  return <pre className="muted small">{JSON.stringify(audioGains())}</pre>;
 }
 
 function Volume({ bus }: { bus: (typeof AUDIO_BUSES)[number] }) {
@@ -167,6 +180,7 @@ function tabContent(tab: SettingsTab, s: ReturnType<typeof useSettings>, onClose
           {AUDIO_BUSES.map((b) => (
             <Volume key={b} bus={b} />
           ))}
+          <AudioDebug />
           <Check k="audio.ambienceOn" label={t('settings.audio.ambienceOn')} note={note('settings.audio.ambienceOnNote')} />
           <Check k="audio.muteHidden" label={t('settings.audio.muteHidden')} />
           <h3 className="settings-heading">{t('settings.audio.voiceHeading')}</h3>

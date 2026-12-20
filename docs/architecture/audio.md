@@ -1,6 +1,6 @@
 # Audio engine (wiz-war-nzy.1)
 
-Last reviewed: 2026-12-16
+Last reviewed: 2026-12-20
 
 `packages/client/src/audio/`:
 
@@ -27,6 +27,13 @@ Last reviewed: 2026-12-16
   round again; an ended stinger stays done; a page hidden with "mute when hidden" is left quiet. The context's
   `statechange` also resumes it straight away. Rebuilds back off (4 s after the first, doubling to at most 60 s;
   a minute without one resets it), and the restart log carries `wizwar.audio.restarts`.
+- **Slider gains and iOS (wiz-war-ki2u):** every source already reaches the destination through the bus `GainNode`s
+  (iOS ignores `HTMLMediaElement.volume`, so nothing sets it). Slider changes are anchored with
+  `cancelScheduledValues` + `setValueAtTime` + `setTargetAtTime` and a timer then writes the exact value, because
+  WebKit can leave a bare `setTargetAtTime` unapplied. The watchdog no longer counts a frozen playhead as stuck while
+  the context isn't `running`, and the restart log carries the context state, `readyState`, paused and time.
+  **Debug readout:** `?audiodebug=1` shows the live bus gains and context state in Settings → Audio and logs
+  `[wizwar.audio.gains]` on each change; `window.__wizwarAudio.gains()` (with `?audio=on`) feeds the e2e.
 - **Autoplay policy (wiz-war-dom):** a `play()` refused with `NotAllowedError` (iOS Safari without a fresh user
   gesture) isn't a failed asset and isn't retried: the engine logs `wizwar.client.audio.blocked` once, the watchdog
   leaves every track alone (`musicAction(..., blocked)` is `ok`), and the next `pointerdown`, `touchend` or `keydown`
