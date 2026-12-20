@@ -1,0 +1,12 @@
+import { applyActionMut, newGame } from '../../packages/engine/src/index.js';
+import { playGame, configFor } from './engine-harness.js';
+const seed = Number(process.argv[2]);
+const r = playGame({ seed, policy: seed % 4 == 0 ? 'random' : 'ai', oracleEvery: 0, maxSteps: 6000 });
+const f = r.findings[0];
+const acts = f.actions!;
+const s = newGame(configFor(seed).config);
+for (const a of acts.slice(0, -1)) applyActionMut(s, a);
+const last = acts[acts.length - 1];
+console.log('before movement', s.turn.movement, 'hand', JSON.stringify((last.action as any).cardId), s.cards[(last.action as any).cardId]?.defId, JSON.stringify(s.turn));
+applyActionMut(s, last);
+console.log('after', s.turn.movement);

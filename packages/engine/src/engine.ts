@@ -1068,8 +1068,8 @@ export function applyActionMut(s: GameState, env: ActionEnvelope) {
     }
     case 'cast': {
       requireActiveMoveCast(s, p.id);
-      const def = cardDef(s, a.cardId);
       if (!p.hand.includes(a.cardId)) fail(m('error.cardNotInHand'));
+      const def = cardDef(s, a.cardId);
       if (def.type === 'item') {
         if (castRestricted(s, p, a.cardId, false)) fail(castRestricted(s, p, a.cardId, false)!);
         if (def.traits.includes('Relic') && carryBlocked(s, p, 'relic')) fail(m('error.cannotPickThatUp'));
