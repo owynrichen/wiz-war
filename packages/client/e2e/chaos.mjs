@@ -88,10 +88,11 @@ async function finding(cls, severity, msg, key = `${cls}:${msg.slice(0, 120)}`) 
     await context.tracing.startChunk().catch(() => {});
   }
 }
-// the browser's own benign notice (an observer callback made another layout change): not an exception in our code
-page.on('pageerror', (e) => !/ResizeObserver loop/.test(e.message) && void finding('crash', 'P1', `pageerror: ${e.message}`.slice(0, 400)));
-// a navigation tears the old page down mid-load: its in-flight chunks and sockets fail noisily, which is not a finding
+// a navigation tears the old page down mid-load: its in-flight chunks and sockets fail noisily (a lazy chunk that
+// resolves to nothing, a socket closed before it opened), which is not a finding
 let quietUntil = 0;
+// the browser's own benign notice (an observer callback made another layout change): not an exception in our code
+page.on('pageerror', (e) => !/ResizeObserver loop/.test(e.message) && Date.now() >= quietUntil && void finding('crash', 'P1', `pageerror: ${e.message}`.slice(0, 400)));
 page.on('console', (m) => {
   if (Date.now() < quietUntil) return;
   // axe-core makes a <base> element to resolve stylesheet URLs, which our CSP (base-uri 'none') refuses: its noise, not the app's

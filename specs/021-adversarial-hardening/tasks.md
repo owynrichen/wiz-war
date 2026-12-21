@@ -32,9 +32,9 @@ of the workstream bead (see `plan.md`, "Findings to beads").
 
 ## T4 WS4 Client chaos testing (`wiz-war-nhll.4`)
 
-- [ ] T4.1 Playwright monkey with seeded action mix (taps, keys, resizes, 2D/3D, rotation, background)
-- [ ] T4.2 Detectors: errors, stuck screen, axe, heap growth
-- [ ] T4.3 CI matrix: Chromium and WebKit x phone, tablet, desktop
+- [x] T4.1 Playwright monkey with seeded action mix (taps, keys, resizes, 2D/3D, rotation, background)
+- [x] T4.2 Detectors: errors, stuck screen, axe, heap growth
+- [x] T4.3 CI matrix: Chromium and WebKit x phone, tablet, desktop
 - [ ] T4.4 Run the plan's budget, including 60 min sessions
 - [ ] T4.5 Fix P0/P1, write `docs/perf/adversarial-client-<date>.md`
 
