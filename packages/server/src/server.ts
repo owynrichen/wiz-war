@@ -552,7 +552,14 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   };
   /** The reports token as a bearer header (scripts, `npm run reports`), or a live moderator session cookie. */
   const moderatorOk = (req: IncomingMessage) => {
-    if (bearerOk(req, opts.reportsToken ?? env.REPORTS_TOKEN)) return true;
+    if (req.headers.authorization) {
+      // a wrong bearer token counts as a failed login, so guessing it is throttled like the session login (WS6)
+      const ip = ipOf(req);
+      if (modLoginsByIp.blocked(ip)) return (securityEvent('rate_limited', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.limit]: 'moderator_login' }), false);
+      if (bearerOk(req, opts.reportsToken ?? env.REPORTS_TOKEN)) return true;
+      modLoginsByIp.hit(ip);
+      return false;
+    }
     const id = cookieOf(req, MOD_COOKIE);
     const exp = id ? modSessions.get(id) : undefined;
     if (!id || exp === undefined) return false;
@@ -672,7 +679,8 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       return img ? res.writeHead(200, { ...headers, 'Content-Type': 'image/jpeg' }).end(img) : json(res, 404, { error: 'not found' });
     }
     if (what === 'replay')
-      return r.replay
+      // its seed and actions reveal every hand and the deck order: never while the match is still being played
+      return r.replay && (!r.matchId || (manager.matches.get(r.matchId)?.status ?? 'finished') === 'finished')
         ? res.writeHead(200, { ...headers, 'Content-Type': 'application/json', 'Content-Disposition': `attachment; filename="wizwar-replay-${id}.json"` }).end(JSON.stringify(r.replay))
         : json(res, 404, { error: 'not found' });
     const a = store.attachment(id, Number(what.split('/')[1]));

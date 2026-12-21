@@ -14,7 +14,7 @@ check them.
 | [auth.md](auth.md) | Identity, authentication (token expiry and rotation), authorization, abuse limits | 2026-12-20 |
 | [threat-model.md](threat-model.md) | STRIDE per trust boundary, mitigations and open risks | 2026-12-17 |
 | [observability.md](observability.md) | Server and browser logs, traces and metrics, the relay, the collector stack and log store, gameplay analytics and its metrics | 2026-12-13 |
-| [problem-reports.md](problem-reports.md) | Player problem reports: the form and what it captures, the endpoint, storage and retention, the admin viewer, reproduce, `npm run reports` | 2026-12-14 |
+| [problem-reports.md](problem-reports.md) | Player problem reports: the form and what it captures, the endpoint, storage and retention, the admin viewer, reproduce, `npm run reports` | 2026-12-20 |
 | [ci.md](ci.md) | CI lanes (PR, main, nightly), jobs, shards, caches, e2e suites, visual regression, no-win servers and `E2E_SCENARIO` | 2026-12-20 |
 | [protocol-fuzz.md](protocol-fuzz.md) | The local server and protocol fuzzer (spec 021 WS3): scenarios, gates, the `protocol-fuzz` workflow | 2026-12-20 |
 | [client-chaos.md](client-chaos.md) | Client chaos and monkey testing (spec 021 WS4): the seeded monkey, detectors, sizes and browsers, the `client-chaos` workflow | 2026-12-20 |

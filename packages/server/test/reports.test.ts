@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { chooseAction } from '@wizwar/ai';
 import { replayMatch } from '@wizwar/engine';
 import { startServer } from '../src/server.js';
-import { anonymiseReplay, decodeImage, imageType, MAX_ATTACHMENT_BYTES, ReportStore, sanitizeReport, serverLogsFor, stripJpegMetadata } from '../src/reports.js';
+import { anonymiseReplay, decodeImage, imageSize, imageType, MAX_ATTACHMENT_BYTES, ReportStore, sanitizeReport, serverLogsFor, stripJpegMetadata } from '../src/reports.js';
 import type { RecentLog } from '../src/telemetry.js';
 
 // wiz-war-3e3.16: player problem reports (docs/architecture/problem-reports.md)
@@ -39,6 +39,21 @@ const dataUrl = (type: string, b: Buffer) => `data:${type};base64,${b.toString('
 const report = (extra: Record<string, unknown> = {}) => ({ category: 'gameplay', description: 'the door would not open', ...extra });
 
 describe('report images (wiz-war-l49)', () => {
+  it('refuses images that declare huge dimensions (WS6 decompression bomb)', () => {
+    const jpeg = (w: number, h: number) => Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 11, 8, h >> 8, h & 255, w >> 8, w & 255, 1, 1, 0x11, 0, 0xff, 0xd9]);
+    const url = (b: Buffer) => `data:image/jpeg;base64,${b.toString('base64')}`;
+    expect(imageSize(jpeg(640, 480))).toEqual({ w: 640, h: 480 });
+    expect(decodeImage(url(jpeg(640, 480)), 1000)).not.toBeNull();
+    expect(decodeImage(url(jpeg(65000, 65000)), 1000)).toBeNull();
+    const vp8x = Buffer.alloc(30);
+    vp8x.write('RIFF', 0, 'latin1');
+    vp8x.write('WEBPVP8X', 8, 'latin1');
+    vp8x.writeUIntLE(59999, 24, 3);
+    vp8x.writeUIntLE(9, 27, 3);
+    expect(imageSize(vp8x)).toEqual({ w: 60000, h: 10 });
+    expect(decodeImage(`data:image/webp;base64,${vp8x.toString('base64')}`, 1000)).toBeNull();
+  });
+
   it('knows images by magic bytes, not by the declared type', () => {
     expect(imageType(JPEG)).toBe('image/jpeg');
     expect(imageType(WEBP)).toBe('image/webp');
@@ -290,6 +305,19 @@ describe('moderator session cookie (wiz-war-atjk)', () => {
       expect((await fetch(`${url}/api/reports`, { headers: { Cookie: cookie } })).status).toBe(404);
       // the bearer token still works for scripts
       expect((await fetch(`${url}/api/reports`, { headers: { Authorization: 'Bearer admin-token-123456' } })).status).toBe(200);
+    } finally {
+      await srv.close();
+    }
+  });
+
+  it('throttles bearer-token guesses per address like logins (WS6)', async () => {
+    const srv = await startServer(0, { reports: new ReportStore(tmp()), reportsToken: 'admin-token-123456', aiWorkers: 0 });
+    const url = `http://localhost:${srv.port}`;
+    const get = (token: string) => fetch(`${url}/api/reports`, { headers: { Authorization: `Bearer ${token}` } });
+    try {
+      for (let i = 0; i < 10; i++) expect((await get(`guess-${i}`)).status).toBe(404);
+      // the eleventh try in the minute fails even with the right token
+      expect((await get('admin-token-123456')).status).toBe(404);
     } finally {
       await srv.close();
     }
