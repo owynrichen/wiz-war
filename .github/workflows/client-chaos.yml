@@ -37,13 +37,17 @@ on:
         required: false
         default: 'any'
 
+      skip:
+        description: 'Actions to leave out, to bisect a finding (comma-separated: resize,rotate,background,loseGl,wheel,drag,key,multiTouch,view,nav,reload)'
+        required: false
+        default: ''
       trace:
         description: 'on (default) keeps a trace chunk for findings; off disables Playwright tracing'
         required: false
         default: 'on'
 
 concurrency:
-  group: client-chaos
+  group: client-chaos-${{ inputs.skip }}
   cancel-in-progress: false
 
 permissions:
@@ -80,6 +84,7 @@ jobs:
           BROWSERS: ${{ inputs.browsers }}
           VIEWS: ${{ inputs.views }}
           TRACE_IN: ${{ inputs.trace }}
+          SKIP: ${{ inputs.skip }}
         run: |
           case ",$BROWSERS," in *",${{ matrix.browser }},"*) ;; *) echo "browser not selected"; exit 0;; esac
           case ",$SIZES," in *",${{ matrix.size }},"*) ;; *) echo "size not selected"; exit 0;; esac

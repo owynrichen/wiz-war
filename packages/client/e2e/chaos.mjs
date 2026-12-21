@@ -165,25 +165,29 @@ const KEYS = [
 ];
 const ROUTES = ['/', '/library/cards', '/library/wizards/wizard', '/library/boards/layout-4', '/workshop', '/credits', '/rules'];
 
+// SKIP=resize,rotate,... leaves actions out, to bisect which one provokes a finding
+const SKIP = new Set((process.env.SKIP ?? '').split(',').filter(Boolean));
 async function draw() {
-  const kind = weighted([
-    ['tap', 40],
-    ['tapAt', 8],
-    ['key', 16],
-    ['drag', 8],
-    ['wheel', 4],
-    ['resize', 4],
-    ['rotate', 2],
-    ['view', 5],
-    ['background', 3],
-    ['nav', 3],
-    ['back', 1],
-    ['reload', 0.5],
-    ['start', 4],
-    ['loseGl', VIEWS.length > 1 ? 1.5 : 0],
-    ['multiTouch', sizeName === 'desktop' ? 0 : 2],
-    ['wait', 4],
-  ]);
+  const kind = weighted(
+    [
+      ['tap', 40],
+      ['tapAt', 8],
+      ['key', 16],
+      ['drag', 8],
+      ['wheel', 4],
+      ['resize', 4],
+      ['rotate', 2],
+      ['view', 5],
+      ['background', 3],
+      ['nav', 3],
+      ['back', 1],
+      ['reload', 0.5],
+      ['start', 4],
+      ['loseGl', VIEWS.length > 1 ? 1.5 : 0],
+      ['multiTouch', sizeName === 'desktop' ? 0 : 2],
+      ['wait', 4],
+    ].filter(([k]) => !SKIP.has(k)),
+  );
   switch (kind) {
     case 'tap': {
       const ts = await targets();
