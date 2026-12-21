@@ -53,7 +53,8 @@ const browser = await launch({ args: [...CHROMIUM_GL, '--js-flags=--expose-gc'] 
 const context = await browser.newContext(contextOptions({ viewport: { width: W, height: H }, hasTouch: sizeName !== 'desktop' }));
 const page = await context.newPage();
 const cdp = !WEBKIT ? await context.newCDPSession(page) : null;
-await context.tracing.start({ screenshots: true, snapshots: false, sources: false }).catch(() => {});
+const TRACE = process.env.TRACE !== '0';
+if (TRACE) await context.tracing.start({ screenshots: true, snapshots: false, sources: false }).catch(() => {});
 
 async function finding(cls, severity, msg, key = `${cls}:${msg.slice(0, 120)}`) {
   if (seen.has(key)) return;
@@ -63,8 +64,10 @@ async function finding(cls, severity, msg, key = `${cls}:${msg.slice(0, 120)}`) 
   findings.push(f);
   console.log(`FINDING #${id} [${cls}/${severity}] step ${step}: ${msg}`);
   await page.screenshot({ path: `${out}/finding-${id}.png`, timeout: 5000 }).catch(() => {});
-  await context.tracing.stopChunk({ path: `${out}/finding-${id}-trace.zip` }).catch(() => {});
-  await context.tracing.startChunk().catch(() => {});
+  if (TRACE) {
+    await context.tracing.stopChunk({ path: `${out}/finding-${id}-trace.zip` }).catch(() => {});
+    await context.tracing.startChunk().catch(() => {});
+  }
 }
 page.on('pageerror', (e) => void finding('crash', 'P1', `pageerror: ${e.message}`.slice(0, 400)));
 page.on('console', (m) => {
@@ -497,7 +500,8 @@ while (Date.now() < endAt && (!script || step < script.length)) {
     await bounded(sampleHeap, 'heap sample').catch(() => {});
     nextHeap = Date.now() + 30_000;
   }
-  if (Date.now() > nextChunk) {
+  if (step % 50 === 0) console.log(`step ${step} at ${Math.round((Date.now() - t0) / 1000)} s`);
+  if (TRACE && Date.now() > nextChunk) {
     // keep only the last window of the trace: a finding saves the chunk that holds it
     await context.tracing.stopChunk().catch(() => {});
     await context.tracing.startChunk().catch(() => {});

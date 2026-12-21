@@ -37,6 +37,11 @@ on:
         required: false
         default: 'any'
 
+      trace:
+        description: 'on (default) keeps a trace chunk for findings; off disables Playwright tracing'
+        required: false
+        default: 'on'
+
 concurrency:
   group: client-chaos
   cancel-in-progress: false
@@ -74,10 +79,12 @@ jobs:
           SIZES: ${{ inputs.sizes }}
           BROWSERS: ${{ inputs.browsers }}
           VIEWS: ${{ inputs.views }}
+          TRACE_IN: ${{ inputs.trace }}
         run: |
           case ",$BROWSERS," in *",${{ matrix.browser }},"*) ;; *) echo "browser not selected"; exit 0;; esac
           case ",$SIZES," in *",${{ matrix.size }},"*) ;; *) echo "size not selected"; exit 0;; esac
           [ "$((MINUTES * RUNS))" -le 330 ] || { echo "at most 330 minutes per job"; exit 2; }
+          [ "$TRACE_IN" = off ] && export TRACE=0
           npm run -s chaos:client -- --seed "$SEED" --minutes "$MINUTES" --runs "$RUNS" --browser ${{ matrix.browser }} --size ${{ matrix.size }} --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
