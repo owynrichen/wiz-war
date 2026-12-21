@@ -41,13 +41,17 @@ on:
         description: 'Actions to leave out, to bisect a finding (comma-separated: resize,rotate,background,loseGl,wheel,drag,key,multiTouch,view,nav,reload)'
         required: false
         default: ''
+      runner:
+        description: 'ubuntu (default) or macos (Playwright WebKit there is much closer to Safari)'
+        required: false
+        default: 'ubuntu'
       trace:
         description: 'on (default) keeps a trace chunk for findings; off disables Playwright tracing'
         required: false
         default: 'on'
 
 concurrency:
-  group: client-chaos-${{ inputs.skip }}
+  group: client-chaos-${{ inputs.skip }}-${{ inputs.runner }}
   cancel-in-progress: false
 
 permissions:
