@@ -45,6 +45,26 @@ describe('offline results', () => {
   });
 });
 
+describe('offline results are counted once (wiz-war-nhll.5.9)', () => {
+  it('a resend after a lost answer, or the same record posted again and again, is one game in the statistics', async () => {
+    const recorded: unknown[] = [];
+    const srv = await startServer(0, { analytics: { recordMatch: (r: unknown) => (recorded.push(r), true) } as never });
+    try {
+      const post = (body: unknown) => fetch(`http://localhost:${srv.port}/api/offline/results`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const first = await post(finished[0]);
+      expect(first.status).toBe(202);
+      for (let i = 0; i < 5; i++) expect(await (await post({ ...finished[0], name: `again ${i}` })).json()).toMatchObject({ ok: true, duplicate: true });
+      expect(recorded).toHaveLength(1);
+      // a refused record is not remembered: a corrected one is still welcome
+      expect((await post({ ...finished[1], rulesVersion: 0 })).status).toBe(409);
+      expect((await post(finished[1])).status).toBe(202);
+      expect(recorded).toHaveLength(2);
+    } finally {
+      await srv.close();
+    }
+  });
+});
+
 describe('offline result replay pool (wiz-war-vpct)', () => {
   const post = (port: number, body: unknown) => fetch(`http://localhost:${port}/api/offline/results`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   it('queues up to the bound and answers 503 beyond it or past the per-address limit', async () => {

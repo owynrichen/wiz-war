@@ -215,7 +215,7 @@ marked `outdated` and its save is dropped. The page's offline guest token is `wi
   `POST /api/offline/results` (`packages/server/src/offlineResults.ts`, same-origin, 30 a minute per address, 256 KB; replayed in a worker thread under a server-wide cap, a bounded queue, two in flight per address and a 5 s budget, `offlineReplay.ts`, wiz-war-vpct)
   refuses other rules versions (409), custom packs and malformed records, replays the actions with the server's
   engine (each through `validateAction`), requires a winner, and records it in the gameplay statistics only
-  (`analytics.recordMatch`, id `off-…`); it is never a server match or replay.
+  (`analytics.recordMatch`, id `off-…`; the same game counts once: a hash of its seed and actions is remembered, 20,000 in memory, and a repeat answers `202 {duplicate: true}`, wiz-war-nhll.5.9); it is never a server match or replay.
 
 Seats and faults (GH #315): nobody else can sit at an open seat in the in-browser host, so the waiting room offers no
 "Open for a human", and a seat still open at the start is played by the AI (`openSeatsAreAi`, Casual unless "Empty

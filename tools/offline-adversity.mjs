@@ -213,6 +213,7 @@ async function act(page, rng) {
     }
     return 'prompt';
   }
+  if (await visible(page.locator('.endgame'))) return 'over';
   const draw = page.locator('.discard-draw button.primary');
   if (await visible(draw))
     return (await draw.click(t).then(
@@ -222,7 +223,11 @@ async function act(page, rng) {
       ? 'draw'
       : 'wait';
   const end = page.getByRole('button', { name: 'End Move & Cast' });
-  if (!(await visible(end))) return 'wait';
+  if (!(await visible(end))) {
+    // a board question (a trap's token, a destination): the highlighted squares are the answers
+    await page.locator('svg .sq.hl, svg .edge-hl, svg .wiz.hl, svg .obj.hl').first().click({ ...t, force: true }).catch(() => {});
+    return 'wait';
+  }
   const usable = page.locator('.hand .card.usable');
   if ((await usable.count().catch(() => 0)) && rng() < 0.6) {
     if (
@@ -264,6 +269,7 @@ async function play(page, rng, n, ms = 60000) {
   while (ended < n && Date.now() - t0 < ms) {
     const r = await act(page, rng);
     if (r === 'end') ended++;
+    else if (r === 'over') return Math.max(ended, 1);
     else if (r === 'wait') await sleep(250);
   }
   return ended;

@@ -40,10 +40,10 @@ of the workstream bead (see `plan.md`, "Findings to beads").
 
 ## T5 WS5 Offline and PWA adversity (`wiz-war-nhll.5`)
 
-- [ ] T5.1 Network flap and deploy-mid-session tests
-- [ ] T5.2 Quota pressure and eviction tests
-- [ ] T5.3 Old-build save fixtures (previous 3 releases) and resume tests
-- [ ] T5.4 Two-tab and offline-result flood tests
+- [x] T5.1 Network flap and deploy-mid-session tests
+- [x] T5.2 Quota pressure and eviction tests
+- [x] T5.3 Old-build save fixtures (previous 3 releases) and resume tests
+- [x] T5.4 Two-tab and offline-result flood tests
 - [ ] T5.5 Fix P0/P1, write `docs/perf/adversarial-offline-<date>.md`
 
 ## T6 WS6 Security round 2, local only (`wiz-war-nhll.6`)
