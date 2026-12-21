@@ -28,6 +28,15 @@ on:
         required: false
         default: 'phone,tablet,desktop'
 
+      browsers:
+        description: 'Comma-separated browsers (chromium, webkit)'
+        required: false
+        default: 'chromium,webkit'
+      views:
+        description: 'any (2D and 3D) or 2d (never switch to the 3D board)'
+        required: false
+        default: 'any'
+
 concurrency:
   group: client-chaos
   cancel-in-progress: false
@@ -63,7 +72,10 @@ jobs:
           MINUTES: ${{ inputs.minutes }}
           RUNS: ${{ inputs.runs }}
           SIZES: ${{ inputs.sizes }}
+          BROWSERS: ${{ inputs.browsers }}
+          VIEWS: ${{ inputs.views }}
         run: |
+          case ",$BROWSERS," in *",${{ matrix.browser }},"*) ;; *) echo "browser not selected"; exit 0;; esac
           case ",$SIZES," in *",${{ matrix.size }},"*) ;; *) echo "size not selected"; exit 0;; esac
           [ "$((MINUTES * RUNS))" -le 330 ] || { echo "at most 330 minutes per job"; exit 2; }
           npm run -s chaos:client -- --seed "$SEED" --minutes "$MINUTES" --runs "$RUNS" --browser ${{ matrix.browser }} --size ${{ matrix.size }} --summary "$GITHUB_STEP_SUMMARY"
