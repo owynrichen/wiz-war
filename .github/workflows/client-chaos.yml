@@ -89,7 +89,7 @@ jobs:
           VIEWS: ${{ inputs.views }}
           TRACE_IN: ${{ inputs.trace }}
           SKIP: ${{ inputs.skip }}
-          E2E_IGNORE_DISPLAY: "1"
+          E2E_IGNORE_DISPLAY: '1'
         run: |
           case ",$BROWSERS," in *",${{ matrix.browser }},"*) ;; *) echo "browser not selected"; exit 0;; esac
           case ",$SIZES," in *",${{ matrix.size }},"*) ;; *) echo "size not selected"; exit 0;; esac

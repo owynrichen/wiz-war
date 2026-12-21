@@ -387,7 +387,9 @@ function Detail({ entry: e, go, voice }: { entry: LibEntry; go: (s: LibSection, 
       )}
       <details>
         <summary>{t('library.gameData')}</summary>
-        <pre className="library-data">{JSON.stringify(e.data, null, 2)}</pre>
+        <pre className="library-data" tabIndex={0} aria-label={t('library.gameData')}>
+          {JSON.stringify(e.data, null, 2)}
+        </pre>
       </details>
     </article>
   );

@@ -207,7 +207,8 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
       className="board"
       viewBox={viewBox ?? (crop ? `${crop.x * CELL} ${crop.y * CELL} ${crop.w * CELL} ${crop.h * CELL}` : `-8 -8 ${W + 16} ${H + 16}`)}
       style={viewBox ? undefined : { aspectRatio: crop ? `${crop.w} / ${crop.h}` : `${W + 16} / ${H + 16}` }}
-      role="img"
+      // a group, not an image: the board holds buttons (wizards, creatures, squares), which an image may not contain
+      role="group"
       aria-label={t('board.label')}
       data-spinning={sp ? `${sp.fade ? 'fade' : 'turn'} ${sp.sector} ${sp.quarters}` : undefined}
     >
@@ -529,7 +530,7 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
                 fallback={
                   <>
                     <circle cx={cx} cy={cy} r={16} fill={colorHex(p.color)} stroke={pid === me ? '#fff' : '#111'} strokeWidth={3} />
-                    <text x={cx} y={cy + 5} className="wiz-initial">
+                    <text x={cx} y={cy + 5} className="wiz-initial" aria-hidden="true">
                       {f ? (FORM_GLYPH[f] ?? '?') : p.name.slice(0, 1).toUpperCase()}
                     </text>
                   </>
@@ -638,7 +639,7 @@ export function Board({ view, highlights, moveSquares, onTarget: onTargetProp, m
                     className={`creature-body${c.controller === me ? ' mine' : ''}`}
                     strokeWidth={2.5}
                   />
-                  <text x={cx} y={cy + 5} className="wiz-initial">
+                  <text x={cx} y={cy + 5} className="wiz-initial" aria-hidden="true">
                     {msgText(m('creature.name', { kind: c.kind })).slice(0, 1)}
                   </text>
                 </>

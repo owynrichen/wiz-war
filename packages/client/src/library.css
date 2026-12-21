@@ -104,6 +104,7 @@
   overflow: auto;
   font-size: 12px;
   background: #120d09;
+  color: var(--ui-parchment);
   padding: 8px;
   border-radius: 6px;
 }

@@ -46,9 +46,12 @@ const findings = [];
 const steps = [];
 const seen = new Set();
 let step = 0;
+const IGNORE_EXTRA = [];
 const IGNORE =
   /static\.cloudflareinsights\.com|Cross-Origin-Opener-Policy header has been ignored|WebSocket is closed before the connection is established|Failed to load resource: net::ERR_(ABORTED|INTERNET_DISCONNECTED)|the server responded with a status of (404|429)/;
 
+// Playwright's Linux WebKit cannot decode the models' textures (wiz-war-y4np; macOS WebKit and real Safari can)
+if (WEBKIT && process.platform === 'linux') IGNORE_EXTRA.push(/THREE\.GLTFLoader: Couldn't load texture/);
 const browser = await launch({ args: [...CHROMIUM_GL, '--js-flags=--expose-gc'] });
 const context = await browser.newContext(contextOptions({ viewport: { width: W, height: H }, hasTouch: sizeName !== 'desktop' }));
 const page = await context.newPage();
@@ -96,7 +99,8 @@ page.on('pageerror', (e) => !/ResizeObserver loop/.test(e.message) && Date.now()
 page.on('console', (m) => {
   if (Date.now() < quietUntil) return;
   // axe-core makes a <base> element to resolve stylesheet URLs, which our CSP (base-uri 'none') refuses: its noise, not the app's
-  if (m.type() === 'error' && !IGNORE.test(m.text()) && !/base-uri 'none'/.test(m.text())) void finding('crash', 'P2', `console error: ${m.text()}`.slice(0, 400));
+  if (m.type() === 'error' && !IGNORE.test(m.text()) && !IGNORE_EXTRA.some((r) => r.test(m.text())) && !/base-uri 'none'/.test(m.text()))
+    void finding('crash', 'P2', `console error: ${m.text()}`.slice(0, 400));
 });
 page.on('crash', () => void finding('crash', 'P1', 'the page process crashed'));
 
