@@ -5,51 +5,56 @@ Spec 021 WS4 (`wiz-war-nhll.4`). Harness: [client-chaos.md](../architecture/clie
 
 ## What was run
 
-Everything on GitHub Actions against a server on the runner's own localhost, plus short local Chromium smoke runs.
+All on GitHub Actions against a server on the runner's own localhost, plus short local Chromium smoke runs.
 
 | Run | Config | Result |
 | --- | --- | --- |
-| 50694814528 | 6 combinations, seeds 100 and 101, 15 min each | Chromium clean except one axe P3; WebKit froze in 11 of 12 runs |
-| 50699632130 | WebKit, `views=2d` | still froze (not the 3D board) |
-| 50704541240 | WebKit, 2D, `trace=off` | still froze (not Playwright tracing) |
-| 50709751575 | both browsers, tablet and desktop, 12 min | Chromium: no leak; WebKit froze |
-| 50715018704, 50715021230, 50715024084 | WebKit, one action group skipped in each | all still froze, except one clean run |
-| 50717619424, 50717622869 | WebKit desktop, `skip=start` / `skip=nav,back,reload` | lobby and pages only still froze; staying on one page ran clean |
+| 50694814528, 50699632130, 50704541240, 50709751575, 50715*, 50717* | first campaign, seeds 100/101, 12-15 min; WebKit on **Linux** with 3D, 2D only, no tracing, actions skipped | Chromium clean; Linux WebKit froze in most runs |
+| 50723430306 | WebKit on a **macOS** runner, tablet and desktop, 2 x 15 min | no freeze, 1321 to 1725 steps per run |
+| 50723441069 | Chromium phone, tablet, desktop, 2 x 60 min | no heap growth; findings below |
+| 50740076500 | Chromium phone, tablet, desktop, **10 x 15 min** each (30 runs, 7.5 h) | 0 real findings |
 
-This is about a fifth of the plan's budget (10 x 15 min per combination, and the 2 x 60 min sessions were not run).
-The 60-minute heap sessions and the full 10 runs are still to do once the WebKit freeze is understood, because it ends
-most WebKit runs before 10 minutes.
+The plan's budget for Chromium is spent (10 x 15 min per size, 2 x 60 min per size on phone, tablet and desktop; the 60 min sessions
+ran on all three sizes). For WebKit it is spent on macOS only for 2 x 15 min per size; the Linux runs stay in
+single-page mode (below), and a full 10 x 15 min WebKit run on macOS is still to do.
 
 ## Results
 
-- **Chromium (phone, tablet, desktop), about 3 hours of play**: no page errors, no stuck screens, no error boundary,
-  no WebGL context loss problem. JS heap flat after warm-up (about 15 to 40 MB, no trend over 12 to 15 min; a 60-minute
-  session is still to do), live WebGL contexts at most 2 and DOM nodes at most 2,200 during navigation churn.
-- **WebKit**: the page's main thread freezes (no answer for 180 s) after 275 to 700 steps in most runs, once a
-  Playwright WebKit page process crashed. See `wiz-war-nhll.4.2` for the narrowing: not 3D, not tracing, not one action,
-  not the game, not a leak; it needs navigation (routes, back, reload); staying on one page ran 12 minutes clean.
-  A 6-minute navigation-only run in WebKit on macOS did not freeze, so it may be specific to Playwright's WebKit on Linux.
-  **Open, P1, not fixed.** The epic's exit criteria are not met until it is explained or shown to be a CI-environment
-  artifact.
+- **Chromium**: no page errors, stuck screens, error-boundary hits or lost boards over about 10 hours. **Heap**
+  (`performance` after a forced GC every 30 s): a flat sawtooth between about 8 and 40 MB over every one of the six
+  60-minute sessions, no trend; the 15-minute runs vary by up to 2x between the first and last fifth but never by more
+  than 30 MB, which the detector ignores. Live WebGL contexts at most 4, DOM nodes at most 2,350 through the Library,
+  rules, Workshop and game churn.
+- **WebKit on macOS** (much closer to Safari): no freeze and no page crash in 4 x 15 min, 1300 to 1700 steps each.
+  The only errors were WebGL context API noise from the harness's own lose/restore calls and a "too many active WebGL
+  contexts" warning (`wiz-war-nhll.4.8`).
+- **WebKit on Linux** (Playwright's build): the main thread froze after 275 to 700 steps in most runs, only with
+  navigation (routes, back, reload), including with no game and no 3D; staying on one page ran 12 minutes clean. The same
+  seeds on macOS did not freeze, so `wiz-war-nhll.4.2` is a **Linux-WebKit/Playwright platform issue (P3)**, not a Safari
+  one. Linux WebKit chaos now stays on one page by default.
 
 ## Findings
 
 | Bead | Sev | Class | Summary | State |
 | --- | --- | --- | --- | --- |
-| `wiz-war-nhll.4.1` | P2 | crash | `screenTransition` ignored the View Transition promises: an aborted transition ("Transition was aborted because of timeout in DOM update") was an unhandled rejection. Chromium desktop seed 1 step 66 | fixed, test in `motion.test.ts` |
-| `wiz-war-nhll.4.2` | P1 | hang | WebKit on Linux CI: main thread frozen after a few hundred steps | open, narrowed |
-| `wiz-war-nhll.4.3` | P2 | crash | WebKit: `THREE.GLTFLoader: Couldn't load texture blob:` under load (Library 3D stage) | open |
-| `wiz-war-nhll.4.4` | P3 | a11y | color-contrast and scrollable-region-focusable on Library pages | open |
-| `wiz-war-nhll.4.5` | P2 | crash | WebKit: 3D switch just before WebGL context loss, `getShaderPrecisionFormat` of null | open |
-| `wiz-war-nhll.4.6` | P3 | a11y | nested-interactive on rules boards and the 2D board, label-content-name-mismatch on creature markers | open |
-| `wiz-war-nhll.4.7` | P3 | crash | lazy-chunk TypeErrors while a navigation aborts a load (harness now ignores them) | open |
+| `.4.1` | P2 | crash | `screenTransition` ignored the View Transition promises: an aborted transition was an unhandled rejection | fixed, `motion.test.ts` |
+| `.4.2` | P3 (was P1) | hang | Linux Playwright WebKit freezes after navigation churn; macOS clean | platform issue, workaround in the harness |
+| `.4.3` | P2 | crash | Linux WebKit `GLTFLoader` texture blob errors; same as `y4np` (not on Owyn's iPhone) | closed, ignored on Linux WebKit |
+| `.4.4` | P3 | a11y | the Library's game-data `<pre>` had dark ink on its dark box (contrast) and was not keyboard-reachable | fixed, `boardA11y.test.ts` |
+| `.4.5` | P2 | crash | a 3D switch just as the GPU drops the context: three.js throws on a null context and the notice showed its message | fixed: notice says "graphics context lost"; `webglFailureReason` test and a `view.mjs` e2e that loses the context at creation |
+| `.4.6` | P3 | a11y | the 2D board svg was `role="img"` but holds buttons (nested-interactive); the rules figure the same; the stand-in initial on tokens mismatched the button name | fixed: board is a group, figure is inert, initials hidden; `boardA11y.test.ts` |
+| `.4.7` | P3 | crash | lazy-chunk TypeErrors while a navigation aborts a load (WebKit) | open, harness ignores them |
+| `.4.8` | P3 | resource | macOS WebKit: "too many active WebGL contexts" after Library and 3D churn | open |
+| `.4.9` | P3 | a11y | scrollable-region-focusable on a glass panel in `/rules` and `/workshop` (Chromium phone, state-dependent) | open, not reproducible statically |
 
-Harness bugs found and fixed on the way (not findings): axe waiting on looping animations, axe's `<base>` tripping the
-CSP, scrolled-away controls counted as "covered", a frozen page hanging the harness itself.
+Harness false positives found and fixed on the way: axe waiting on looping animations, axe's `<base>` tripping the CSP,
+scrolled-away controls counted as covered, a frozen page hanging the harness, a lost-context check on a page where the
+game is hidden behind `/rules`, axe on `about:blank` after going back from the first page.
+
+No open P0 or P1.
 
 ## Next
 
-1. Reproduce `wiz-war-nhll.4.2` on Linux (a container with Playwright's WebKit) with navigation-only steps, and capture
-   the WebKit inspector or a `PWDEBUG` log; decide between an app bug and a CI artifact.
-2. Then the plan's budget: 10 x 15 min per combination and 2 x 60 min per browser (the heap check needs the long runs).
-3. Fix `.5` (P2) and the a11y P3s.
+1. A full 10 x 15 min WebKit run on a macOS runner (`-f runner=macos -f browsers=webkit`), and the final 24 h nightly cycle
+   (T8.1).
+2. `.4.8` and `.4.9` (P3).
