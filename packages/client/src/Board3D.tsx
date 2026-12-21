@@ -1839,13 +1839,22 @@ function ShadowCache({ on }: { on: boolean }) {
 // ---------------------------------------------------------------------------
 // Fallback to the 2D board (wiz-war-7cc.10)
 
+/**
+ * three.js throws a bare TypeError ("Cannot read properties of null (reading 'precision')", Safari's "null is not an
+ * object (evaluating 'e.getShaderPrecisionFormat...')") when it is handed a WebGL context that is already lost, as when
+ * the GPU drops it while the board is being switched to 3D. Say what happened rather than the engine's message.
+ */
+export function webglFailureReason(message: string): string {
+  return /precision|getShaderPrecisionFormat|context (lost|creation)|CONTEXT_LOST/i.test(message) ? 'graphics context lost' : message || 'WebGL error';
+}
+
 class WebGLBoundary extends Component<{ onError: (why: string) => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
   componentDidCatch(error: Error, _info: ErrorInfo) {
-    this.props.onError(error.message || 'WebGL error');
+    this.props.onError(webglFailureReason(error.message));
   }
   render() {
     return this.state.failed ? null : this.props.children;

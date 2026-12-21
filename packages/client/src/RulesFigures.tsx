@@ -245,7 +245,8 @@ function BoardFigure({ id }: { id: BoardSnippet }) {
   const scene = useMemo(() => boardScene(id), [id]);
   return (
     <figure className="rules-figure rules-board">
-      <div role="img" aria-label={t(`rules.fig.board.${id}.alt`)}>
+      {/* a picture with a text alternative: inert takes the board's own buttons out of it (axe nested-interactive) */}
+      <div role="img" aria-label={t(`rules.fig.board.${id}.alt`)} inert>
         <Board view={scene.view} highlights={scene.highlights} moveSquares={scene.moves} onTarget={() => {}} me={null} crop={scene.crop} />
       </div>
       <figcaption className="small">{t(`rules.fig.board.${id}`)}</figcaption>

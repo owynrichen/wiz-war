@@ -116,6 +116,35 @@ await page
   .waitFor({ timeout: 30000 })
   .catch(() => fail('?view=2d did not override'));
 
+// the GPU drops the context just as the board switches to 3D (wiz-war-nhll.4.5): three.js throws on the lost context;
+// the player gets the 2D board and a notice that names the cause, not an engine message
+{
+  const p2 = await browser.newPage({ viewport: { width: 1300, height: 850 } });
+  p2.on('pageerror', (e) => errors.push(e.message));
+  await p2.goto(`${base}/?view=2d`);
+  await p2.getByRole('button', { name: 'Create match' }).click();
+  await p2.getByRole('button', { name: 'Start match' }).click();
+  await p2.locator('svg.board').waitFor();
+  await p2.evaluate(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (k, ...r) {
+      const gl = get.call(this, k, ...r);
+      if (gl && /webgl/.test(k)) gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return gl;
+    };
+  });
+  await p2
+    .locator('.ui-floating[data-panel=menu] .ui-edgetab')
+    .first()
+    .evaluate((e) => e.click());
+  await p2.getByRole('button', { name: '3D', exact: true }).click();
+  const notice = p2.locator('.board3d-fallback .notice');
+  await notice.waitFor({ timeout: 20000 }).catch(() => fail('no fallback after a context lost at creation'));
+  const text = (await notice.textContent().catch(() => '')) ?? '';
+  if (/precision|null/.test(text)) fail(`fallback notice shows the engine message: ${text}`);
+  await p2.close();
+}
+
 const result = { chunksLoaded: chunks.length, errors };
 console.log(JSON.stringify(result));
 await browser.close();

@@ -46,14 +46,37 @@ const findings = [];
 const steps = [];
 const seen = new Set();
 let step = 0;
+const IGNORE_EXTRA = [];
 const IGNORE =
-  /static\.cloudflareinsights\.com|Cross-Origin-Opener-Policy header has been ignored|Failed to load resource: net::ERR_(ABORTED|INTERNET_DISCONNECTED)|the server responded with a status of (404|429)/;
+  /static\.cloudflareinsights\.com|Cross-Origin-Opener-Policy header has been ignored|WebSocket is closed before the connection is established|Failed to load resource: net::ERR_(ABORTED|INTERNET_DISCONNECTED)|the server responded with a status of (404|429)/;
 
+// Playwright's Linux WebKit cannot decode the models' textures (wiz-war-y4np; macOS WebKit and real Safari can)
+if (WEBKIT && process.platform === 'linux') IGNORE_EXTRA.push(/THREE\.GLTFLoader: Couldn't load texture/);
 const browser = await launch({ args: [...CHROMIUM_GL, '--js-flags=--expose-gc'] });
 const context = await browser.newContext(contextOptions({ viewport: { width: W, height: H }, hasTouch: sizeName !== 'desktop' }));
 const page = await context.newPage();
 const cdp = !WEBKIT ? await context.newCDPSession(page) : null;
-await context.tracing.start({ screenshots: true, snapshots: false, sources: false }).catch(() => {});
+// WebGL contexts made and still alive, in any browser (JS heap numbers miss GPU memory, and WebKit has no CDP)
+await context.addInitScript(() => {
+  const made = new Set();
+  const get = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+    const gl = get.call(this, kind, ...rest);
+    if (gl && /webgl/.test(String(kind))) made.add(new WeakRef(this));
+    return gl;
+  };
+  window.__glStats = () => {
+    let live = 0;
+    for (const r of made) {
+      const c = r.deref();
+      if (c?.isConnected) live++;
+      else if (!c) made.delete(r);
+    }
+    return { created: made.size, live, nodes: document.getElementsByTagName('*').length };
+  };
+});
+const TRACE = process.env.TRACE !== '0';
+if (TRACE) await context.tracing.start({ screenshots: true, snapshots: false, sources: false }).catch(() => {});
 
 async function finding(cls, severity, msg, key = `${cls}:${msg.slice(0, 120)}`) {
   if (seen.has(key)) return;
@@ -63,13 +86,21 @@ async function finding(cls, severity, msg, key = `${cls}:${msg.slice(0, 120)}`) 
   findings.push(f);
   console.log(`FINDING #${id} [${cls}/${severity}] step ${step}: ${msg}`);
   await page.screenshot({ path: `${out}/finding-${id}.png`, timeout: 5000 }).catch(() => {});
-  await context.tracing.stopChunk({ path: `${out}/finding-${id}-trace.zip` }).catch(() => {});
-  await context.tracing.startChunk().catch(() => {});
+  if (TRACE) {
+    await context.tracing.stopChunk({ path: `${out}/finding-${id}-trace.zip` }).catch(() => {});
+    await context.tracing.startChunk().catch(() => {});
+  }
 }
-page.on('pageerror', (e) => void finding('crash', 'P1', `pageerror: ${e.message}`.slice(0, 400)));
+// a navigation tears the old page down mid-load: its in-flight chunks and sockets fail noisily (a lazy chunk that
+// resolves to nothing, a socket closed before it opened), which is not a finding
+let quietUntil = 0;
+// the browser's own benign notice (an observer callback made another layout change): not an exception in our code
+page.on('pageerror', (e) => !/ResizeObserver loop/.test(e.message) && Date.now() >= quietUntil && void finding('crash', 'P1', `pageerror: ${e.message}`.slice(0, 400)));
 page.on('console', (m) => {
+  if (Date.now() < quietUntil) return;
   // axe-core makes a <base> element to resolve stylesheet URLs, which our CSP (base-uri 'none') refuses: its noise, not the app's
-  if (m.type() === 'error' && !IGNORE.test(m.text()) && !/base-uri 'none'/.test(m.text())) void finding('crash', 'P2', `console error: ${m.text()}`.slice(0, 400));
+  if (m.type() === 'error' && !IGNORE.test(m.text()) && !IGNORE_EXTRA.some((r) => r.test(m.text())) && !/base-uri 'none'/.test(m.text()))
+    void finding('crash', 'P2', `console error: ${m.text()}`.slice(0, 400));
 });
 page.on('crash', () => void finding('crash', 'P1', 'the page process crashed'));
 
@@ -142,25 +173,32 @@ const KEYS = [
 ];
 const ROUTES = ['/', '/library/cards', '/library/wizards/wizard', '/library/boards/layout-4', '/workshop', '/credits', '/rules'];
 
+// SKIP=resize,rotate,... leaves actions out, to bisect which one provokes a finding
+const SKIP = new Set((process.env.SKIP ?? '').split(',').filter(Boolean));
+// Playwright's WebKit on Linux freezes after navigation churn, macOS WebKit and Chromium do not (wiz-war-nhll.4.2): there it
+// stays on one page unless LINUX_WEBKIT_NAV=1
+if (WEBKIT && process.platform === 'linux' && !process.env.LINUX_WEBKIT_NAV) for (const k of ['nav', 'back', 'reload']) SKIP.add(k);
 async function draw() {
-  const kind = weighted([
-    ['tap', 40],
-    ['tapAt', 8],
-    ['key', 16],
-    ['drag', 8],
-    ['wheel', 4],
-    ['resize', 4],
-    ['rotate', 2],
-    ['view', 5],
-    ['background', 3],
-    ['nav', 3],
-    ['back', 1],
-    ['reload', 0.5],
-    ['start', 4],
-    ['loseGl', VIEWS.length > 1 ? 1.5 : 0],
-    ['multiTouch', sizeName === 'desktop' ? 0 : 2],
-    ['wait', 4],
-  ]);
+  const kind = weighted(
+    [
+      ['tap', 40],
+      ['tapAt', 8],
+      ['key', 16],
+      ['drag', 8],
+      ['wheel', 4],
+      ['resize', 4],
+      ['rotate', 2],
+      ['view', 5],
+      ['background', 3],
+      ['nav', 3],
+      ['back', 1],
+      ['reload', 0.5],
+      ['start', 4],
+      ['loseGl', VIEWS.length > 1 ? 1.5 : 0],
+      ['multiTouch', sizeName === 'desktop' ? 0 : 2],
+      ['wait', 4],
+    ].filter(([k]) => !SKIP.has(k)),
+  );
   switch (kind) {
     case 'tap': {
       const ts = await targets();
@@ -421,7 +459,13 @@ async function axe() {
 }
 
 const heap = [];
+async function sampleGl() {
+  const g = await page.evaluate(() => window.__glStats?.()).catch(() => null);
+  if (g) gl.push({ t: Math.round((Date.now() - t0) / 1000), step, ...g });
+}
+const gl = [];
 async function sampleHeap() {
+  await sampleGl();
   if (!cdp) return;
   try {
     await cdp.send('Performance.enable');
@@ -448,7 +492,7 @@ function heapVerdict() {
 // ---- run ----
 const t0 = Date.now();
 await page.goto(`${base}/?view=${pick(VIEWS).toLowerCase()}`, { timeout: 60000 });
-await perform({ t: 'start' });
+if (!SKIP.has('start')) await perform({ t: 'start' });
 await settle(1000);
 const endAt = t0 + minutes * 60_000;
 let nextHeap = Date.now() + 30_000;
@@ -470,7 +514,11 @@ while (Date.now() < endAt && (!script || step < script.length)) {
     // an action that never returns (a navigation or a click waiting on a frozen page) is itself a hang
     let timer;
     const hung = new Promise((_, rej) => (timer = setTimeout(() => rej(new Error(`HUNG ${a.t}`)), 45_000 * SLOW)));
-    await Promise.race([perform(a), hung]).finally(() => clearTimeout(timer));
+    if (['nav', 'reload', 'back'].includes(a.t)) quietUntil = Infinity;
+    await Promise.race([perform(a), hung]).finally(() => {
+      clearTimeout(timer);
+      if (quietUntil === Infinity) quietUntil = Date.now() + 3000;
+    });
   } catch (e) {
     if (/^Error: HUNG/.test(String(e))) {
       await finding('hang', 'P1', `action never finished: ${JSON.stringify(a)}`, `hung:${a.t}`);
@@ -491,13 +539,14 @@ while (Date.now() < endAt && (!script || step < script.length)) {
   // a game that has ended or a page left on a bare route: go back to playing
   if (!script && step % 40 === 0 && !(await guard(inGame(), 'board check').catch(() => true)) && rand() < 0.5) {
     await page.goto(base + '/', { timeout: 30000 }).catch(() => {});
-    await perform({ t: 'start' }).catch(() => {});
+    if (!SKIP.has('start')) await perform({ t: 'start' }).catch(() => {});
   }
   if (Date.now() > nextHeap) {
     await bounded(sampleHeap, 'heap sample').catch(() => {});
     nextHeap = Date.now() + 30_000;
   }
-  if (Date.now() > nextChunk) {
+  if (step % 50 === 0) console.log(`step ${step} at ${Math.round((Date.now() - t0) / 1000)} s ${JSON.stringify(gl.at(-1) ?? {})} ${JSON.stringify(heap.at(-1) ?? {})}`);
+  if (TRACE && Date.now() > nextChunk) {
     // keep only the last window of the trace: a finding saves the chunk that holds it
     await context.tracing.stopChunk().catch(() => {});
     await context.tracing.startChunk().catch(() => {});
@@ -508,6 +557,7 @@ await bounded(sampleHeap, 'final heap sample').catch(() => {});
 await heapVerdict();
 writeFileSync(`${out}/steps.json`, JSON.stringify(steps));
 writeFileSync(`${out}/heap.json`, JSON.stringify(heap));
+writeFileSync(`${out}/gl.json`, JSON.stringify(gl));
 writeFileSync(`${out}/findings.json`, JSON.stringify(findings, null, 2));
 await browser.close();
 console.log(`chaos ${WEBKIT ? 'webkit' : 'chromium'} ${sizeName} seed ${seed}: ${step} steps, ${findings.length} findings${heap.length ? `, heap ${heap[0].usedMB} to ${heap.at(-1).usedMB} MB` : ''}`);

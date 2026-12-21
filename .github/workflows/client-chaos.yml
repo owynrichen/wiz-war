@@ -37,8 +37,21 @@ on:
         required: false
         default: 'any'
 
+      skip:
+        description: 'Actions to leave out, to bisect a finding (comma-separated: resize,rotate,background,loseGl,wheel,drag,key,multiTouch,view,nav,reload)'
+        required: false
+        default: ''
+      runner:
+        description: 'ubuntu (default) or macos (Playwright WebKit there is much closer to Safari)'
+        required: false
+        default: 'ubuntu'
+      trace:
+        description: 'on (default) keeps a trace chunk for findings; off disables Playwright tracing'
+        required: false
+        default: 'on'
+
 concurrency:
-  group: client-chaos
+  group: client-chaos-${{ inputs.skip }}-${{ inputs.runner }}
   cancel-in-progress: false
 
 permissions:
@@ -47,7 +60,7 @@ permissions:
 jobs:
   chaos:
     name: chaos (${{ matrix.browser }}, ${{ matrix.size }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner == 'macos' && 'macos-latest' || 'ubuntu-latest' }}
     timeout-minutes: 345
     strategy:
       fail-fast: false
@@ -74,10 +87,14 @@ jobs:
           SIZES: ${{ inputs.sizes }}
           BROWSERS: ${{ inputs.browsers }}
           VIEWS: ${{ inputs.views }}
+          TRACE_IN: ${{ inputs.trace }}
+          SKIP: ${{ inputs.skip }}
+          E2E_IGNORE_DISPLAY: '1'
         run: |
           case ",$BROWSERS," in *",${{ matrix.browser }},"*) ;; *) echo "browser not selected"; exit 0;; esac
           case ",$SIZES," in *",${{ matrix.size }},"*) ;; *) echo "size not selected"; exit 0;; esac
           [ "$((MINUTES * RUNS))" -le 330 ] || { echo "at most 330 minutes per job"; exit 2; }
+          [ "$TRACE_IN" = off ] && export TRACE=0
           npm run -s chaos:client -- --seed "$SEED" --minutes "$MINUTES" --runs "$RUNS" --browser ${{ matrix.browser }} --size ${{ matrix.size }} --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

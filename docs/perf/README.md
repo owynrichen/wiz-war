@@ -53,3 +53,5 @@ npm run perf:report
 viewer service-account token) to go through Grafana's data-source proxy instead (`GRAFANA_PROMETHEUS_UID`,
 `GRAFANA_TEMPO_UID`, `GRAFANA_LOGS_UID` if the uids differ from `prometheus`, `tempo`, `loki`). A source that can't
 be reached is named in the report rather than failing it.
+- [adversarial-client-2026-12-20.md](adversarial-client-2026-12-20.md): client chaos and monkey testing (spec 021 WS4,
+  `wiz-war-nhll.4`): Chromium clean, WebKit on Linux freezes after navigation churn (open P1).
