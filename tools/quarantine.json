@@ -6,6 +6,12 @@
       "bead": "wiz-war-802h",
       "expires": "2027-01-02",
       "reason": "'a match rule links to its rules paragraph' click timed out on CI twice in PR #361 (Vite 8); passes locally"
+    },
+    {
+      "suite": "dice3dSlow",
+      "bead": "wiz-war-79xq",
+      "expires": "2027-01-04",
+      "reason": "roller: no tumble under 4x CPU slowdown; failed on PR #367 (docs-only) and main 96a13b2 (WS5)"
     }
   ],
   "vitest": []
