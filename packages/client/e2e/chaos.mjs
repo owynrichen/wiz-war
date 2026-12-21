@@ -47,7 +47,7 @@ const steps = [];
 const seen = new Set();
 let step = 0;
 const IGNORE =
-  /static\.cloudflareinsights\.com|Cross-Origin-Opener-Policy header has been ignored|Failed to load resource: net::ERR_(ABORTED|INTERNET_DISCONNECTED)|the server responded with a status of (404|429)/;
+  /static\.cloudflareinsights\.com|Cross-Origin-Opener-Policy header has been ignored|WebSocket is closed before the connection is established|Failed to load resource: net::ERR_(ABORTED|INTERNET_DISCONNECTED)|the server responded with a status of (404|429)/;
 
 const browser = await launch({ args: [...CHROMIUM_GL, '--js-flags=--expose-gc'] });
 const context = await browser.newContext(contextOptions({ viewport: { width: W, height: H }, hasTouch: sizeName !== 'desktop' }));
@@ -90,7 +90,10 @@ async function finding(cls, severity, msg, key = `${cls}:${msg.slice(0, 120)}`) 
 }
 // the browser's own benign notice (an observer callback made another layout change): not an exception in our code
 page.on('pageerror', (e) => !/ResizeObserver loop/.test(e.message) && void finding('crash', 'P1', `pageerror: ${e.message}`.slice(0, 400)));
+// a navigation tears the old page down mid-load: its in-flight chunks and sockets fail noisily, which is not a finding
+let quietUntil = 0;
 page.on('console', (m) => {
+  if (Date.now() < quietUntil) return;
   // axe-core makes a <base> element to resolve stylesheet URLs, which our CSP (base-uri 'none') refuses: its noise, not the app's
   if (m.type() === 'error' && !IGNORE.test(m.text()) && !/base-uri 'none'/.test(m.text())) void finding('crash', 'P2', `console error: ${m.text()}`.slice(0, 400));
 });
@@ -481,7 +484,7 @@ function heapVerdict() {
 // ---- run ----
 const t0 = Date.now();
 await page.goto(`${base}/?view=${pick(VIEWS).toLowerCase()}`, { timeout: 60000 });
-await perform({ t: 'start' });
+if (!SKIP.has('start')) await perform({ t: 'start' });
 await settle(1000);
 const endAt = t0 + minutes * 60_000;
 let nextHeap = Date.now() + 30_000;
@@ -503,7 +506,11 @@ while (Date.now() < endAt && (!script || step < script.length)) {
     // an action that never returns (a navigation or a click waiting on a frozen page) is itself a hang
     let timer;
     const hung = new Promise((_, rej) => (timer = setTimeout(() => rej(new Error(`HUNG ${a.t}`)), 45_000 * SLOW)));
-    await Promise.race([perform(a), hung]).finally(() => clearTimeout(timer));
+    if (['nav', 'reload', 'back'].includes(a.t)) quietUntil = Infinity;
+    await Promise.race([perform(a), hung]).finally(() => {
+      clearTimeout(timer);
+      if (quietUntil === Infinity) quietUntil = Date.now() + 3000;
+    });
   } catch (e) {
     if (/^Error: HUNG/.test(String(e))) {
       await finding('hang', 'P1', `action never finished: ${JSON.stringify(a)}`, `hung:${a.t}`);
@@ -524,7 +531,7 @@ while (Date.now() < endAt && (!script || step < script.length)) {
   // a game that has ended or a page left on a bare route: go back to playing
   if (!script && step % 40 === 0 && !(await guard(inGame(), 'board check').catch(() => true)) && rand() < 0.5) {
     await page.goto(base + '/', { timeout: 30000 }).catch(() => {});
-    await perform({ t: 'start' }).catch(() => {});
+    if (!SKIP.has('start')) await perform({ t: 'start' }).catch(() => {});
   }
   if (Date.now() > nextHeap) {
     await bounded(sampleHeap, 'heap sample').catch(() => {});
