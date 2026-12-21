@@ -12,7 +12,7 @@ import { MAX_OFFLINE_RESULT_BYTES } from './offlineResults.js';
 import { ReplayPool, type ReplayPoolOptions } from './offlineReplay.js';
 import type { MatchStore } from './store.js';
 import { geoFromHeaders, uxEventsFromOtlp, type AnalyticsStore } from './analytics.js';
-import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { checkClientMessage, CLIENT_MESSAGE_TYPES, clientProtocolOk, english, m, MAX_CLIENT_MESSAGE_BYTES, PROTOCOL_VERSION, RuleError, type Msg } from '@wizwar/engine';
 
 /** An error reply: English `message` plus `msg` for the player's language. */
@@ -400,6 +400,9 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
   const clientErrorsByIp = new WindowCounter(limits.clientErrorsPerMinute, 60_000);
   // shared offline results (specs/017-offline-play): a device flushes its outbox in one go, so a burst is normal
   const offlineResultsByIp = new WindowCounter(30, 60_000);
+  // the same finished game counts once: an outbox resend after a lost answer, or a record posted over and over (wiz-war-nhll.5.9)
+  const offlineSeen = new Set<string>();
+  const OFFLINE_SEEN_MAX = 20_000;
   const clientErrorsTotal = new WindowCounter(limits.clientErrorsTotalPerMinute, 60_000);
 
   const reportsByIp = new WindowCounter(limits.reportsPerHour, 3_600_000);
@@ -849,6 +852,11 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
         return json(res, 429, { error: 'Too many results' });
       }
       return readJson(req, res, ip, MAX_OFFLINE_RESULT_BYTES, 'offline_result_too_large', (body) => {
+        const b = body as { seed?: unknown; actions?: unknown } | null;
+        const key = createHash('sha256')
+          .update(JSON.stringify([b?.seed, b?.actions]))
+          .digest('hex')
+          .slice(0, 32);
         void replays()
           .replay(ip, body, `off-${randomUUID().slice(0, 8)}`)
           .then((o) => {
@@ -866,6 +874,10 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
               securityEvent('input_rejected', { [ATTR_CLIENT_ADDRESS]: ip, [ATTR.reason]: `offline_result_${r.reason}` }, 'INFO');
               return json(res, r.status, { error: r.reason });
             }
+            // checked like any other, then counted once
+            if (offlineSeen.has(key)) return json(res, 202, { ok: true, duplicate: true });
+            offlineSeen.add(key);
+            if (offlineSeen.size > OFFLINE_SEEN_MAX) offlineSeen.delete(offlineSeen.values().next().value!);
             opts.analytics?.recordMatch(r.record);
             return json(res, 202, { ok: true });
           })
