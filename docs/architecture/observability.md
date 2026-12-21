@@ -1,6 +1,6 @@
 # Observability and analytics
 
-Last reviewed: 2026-12-16
+Last reviewed: 2026-12-21
 
 ## What exists today
 
@@ -106,7 +106,7 @@ names (`wizwar.security.*`, above) and are not repeated here.
 | `wizwar.match.timed_out` | WARN | reconnect window ran out, or a turn/response clock ran out | same + `wizwar.reason` (`reconnect_window`, `turn`, `response`), `wizwar.timeouts`, `wizwar.disconnect.policy` |
 | `wizwar.match.ai_takeover` | INFO | the AI plays for a human | same + `wizwar.reason` (`disconnected`, `timeouts`) |
 | `wizwar.match.ended` | INFO | the game has a winner | `wizwar.match.id`, `wizwar.match.outcome` (`human_won`, `ai_won`, `none`), `wizwar.reason` (`victory`, `concede`, `forfeit`, `forfeit_timeout`), `wizwar.match.turns`, `wizwar.match.actions`, `wizwar.match.players`, `wizwar.match.duration` (s, absent after a restart) |
-| `wizwar.match.abandoned` | WARN | the last human left a lobby and it was dropped | `wizwar.match.id`, `wizwar.match.status`, `wizwar.match.age` (s) |
+| `wizwar.match.abandoned` | WARN (INFO with `wizwar.reason` `no_humans_left`) | the last human left a lobby and it was dropped, or every human is out of a playing match and gone, so the AI seats are conceded | `wizwar.match.id`, `wizwar.match.status`, `wizwar.match.age` (s) |
 | `wizwar.match.restored` | INFO | a stored match was rebuilt at startup | `wizwar.match.id`, `wizwar.match.status`, `wizwar.match.actions` |
 | `wizwar.match.restore_failed` | WARN | a stored match could not be rebuilt (also counted on `wizwar.matches.restore`) | `wizwar.match.id`, `wizwar.app.version`, `wizwar.rules.version`, `error.type`, `exception.message` |
 | `wizwar.match.replay_downloaded` | INFO | `GET /api/matches/:id/replay` served | `wizwar.match.id`, `wizwar.match.actions` |

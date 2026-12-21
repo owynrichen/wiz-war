@@ -104,6 +104,38 @@ describe('turn timer', () => {
     expect(h.match.state!.players[0].alive).toBe(false);
   });
 
+  it('ends a match once every human has forfeited and left, instead of letting the AI seats play it out', () => {
+    const h = harness();
+    const g = h.m.resolveGuest(undefined, 'Hu');
+    const match = h.m.create(g.id, { maxPlayers: 3, aiFill: 'casual', turnSeconds: 0, disconnectPolicy: 'forfeit', reconnectSeconds: 5 });
+    h.m.start(g.id, match.id, 'abandon-seed');
+    h.m.tableReady(g.id, match.id);
+    h.advance(100);
+    h.m.disconnect(g.id);
+    h.advance(6_000);
+    expect(match.state!.players[0].alive).toBe(false);
+    expect(match.state!.winner).toBeTruthy();
+    expect(match.status).toBe('finished');
+    const actions = match.actions.length;
+    h.advance(60_000);
+    expect(match.actions.length).toBe(actions);
+  });
+
+  it('keeps playing for a connected human who was eliminated (they are still watching)', () => {
+    const h = harness();
+    const g = h.m.resolveGuest(undefined, 'Hu');
+    const match = h.m.create(g.id, { maxPlayers: 3, aiFill: 'casual', turnSeconds: 0 });
+    h.m.start(g.id, match.id, 'abandon-seed');
+    h.m.tableReady(g.id, match.id);
+    h.advance(100);
+    h.m.action(g.id, match.id, { type: 'concede' });
+    expect(match.state!.players[0].alive).toBe(false);
+    expect(match.status).toBe('playing');
+    const actions = match.actions.length;
+    h.advance(200);
+    expect(match.actions.length).toBeGreaterThan(actions);
+  });
+
   it('acting resets the consecutive timeout count', () => {
     const h = humanTurn();
     h.advance(61_000);

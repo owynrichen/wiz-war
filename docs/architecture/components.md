@@ -1,6 +1,6 @@
 # Components
 
-Last reviewed: 2026-12-14
+Last reviewed: 2026-12-21
 
 C4 level 3: the parts of each package and the contracts between them.
 
@@ -174,7 +174,9 @@ flowchart TB
   skippably (reduced motion: at once), shows a summary and marks the unseen chronicle entries, then sends
   `{t:'caughtUp'}`; that player's own clock is held meanwhile, at most `CATCH_UP_LIMIT_MS` (30 s,
   `catchup:<id>:<guest>`). Tutorials (in the browser) hold their scripted wizards until the table is ready (60 s
-  at most). Three timeouts in a row hand the seat to the AI or forfeit it, per `disconnectPolicy`.
+  at most). Three timeouts in a row hand the seat to the AI or forfeit it, per `disconnectPolicy`. When every human wizard is out (conceded, forfeited or dead) and gone (disconnected, no
+  spectators), the AI seats concede until one is left and the match ends (`endIfNobodyLeft`; found by the WS7 soak,
+  [../perf/adversarial-load-2026-12-21.md](../perf/adversarial-load-2026-12-21.md)).
 
 ## Client (`@wizwar/client`)
 
