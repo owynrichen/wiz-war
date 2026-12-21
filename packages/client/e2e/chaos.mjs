@@ -53,6 +53,25 @@ const browser = await launch({ args: [...CHROMIUM_GL, '--js-flags=--expose-gc'] 
 const context = await browser.newContext(contextOptions({ viewport: { width: W, height: H }, hasTouch: sizeName !== 'desktop' }));
 const page = await context.newPage();
 const cdp = !WEBKIT ? await context.newCDPSession(page) : null;
+// WebGL contexts made and still alive, in any browser (JS heap numbers miss GPU memory, and WebKit has no CDP)
+await context.addInitScript(() => {
+  const made = new Set();
+  const get = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+    const gl = get.call(this, kind, ...rest);
+    if (gl && /webgl/.test(String(kind))) made.add(new WeakRef(this));
+    return gl;
+  };
+  window.__glStats = () => {
+    let live = 0;
+    for (const r of made) {
+      const c = r.deref();
+      if (c?.isConnected) live++;
+      else if (!c) made.delete(r);
+    }
+    return { created: made.size, live, nodes: document.getElementsByTagName('*').length };
+  };
+});
 const TRACE = process.env.TRACE !== '0';
 if (TRACE) await context.tracing.start({ screenshots: true, snapshots: false, sources: false }).catch(() => {});
 
@@ -69,7 +88,8 @@ async function finding(cls, severity, msg, key = `${cls}:${msg.slice(0, 120)}`) 
     await context.tracing.startChunk().catch(() => {});
   }
 }
-page.on('pageerror', (e) => void finding('crash', 'P1', `pageerror: ${e.message}`.slice(0, 400)));
+// the browser's own benign notice (an observer callback made another layout change): not an exception in our code
+page.on('pageerror', (e) => !/ResizeObserver loop/.test(e.message) && void finding('crash', 'P1', `pageerror: ${e.message}`.slice(0, 400)));
 page.on('console', (m) => {
   // axe-core makes a <base> element to resolve stylesheet URLs, which our CSP (base-uri 'none') refuses: its noise, not the app's
   if (m.type() === 'error' && !IGNORE.test(m.text()) && !/base-uri 'none'/.test(m.text())) void finding('crash', 'P2', `console error: ${m.text()}`.slice(0, 400));
@@ -424,7 +444,13 @@ async function axe() {
 }
 
 const heap = [];
+async function sampleGl() {
+  const g = await page.evaluate(() => window.__glStats?.()).catch(() => null);
+  if (g) gl.push({ t: Math.round((Date.now() - t0) / 1000), step, ...g });
+}
+const gl = [];
 async function sampleHeap() {
+  await sampleGl();
   if (!cdp) return;
   try {
     await cdp.send('Performance.enable');
@@ -500,7 +526,7 @@ while (Date.now() < endAt && (!script || step < script.length)) {
     await bounded(sampleHeap, 'heap sample').catch(() => {});
     nextHeap = Date.now() + 30_000;
   }
-  if (step % 50 === 0) console.log(`step ${step} at ${Math.round((Date.now() - t0) / 1000)} s`);
+  if (step % 50 === 0) console.log(`step ${step} at ${Math.round((Date.now() - t0) / 1000)} s ${JSON.stringify(gl.at(-1) ?? {})} ${JSON.stringify(heap.at(-1) ?? {})}`);
   if (TRACE && Date.now() > nextChunk) {
     // keep only the last window of the trace: a finding saves the chunk that holds it
     await context.tracing.stopChunk().catch(() => {});
@@ -512,6 +538,7 @@ await bounded(sampleHeap, 'final heap sample').catch(() => {});
 await heapVerdict();
 writeFileSync(`${out}/steps.json`, JSON.stringify(steps));
 writeFileSync(`${out}/heap.json`, JSON.stringify(heap));
+writeFileSync(`${out}/gl.json`, JSON.stringify(gl));
 writeFileSync(`${out}/findings.json`, JSON.stringify(findings, null, 2));
 await browser.close();
 console.log(`chaos ${WEBKIT ? 'webkit' : 'chromium'} ${sizeName} seed ${seed}: ${step} steps, ${findings.length} findings${heap.length ? `, heap ${heap[0].usedMB} to ${heap.at(-1).usedMB} MB` : ''}`);
