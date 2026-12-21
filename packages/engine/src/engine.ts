@@ -423,8 +423,13 @@ export function advance(s: GameState) {
       s.pending = [];
       return;
     }
-    // drop pending decisions for dead players
-    s.pending = s.pending.filter((d) => player(s, d.playerId).alive);
+    // drop pending decisions for dead players; a Phoenix Flames prompt dropped with its dead holder still leaves the wizard
+    // it was asked about dying (it used to leave them alive at 0 life, wiz-war-nhll.1)
+    const dropped = s.pending.filter((d) => !player(s, d.playerId).alive);
+    if (dropped.length) {
+      s.pending = s.pending.filter((d) => player(s, d.playerId).alive);
+      for (const d of dropped) if (d.kind === 'choice' && d.handler === 'phoenix' && d.data?.wizard && player(s, d.data.wizard).alive) CHOICE_HANDLERS.phoenix(s, d, ['pass']);
+    }
     closeAbandonedDoors(s);
     checkDeadlyTreasures(s);
     if (s.pending.length) return;

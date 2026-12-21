@@ -96,3 +96,12 @@ describe('Mind Meld reflected onto its own caster (wiz-war-nhll.1, seed 21269)',
     expect(new Set(all).size, 'a card is in two piles').toBe(all.length);
   });
 });
+
+describe('Phoenix Flames prompt dropped with its dead holder (wiz-war-nhll.1, seed 73607)', () => {
+  it('the wizard it was asked about dies instead of staying alive at 0 life', () => {
+    const s = newGame(configFor(73607).config);
+    const rec = JSON.parse(readFileSync(join(__dirname, 'regress', 'phoenix-dead-holder-73607.json'), 'utf8'));
+    for (const a of rec.actions) applyActionMut(s, a);
+    for (const p of s.players) if (p.alive) expect(p.life, `${p.id} alive at ${p.life}`).toBeGreaterThan(0);
+  });
+});
