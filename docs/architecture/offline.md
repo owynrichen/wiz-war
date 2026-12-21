@@ -103,7 +103,7 @@ AI) and `playOfflineShort` (WebKit as an iPhone) play through the real worker.
   2D board, fonts and locale text (186 entries, 3.5 MB, down from 257 / 6.3 MB; three.js is not in it, and the 2D board never loads it). Rarely used lazy chunks (3D board and
   pieces, Library, rules, Workshop and editors, Sandbox, reports and pack screens; the list is `LAZY_NAMES` in
   `vite.config.ts`) plus the retina and portrait UI art are left out (`globIgnores`) and served cache-first from the
-  runtime cache `wizwar-chunks` (`sw.ts`, at most 200 entries) after their first fetch. The build writes their names to
+  runtime cache `wizwar-chunks` (offline and not stored yet: a plain network error, never a rejected `respondWith`) (`sw.ts`, at most 200 entries) after their first fetch. The build writes their names to
   `/static/lazy-chunks.json`; downloading the **core** pack also stores them in `wizwar-chunks` (`cacheLazyChunks` in
   `packs.ts`; removing core deletes that cache), so the 3D board and Library work offline after the download. Navigation
   stays network-first (up9h).
@@ -122,7 +122,8 @@ AI) and `playOfflineShort` (WebKit as an iPhone) play through the real worker.
 - **Stale tabs** (wiz-war-ew3u, `packages/client/src/appUpdate.ts`): the same update path also covers a tab left open
   across a deploy. A new build is noticed from the `welcome` message's `clientVersion`, a `/api/version` poll (every
   5 min and when the tab comes back into view; not in offline mode) and failed code-chunk loads (`vite:preloadError`,
-  dynamic-import rejections). Noticing one also asks the service worker to check for its update. On menus it is the
+  dynamic-import rejections; counted only when the server answers that the file is gone, or, where the browser names no
+  file, that it is reachable: with the network down it is not a deploy, wiz-war-nhll.5.6). Noticing one also asks the service worker to check for its update. On menus it is the
   banner above; in a match the "Wiz-War was updated" dialog waits for a safe point (not this player's turn, no
   decision of theirs pending; "After this game" hides it until the menus), except a lost chunk, which can't wait.
   Reload goes through `reloadForUpdate`, and the match resumes through the reconnect. Each prompt is logged

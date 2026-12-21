@@ -36,9 +36,12 @@ precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/.*/] });
 
 // lazy chunks left out of the precache (Workshop, Library, rules, 3D board...): hashed, so cache-first once fetched; the
 // offline download stores them ahead of time in the same cache. Old builds' files age out.
+const chunks = new CacheFirst({ cacheName: CHUNK_CACHE, plugins: [new ExpirationPlugin({ maxEntries: 200, purgeOnQuotaError: true })] });
 registerRoute(
   ({ url, request }) => url.origin === self.location.origin && url.pathname.startsWith('/static/') && request.method === 'GET',
-  new CacheFirst({ cacheName: CHUNK_CACHE, plugins: [new ExpirationPlugin({ maxEntries: 200, purgeOnQuotaError: true })] }),
+  // offline and not stored yet: a plain network error (the import fails and the page copes), not a rejected respondWith
+  // that WebKit logs as a console error for every chunk (wiz-war-nhll.5.7)
+  async (opts) => (await chunks.handle(opts).catch(() => undefined)) ?? Response.error(),
 );
 
 /**

@@ -19,9 +19,26 @@ export function noteServedClient(served: string | null | undefined) {
   if (comparable(served) && served !== CLIENT_VERSION) mark('server');
 }
 
-/** A lazy code chunk of this build is gone from the server (it was replaced by a deploy). */
-export function noteChunkFailure(err?: unknown) {
-  mark('chunk', chunkUrl(err));
+/**
+ * A lazy code chunk failed to load. Only a chunk the server really no longer has is a deploy: with the network down
+ * (a flap, a tunnel, airplane mode) the same failure says nothing about the build, and "Wiz-War was updated" in the
+ * middle of a match would be false and can't wait (wiz-war-nhll.5.6).
+ */
+export async function noteChunkFailure(err?: unknown) {
+  const url = chunkUrl(err);
+  if (await chunkReallyGone(url)) mark('chunk', url);
+}
+
+/** The server answers, and either has no such file or answers a chunk URL with something that isn't code. */
+export async function chunkReallyGone(url?: string, ask: typeof fetch = (...a) => fetch(...a)): Promise<boolean> {
+  try {
+    // Safari's message names no file: then only that the server is reachable
+    if (!url) return (await ask('/api/version', { cache: 'no-store' })).ok;
+    const r = await ask(url, { method: 'HEAD', cache: 'no-store' });
+    return (!r.ok && r.status < 500) || /text\/html/i.test(r.headers.get('content-type') ?? '');
+  } catch {
+    return false;
+  }
 }
 
 /** The module or stylesheet URL in a chunk-load error message, if it names one. */
@@ -107,9 +124,9 @@ export function watchForUpdates({ poll = true, everyMs = 5 * 60_000 }: { poll?: 
   window.addEventListener('vite:preloadError', (ev) => {
     // Vite would rethrow it as an uncaught error: the prompt handles it instead
     ev.preventDefault();
-    noteChunkFailure((ev as Event & { payload?: unknown }).payload);
+    void noteChunkFailure((ev as Event & { payload?: unknown }).payload);
   });
-  window.addEventListener('unhandledrejection', (ev) => isChunkError(ev.reason) && noteChunkFailure(ev.reason));
+  window.addEventListener('unhandledrejection', (ev) => isChunkError(ev.reason) && void noteChunkFailure(ev.reason));
   if (!poll || import.meta.env.DEV || CLIENT_VERSION === 'dev') return;
   let last = 0;
   const check = () => {
