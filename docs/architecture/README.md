@@ -9,11 +9,11 @@ check them.
 |---|---|---|
 | [typescript-7-migration.md](typescript-7-migration.md) | Migration of `tsc` to TypeScript 7 and of ESLint to Oxlint (done, wiz-war-9q0z) | 2026-12-17 |
 | [overview.md](overview.md) | System context, containers, tech stack, deployment, build, bundles and lazy chunks | 2026-12-18 |
-| [components.md](components.md) | Components inside each package and the data contracts between them | 2026-12-14 |
+| [components.md](components.md) | Components inside each package and the data contracts between them | 2026-12-21 |
 | [sequences.md](sequences.md) | Use cases and sequence diagrams for the main flows | 2026-12-07 |
 | [auth.md](auth.md) | Identity, authentication (token expiry and rotation), authorization, abuse limits | 2026-12-20 |
 | [threat-model.md](threat-model.md) | STRIDE per trust boundary, mitigations and open risks | 2026-12-17 |
-| [observability.md](observability.md) | Server and browser logs, traces and metrics, the relay, the collector stack and log store, gameplay analytics and its metrics | 2026-12-13 |
+| [observability.md](observability.md) | Server and browser logs, traces and metrics, the relay, the collector stack and log store, gameplay analytics and its metrics | 2026-12-21 |
 | [problem-reports.md](problem-reports.md) | Player problem reports: the form and what it captures, the endpoint, storage and retention, the admin viewer, reproduce, `npm run reports` | 2026-12-20 |
 | [ci.md](ci.md) | CI lanes (PR, main, nightly), jobs, shards, caches, e2e suites, visual regression, no-win servers and `E2E_SCENARIO` | 2026-12-20 |
 | [protocol-fuzz.md](protocol-fuzz.md) | The local server and protocol fuzzer (spec 021 WS3): scenarios, gates, the `protocol-fuzz` workflow | 2026-12-20 |

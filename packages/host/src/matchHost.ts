@@ -865,6 +865,7 @@ export class MatchHost {
     }
     this.broadcast(m);
     this.broadcastLobby();
+    this.endIfNobodyLeft(m);
   }
 
   private disconnectTimeout(m: Match, idx: number) {
@@ -1249,6 +1250,28 @@ export class MatchHost {
     this.persistMatch(m);
     this.kick(m);
     this.broadcast(m);
+    this.endIfNobodyLeft(m);
+  }
+
+  /**
+   * Every human wizard is out (conceded, forfeited or killed) and gone (disconnected, nobody watching): the AI seats
+   * would play the game out for no one, on the server's CPU (a 4 h staging soak showed the AI decision time, the
+   * event loop and the CPU all climbing from matches nobody was in). The AI seats concede until one is left, so the
+   * match ends through the normal path (winner, replay log, analytics, smoke purge).
+   */
+  private endIfNobodyLeft(m: Match) {
+    const s = m.state;
+    if (m.status !== 'playing' || !s || s.winner || m.spectators.size) return;
+    const humans = m.seats.flatMap((x, i) => (x.kind === 'human' ? [{ seat: x, alive: !!s.players[i]?.alive }] : []));
+    if (!humans.length || humans.some((h) => h.alive || h.seat.connected)) return;
+    const ai = s.players.find((p) => p.alive && m.seats[Number(p.id.slice(1))]?.kind === 'ai');
+    if (!ai) return;
+    this.obs.event(
+      EVT.matchAbandoned,
+      { [ATTR.matchId]: m.id, [ATTR.matchStatus]: m.status, [ATTR.reason]: 'no_humans_left', 'wizwar.match.age': Math.round((Date.now() - m.createdAt) / 1000) },
+      'INFO',
+    );
+    this.apply(m, ai.id, { type: 'concede' }, 'system');
   }
 
   private ended(m: Match, last: Action, source: ActionSource) {
