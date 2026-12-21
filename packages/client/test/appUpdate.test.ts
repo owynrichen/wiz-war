@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { chunkUrl, isChunkError, promptNow, reloadDidNotHelp } from '../src/appUpdate';
+import { chunkReallyGone, chunkUrl, isChunkError, promptNow, reloadDidNotHelp } from '../src/appUpdate';
 import { CLIENT_VERSION } from '../src/version';
 
 describe('stale tab after a deploy (wiz-war-ew3u)', () => {
@@ -19,6 +19,27 @@ describe('stale tab after a deploy (wiz-war-ew3u)', () => {
     expect(promptNow('server', { inGame: true, myMove: true })).toBe(false);
     expect(promptNow('server', { inGame: true, myMove: false })).toBe(true);
     expect(promptNow('chunk', { inGame: true, myMove: true })).toBe(true);
+  });
+});
+
+describe('a chunk that failed to load (wiz-war-nhll.5.6)', () => {
+  const answer = (status: number, type = 'application/javascript') => (async () => new Response('x', { status, headers: { 'Content-Type': type } })) as unknown as typeof fetch;
+  const down = (async () => {
+    throw new TypeError('Load failed');
+  }) as unknown as typeof fetch;
+  it('is a deploy only when the server answers that the file is gone', async () => {
+    expect(await chunkReallyGone('/static/a.js', answer(404))).toBe(true);
+    expect(await chunkReallyGone('/static/a.js', answer(200, 'text/html'))).toBe(true);
+    expect(await chunkReallyGone('/static/a.js', answer(200))).toBe(false);
+    expect(await chunkReallyGone('/static/a.js', answer(503))).toBe(false);
+  });
+  it('is not a deploy with the network down, with or without a file name', async () => {
+    expect(await chunkReallyGone('/static/a.js', down)).toBe(false);
+    expect(await chunkReallyGone(undefined, down)).toBe(false);
+  });
+  it('without a file name asks whether the server is there', async () => {
+    expect(await chunkReallyGone(undefined, answer(200, 'application/json'))).toBe(true);
+    expect(await chunkReallyGone(undefined, answer(502))).toBe(false);
   });
 });
 

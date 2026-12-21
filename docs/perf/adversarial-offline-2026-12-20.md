@@ -13,8 +13,7 @@ it, and the CI budget below.
 | Run | Config | Result |
 | --- | --- | --- |
 | local | 1 run of every case, Chromium | all clean after the fixes below (the harness's own bugs fixed on the way) |
-
-(The CI runs are listed in the section "Budget" once they have finished.)
+| 50746042854 | all 7 cases, 20 runs each, Chromium and WebKit (Linux) | Chromium 140/140 clean; WebKit clean except `flap` (0/20: `respondWith` console errors, 5.7) and `flapOnline` (0/20: the false update dialog, 5.6); `twoTabs` reported the open fork finding (5.4) in every run |
 
 ## Findings
 
@@ -25,6 +24,9 @@ it, and the CI budget below.
 | `wiz-war-nhll.5.3` | P2 | Resource | a failed or cancelled pack update dropped the record of the older complete release (orphaning its cache), and a failed record write left an empty cache | fixed, unit tests |
 | `wiz-war-nhll.5.4` | P2 | Desync | two tabs on the offline host each run their own copy of one match | open: needs a Web Locks single-host rule and a screen for the second tab (new localized text) |
 | `wiz-war-nhll.5.5` | P3 | UX | `settings.offline.pack.classic-grimoire` had no text | fixed |
+| `wiz-war-nhll.5.6` | P1 | Stuck/UX | a lazy chunk failing because the network is down marked the build stale, and the blocking "Wiz-War was updated" dialog covered a match during a flap (WebKit 20/20 in CI) | fixed: a chunk failure is a deploy only if the server says the file is gone; unit tests |
+| `wiz-war-nhll.5.7` | P3 | Noise | offline, the chunk cache route rejected `respondWith`, which WebKit logs as a console error per chunk | fixed (answers a network error) |
+| `wiz-war-nhll.5.8` | P2 | UX | without the Core pack, the 2D board can't render modelled pieces offline: `topDown`, `three.module`, `modelPrep` and `RoomEnvironment` are lazy chunks outside the precache (pieces already rendered are kept in IndexedDB) | open: owner decision (precache them, or ask for the Core download first) |
 
 ## What held up
 
@@ -47,5 +49,5 @@ tab plus home-screen app sharing storage (the two-tab finding). The harness only
 
 ## Budget
 
-20 runs per case in Chromium and WebKit through the `offline-adversity` workflow: see the table below once the runs
-have finished.
+20 runs per case in Chromium and WebKit through the `offline-adversity` workflow (7 cases x 2 browsers x 20 = 280
+runs). The first run found the two WebKit problems above; the re-run on the fixes is listed here when it finishes.
