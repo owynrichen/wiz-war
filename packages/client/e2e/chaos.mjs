@@ -20,6 +20,8 @@ const SLOW = Number(process.env.E2E_SLOW ?? (process.env.CI ? 3 : 1));
 const STUCK_MS = 30_000 * SLOW;
 const AXE_EVERY = Number(process.env.AXE_EVERY ?? 80);
 const HEAP_LIMIT = Number(process.env.HEAP_GROWTH ?? 0.5);
+// VIEWS=2d never uses the 3D board (to tell a 3D rendering problem from one in the rest of the client)
+const VIEWS = process.env.VIEWS === '2d' ? ['2D'] : ['2D', '3D'];
 const replay = process.env.REPLAY ? JSON.parse(readFileSync(process.env.REPLAY, 'utf8')) : null;
 mkdirSync(out, { recursive: true });
 
@@ -155,7 +157,7 @@ async function draw() {
     ['back', 1],
     ['reload', 0.5],
     ['start', 4],
-    ['loseGl', 1.5],
+    ['loseGl', VIEWS.length > 1 ? 1.5 : 0],
     ['multiTouch', sizeName === 'desktop' ? 0 : 2],
     ['wait', 4],
   ]);
@@ -209,7 +211,7 @@ async function perform(a) {
       // the board view is in the game's Menu panel
       const tab = page.locator('.ui-floating[data-panel=menu] .ui-edgetab');
       if (await tab.count()) await tab.first().evaluate((e) => e.click());
-      const want = page.getByRole('button', { name: pick(['2D', '3D']), exact: true });
+      const want = page.getByRole('button', { name: pick(VIEWS), exact: true });
       await want
         .first()
         .click({ timeout: 2000 })
@@ -445,7 +447,7 @@ function heapVerdict() {
 
 // ---- run ----
 const t0 = Date.now();
-await page.goto(`${base}/?view=${pick(['2d', '3d'])}`, { timeout: 60000 });
+await page.goto(`${base}/?view=${pick(VIEWS).toLowerCase()}`, { timeout: 60000 });
 await perform({ t: 'start' });
 await settle(1000);
 const endAt = t0 + minutes * 60_000;
