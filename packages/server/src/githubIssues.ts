@@ -57,11 +57,14 @@ export function anonymizeText(text: string, names: readonly string[] = []): stri
 
 /** Markdown-safe: the text can't open HTML, mention, link issues or break out of its fence. */
 const fence = (text: string) => '```text\n' + text.replace(/`{3,}/g, '``\u200b`') + '\n```';
+// no issue references (#1, owner/repo#1, GH-1): they would link, and back-link from other repositories (WS6)
+const NO_REFS = [/(#|\bGH-)(?=\d)/gi, '$1\u200b'] as const;
 const cell = (v: unknown) =>
   String(v)
     .replace(/[|\n\r]/g, ' ')
     .replace(/[<>]/g, (c) => (c === '<' ? '&lt;' : '&gt;'))
     .replace(/[[\]`]/g, (c) => `\\${c}`)
+    .replace(...NO_REFS)
     .slice(0, 120);
 // rows the server fills in itself; every other cell is client-supplied and goes through anonymizeText
 const SERVER_ROWS = new Set(['Report', 'Received', 'Category', 'Match moves', 'Details', 'View', 'Viewport']);
@@ -138,7 +141,7 @@ export function issueDraft(r: ProblemReport, level: PublishLevel, names: readonl
   }
   const body = parts.filter(Boolean).join('\n\n').slice(0, 60_000);
   return {
-    title: `[report] ${r.category}: ${firstLine.slice(0, 80) || 'no description'}`,
+    title: `[report] ${r.category}: ${firstLine.slice(0, 80).replace(...NO_REFS) || 'no description'}`,
     body,
     labels: ['problem-report', `category:${r.category}`, `platform:${device.replace(/[^a-z-]/g, '') || 'unknown'}`],
     dedupe: createHash('sha256').update(description.toLowerCase().replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 16),

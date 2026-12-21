@@ -72,6 +72,14 @@ describe('issueDraft context table', () => {
     expect(table).not.toMatch(/evil|@owynrichen|example\.com|ghp_|x\.io|\]\(http/);
     expect(table).toContain('&lt;link&gt;');
   });
+
+  it('defuses issue references in cells and the title (WS6)', () => {
+    const r = { ...report, description: 'see torvalds/linux#1 and GH-5', client: { ...report.client, browser: 'facebook/react#1 #2 gh-3' } };
+    const d = issueDraft(r, 'summary', names, links);
+    const table = d.body.split('### Context')[1].split('Private report')[0];
+    expect(table).not.toMatch(/#\d|GH-\d/i);
+    expect(d.title).not.toMatch(/#\d|GH-\d/i);
+  });
 });
 
 describe('issueDraft (golden)', () => {
@@ -232,6 +240,36 @@ describe('POST /api/reports with GitHub issues', () => {
       expect((await fetch(`${url}/api/reports/${two}/screenshot`)).status).toBe(404);
     } finally {
       issues.stop();
+      await srv.close();
+    }
+  });
+});
+
+describe('published report replays (WS6, wiz-war-nhll.6)', () => {
+  it('never serves the replay (seed and actions) of a match that is still being played', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'wizwar-issues-'));
+    dirs.push(dir);
+    const reports = new ReportStore(dir);
+    const srv = await startServer(0, { reports, publicUrl: 'https://wizwar.example', aiWorkers: 0 });
+    const url = `http://localhost:${srv.port}`;
+    try {
+      const a = srv.manager.resolveGuest(undefined, 'Cheater');
+      const b = srv.manager.resolveGuest(undefined, 'Victim');
+      const match = srv.manager.create(a.id, { maxPlayers: 2, aiFill: null });
+      srv.manager.join(b.id, match.id);
+      srv.manager.start(a.id, match.id, 'ws6-live-replay');
+      const res = await fetch(`${url}/api/reports`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${a.token}` },
+        body: JSON.stringify({ category: 'gameplay', description: 'x', matchId: match.id, publish: 'full' }),
+      });
+      const id = (await res.json()).id;
+      const file = `${url}/api/report-files/${reports.publicKey(id)}/replay`;
+      // the key is in the public GitHub issue: while the match runs, the seed would reveal every hand and the deck
+      expect((await fetch(file)).status).toBe(404);
+      srv.manager.action(b.id, match.id, { type: 'concede' });
+      expect((await fetch(file)).status).toBe(200);
+    } finally {
       await srv.close();
     }
   });

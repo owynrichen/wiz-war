@@ -1,6 +1,6 @@
 # Player problem reports
 
-Last reviewed: 2026-12-14
+Last reviewed: 2026-12-20
 
 Players can report a problem from inside the game with everything needed to review it and to reproduce it
 (wiz-war-3e3.16, [spec](../../specs/009-problem-reports/spec.md)). A report goes to the game server, which adds its
@@ -81,7 +81,7 @@ Nothing else about the request (address, user agent, token) is stored.
 
 `POST /api/reports` (`server.ts` `fileReport`, `reports.ts` `sanitizeReport`): same origin (`originAllowed`), body ≤
 4 MiB (413), screenshot ≤ 900 KB of base64 JPEG (dropped otherwise), attachments: at most 2, each a JPEG or WebP
-by its magic bytes (`imageType`; the declared type is not trusted) of ≤ 1 MiB, JPEG metadata stripped again on the
+by its magic bytes (`imageType`; the declared type is not trusted) of ≤ 1 MiB and at most 8192 px a side (`imageSize`), JPEG metadata stripped again on the
 server (`decodeImage`); anything else in `attachments` rejects the report with 400, 5 per hour per address and per guest
 (`REPORTS_PER_HOUR`), 60 per hour in total (429, a `rate_limited` security event with `wizwar.limit:
 problem_reports`). Malformed reports get 400. The guest token in `Authorization` is optional; without it there is
@@ -115,7 +115,7 @@ details** (explicit opt-in, `publish: 'full'` on the report). The contact is nev
   and attached pictures as images, and the replay as a download. These are not committed anywhere: the server serves
   them from `GET /api/report-files/<key>/(screenshot|attachment/<n>|replay)`, where the key is an HMAC of the id with
   the store's salt (128 bits), only for reports published in full, with `nosniff` and `default-src 'none'`; GitHub's
-  image proxy caches them. They disappear when the report is purged (90 days), so the issue's images do too.
+  image proxy caches them. They disappear when the report is purged (90 days), so the issue's images do too. The replay answers 404 while its match is still being played (its seed would reveal every hand), and issue references (`#1`, `owner/repo#1`, `GH-1`) in the title and table are defused.
 - **Queue** (`IssueQueue`): the draft is stored on the report as `issue` (`pending`, then `filed` with the URL,
   `duplicate`, or `failed` with the error), so restarts resume pending ones. One request at a time; 5xx and network
   errors retry with jittered backoff from 30 s doubling to 1 h, at most 8 attempts; 429 and rate-limited 403 wait for

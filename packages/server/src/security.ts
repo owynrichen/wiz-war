@@ -42,6 +42,11 @@ export class WindowCounter {
     h.count++;
     return h.count <= this.limit;
   }
+  /** Whether `key` has used up its window, without counting a hit. */
+  blocked(key: string): boolean {
+    const h = this.hits.get(key);
+    return !!h && this.now() - h.start < this.windowMs && h.count >= this.limit;
+  }
 }
 
 /** The page's own origin only (the client talks to /ws and /api on its host; telemetry goes through the server). `wss`

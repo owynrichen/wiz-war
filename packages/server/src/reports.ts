@@ -117,6 +117,35 @@ export function stripJpegMetadata(b: Buffer): Buffer {
   return Buffer.concat(parts);
 }
 
+/** Larger sides are refused: a few hundred bytes can declare gigapixels and stall the viewer that decodes them (WS6). */
+export const MAX_IMAGE_SIDE = 8192;
+
+/** The width and height the image declares (JPEG SOF, WebP VP8/VP8L/VP8X), or null when they can't be read. */
+export function imageSize(b: Buffer): { w: number; h: number } | null {
+  const t = imageType(b);
+  if (t === 'image/jpeg') {
+    let i = 2;
+    while (i + 9 <= b.length && b[i] === 0xff) {
+      const marker = b[i + 1];
+      if (marker === 0xda) return null;
+      // SOF0-SOF15, except DHT (c4), JPG (c8) and DAC (cc)
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+    return null;
+  }
+  if (t === 'image/webp' && b.length >= 30) {
+    const chunk = b.toString('latin1', 12, 16);
+    if (chunk === 'VP8X') return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+    if (chunk === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+    if (chunk === 'VP8L') {
+      const v = b.readUInt32LE(21);
+      return { w: 1 + (v & 0x3fff), h: 1 + ((v >> 14) & 0x3fff) };
+    }
+  }
+  return null;
+}
+
 /** A data: URL holding an allowed image within `max` bytes, decoded, checked by magic bytes and stripped; else null. */
 export function decodeImage(v: unknown, max: number): { type: ImageType; data: Buffer } | null {
   if (typeof v !== 'string' || v.length > Math.ceil(max / 3) * 4 + 40) return null;
@@ -125,6 +154,9 @@ export function decodeImage(v: unknown, max: number): { type: ImageType; data: B
   const data = Buffer.from(m[1], 'base64');
   const type = imageType(data);
   if (!type || data.length > max) return null;
+  // an image with no readable size has no frame header either, so nothing would decode it
+  const size = imageSize(data);
+  if (size && (size.w > MAX_IMAGE_SIDE || size.h > MAX_IMAGE_SIDE)) return null;
   return { type, data: type === 'image/jpeg' ? stripJpegMetadata(data) : data };
 }
 

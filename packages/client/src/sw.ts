@@ -10,18 +10,22 @@ import { CHUNK_CACHE, PACK_CACHE_PREFIX } from './offline/cacheNames';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: (string | { url: string; revision: string | null })[] };
 
-// pages: the network when there is one (an update shows at once), else the shell from the precache
+// pages: the network when there is one (an update shows at once), else the shell from the precache. API URLs opened
+// in a tab (a published replay, a report file) are left to the network: never kept in the pages cache (WS6)
 const pages = new NetworkFirst({ cacheName: 'wizwar-pages', networkTimeoutSeconds: 4 });
 registerRoute(
-  new NavigationRoute(async (opts) => {
-    try {
-      const r = await pages.handle(opts);
-      if (r) return r;
-    } catch {
-      // offline: fall through to the shell
-    }
-    return (await matchPrecache('/index.html')) ?? Response.error();
-  }),
+  new NavigationRoute(
+    async (opts) => {
+      try {
+        const r = await pages.handle(opts);
+        if (r) return r;
+      } catch {
+        // offline: fall through to the shell
+      }
+      return (await matchPrecache('/index.html')) ?? Response.error();
+    },
+    { denylist: [/^\/api\//, /^\/ws/, /^\/metrics/] },
+  ),
 );
 
 cleanupOutdatedCaches();
