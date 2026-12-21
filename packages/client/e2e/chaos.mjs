@@ -273,7 +273,10 @@ async function perform(a) {
     case 'nav':
       return page.goto(base + a.path, { timeout: 30000 });
     case 'back':
-      return page.goBack({ timeout: 10000 }).catch(() => {});
+      await page.goBack({ timeout: 10000 }).catch(() => {});
+      // back from the first page is about:blank, which is not the app
+      if (page.url() === 'about:blank') await page.goto(base + '/', { timeout: 30000 });
+      return;
     case 'reload':
       return page.reload({ timeout: 30000 });
     case 'start': {
@@ -289,7 +292,9 @@ async function perform(a) {
       return;
     }
     case 'loseGl':
-      if (await page.locator('.board3d canvas').count()) {
+      // only a board that was showing can be missing afterwards (a canvas on another page is not the game's)
+      // (on /rules or /library the game stays mounted behind the page and is not visible, which is not a lost board)
+      if (new URL(page.url()).pathname === '/' && (await page.locator('.board3d canvas').count()) && (await inGame())) {
         await page.evaluate(() => {
           const c = document.querySelector('.board3d canvas');
           const ext = (c?.getContext('webgl2') || c?.getContext('webgl'))?.getExtension('WEBGL_lose_context');
