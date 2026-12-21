@@ -81,6 +81,8 @@ classDiagram
   were regenerated), not the rules.
   `RULES_VERSION` 5 (wiz-war-nhll.1) makes a Mind Meld reflected back on its own caster do nothing (it dealt each card
   of that wizard's hand twice); only a match that reflected a Mind Meld replays differently.
+  `RULES_VERSION` 6 (wiz-war-nhll.1) kills a wizard whose Phoenix Flames prompt was dropped because the holder died in the
+  same action (it was left alive at 0 life); only a match with such a double death replays differently.
 - `MatchManager.configFor(id, settings, seats, seed)` in `packages/host/src/matchHost.ts` turns a stored match into
   the engine's `MatchConfig`. Start, restore and replay all use it, so they all build the same game.
   (`E2E_SCENARIO`, for tests only, overrides the seed and scenario.)
