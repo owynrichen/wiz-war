@@ -1,0 +1,51 @@
+# Adversarial offline and PWA, 2026-12-20
+
+Spec 021 WS5 (`wiz-war-nhll.5`). Harness: [offline-adversity.md](../architecture/offline-adversity.md)
+(`tools/offline-adversity.mjs`, workflow `offline-adversity.yml`, unit tests in
+`packages/client/test/offlineAdversity.test.ts`).
+
+## What was run
+
+Reading the offline code first (service worker, `db.ts`, `packs.ts`, the host worker's store, outbox), then unit tests
+against fake-indexeddb and the real `MatchHost`, then the browser harness: 1 local Chromium run per case while writing
+it, and the CI budget below.
+
+| Run | Config | Result |
+| --- | --- | --- |
+| local | 1 run of every case, Chromium | all clean after the fixes below (the harness's own bugs fixed on the way) |
+
+(The CI runs are listed in the section "Budget" once they have finished.)
+
+## Findings
+
+| Bead | Sev | Class | Finding | State |
+| --- | --- | --- | --- | --- |
+| `wiz-war-nhll.5.1` | P1 | Resource, lost saves | `dbPut`/`dbDelete` resolved when the request succeeded; a full disk aborts the transaction later, so the host worker's autosave vanished silently | fixed (waits for commit; failures logged), unit test; a visible "not saved" notice is still open as a P3 |
+| `wiz-war-nhll.5.2` | P1 | Lost state | an older build's host worker (a stale tab) replayed a newer build's save, turned it into an "outdated" replay and deleted it | fixed, unit test |
+| `wiz-war-nhll.5.3` | P2 | Resource | a failed or cancelled pack update dropped the record of the older complete release (orphaning its cache), and a failed record write left an empty cache | fixed, unit tests |
+| `wiz-war-nhll.5.4` | P2 | Desync | two tabs on the offline host each run their own copy of one match | open: needs a Web Locks single-host rule and a screen for the second tab (new localized text) |
+| `wiz-war-nhll.5.5` | P3 | UX | `settings.offline.pack.classic-grimoire` had no text | fixed |
+
+## What held up
+
+- GH #315/#324: starting offline with expansions on, with the network cut, stays covered by `offline` e2e; the old-save
+  tests resume every stored fixture (rules 1 and 3, Malefic Curses, Bestial Forces, a custom pack, a v1 record) through
+  the in-browser store and host, with expansion code loaded.
+- Precache trim and `wizwar-chunks` (#362/#363): a reload after a deploy is the new build's shell (no old-shell/new-chunk
+  mixing); a missing `/static` file is a 404 (`no-store`), never cached as the app shell.
+- Stale-tab update loop (`up9h`): a tab on the newest build never asks to update again; a stale menu tab is told within
+  40 s of coming back into view.
+- Flapping network, 10 flaps during turns and casts, offline host and server match: boards come back, turns and prompts
+  return, one autosave, no console errors beyond network failures.
+- Old, newer, broken and junk saves never crash the menu; a broken save becomes an outdated replay.
+
+## Needs a real iPhone (for Owyn)
+
+Real bfcache restores with the host worker and a closed socket, the home-screen app's storage and its eviction,
+quota values and `QuotaExceededError` on Cache Storage and IndexedDB, suspension of the host worker mid-match, and Safari
+tab plus home-screen app sharing storage (the two-tab finding). The harness only simulates `pagehide`/`pageshow`.
+
+## Budget
+
+20 runs per case in Chromium and WebKit through the `offline-adversity` workflow: see the table below once the runs
+have finished.

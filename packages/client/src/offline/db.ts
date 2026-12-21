@@ -36,6 +36,22 @@ export function openDb(): Promise<IDBDatabase | null> {
 
 const done = <T>(req: IDBRequest<T>) => new Promise<T>((ok, fail) => ((req.onsuccess = () => ok(req.result)), (req.onerror = () => fail(req.error))));
 
+/**
+ * A write is done when its transaction commits, not when its request succeeds: a full disk (QuotaExceededError)
+ * aborts the transaction after the request has already reported success, which would lose a save silently.
+ */
+const committed = (tx: IDBTransaction, run: (os: IDBObjectStore) => IDBRequest) =>
+  new Promise<void>((ok, fail) => {
+    tx.oncomplete = () => ok();
+    tx.onabort = () => fail(tx.error ?? new DOMException('aborted', 'AbortError'));
+    tx.onerror = () => fail(tx.error);
+    try {
+      run(tx.objectStore(tx.objectStoreNames[0]));
+    } catch (e) {
+      fail(e);
+    }
+  });
+
 export async function dbGet<T>(store: StoreName, key: IDBValidKey): Promise<T | undefined> {
   const db = await openDb();
   return db ? done(db.transaction(store).objectStore(store).get(key) as IDBRequest<T | undefined>) : undefined;
@@ -49,12 +65,12 @@ export async function dbAll<T>(store: StoreName): Promise<T[]> {
 /** Put a value (stores with a key path take it from the value; others need `key`). */
 export async function dbPut(store: StoreName, value: unknown, key?: IDBValidKey): Promise<void> {
   const db = await openDb();
-  if (db) await done(db.transaction(store, 'readwrite').objectStore(store).put(value, key));
+  if (db) await committed(db.transaction(store, 'readwrite'), (os) => os.put(value, key));
 }
 
 export async function dbDelete(store: StoreName, key: IDBValidKey): Promise<void> {
   const db = await openDb();
-  if (db) await done(db.transaction(store, 'readwrite').objectStore(store).delete(key));
+  if (db) await committed(db.transaction(store, 'readwrite'), (os) => os.delete(key));
 }
 
 /** Every key and value of a store (the outbox: auto-increment keys). */

@@ -1,6 +1,6 @@
 # Offline play
 
-Last reviewed: 2026-12-19
+Last reviewed: 2026-12-20
 
 **Status: approved 2026-12-12; phases 1 (the shared `MatchHost`), 2 (the in-browser host), 3 (the service worker and install), 4 (packs, saves, replays, vs AI offline), 5 (pass-and-play), 6 (mobile: eviction notice, iOS offline smoke) and 7 (offline UI, outbox, shared results) built, the rest in progress** ([specs/017-offline-play](../../specs/017-offline-play/spec.md), epic `wiz-war-fzgo`).
 How Wiz-War plays with no network: one match host shared by the server and the browser, a service worker and offline
@@ -147,7 +147,7 @@ AI) and `playOfflineShort` (WebKit as an iPhone) play through the real worker.
 - **Download** (`packages/client/src/offline/packs.ts`): checks `navigator.storage.estimate()`, asks for
   `navigator.storage.persist()`, fetches four files at a time into the Cache Storage cache
   `wizwar-pack-<id>-<release>` with progress, keeps files already there (a stopped download resumes), and on any
-  failure, a quota error or Cancel deletes the partial pack. On success the pack's older releases are deleted. Its
+  failure, a quota error or Cancel deletes the partial pack. On success the pack's older releases are deleted; on failure the record of the release that was there stays. Its
   `packs` record says `partial` or `complete` and which release; a complete pack of another release shows "Update
   available".
 - **Serving**: the service worker answers `/assets/*` from any pack cache with the exact URL; offline, a file of the
@@ -172,8 +172,10 @@ The page and the host worker both use it.
 | `settings` | key | `guests` (the local host's guest records); offline-only preferences |
 | `outbox` | auto | queued problem reports and telemetry (phase 7) |
 
-The host worker (`host.worker.ts`) loads the saves and guests before it starts the `MatchHost`, whose `store`
-writes them back in order. Restoring replays the action log with the current engine (`migrateStoredMatch` for older
+The host worker (`host.worker.ts`; the store is `saveStore.ts`) loads the saves and guests before it starts the `MatchHost`, whose `store`
+writes them back in order. A write is done when its IndexedDB transaction commits (a full disk aborts it after the request
+succeeded); a failed write is logged with `console.error` (`offline save failed`) and the match goes on in memory. A save
+written by a newer build (higher store or rules version) is neither replayed nor deleted by an older worker. Restoring replays the action log with the current engine (`migrateStoredMatch` for older
 store formats), exactly as the server restores; a save this build can't continue (a rules change) becomes a replay
 marked `outdated` and its save is dropped. The page's offline guest token is `wizwar.offline.token` in
 `localStorage`. Nothing secret is stored: offline guests only exist on this device.
@@ -245,6 +247,8 @@ Two options: WebRTC data channels with the offer and answer exchanged by QR code
 `MatchHost`), or native mDNS discovery in the Capacitor build. Neither is planned yet.
 
 ## Testing
+
+Adversity (flaps, deploy mid-session, full disk, old saves, two tabs, lifecycle): [offline-adversity.md](offline-adversity.md).
 
 Parity suite (host vs server), airplane-mode e2e in Chromium and WebKit (`context.setOffline(true)`), and the iOS
 Simulator smoke (`tools/ios-sim-smoke.mjs`, [ci.md](ci.md#webkit-and-ios)) with the network off.
