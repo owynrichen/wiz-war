@@ -289,7 +289,8 @@ async function perform(a) {
       return;
     }
     case 'loseGl':
-      if (await page.locator('.board3d canvas').count()) {
+      // only a board that was showing can be missing afterwards (a canvas on another page is not the game's)
+      if ((await page.locator('.board3d canvas').count()) && (await inGame())) {
         await page.evaluate(() => {
           const c = document.querySelector('.board3d canvas');
           const ext = (c?.getContext('webgl2') || c?.getContext('webgl'))?.getExtension('WEBGL_lose_context');
