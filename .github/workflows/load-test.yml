@@ -25,6 +25,21 @@ on:
         required: false
         type: number
         default: 2
+      ramp:
+        description: 'Ms between players joining (default 5000; 2500 with 24 players is a one-minute spike)'
+        required: false
+        type: number
+        default: 5000
+      seats:
+        description: 'Seats per AI match (3 default, 4 is AI-heavy)'
+        required: false
+        type: number
+        default: 3
+      think:
+        description: "Ms between a player's actions"
+        required: false
+        type: number
+        default: 1500
 
 concurrency:
   group: load-test-staging
@@ -51,9 +66,13 @@ jobs:
           MINUTES: ${{ inputs.minutes }}
           PLAYERS: ${{ inputs.players }}
           PVP: ${{ inputs.pvp }}
+          RAMP: ${{ inputs.ramp }}
+          SEATS: ${{ inputs.seats }}
+          THINK: ${{ inputs.think }}
           STAGING_METRICS_TOKEN: ${{ secrets.STAGING_METRICS_TOKEN }}
         run: |
           npm run -s load-test:staging -- ${TAG:+--tag "$TAG"} --minutes "$MINUTES" --players "$PLAYERS" --pvp "$PVP" \
+            --ramp "$RAMP" --seats "$SEATS" --think "$THINK" \
             --summary "$GITHUB_STEP_SUMMARY" --write-baseline load-result.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

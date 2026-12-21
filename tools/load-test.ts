@@ -19,6 +19,9 @@
 // the p95 round trip passes --abort-p95 ms (default 3000).
 // --stall s (default 90) stops the run when connections are open but no action was sent for that long; --min-actions n
 // fails a run with fewer actions (CI's load smoke: `npm run load-test:smoke`).
+// Profiles (all inside the caps above): a spike is --players 24 --ramp 2500 (2x the baseline in one minute); the soak
+// is back-to-back 25-minute holds; AI-heavy is --pvp 0 --players 24 --seats 4. The workflow exposes --ramp, --seats and
+// --think too. The report has the RSS and heap start, end and slope (MB per hour) for leak hunting.
 // Exit codes: 0 pass, 1 failed (early stop, errors, restarts or a regression), 2 usage, 3 staging isn't on --tag.
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import WebSocket from 'ws';
@@ -358,6 +361,20 @@ const report = () => {
     server.rssMaxMb = mb(Math.max(...samples.map((s) => one(s, 'process_memory_usage_bytes'))));
     server.rssEndMb = mb(one(last, 'process_memory_usage_bytes'));
     server.heapMaxMb = mb(Math.max(...samples.map((s) => one(s, 'v8js_memory_heap_used_bytes'))));
+    server.heapStartMb = mb(one(first, 'v8js_memory_heap_used_bytes'));
+    server.heapEndMb = mb(one(last, 'v8js_memory_heap_used_bytes'));
+    // least-squares trend (MB per hour) over the samples: flat memory reads near zero, a leak a steady positive slope
+    const slope = (name: string) => {
+      const n = samples.length;
+      const xs = samples.map((s) => (s.at - first.at) / 3_600_000);
+      const ys = samples.map((s) => one(s, name) / 1048576);
+      const mx = xs.reduce((a, x) => a + x, 0) / n;
+      const my = ys.reduce((a, y) => a + y, 0) / n;
+      const den = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+      return den > 0 ? Math.round((xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / den) * 10) / 10 : null;
+    };
+    server.rssSlopeMbPerHour = slope('process_memory_usage_bytes');
+    server.heapSlopeMbPerHour = slope('v8js_memory_heap_used_bytes');
     if (has(last, 'process_cpu_time_seconds_total')) {
       const cpuOf = (s: Sample) => one(s, 'process_cpu_time_seconds_total');
       // per window; a restart's window counts from zero
