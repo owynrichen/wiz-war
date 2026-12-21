@@ -1,6 +1,6 @@
 # Self-hosted deployment: k3s (Argo CD) or Proxmox LXC
 
-Last reviewed: 2026-12-17
+Last reviewed: 2026-12-21
 
 The plan and decision record for running Wiz-War at home (bead `wiz-war-s4v.10`). Nothing here is deployed yet; the
 implementation beads are listed at the end. Today's deploy is the single-VM Docker Compose stack in
@@ -600,6 +600,10 @@ the server, the match host, the protocol, the engine, the AI, the dependencies o
 always; `false` never). Promote's run checks staging serves the promoted tag (if not, a warning and no test), writes
 its table into the readiness summary and refuses the bump on a failure. Baselines and results:
 [../perf/](../perf/README.md).
+
+The workflow also takes `ramp`, `seats` and `think` (spec 021 WS7 profiles, all inside the staging caps): a spike is
+`players 24, pvp 0, ramp 2500` (2x the baseline in a minute), AI-heavy is `players 24, pvp 0, seats 4`, and a soak is
+back-to-back 25-minute holds. The report carries RSS and heap start, end and slope (MB per hour).
 
 **Local capacity (2026-12-06, MacBook, one AI worker):** see the results table in
 [Load test results](#load-test-results-2026-12-06).
