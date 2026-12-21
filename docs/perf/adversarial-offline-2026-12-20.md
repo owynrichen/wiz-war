@@ -14,6 +14,8 @@ it, and the CI budget below.
 | --- | --- | --- |
 | local | 1 run of every case, Chromium | all clean after the fixes below (the harness's own bugs fixed on the way) |
 | 50746042854 | all 7 cases, 20 runs each, Chromium and WebKit (Linux) | Chromium 140/140 clean; WebKit clean except `flap` (0/20: `respondWith` console errors, 5.7) and `flapOnline` (0/20: the false update dialog, 5.6); `twoTabs` reported the open fork finding (5.4) in every run |
+| 50756525162 | the same, on the fixes for 5.6 and 5.7 | see Budget below: three runs failed, all harness gaps |
+| 50765786890 | `flap`, `flapOnline`, `lifecycle`, 20 runs each, Chromium and WebKit, after the harness fixes | 120/120 clean |
 
 ## Findings
 
