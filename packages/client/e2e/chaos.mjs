@@ -175,6 +175,9 @@ const ROUTES = ['/', '/library/cards', '/library/wizards/wizard', '/library/boar
 
 // SKIP=resize,rotate,... leaves actions out, to bisect which one provokes a finding
 const SKIP = new Set((process.env.SKIP ?? '').split(',').filter(Boolean));
+// Playwright's WebKit on Linux freezes after navigation churn, macOS WebKit and Chromium do not (wiz-war-nhll.4.2): there it
+// stays on one page unless LINUX_WEBKIT_NAV=1
+if (WEBKIT && process.platform === 'linux' && !process.env.LINUX_WEBKIT_NAV) for (const k of ['nav', 'back', 'reload']) SKIP.add(k);
 async function draw() {
   const kind = weighted(
     [

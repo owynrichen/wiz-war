@@ -52,9 +52,20 @@ the seed and steps.
 ## CI
 
 `.github/workflows/client-chaos.yml` is by hand only (`gh workflow run client-chaos.yml`, inputs `seed`, `minutes` (15),
-`runs` (10), `sizes`, `browsers`, `views`): six jobs (Chromium and WebKit x phone, tablet, desktop), one at a time per workflow
+`runs` (10), `sizes`, `browsers`, `views`, `runner` (`ubuntu` or `macos`), `skip`, `trace`): six jobs (Chromium and WebKit x phone, tablet, desktop), one at a time per workflow
 (`concurrency`). The plan's budget is the default (10 x 15 min per combination); the 60-minute sessions are
 `-f minutes=60 -f runs=2 -f sizes=desktop`. `trace=off` disables Playwright tracing (WebKit on Linux may freeze with it, see the beads under wiz-war-nhll.4). `views=2d` never switches to the 3D board (`VIEWS=2d` for the script), to tell a 3D rendering problem from one in the
 rest of the client. Artifacts are uploaded as `chaos-<browser>-<size>`; the job fails on any
 finding and writes a table to the job summary. A short local smoke is `npm run chaos:client -- --minutes 1`; keep long
 runs on CI (the Mac runs hot, and WebKit on a locked Mac cannot click, see [ci.md](ci.md)).
+
+## Platform notes
+
+- **Playwright's WebKit on Linux freezes** after navigation churn (routes, back, reload): the page's main thread stops
+  answering after a few hundred steps, in the lobby as well as in a game. The same seeds on a **macOS runner** (WebKit
+  there is much closer to Safari) ran 15 minutes and 1300 to 1700 steps clean on tablet and desktop (`wiz-war-nhll.4.2`,
+  downgraded to P3 as a Linux-WebKit/Playwright platform issue). So on Linux, WebKit chaos stays on one page (`nav`,
+  `back` and `reload` are skipped; `LINUX_WEBKIT_NAV=1` puts them back), and WebKit navigation runs use
+  `-f runner=macos`.
+- Linux WebKit also can't decode the models' textures (`THREE.GLTFLoader: Couldn't load texture`, `wiz-war-y4np`), so
+  the harness ignores that message there.
