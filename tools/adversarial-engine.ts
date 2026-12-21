@@ -54,7 +54,8 @@ if (replays && existsSync(replays)) {
 for (let i = 0; i < runs; i++) {
   if (minutes && Date.now() - t0 > minutes * 60_000) break;
   const seed = seed0 + i;
-  if (seed % shards !== shard) continue;
+  // shard on seed/8: configFor and the policy use seed % 8 and % 4, so sharding on seed % n alone gave each shard two game families
+  if (Math.floor(seed / 8) % shards !== shard) continue;
   const policy = policyArg === 'mixed' ? (seed % 4 === 0 ? 'random' : 'ai') : (policyArg as 'ai' | 'random');
   const r = playGame({ seed, policy, oracleEvery, maxSteps, slowMs: 2000 });
   games++;

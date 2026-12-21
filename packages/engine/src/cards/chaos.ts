@@ -140,6 +140,9 @@ register('mind-meld', {
     if (f.target.kind !== 'wizard' || !lands(s, f, f.target.playerId)) return;
     const me = player(s, f.casterId);
     const t = player(s, f.target.playerId);
+    // a reflected Mind Meld aims at its own caster: melding with yourself changes nothing (it used to deal every card
+    // twice, wiz-war-nhll.1)
+    if (t.id === me.id) return;
     const pool = shuffle(s, [...me.hand, ...t.hand]);
     const mine = Math.ceil(pool.length / 2);
     me.hand = pool.slice(0, mine);
