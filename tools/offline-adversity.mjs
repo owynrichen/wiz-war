@@ -225,7 +225,11 @@ async function act(page, rng) {
   const end = page.getByRole('button', { name: 'End Move & Cast' });
   if (!(await visible(end))) {
     // a board question (a trap's token, a destination): the highlighted squares are the answers
-    await page.locator('svg .sq.hl, svg .edge-hl, svg .wiz.hl, svg .obj.hl').first().click({ ...t, force: true }).catch(() => {});
+    await page
+      .locator('svg .sq.hl, svg .edge-hl, svg .wiz.hl, svg .obj.hl')
+      .first()
+      .click({ ...t, force: true })
+      .catch(() => {});
     return 'wait';
   }
   const usable = page.locator('.hand .card.usable');

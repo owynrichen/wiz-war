@@ -853,7 +853,10 @@ export function startServer(port = Number(process.env.PORT ?? 3000), opts: Serve
       }
       return readJson(req, res, ip, MAX_OFFLINE_RESULT_BYTES, 'offline_result_too_large', (body) => {
         const b = body as { seed?: unknown; actions?: unknown } | null;
-        const key = createHash('sha256').update(JSON.stringify([b?.seed, b?.actions])).digest('hex').slice(0, 32);
+        const key = createHash('sha256')
+          .update(JSON.stringify([b?.seed, b?.actions]))
+          .digest('hex')
+          .slice(0, 32);
         void replays()
           .replay(ip, body, `off-${randomUUID().slice(0, 8)}`)
           .then((o) => {

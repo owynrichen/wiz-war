@@ -26,6 +26,7 @@ it, and the CI budget below.
 | `wiz-war-nhll.5.5` | P3 | UX | `settings.offline.pack.classic-grimoire` had no text | fixed |
 | `wiz-war-nhll.5.6` | P1 | Stuck/UX | a lazy chunk failing because the network is down marked the build stale, and the blocking "Wiz-War was updated" dialog covered a match during a flap (WebKit 20/20 in CI) | fixed: a chunk failure is a deploy only if the server says the file is gone; unit tests |
 | `wiz-war-nhll.5.7` | P3 | Noise | offline, the chunk cache route rejected `respondWith`, which WebKit logs as a console error per chunk | fixed (answers a network error) |
+| `wiz-war-nhll.5.9` | P2 | Integrity | a shared offline result counted every time it was posted (an outbox resend after a lost answer double-counted; one address could post one record 30 times a minute) | fixed: a game counts once (in-memory hash of seed and actions), unit test |
 | `wiz-war-nhll.5.8` | P2 | UX | without the Core pack, the 2D board can't render modelled pieces offline: `topDown`, `three.module`, `modelPrep` and `RoomEnvironment` are lazy chunks outside the precache (pieces already rendered are kept in IndexedDB) | open: owner decision (precache them, or ask for the Core download first) |
 
 ## What held up
@@ -50,4 +51,7 @@ tab plus home-screen app sharing storage (the two-tab finding). The harness only
 ## Budget
 
 20 runs per case in Chromium and WebKit through the `offline-adversity` workflow (7 cases x 2 browsers x 20 = 280
-runs). The first run found the two WebKit problems above; the re-run on the fixes is listed here when it finishes.
+runs). The first run found the two WebKit problems above. The re-run on those fixes (run 50756525162) was Chromium 140/140
+clean except `lifecycle` 19/20 and WebKit clean except `flapOnline` 18/20; all three failures were the harness (a match that
+ended in a loss, and a board question it didn't answer: fixed in the harness). The offline-result upload was checked at the
+server (replay, size and rate limits already covered by M1's tests; duplicates found and fixed, 5.9).
