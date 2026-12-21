@@ -99,34 +99,37 @@ export async function downloadPack(pack: PackInfo, release: string, onProgress: 
   const est = await storageEstimate();
   if (est && est.quota - est.usage < total) throw new QuotaError(total - (est.quota - est.usage));
   const name = cacheName(pack.id, release);
-  const cache = await caches.open(name);
-  await dbPut('packs', { id: pack.id, release, status: 'partial', bytes: total, files: files.length } satisfies PackRecord);
+  const prior = (await packRecords()).find((r) => r.id === pack.id);
   let done = 0;
   let next = 0;
   onProgress(0, total);
-  const worker = async () => {
-    while (next < files.length) {
-      if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
-      const f = files[next++];
-      if (!(await cache.match(f.url))) {
-        const r = await fetch(f.url, { signal });
-        if (!r.ok) throw new Error(`HTTP ${r.status} ${f.url}`);
-        await cache.put(f.url, r);
-      }
-      done += f.bytes;
-      onProgress(done, total);
-    }
-  };
   try {
+    const cache = await caches.open(name);
+    await dbPut('packs', { id: pack.id, release, status: 'partial', bytes: total, files: files.length } satisfies PackRecord);
+    const worker = async () => {
+      while (next < files.length) {
+        if (signal?.aborted) throw new DOMException('aborted', 'AbortError');
+        const f = files[next++];
+        if (!(await cache.match(f.url))) {
+          const r = await fetch(f.url, { signal });
+          if (!r.ok) throw new Error(`HTTP ${r.status} ${f.url}`);
+          await cache.put(f.url, r);
+        }
+        done += f.bytes;
+        onProgress(done, total);
+      }
+    };
     await Promise.all([worker(), worker(), worker(), worker()]);
     if (pack.id === 'core') await cacheLazyChunks(signal);
+    await dbPut('packs', { id: pack.id, release, status: 'complete', bytes: total, files: files.length, completedAt: Date.now() } satisfies PackRecord);
   } catch (e) {
     await caches.delete(name);
-    await dbDelete('packs', pack.id);
+    // an older release's cache is still there and still served: its record stays, or it could never be removed or updated
+    if (prior && prior.release !== release) await dbPut('packs', prior).catch(() => undefined);
+    else await dbDelete('packs', pack.id).catch(() => undefined);
     if ((e as DOMException)?.name === 'QuotaExceededError') throw new QuotaError(total);
     throw e;
   }
-  await dbPut('packs', { id: pack.id, release, status: 'complete', bytes: total, files: files.length, completedAt: Date.now() } satisfies PackRecord);
   for (const k of await caches.keys()) if (k.startsWith(`${PACK_CACHE_PREFIX}${pack.id}-`) && k !== name) await caches.delete(k);
 }
 

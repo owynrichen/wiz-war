@@ -31,3 +31,4 @@ deploy/k8s/**/secret.yaml
 /reports/
 fuzz-findings.jsonl
 chaos-out/
+offline-adversity-out/

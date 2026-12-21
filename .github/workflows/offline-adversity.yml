@@ -1,0 +1,83 @@
+name: offline-adversity
+
+# Offline and PWA adversity (spec 021 WS5, wiz-war-nhll.5, docs/architecture/offline-adversity.md): a flapping network,
+# a deploy mid-session, a full disk, saves from other builds, two tabs and page lifecycle events, against the service
+# worker, the in-browser host and the online game. tools/offline-adversity.mjs starts servers on the runner's own
+# localhost and has no --url, so it can never touch prod or staging. By hand only; the plan's budget is 20 runs per case
+# in Chromium and WebKit (the defaults).
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: 'Runs per case and browser'
+        required: false
+        type: number
+        default: 20
+      seed:
+        description: 'First seed (run n uses seed + n)'
+        required: false
+        type: number
+        default: 1
+      cases:
+        description: 'Comma-separated cases (flap, flapOnline, deploy, quota, oldSaves, twoTabs, lifecycle); empty is all'
+        required: false
+        default: ''
+      browsers:
+        description: 'Comma-separated browsers (chromium, webkit)'
+        required: false
+        default: 'chromium,webkit'
+
+concurrency:
+  group: offline-adversity
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  adversity:
+    name: ${{ matrix.case }} (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        case: [flap, flapOnline, deploy, quota, oldSaves, twoTabs, lifecycle]
+    steps:
+      - name: Selected?
+        id: pick
+        env:
+          BROWSERS: ${{ inputs.browsers }}
+          CASES: ${{ inputs.cases }}
+        run: |
+          pick=yes
+          case ",$BROWSERS," in *",${{ matrix.browser }},"*) ;; *) pick=no;; esac
+          [ -z "$CASES" ] || case ",$CASES," in *",${{ matrix.case }},"*) ;; *) pick=no;; esac
+          echo "pick=$pick" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.pick.outputs.pick == 'yes'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.pick.outputs.pick == 'yes'
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+        if: steps.pick.outputs.pick == 'yes'
+      - run: npx playwright install --with-deps --only-shell chromium
+        if: steps.pick.outputs.pick == 'yes' && matrix.browser == 'chromium'
+      - run: npx playwright install --with-deps webkit
+        if: steps.pick.outputs.pick == 'yes' && matrix.browser == 'webkit'
+      - run: npm run build
+        if: steps.pick.outputs.pick == 'yes'
+      - name: Adversity
+        if: steps.pick.outputs.pick == 'yes'
+        env:
+          E2E_IGNORE_DISPLAY: '1'
+        run: npm run -s adversity:offline -- --browser ${{ matrix.browser }} --cases ${{ matrix.case }} --runs ${{ inputs.runs }} --seed ${{ inputs.seed }} --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.pick.outputs.pick == 'yes'
+        with:
+          name: offline-adversity-${{ matrix.case }}-${{ matrix.browser }}
+          path: offline-adversity-out
+          if-no-files-found: ignore
