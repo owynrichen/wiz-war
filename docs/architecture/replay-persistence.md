@@ -79,6 +79,8 @@ classDiagram
   for them). Only a match where such a copy's effect ended replays differently; the AI's search copy no longer
   rewrites the real board when it tries Swap Sectors, which changes AI-chosen moves ((WS2 fixed this first, #379, in swapSectors)
   were regenerated), not the rules.
+  `RULES_VERSION` 5 (wiz-war-nhll.1) makes a Mind Meld reflected back on its own caster do nothing (it dealt each card
+  of that wizard's hand twice); only a match that reflected a Mind Meld replays differently.
 - `MatchManager.configFor(id, settings, seats, seed)` in `packages/host/src/matchHost.ts` turns a stored match into
   the engine's `MatchConfig`. Start, restore and replay all use it, so they all build the same game.
   (`E2E_SCENARIO`, for tests only, overrides the seed and scenario.)

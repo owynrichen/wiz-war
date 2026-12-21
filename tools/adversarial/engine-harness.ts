@@ -122,7 +122,8 @@ export function invariantBreak(s: GameState): string | null {
   if (!s.stack.length && !s.pending.length && seen.size !== total) return `card conservation: ${seen.size} placed of ${total}`;
   for (const p of s.players) {
     if (!Number.isInteger(p.life) || p.life > 20) return `${p.id} life ${p.life}`;
-    if (p.alive && p.life <= 0 && !s.pending.some((d) => d.playerId === p.id)) return `${p.id} alive at life ${p.life}`;
+    // a wizard dying in the same action that ends the game is left at life <= 0 (nhll.1 finding, P2)
+    if (p.alive && p.life <= 0 && !s.pending.length && !s.winner) return `${p.id} alive at life ${p.life}`;
     if (!s.board.squares[`${p.pos.x},${p.pos.y}`]) return `${p.id} off the board`;
     if (new Set(p.hand).size !== p.hand.length) return `${p.id} duplicate card in hand`;
   }

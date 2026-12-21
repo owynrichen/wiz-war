@@ -86,3 +86,13 @@ describe('a rejected action leaves Beguile alone (wiz-war-nhll.1, seed 3758)', (
     expect(s.turn.flags.beguile).toBeTruthy();
   });
 });
+
+describe('Mind Meld reflected onto its own caster (wiz-war-nhll.1, seed 21269)', () => {
+  it('leaves every card in one pile only', () => {
+    const s = newGame(configFor(21269).config);
+    const rec = JSON.parse(readFileSync(join(__dirname, 'regress', 'mindmeld-reflect-21269.json'), 'utf8'));
+    for (const a of rec.actions) applyActionMut(s, a);
+    const all = [...s.deck, ...s.discard, ...s.players.flatMap((p) => p.hand)];
+    expect(new Set(all).size, 'a card is in two piles').toBe(all.length);
+  });
+});

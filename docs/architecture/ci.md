@@ -147,7 +147,7 @@ on separate runners give the parallelism instead.
 ## Adversarial workflow
 
 `adversarial.yml` (nightly 03:17 UTC and `workflow_dispatch` with `seed`, `runs`, `minutes`) is spec 021's CI lane. The
-engine job (WS1) runs `tools/adversarial-engine.ts` on 4 shards: seeded random and AI-vs-AI games over every expansion,
+engine job (WS1) runs `tools/adversarial-engine.ts` on 4 shards (by seed/8, so every shard plays every game family): seeded random and AI-vs-AI games over every expansion,
 option set, deck and player count (`configFor(seed)` in `tools/adversarial/engine-harness.ts`), with invariant, stuck
 and replay checks on every game and the legality oracle on 1 in 20 states (every listed action must apply; mutated,
 unlisted ones must be rejected with no state change; shape-invalid ones are dropped first, as the server's
