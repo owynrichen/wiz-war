@@ -57,10 +57,10 @@ of the workstream bead (see `plan.md`, "Findings to beads").
 
 ## T7 WS7 Load and stress on staging (`wiz-war-nhll.7`)
 
-- [ ] T7.1 Add spike, soak and AI-heavy profiles as `tools/load-test.ts` options within existing caps
-- [ ] T7.2 3 runs per profile via `load-test.yml`, one at a time
-- [ ] T7.3 Compare with `docs/perf/load-baseline.json`; fix P0/P1
-- [ ] T7.4 Write `docs/perf/load-test-staging-<date>.md`
+- [x] T7.1 Add spike, soak and AI-heavy profiles as `tools/load-test.ts` options within existing caps
+- [x] T7.2 3 runs per profile via `load-test.yml`, one at a time
+- [x] T7.3 Compare with `docs/perf/load-baseline.json`; fix P0/P1
+- [x] T7.4 Write `docs/perf/adversarial-load-2026-12-21.md`
 
 ## T8 Close-out
 
